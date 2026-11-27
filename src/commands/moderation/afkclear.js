@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const afkManager = require('../../utils/afkManager');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 
 module.exports = {
     category: 'moderation',
@@ -25,7 +25,7 @@ module.exports = {
         const afkData = afkManager.getAfk(interaction.guild.id, targetUser.id);
 
         if (!afkData) {
-            return await handleError(interaction, 'Not AFK', `<@${targetUser.id}> is not currently marked as AFK in this server.`);
+            return await handleCasualNotice(interaction, 'Already Here', `<@${targetUser.id}> isn't marked as AFK right now — no status to wipe!`);
         }
 
         await afkManager.clearUserAfk(interaction.guild, targetUser.id, {

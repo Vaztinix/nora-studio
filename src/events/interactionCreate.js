@@ -1199,35 +1199,22 @@ module.exports = {
             return await interaction.reply({ ...v2, ephemeral: true }).catch(() => {});
         }
 
-        // Handle Self-Wipe Leveling Data Confirmation (Components V2 safe ID parsing)
+        // Data erasure moved directly to Settings -> My Data on the web dashboard
         if (interaction.isButton() && interaction.customId.startsWith('confirm_delete_levels')) {
-            const parsedId = interaction.customId.replace(/^confirm_delete_levels_?/, '').trim() || interaction.user.id;
-            const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
-            if (interaction.user.id !== parsedId) {
-                const denyV2 = buildEmbedV2Container({
-                    title: 'Action Restricted',
-                    description: 'You may only erase your own leveling data.',
-                    color: COLORS.ERROR
-                });
-                return await interaction.reply({ ...denyV2, ephemeral: true }).catch(() => {});
-            }
             const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
-            const row = new ActionRowBuilder().addComponents(
+            const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
+            const linkRow = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
-                    .setCustomId(`execute_delete_levels_${parsedId}`)
-                    .setLabel('Confirm Permanent Wipe')
-                    .setStyle(ButtonStyle.Danger),
-                new ButtonBuilder()
-                    .setCustomId('cancel_delete_levels')
-                    .setLabel('Cancel')
-                    .setStyle(ButtonStyle.Secondary)
+                    .setLabel('Manage & Delete Data on Site')
+                    .setStyle(ButtonStyle.Link)
+                    .setURL('https://vaztinix.dev/dashboard#my-data')
             );
-            const confirmV2 = buildEmbedV2Container({
-                title: 'Confirm Leveling Data Erasure',
-                description: 'This permanently deletes your XP, levels, and rank progression across Nora Studio. This action cannot be undone.',
-                color: COLORS.ERROR
-            }, [row]);
-            return await interaction.reply({ ...confirmV2, ephemeral: true }).catch(() => {});
+            const redirectV2 = buildEmbedV2Container({
+                title: 'Manage Your Data on the Site',
+                description: 'Data deletion now happens in **Settings → My Data** on the website so you can inspect grouped records and delete specific data or everything at once.',
+                color: COLORS.INFO
+            }, [linkRow]);
+            return await interaction.reply({ ...redirectV2, ephemeral: true }).catch(() => {});
         }
 
         // 🔄 Handle /mycard Live Refresh Button
@@ -1240,12 +1227,11 @@ module.exports = {
                 const payload = await buildMyCardPayload({ interaction, targetUser });
                 return await interaction.editReply(payload);
             } catch (e) {
-                return await interaction.followUp({ content: '⚠️ Failed to refresh card stats. Please try running `/mycard` again.', ephemeral: true }).catch(() => {});
+                return await interaction.followUp({ content: 'Failed to refresh card right now. Try `/mycard` again.', ephemeral: true }).catch(() => {});
             }
         }
 
-        // Handle Self-Wipe Leveling Data Confirmation
-        if (interaction.isButton() && interaction.customId.startsWith('confirm_delete_levels')) {
+        if (false) {
             const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
             
             let targetId = interaction.customId.replace('confirm_delete_levels_', '');

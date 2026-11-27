@@ -1,6 +1,14 @@
-const axios = require('axios');
 const sharp = require('sharp');
 const { getTotalXPForLevel } = require('./noraLeveling');
+
+function escXml(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
 
 /**
  * Fast non-blocking image buffer fetcher using native fetch and AbortController.
@@ -31,58 +39,108 @@ async function fetchImageBuffer(url, timeoutMs = 1500) {
     }
 }
 
+async function buildCircleAvatarDataUri(avatarUrl, size) {
+    if (!avatarUrl) return '';
+    try {
+        const rawAvatar = await fetchImageBuffer(avatarUrl, 1500);
+        if (!rawAvatar) return '';
+        const half = Math.round(size / 2);
+        const circleMask = Buffer.from(`<svg width="${size}" height="${size}"><circle cx="${half}" cy="${half}" r="${half}" fill="#ffffff"/></svg>`);
+        const resized = await sharp(rawAvatar).resize(size, size).png().toBuffer();
+        const avatarPng = await sharp(resized).composite([{ input: circleMask, blend: 'dest-in' }]).png().toBuffer();
+        return `data:image/png;base64,${avatarPng.toString('base64')}`;
+    } catch (_) {
+        return '';
+    }
+}
+
+function renderPodiumSlot(user, xCenter, yBase, pillarHeight, pillarWidth, avatarSize, ringColor, badgeBg, labelText, avatarBase64) {
+    if (!user) return '';
+    const rHalf = Math.round(avatarSize / 2);
+    const avTop = yBase - pillarHeight - avatarSize - 14;
+    const avLeft = Math.round(xCenter - rHalf);
+    const pillarX = Math.round(xCenter - pillarWidth / 2);
+    const pillarY = yBase - pillarHeight;
+    const safeName = escXml(String(user.username || 'User').slice(0, 16));
+    const safeXp = Number(user.totalXp || 0).toLocaleString();
+
+    return `
+    <g>
+        <!-- Pedestal Pillar -->
+        <rect x="${pillarX}" y="${pillarY}" width="${pillarWidth}" height="${pillarHeight}" rx="12" fill="#141720" stroke="${ringColor}" stroke-opacity="0.45" stroke-width="1.5"/>
+        <rect x="${pillarX}" y="${pillarY}" width="${pillarWidth}" height="5" rx="2.5" fill="${ringColor}"/>
+
+        <!-- Avatar & Rank Ring -->
+        ${avatarBase64 ? `
+        <image href="${avatarBase64}" x="${avLeft}" y="${avTop}" width="${avatarSize}" height="${avatarSize}" />
+        ` : `
+        <circle cx="${xCenter}" cy="${avTop + rHalf}" r="${rHalf}" fill="#1b1f2b" />
+        <text x="${xCenter}" y="${avTop + rHalf + 6}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="800" fill="${ringColor}" text-anchor="middle">#${user.rank}</text>
+        `}
+        <circle cx="${xCenter}" cy="${avTop + rHalf}" r="${rHalf}" fill="none" stroke="${ringColor}" stroke-width="2.5" />
+
+        <!-- Rank Pill Overlapping Pedestal Top -->
+        <rect x="${xCenter - 36}" y="${pillarY - 12}" width="72" height="22" rx="11" fill="${badgeBg}" stroke="${ringColor}" stroke-width="1.2"/>
+        <text x="${xCenter}" y="${pillarY + 3}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="800" fill="${ringColor}" text-anchor="middle">${labelText}</text>
+
+        <!-- Pedestal User Info -->
+        <text x="${xCenter}" y="${pillarY + 32}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="800" fill="#f7f8f8" text-anchor="middle">@${safeName}</text>
+        <text x="${xCenter}" y="${pillarY + 52}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="700" fill="${ringColor}" text-anchor="middle">LVL ${user.level || 0}</text>
+        <text x="${xCenter}" y="${pillarY + 70}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">${safeXp} XP</text>
+    </g>
+    `;
+}
+
 /**
- * Generates a beautiful leaderboard card image buffer with modern Obsidian Glass aesthetics.
- * @param {Object} options
- * @param {string} options.guildName
- * @param {number} options.page
- * @param {number} options.totalPages
- * @param {Array<Object>} options.users List of resolved user objects
- * @returns {Promise<Buffer>} PNG Image buffer
+ * Generates a leaderboard card PNG highlighting the Top 3 Champions on a pedestal on Page 1,
+ * with remaining users stacked cleanly below and paginated across subsequent pages.
  */
 async function generateLeaderboard({ guildName, page, totalPages, users, bgColor = '#090a10', accentColor = '#6366f1', borderColor = '#232538' }) {
-    // Fetch and process all avatars in parallel
-    const avatarPromises = users.map(async (u) => {
-        if (u.avatarUrl) {
-            try {
-                const rawAvatar = await fetchImageBuffer(u.avatarUrl, 1500);
-                if (rawAvatar) {
-                    const circleSvg = `<svg width="52" height="52"><circle cx="26" cy="26" r="26" fill="#fff"/></svg>`;
-                    const circleMask = Buffer.from(circleSvg);
+    const safeUsers = Array.isArray(users) ? users : [];
+    const showPodium = page === 1 && safeUsers.some(u => u.rank <= 3);
+    const podiumUsers = showPodium ? safeUsers.filter(u => u.rank <= 3) : [];
+    const listUsers = showPodium ? safeUsers.filter(u => u.rank > 3) : safeUsers;
 
-                    const resized = await sharp(rawAvatar)
-                        .resize(52, 52)
-                        .png()
-                        .toBuffer();
+    const avatarEntries = await Promise.all(safeUsers.map(async (u) => {
+        const size = (showPodium && u.rank <= 3) ? (u.rank === 1 ? 76 : 64) : 50;
+        const b64 = await buildCircleAvatarDataUri(u.avatarUrl, size);
+        return [u.userId, b64];
+    }));
+    const avatarMap = new Map(avatarEntries);
 
-                    const avatarPng = await sharp(resized)
-                        .composite([{ input: circleMask, blend: 'dest-in' }])
-                        .png()
-                        .toBuffer();
+    const width = 860;
+    const headerHeight = 98;
+    const podiumHeight = showPodium ? 248 : 0;
+    const listSectionTitleH = showPodium && listUsers.length > 0 ? 32 : 0;
+    const rowHeight = 72;
+    const footerHeight = 42;
+    const totalHeight = Math.max(300, headerHeight + podiumHeight + listSectionTitleH + (listUsers.length * rowHeight) + footerHeight);
 
-                    return { userId: u.userId, base64: `data:image/png;base64,${avatarPng.toString('base64')}` };
-                }
-            } catch (e) {
-                // Silently fallback
-            }
-        }
-        return { userId: u.userId, base64: '' };
-    });
+    let podiumSvg = '';
+    if (showPodium) {
+        const u1 = podiumUsers.find(u => u.rank === 1) || null;
+        const u2 = podiumUsers.find(u => u.rank === 2) || null;
+        const u3 = podiumUsers.find(u => u.rank === 3) || null;
+        const yBase = headerHeight + podiumHeight - 12;
 
-    const resolvedAvatars = await Promise.all(avatarPromises);
-    const avatarMap = new Map(resolvedAvatars.map(a => [a.userId, a.base64]));
+        podiumSvg = `
+            <!-- Champions Podium Frame -->
+            <rect x="36" y="${headerHeight}" width="788" height="${podiumHeight - 10}" rx="14" fill="#0d0f15" stroke="#1f2330" stroke-width="1"/>
+            <text x="54" y="${headerHeight + 24}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#8a8f98" letter-spacing="1">SERVER PODIUM (TOP 3)</text>
+            ${u2 ? renderPodiumSlot(u2, 185, yBase, 102, 210, 64, '#cbd5e1', '#181c24', '#2 SILVER', avatarMap.get(u2.userId)) : ''}
+            ${u1 ? renderPodiumSlot(u1, 430, yBase, 126, 232, 76, '#fbbf24', '#231d0d', '#1 GOLD', avatarMap.get(u1.userId)) : ''}
+            ${u3 ? renderPodiumSlot(u3, 675, yBase, 88, 210, 64, '#f59e0b', '#23170b', '#3 BRONZE', avatarMap.get(u3.userId)) : ''}
+        `;
+    }
 
-    const headerHeight = 110;
-    const rowHeight = 76;
-    const footerHeight = 44;
-    const totalHeight = headerHeight + (users.length * rowHeight) + footerHeight;
+    const rowsStartY = headerHeight + podiumHeight + listSectionTitleH;
+    let svgRows = listSectionTitleH > 0
+        ? `<text x="40" y="${headerHeight + podiumHeight + 20}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#8a8f98" letter-spacing="1">CONTENDERS (${listUsers[0]?.rank ? `#${listUsers[0].rank} – #${listUsers[listUsers.length - 1].rank}` : ''})</text>`
+        : '';
 
-    let svgRows = '';
-    users.forEach((u, index) => {
-        const yOffset = headerHeight + (index * rowHeight);
+    listUsers.forEach((u, index) => {
+        const yOffset = rowsStartY + (index * rowHeight);
         const avatarBase64 = avatarMap.get(u.userId);
-        
-        // Progress bar calculations
         const currentLevel = u.level || 0;
         const totalXpRaw = u.totalXp || 0;
         const xpFloor = getTotalXPForLevel(currentLevel);
@@ -90,138 +148,65 @@ async function generateLeaderboard({ guildName, page, totalPages, users, bgColor
         const xpProgress = Math.max(0, totalXpRaw - xpFloor);
         const xpStep = Math.max(1, xpGoal - xpFloor);
         const progressPercent = Math.min(100, Math.max(0, (xpProgress / xpStep) * 100));
-        const barWidth = Math.round((progressPercent / 100) * 580);
+        const fillW = Math.min(540, Math.round((progressPercent / 100) * 540));
 
-        // Rank colors & styling
-        let rankColor = '#94a3b8';
-        let rankBadgeFill = 'rgba(255, 255, 255, 0.04)';
-        let rankBadgeStroke = 'rgba(255, 255, 255, 0.08)';
-
-        if (u.rank === 1) {
-            rankColor = '#fbbf24'; // Gold
-            rankBadgeFill = 'rgba(251, 191, 36, 0.15)';
-            rankBadgeStroke = '#fbbf24';
-        } else if (u.rank === 2) {
-            rankColor = '#cbd5e1'; // Silver
-            rankBadgeFill = 'rgba(203, 213, 225, 0.15)';
-            rankBadgeStroke = '#cbd5e1';
-        } else if (u.rank === 3) {
-            rankColor = '#f59e0b'; // Bronze
-            rankBadgeFill = 'rgba(245, 158, 11, 0.15)';
-            rankBadgeStroke = '#f59e0b';
-        }
-
-        const safeUsername = String(u.username || 'User').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        const rankColor = '#cbd5e1';
+        const safeUsername = escXml(u.username || 'User');
 
         svgRows += `
-        <!-- Floating Row Container -->
         <g transform="translate(36, ${yOffset})">
-            <rect width="768" height="66" rx="14" fill="rgba(255, 255, 255, 0.025)" stroke="rgba(255, 255, 255, 0.06)" stroke-width="1"/>
-            
-            <!-- Rank Badge -->
-            <rect x="14" y="15" width="48" height="36" rx="10" fill="${rankBadgeFill}" stroke="${rankBadgeStroke}" stroke-width="1.2"/>
-            <text x="38" y="38" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="900" fill="${rankColor}" text-anchor="middle">#${u.rank}</text>
+            <rect width="788" height="62" rx="12" fill="#12141c" stroke="#222532" stroke-width="1"/>
+            <rect x="14" y="14" width="48" height="34" rx="8" fill="#1a1d27" stroke="#2c3040" stroke-width="1"/>
+            <text x="38" y="36" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="800" fill="${rankColor}" text-anchor="middle">#${u.rank}</text>
 
-            <!-- Avatar -->
             ${avatarBase64 ? `
-            <image href="${avatarBase64}" x="74" y="7" width="52" height="52" />
+            <image href="${avatarBase64}" x="74" y="6" width="50" height="50" />
             ` : `
-            <circle cx="100" cy="33" r="26" fill="#181a28" stroke="rgba(255,255,255,0.08)" stroke-width="1" />
-            <text x="100" y="40" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="900" fill="${accentColor}" text-anchor="middle">@</text>
+            <circle cx="99" cy="31" r="25" fill="#181a28" />
+            <text x="99" y="37" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="800" fill="${escXml(accentColor)}" text-anchor="middle">@</text>
             `}
-            <circle cx="100" cy="33" r="26" fill="none" stroke="${rankBadgeStroke}" stroke-width="1.5" />
+            <circle cx="99" cy="31" r="25" fill="none" stroke="#2e3344" stroke-width="1.2" />
 
-            <!-- Username -->
-            <text x="142" y="32" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="16" font-weight="800" fill="#ffffff">@${safeUsername}</text>
-            
-            <!-- Level Chip -->
-            <rect x="142" y="40" width="64" height="18" rx="9" fill="rgba(99, 102, 241, 0.15)" stroke="${accentColor}" stroke-opacity="0.4" stroke-width="1"/>
-            <text x="174" y="53" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="900" fill="#818cf8" text-anchor="middle">LVL ${u.level}</text>
+            <text x="140" y="29" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="700" fill="#f7f8f8">@${safeUsername}</text>
+            <rect x="140" y="37" width="62" height="17" rx="8.5" fill="#1a1d2a" stroke="${escXml(accentColor)}" stroke-opacity="0.45" stroke-width="1"/>
+            <text x="171" y="49" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="800" fill="#c7d2fe" text-anchor="middle">LVL ${u.level}</text>
 
-            <!-- XP Stats Right -->
-            <text x="750" y="32" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="800" fill="#ffffff" text-anchor="end">
-                ${u.totalXp.toLocaleString()} <tspan fill="#64748b" font-weight="600" font-size="12">XP</tspan>
+            <text x="768" y="29" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="14" font-weight="700" fill="#ffffff" text-anchor="end">
+                ${Number(u.totalXp || 0).toLocaleString()} <tspan fill="#64748b" font-weight="600" font-size="11">XP</tspan>
             </text>
 
-            <!-- Progress Bar Track -->
-            <rect x="216" y="47" width="534" height="6" rx="3" fill="rgba(0, 0, 0, 0.5)" stroke="rgba(255,255,255,0.05)" stroke-width="0.5" />
-            <!-- Progress Bar Fill -->
-            ${barWidth > 0 ? `<rect x="216" y="47" width="${Math.min(534, Math.round((progressPercent / 100) * 534))}" height="6" rx="3" fill="url(#progressGrad)" />` : ''}
+            <rect x="214" y="43" width="540" height="6" rx="3" fill="#090a0f" />
+            ${fillW > 0 ? `<rect x="214" y="43" width="${fillW}" height="6" rx="3" fill="${escXml(accentColor)}" />` : ''}
         </g>
         `;
     });
 
-    const safeGuildHeader = String(guildName || 'Leaderboard').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const safeGuildHeader = escXml(guildName || 'Leaderboard').toUpperCase();
 
     const svgString = `
-    <svg width="840" height="${totalHeight}" viewBox="0 0 840 ${totalHeight}" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-            <linearGradient id="obsidianBg" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#090a10" />
-                <stop offset="50%" stop-color="#11131f" />
-                <stop offset="100%" stop-color="#07080d" />
-            </linearGradient>
+    <svg width="${width}" height="${totalHeight}" viewBox="0 0 ${width} ${totalHeight}" xmlns="http://www.w3.org/2000/svg">
+        <rect width="${width}" height="${totalHeight}" rx="18" fill="#090a0e" stroke="#20232e" stroke-width="1.5" />
 
-            <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#6366f1" />
-                <stop offset="100%" stop-color="#38bdf8" />
-            </linearGradient>
+        <!-- Top Header -->
+        <rect x="36" y="26" width="5" height="44" rx="2.5" fill="${escXml(accentColor)}" />
+        <text x="52" y="48" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#f7f8f8" letter-spacing="-0.3">SERVER LEADERBOARD</text>
+        <text x="52" y="68" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="${escXml(accentColor)}" letter-spacing="0.8">${safeGuildHeader}</text>
 
-            <!-- Progress Bar Gradient -->
-            <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="${accentColor}" />
-                <stop offset="100%" stop-color="#38bdf8" />
-            </linearGradient>
+        <rect x="700" y="32" width="124" height="30" rx="8" fill="#13161f" stroke="#252936" stroke-width="1"/>
+        <text x="762" y="51" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">PAGE ${page} OF ${totalPages}</text>
 
-            <radialGradient id="lbGlow1" cx="15%" cy="10%" r="50%">
-                <stop offset="0%" stop-color="rgba(99, 102, 241, 0.20)" />
-                <stop offset="100%" stop-color="transparent" />
-            </radialGradient>
-
-            <radialGradient id="lbGlow2" cx="85%" cy="90%" r="50%">
-                <stop offset="0%" stop-color="rgba(56, 189, 248, 0.12)" />
-                <stop offset="100%" stop-color="transparent" />
-            </radialGradient>
-        </defs>
-
-        <!-- Base Canvas Fill -->
-        <rect width="840" height="${totalHeight}" rx="24" fill="url(#obsidianBg)" />
-        <rect width="840" height="${totalHeight}" rx="24" fill="url(#lbGlow1)" />
-        <rect width="840" height="${totalHeight}" rx="24" fill="url(#lbGlow2)" />
-        
-        <!-- Subtle Tech Mesh -->
-        <path d="M 0 55 L 840 55 M 0 110 L 840 110" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
-        <path d="M 210 0 L 210 ${totalHeight} M 420 0 L 420 ${totalHeight} M 630 0 L 630 ${totalHeight}" stroke="rgba(255,255,255,0.02)" stroke-width="1"/>
-
-        <!-- Outer Glass Border -->
-        <rect x="1.5" y="1.5" width="837" height="${totalHeight - 3}" rx="22.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
-
-        <!-- Header -->
-        <rect x="36" y="32" width="6" height="46" rx="3" fill="url(#brandGrad)" />
-        <text x="54" y="56" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="900" fill="#ffffff" letter-spacing="-0.5">SERVER XP LEADERBOARD</text>
-        <text x="54" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" fill="${accentColor}" letter-spacing="0.5">${safeGuildHeader.toUpperCase()}</text>
-        
-        <!-- Page Pill Badge -->
-        <rect x="676" y="38" width="128" height="34" rx="17" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
-        <text x="740" y="59" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="800" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">PAGE ${page} OF ${totalPages}</text>
-
-        <!-- Divider below header -->
-        <line x1="36" y1="96" x2="804" y2="96" stroke="rgba(255,255,255,0.06)" stroke-width="1" />
-
-        <!-- User Rows -->
+        ${podiumSvg}
         ${svgRows}
 
-        <!-- Footer -->
-        <text x="420" y="${totalHeight - 16}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#64748b" text-anchor="middle" letter-spacing="1">NORA LEADERBOARD MATRIX • VAZTINIX.DEV</text>
+        <text x="430" y="${totalHeight - 16}" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="10" font-weight="600" fill="#64748b" text-anchor="middle" letter-spacing="0.8">NORA STUDIO LEADERBOARD • VAZTINIX.DEV</text>
     </svg>
     `.trim();
 
     return await sharp(Buffer.from(svgString))
-        .png({ compressionLevel: 8, quality: 85 })
+        .png({ compressionLevel: 8, quality: 88 })
         .toBuffer();
 }
 
 module.exports = {
     generateLeaderboard
 };
-

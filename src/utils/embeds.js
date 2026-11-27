@@ -118,6 +118,24 @@ module.exports = {
         });
 
         return await module.exports.sendEmbedResponse(interaction, embed, { ephemeral, fields, components, files: [] });
+    },
+
+    /**
+     * Lighthearted ephemeral notice for harmless no-op / already-done checks
+     * without red "System Alert" boilerplate.
+     */
+    handleCasualNotice: async function(interaction, title, description, footerText = 'All Good', components = []) {
+        const safeTitle = (typeof title === 'string' && title.trim().length > 0) ? title : 'Heads Up';
+        const safeDesc = (typeof description === 'string' && description.trim().length > 0) ? description : 'Nothing needed here — you are all set.';
+
+        const embed = module.exports.createBaseEmbed(interaction, {
+            title: safeTitle,
+            description: safeDesc,
+            color: COLORS.INFO,
+            footerText
+        });
+
+        return await module.exports.sendEmbedResponse(interaction, embed, { ephemeral: true, components, files: [] });
     }
 ,
     /**

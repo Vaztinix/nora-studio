@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const { logAction } = require('../../utils/actionLogger');
 
 module.exports = {
@@ -51,7 +51,7 @@ module.exports = {
         }
 
         if (member.voice.serverDeaf) {
-            return handleError(interaction, 'Already Deafened', `<@${target.id}> is already server deafened.`);
+            return handleCasualNotice(interaction, 'Already Tuned Out', `<@${target.id}> is already server deafened... noise-cancelling² isn't a Discord feature yet!`);
         }
 
         try {

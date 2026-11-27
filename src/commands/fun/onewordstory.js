@@ -1,7 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, PermissionFlagsBits } = require('discord.js');
 const oneWordStoryManager = require('../../utils/oneWordStoryManager');
 const settingsCache = require('../../utils/settingsCache');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 
 module.exports = {
     category: 'fun',
@@ -126,7 +126,7 @@ module.exports = {
         if (subcommand === 'end') {
             const activeGame = await oneWordStoryManager.getActiveGame(targetChannel.id);
             if (!activeGame) {
-                return await handleError(interaction, 'No Active Game', `There is no active One Word Story game in <#${targetChannel.id}>.`);
+                return await handleCasualNotice(interaction, 'No Active Game', `There's no One Word Story running in <#${targetChannel.id}> right now — feel free to kick one off!`);
             }
 
             const isStaff = interaction.member.permissions.has(PermissionFlagsBits.ManageGuild);
@@ -162,7 +162,7 @@ module.exports = {
         if (subcommand === 'story') {
             const activeGame = await oneWordStoryManager.getActiveGame(targetChannel.id);
             if (!activeGame) {
-                return await handleError(interaction, 'No Story in Progress', `There is no active One Word Story game in <#${targetChannel.id}>.`);
+                return await handleCasualNotice(interaction, 'Blank Page', `There's no active One Word Story in <#${targetChannel.id}> right now — someone has to write word #1 first!`);
             }
 
             const storyText = await oneWordStoryManager.getStoryFormatted(targetChannel.id);

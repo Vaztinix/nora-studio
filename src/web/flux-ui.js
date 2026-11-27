@@ -1144,3 +1144,151 @@ window.applyDeviceSearchShortcuts = function() {
     btn.setAttribute('title', info.hintLong);
   });
 };
+
+// Universal #destination Deep Link Router & Post-Login Redirect Engine
+(function() {
+  const DEST_STORAGE_KEY = 'nora_post_login_dest';
+  const DEST_TTL_MS = 15 * 60 * 1000;
+
+  window.noraSlugifyDestination = function(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s/_-]+/g, '')
+      .trim()
+      .replace(/[\s_]+/g, '-')
+      .replace(/-+/g, '-')
+      .replace(/^-|-$/g, '');
+  };
+
+  window.noraIsTokenHash = function(rawHash) {
+    const h = String(rawHash || window.location.hash || '');
+    return /access_token=|token_type=|expires_in=|error=|pair=|state=/i.test(h);
+  };
+
+  window.noraSavePendingDestination = function(explicitFullUrl) {
+    try {
+      const targetStr = typeof explicitFullUrl === 'string' && explicitFullUrl
+        ? explicitFullUrl
+        : ((window.location.pathname || '/') + (window.location.search || '') + (!window.noraIsTokenHash(window.location.hash) ? (window.location.hash || '') : ''));
+      if (!targetStr || (!targetStr.includes('#') && targetStr === '/')) return;
+      const hashPart = targetStr.includes('#') ? targetStr.slice(targetStr.indexOf('#')) : '';
+      if (!hashPart || hashPart === '#' || window.noraIsTokenHash(hashPart)) return;
+      const payload = JSON.stringify({ target: targetStr, path: window.location.pathname || '/', hash: hashPart, ts: Date.now() });
+      sessionStorage.setItem(DEST_STORAGE_KEY, payload);
+      localStorage.setItem(DEST_STORAGE_KEY, payload);
+    } catch (_) {}
+  };
+
+  window.noraPeekPendingDestination = function(expectedPathPrefix) {
+    try {
+      const raw = sessionStorage.getItem(DEST_STORAGE_KEY) || localStorage.getItem(DEST_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !parsed.hash || !parsed.ts || (Date.now() - parsed.ts > DEST_TTL_MS)) {
+        sessionStorage.removeItem(DEST_STORAGE_KEY);
+        localStorage.removeItem(DEST_STORAGE_KEY);
+        return null;
+      }
+      if (expectedPathPrefix) {
+        const savedPath = String(parsed.path || '').toLowerCase();
+        if (!savedPath.startsWith(expectedPathPrefix.toLowerCase())) return null;
+      }
+      return parsed;
+    } catch (_) {
+      return null;
+    }
+  };
+
+  window.noraClearPendingDestination = function() {
+    try {
+      sessionStorage.removeItem(DEST_STORAGE_KEY);
+      localStorage.removeItem(DEST_STORAGE_KEY);
+    } catch (_) {}
+  };
+
+  window.noraFindHeadingBySlug = function(slug, rootEl) {
+    const cleanSlug = window.noraSlugifyDestination(slug);
+    if (!cleanSlug) return null;
+    const scope = rootEl || document;
+    const byId = document.getElementById(slug) || document.getElementById(cleanSlug) || scope.querySelector(`[data-destination="${cleanSlug}"]`);
+    if (byId && (!rootEl || rootEl.contains(byId))) return byId;
+
+    const candidates = Array.from(scope.querySelectorAll('h1, h2, h3, h4, h5, h6, [data-section], .section-title, .card-title, .linear-section-title'));
+    let bestEl = null;
+    for (const el of candidates) {
+      if (!el.textContent) continue;
+      const elSlug = window.noraSlugifyDestination(el.textContent);
+      if (!elSlug) continue;
+      if (elSlug === cleanSlug) return el;
+      if (!bestEl && (elSlug.startsWith(cleanSlug) || elSlug.includes(cleanSlug) || cleanSlug.includes(elSlug))) {
+        bestEl = el;
+      }
+    }
+    return bestEl;
+  };
+
+  window.noraScrollAndHighlightTarget = function(el) {
+    if (!el || typeof el.getBoundingClientRect !== 'function') return false;
+    const targetCard = el.closest('.panel, .linear-card, .glass-card, section, .service-component-card, .card') || el;
+    const rect = targetCard.getBoundingClientRect();
+    const topY = Math.max(0, window.scrollY + rect.top - 88);
+    window.scrollTo({ top: topY, behavior: 'smooth' });
+    const prevOutline = targetCard.style.outline;
+    const prevOutlineOffset = targetCard.style.outlineOffset;
+    targetCard.style.outline = '1px solid rgba(94, 106, 210, 0.8)';
+    targetCard.style.outlineOffset = '3px';
+    setTimeout(() => {
+      targetCard.style.outline = prevOutline;
+      targetCard.style.outlineOffset = prevOutlineOffset;
+    }, 1800);
+    return true;
+  };
+
+  window.noraNavigateToDestination = function(rawHash) {
+    const h = String(rawHash || window.location.hash || '').trim();
+    if (!h || h === '#' || window.noraIsTokenHash(h)) return false;
+
+    if (typeof window.applyDashboardHashDestination === 'function' && window.location.pathname.toLowerCase().includes('/dashboard')) {
+      return window.applyDashboardHashDestination(h);
+    }
+
+    const dest = decodeURIComponent(h.replace(/^#\/?/, '').trim());
+    if (!dest) return false;
+    const target = window.noraFindHeadingBySlug(dest, document);
+    if (target) {
+      window.noraScrollAndHighlightTarget(target);
+      return true;
+    }
+    return false;
+  };
+
+  // Capture destination automatically before any Discord OAuth link click across the entire site
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href*="discord.com/oauth2/authorize"]');
+    if (link) window.noraSavePendingDestination();
+  }, true);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const p = (window.location.pathname || '/').toLowerCase();
+    if (p.includes('/dashboard')) return;
+
+    if (window.location.hash && !window.noraIsTokenHash(window.location.hash)) {
+      setTimeout(() => window.noraNavigateToDestination(window.location.hash), 80);
+    } else {
+      const pending = window.noraPeekPendingDestination(p);
+      if (pending && pending.hash && !window.noraIsTokenHash(pending.hash)) {
+        window.noraClearPendingDestination();
+        try { window.history.replaceState(null, '', window.location.pathname + window.location.search + pending.hash); } catch (_) {}
+        setTimeout(() => window.noraNavigateToDestination(pending.hash), 120);
+      }
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (!window.noraIsTokenHash(window.location.hash)) {
+      window.noraNavigateToDestination(window.location.hash);
+    }
+  });
+})();

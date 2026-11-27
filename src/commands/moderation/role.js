@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const TempRole = require('../../database/models/TempRole');
 const Case = require('../../database/models/Case');
 const { processBulkRole, handleViewOperations, handleCancelOperation } = require('../../utils/bulkRoleProcessor');
@@ -147,7 +147,7 @@ module.exports = {
         try {
             if (subcommand === 'add') {
                 if (member.roles.cache.has(role.id)) {
-                    return handleError(interaction, 'Already Has Role', `The user <@${target.id}> already has the ${role} role.`);
+                    return handleCasualNotice(interaction, 'Role Already Equipped', `Looks like <@${target.id}> already has ${role}... what, you want them to have this role twice? 😄`);
                 }
                 await member.roles.add(role, customReason || `Role added by ${interaction.user.tag}`);
                 const caseRecord = await Case.create({
@@ -161,7 +161,7 @@ module.exports = {
                 await handleSuccess(interaction, 'Role Added', `Successfully added ${role} to **${target.tag}**.\n**Reason**: \`${customReason || 'No reason provided'}\` (Case #${caseRecord.id})`);
             } else if (subcommand === 'remove') {
                 if (!member.roles.cache.has(role.id)) {
-                    return handleError(interaction, "Doesn't Have Role", `The user <@${target.id}> does not have the ${role} role.`);
+                    return handleCasualNotice(interaction, 'Nothing to Take Away', `<@${target.id}> doesn't even have ${role} right now — hard to take back what isn't there!`);
                 }
                 await member.roles.remove(role, customReason || `Role removed by ${interaction.user.tag}`);
                 const caseRecord = await Case.create({
@@ -181,7 +181,7 @@ module.exports = {
                 }
 
                 if (member.roles.cache.has(role.id)) {
-                    return handleError(interaction, 'Already Has Role', `The user <@${target.id}> already has the ${role} role.`);
+                    return handleCasualNotice(interaction, 'Role Already Equipped', `Looks like <@${target.id}> already has ${role}... what, you want them to have this role twice? 😄`);
                 }
 
                 await member.roles.add(role, customReason || `Temp role (${durationStr}) by ${interaction.user.tag}`);

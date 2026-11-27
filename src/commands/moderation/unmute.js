@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const Case = require('../../database/models/Case');
 
 module.exports = {
@@ -29,7 +29,7 @@ module.exports = {
         }
 
         if (!member.isCommunicationDisabled()) {
-            return handleError(interaction, 'Not Muted', `The user <@${target.id}> is not currently timed out.`);
+            return handleCasualNotice(interaction, 'Already Free', `<@${target.id}> isn't timed out right now — they can already talk just fine!`);
         }
 
         if (interaction.member.roles.highest.position <= member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {

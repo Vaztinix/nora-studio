@@ -6290,7 +6290,29 @@ app.get('/api/tester-application/check-eligibility', ipRateLimiter, async (req, 
     }
 });
 
+const TESTER_APPLICATIONS_OPEN = String(process.env.NORA_TESTER_APPS_OPEN || '').toLowerCase() === 'true';
+
+app.get('/api/tester-application/status', ipRateLimiter, (req, res) => {
+    return res.json({
+        open: TESTER_APPLICATIONS_OPEN,
+        cycleStatus: TESTER_APPLICATIONS_OPEN ? 'OPEN' : 'CLOSED',
+        servers: [
+            { name: "Milo's World", invite: 'https://discord.gg/qCUxAWNB5X' },
+            { name: "Nora's Hub", invite: 'https://discord.gg/m9WPYV287q' }
+        ],
+        message: TESTER_APPLICATIONS_OPEN
+            ? 'Tester applications are open.'
+            : "Tester applications are currently closed. Watch Milo's World and Nora's Hub Discord servers for when applications open again."
+    });
+});
+
 app.post('/api/tester-application/submit', ipRateLimiter, async (req, res) => {
+    if (!TESTER_APPLICATIONS_OPEN) {
+        return res.status(403).json({
+            closed: true,
+            error: "Tester applications are currently closed. Keep an eye on Milo's World and Nora's Hub Discord servers for when Tester apps open again."
+        });
+    }
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
         return res.status(401).json({ error: 'Please connect your Discord account first.' });

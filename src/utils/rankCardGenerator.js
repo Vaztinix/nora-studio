@@ -448,10 +448,19 @@ async function generateUserIdCard({
     bio = '',
     robloxText = 'Not Verified',
     badges = [],
-    accentColor = '#6366f1'
+    equippedTitle = '',
+    accentColor = '#6366f1',
+    backgroundImageUrl = null,
+    displayPrefs = {}
 }) {
     const width = 900;
     const height = 520;
+    const showBio = displayPrefs.showBio !== false;
+    const showStats = displayPrefs.showStats !== false;
+    const showClearance = displayPrefs.showClearance !== false;
+    const showBadges = displayPrefs.showBadges !== false;
+    const showDates = displayPrefs.showDates !== false;
+    const showRoblox = displayPrefs.showRoblox !== false;
 
     let avatarPngBuffer = null;
     if (avatarUrl) {
@@ -476,20 +485,37 @@ async function generateUserIdCard({
         }
     }
 
+    let customBgLayer = '';
+    if (backgroundImageUrl && typeof backgroundImageUrl === 'string') {
+        try {
+            const rawBg = await fetchImageBuffer(backgroundImageUrl, 1800);
+            if (rawBg) {
+                const bgPng = await sharp(rawBg).resize(width, height, { fit: 'cover' }).png().toBuffer();
+                customBgLayer = `
+                    <clipPath id="cardBgClip"><rect width="${width}" height="${height}" rx="20"/></clipPath>
+                    <image href="data:image/png;base64,${bgPng.toString('base64')}" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice" clip-path="url(#cardBgClip)" opacity="0.28"/>
+                `;
+            }
+        } catch (_) {}
+    }
+
     let accent = accentColor || '#5865F2';
-    if (isOwner || isPremium) accent = '#F59E0B';
-    else if (isPromoter) accent = '#EC4899';
+    if (!backgroundImageUrl && (isOwner || isPremium) && (!accentColor || accentColor === '#6366f1' || accentColor === '#5865F2')) accent = '#F59E0B';
+    else if (isPromoter && (!accentColor || accentColor === '#6366f1')) accent = '#EC4899';
 
     const progressPct = Math.min(100, Math.max(0, Math.floor((currentXp / Math.max(1, nextLevelXp)) * 100)));
     const barWidth = Math.floor((progressPct / 100) * 350);
 
     const safeUser = String(username || 'User').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const safeGuild = String(guildName || 'Nora Network').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const safeBio = String(bio || 'No bio set. Customize in Nora Dashboard.').substring(0, 75).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const safeClearance = String(clearance || 'MEMBER').toUpperCase();
-    const safeRoblox = String(robloxText || 'Not Verified').substring(0, 45).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeBio = String(bio || 'Customize your bio in Profile on vaztinix.dev').substring(0, 75).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeClearance = (showClearance ? String(clearance || 'MEMBER') : 'MEMBER').toUpperCase().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeRoblox = (showRoblox ? String(robloxText || 'Not Verified') : 'Hidden in Profile').substring(0, 45).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    const badgesStr = badges.length > 0 ? badges.slice(0, 4).join('  •  ') : 'STANDARD MEMBER';
+    const titleAndBadges = [];
+    if (showBadges && equippedTitle) titleAndBadges.push(String(equippedTitle).toUpperCase());
+    if (showBadges && Array.isArray(badges) && badges.length > 0) titleAndBadges.push(...badges.slice(0, 3));
+    const badgesStr = (titleAndBadges.length > 0 ? titleAndBadges.join('  •  ') : 'STANDARD MEMBER').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
     const svg = `
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
@@ -503,9 +529,10 @@ async function generateUserIdCard({
 
       <!-- Outer Base Canvas -->
       <rect width="${width}" height="${height}" rx="20" fill="url(#bgGrad)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+      ${customBgLayer}
 
       <!-- Inner Glass Container -->
-      <rect x="16" y="16" width="${width - 32}" height="${height - 32}" rx="14" fill="rgba(255, 255, 255, 0.015)" stroke="rgba(255, 255, 255, 0.05)" stroke-width="1"/>
+      <rect x="16" y="16" width="${width - 32}" height="${height - 32}" rx="14" fill="rgba(10, 12, 16, 0.58)" stroke="rgba(255, 255, 255, 0.06)" stroke-width="1"/>
 
       <!-- Top Header Bar -->
       <rect x="16" y="16" width="${width - 32}" height="48" rx="14" fill="rgba(255, 255, 255, 0.03)"/>
@@ -522,23 +549,27 @@ async function generateUserIdCard({
       <rect x="40" y="248" width="148" height="28" rx="8" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1"/>
       <text x="114" y="266" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.8">${safeClearance}</text>
 
-      <!-- Left Column: Dates -->
+      ${showDates ? `
       <text x="40" y="302" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">JOINED SERVER</text>
       <text x="40" y="318" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#CBD5E1">${joinedAt}</text>
 
       <text x="40" y="348" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">ACCOUNT CREATED</text>
       <text x="40" y="364" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#CBD5E1">${createdAt}</text>
+      ` : `
+      <text x="40" y="302" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">DATES</text>
+      <text x="40" y="318" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#64748B">Hidden in Profile</text>
+      `}
 
       <!-- Right Main Panel -->
       <text x="215" y="118" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="26" font-weight="800" fill="#F8FAFC" letter-spacing="-0.3">${safeUser}</text>
       <text x="215" y="140" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="${accent}">${badgesStr}</text>
-      <text x="215" y="164" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-style="italic" fill="#64748B">"${safeBio}"</text>
+      ${showBio ? `<text x="215" y="164" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-style="italic" fill="#94A3B8">"${safeBio}"</text>` : ''}
 
       <line x1="215" y1="180" x2="860" y2="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
 
       <!-- Stats Box -->
-      <rect x="215" y="194" width="645" height="120" rx="12" fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-      
+      <rect x="215" y="194" width="645" height="120" rx="12" fill="rgba(0,0,0,0.42)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      ${showStats ? `
       <text x="235" y="224" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">LEVEL</text>
       <text x="235" y="252" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="22" font-weight="800" fill="#F8FAFC">${level}</text>
 
@@ -550,9 +581,12 @@ async function generateUserIdCard({
 
       <rect x="490" y="264" width="350" height="10" rx="5" fill="rgba(255,255,255,0.08)"/>
       <rect x="490" y="264" width="${barWidth}" height="10" rx="5" fill="${accent}"/>
+      ` : `
+      <text x="537" y="260" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#64748B" text-anchor="middle">Level &amp; XP Progression Hidden via Profile Settings</text>
+      `}
 
       <!-- Integrations Box -->
-      <rect x="215" y="328" width="645" height="98" rx="12" fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+      <rect x="215" y="328" width="645" height="98" rx="12" fill="rgba(0,0,0,0.42)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
       <text x="235" y="354" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">ROBLOX IDENTITY</text>
       <text x="235" y="378" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">${safeRoblox}</text>
       <text x="235" y="402" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#64748B">CURRENT GUILD: <tspan fill="#CBD5E1">${safeGuild}</tspan></text>

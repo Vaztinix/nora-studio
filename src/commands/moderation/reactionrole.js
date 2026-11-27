@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const ReactionRole = require('../../database/models/ReactionRole');
 
 module.exports = {
@@ -132,7 +132,7 @@ module.exports = {
                 });
 
                 if (!match) {
-                    return await handleError(interaction, 'Not Configured', 'No reaction role was found matching that message ID and emoji.');
+                    return await handleCasualNotice(interaction, 'Nothing Matching That', "I couldn't find a reaction role for that message ID and emoji — maybe it was already cleared?");
                 }
 
                 await match.destroy();

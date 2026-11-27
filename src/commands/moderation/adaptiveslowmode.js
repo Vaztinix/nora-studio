@@ -9,7 +9,7 @@ const {
 } = require('discord.js');
 const settingsCache = require('../../utils/settingsCache');
 const adaptiveSlowmodeManager = require('../../utils/adaptiveSlowmodeManager');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const { logServerAction } = require('../../utils/actionLogger');
 
 module.exports = {
@@ -367,7 +367,7 @@ module.exports = {
 
             if (action === 'add') {
                 if (channelList.includes(target.id)) {
-                    return handleError(interaction, 'Already Added', `<#${target.id}> is already in the adaptive slowmode list.`);
+                    return handleCasualNotice(interaction, 'Already on the Watchlist', `<#${target.id}> is already using adaptive slowmode — one autopilot per channel is plenty!`);
                 }
                 channelList.push(target.id);
                 await settingsCache.update(guildId, { adaptiveSlowmodeChannels: JSON.stringify(channelList) });
@@ -376,7 +376,7 @@ module.exports = {
 
             if (action === 'remove') {
                 if (!channelList.includes(target.id)) {
-                    return handleError(interaction, 'Not Monitored', `<#${target.id}> is not in the monitored channel list.`);
+                    return handleCasualNotice(interaction, 'Not on the List', `<#${target.id}> isn't in the adaptive slowmode list right now, so nothing needed removing.`);
                 }
                 channelList = channelList.filter(id => id !== target.id);
                 await settingsCache.update(guildId, { adaptiveSlowmodeChannels: JSON.stringify(channelList) });

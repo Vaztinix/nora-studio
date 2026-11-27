@@ -7874,7 +7874,7 @@
                         </div>
 
                         <!-- Leveling Rank Card & Animated GIF Studio Panel -->
-                        <div class="panel" style="background: rgba(18, 22, 34, 0.5); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; backdrop-filter: blur(20px); padding: 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);">
+                        <div id="section-card-appearance" class="panel" style="background: rgba(18, 22, 34, 0.5); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; backdrop-filter: blur(20px); padding: 22px; box-shadow: 0 8px 24px rgba(0,0,0,0.2);">
                             <div style="margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">
                                 <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0;">Rank Card Appearance</h3>
                                 <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--muted);">Choose custom accent colors or upload animated GIF / image backgrounds.</p>
@@ -7993,6 +7993,40 @@
                                 </div>
 
                                 <button class="save-btn" style="width: 100%; padding: 11px; font-size: 0.88rem; font-weight: 600; border-radius: 10px; background: #ffffff; color: #000000; box-shadow: 0 4px 15px rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; gap: 8px;" onclick="saveUserProfile(true)"><i class="fas fa-check"></i> Save Changes</button>
+                            </div>
+                        </div>
+
+                        <!-- /mycard Display & Visibility Controls -->
+                        <div id="section-mycard-display" class="panel" style="background: rgba(18, 22, 34, 0.5); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 22px;">
+                            <div style="margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">
+                                <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin: 0;">MyCard Display Options</h3>
+                                <p style="margin: 2px 0 0 0; font-size: 0.8rem; color: var(--muted);">Control what appears on your <code>/mycard</code> image pass in Discord.</p>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px;">
+                                <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+                                    <span style="font-size:0.8rem;font-weight:600;color:#e2e8f0;">Show Bio Quote</span>
+                                    <input type="checkbox" id="user-mycard-showBio" checked>
+                                </label>
+                                <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+                                    <span style="font-size:0.8rem;font-weight:600;color:#e2e8f0;">Show Level &amp; XP Stats</span>
+                                    <input type="checkbox" id="user-mycard-showStats" checked>
+                                </label>
+                                <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+                                    <span style="font-size:0.8rem;font-weight:600;color:#e2e8f0;">Show Clearance Badge</span>
+                                    <input type="checkbox" id="user-mycard-showClearance" checked>
+                                </label>
+                                <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+                                    <span style="font-size:0.8rem;font-weight:600;color:#e2e8f0;">Show Honors &amp; Title</span>
+                                    <input type="checkbox" id="user-mycard-showBadges" checked>
+                                </label>
+                                <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+                                    <span style="font-size:0.8rem;font-weight:600;color:#e2e8f0;">Show Join &amp; Creation Dates</span>
+                                    <input type="checkbox" id="user-mycard-showDates" checked>
+                                </label>
+                                <label style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);cursor:pointer;">
+                                    <span style="font-size:0.8rem;font-weight:600;color:#e2e8f0;">Show Roblox Identity</span>
+                                    <input type="checkbox" id="user-mycard-showRoblox" checked>
+                                </label>
                             </div>
                         </div>
 
@@ -8584,7 +8618,7 @@
                         </div>
 
                         <!-- 🛡️ Data Sovereignty Card -->
-                        <div class="panel" style="margin-bottom: 0; background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(185, 28, 28, 0.03) 100%); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 16px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);">
+                        <div id="pref-my-data-card" class="panel" style="margin-bottom: 0; background: linear-gradient(135deg, rgba(239, 68, 68, 0.08) 0%, rgba(185, 28, 28, 0.03) 100%); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 16px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.25);">
                             <div style="max-width: 500px;">
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
                                     <span style="font-size: 0.7rem; font-weight: 800; background: rgba(239, 68, 68, 0.2); color: #fca5a5; padding: 2px 8px; border-radius: 99px; border: 1px solid rgba(239, 68, 68, 0.35); text-transform: uppercase; letter-spacing: 0.05em;">Zero-Access Privacy</span>
@@ -16888,6 +16922,15 @@
         }
 
         function redirectToDiscordLogin() {
+            try {
+                if (typeof window.noraSavePendingDestination === 'function') {
+                    window.noraSavePendingDestination();
+                } else if (window.location.hash && !/access_token=|pair=|state=/i.test(window.location.hash)) {
+                    const p = JSON.stringify({ target: window.location.pathname + window.location.hash, path: window.location.pathname, hash: window.location.hash, ts: Date.now() });
+                    sessionStorage.setItem('nora_post_login_dest', p);
+                    localStorage.setItem('nora_post_login_dest', p);
+                }
+            } catch (_) {}
             window.location.href = getDiscordLoginUrl(true);
         }
         window.redirectToDiscordLogin = redirectToDiscordLogin;
@@ -16895,6 +16938,7 @@
 
         async function switchDiscordAccount() {
             try {
+                if (typeof window.noraSavePendingDestination === 'function') window.noraSavePendingDestination();
                 if (typeof performLogout === 'function') {
                     await performLogout(false);
                 }
@@ -17450,11 +17494,36 @@
             const fragment = new URLSearchParams(window.location.hash.slice(1));
             const accessToken = fragment.get('access_token');
             const pairCode = fragment.get('pair');
+
+            // Preserve any #destination hash (e.g. #my-data, #customize-card) across login & OAuth callback
+            try {
+                if (window.location.hash && !/access_token=|token_type=|pair=|state=/i.test(window.location.hash)) {
+                    window._noraPendingDeepDest = window.location.hash;
+                    if (typeof window.noraSavePendingDestination === 'function') window.noraSavePendingDestination();
+                } else {
+                    const pendingDest = typeof window.noraPeekPendingDestination === 'function'
+                        ? window.noraPeekPendingDestination('/dashboard')
+                        : (() => {
+                            try {
+                                const raw = sessionStorage.getItem('nora_post_login_dest') || localStorage.getItem('nora_post_login_dest');
+                                return raw ? JSON.parse(raw) : null;
+                            } catch (_) { return null; }
+                        })();
+                    if (pendingDest && pendingDest.hash) {
+                        window._noraPendingDeepDest = pendingDest.hash;
+                    }
+                }
+            } catch (_) {}
+
             if (accessToken) { 
                 try { sessionStorage.setItem('discord_token', accessToken); } catch(e) {}
                 try { localStorage.setItem('discord_token', accessToken); } catch(e) {}
                 try { localStorage.setItem('nora_discord_token', accessToken); } catch(e) {}
-                window.history.replaceState(null, null, window.location.pathname); 
+                const restoredHash = window._noraPendingDeepDest && !/access_token=|pair=/i.test(window._noraPendingDeepDest)
+                    ? window._noraPendingDeepDest
+                    : '';
+                window.history.replaceState(null, null, window.location.pathname + restoredHash);
+                if (typeof window.noraClearPendingDestination === 'function') window.noraClearPendingDestination();
                 authenticateWithToken(accessToken); 
             } else if (pairCode) {
                 window.history.replaceState(null, null, window.location.pathname);
@@ -18512,6 +18581,17 @@
                         const accessLogs = localStorage.getItem('nora_access_logs');
                         const alEl = document.getElementById('pref-access-logs');
                         if (accessLogs !== null && alEl) alEl.checked = accessLogs === 'true';
+
+                        if (parsedSettings.mycardPrefs && typeof parsedSettings.mycardPrefs === 'object') {
+                            const mc = parsedSettings.mycardPrefs;
+                            const setMc = (id, val) => { const el = document.getElementById(id); if (el && val !== undefined) el.checked = val !== false; };
+                            setMc('user-mycard-showBio', mc.showBio);
+                            setMc('user-mycard-showStats', mc.showStats);
+                            setMc('user-mycard-showClearance', mc.showClearance);
+                            setMc('user-mycard-showBadges', mc.showBadges);
+                            setMc('user-mycard-showDates', mc.showDates);
+                            setMc('user-mycard-showRoblox', mc.showRoblox);
+                        }
                     }
                 } catch (e) {
                     console.error('Failed to parse remote dashboard settings', e);
@@ -18576,8 +18656,23 @@
                 if (sideEl) sideEl.style.display = 'flex';
                 showTab('servers');
 
+                // Apply any deep-link #destination preserved before or after Discord OAuth login
+                const initialDest = window._noraPendingDeepDest || window.location.hash;
+                if (initialDest && !/access_token=|token_type=|pair=|state=/i.test(initialDest)) {
+                    setTimeout(() => {
+                        if (typeof window.applyDashboardHashDestination === 'function') {
+                            window.applyDashboardHashDestination(initialDest);
+                        }
+                    }, 90);
+                }
+
                 // Asynchronously synchronize auxiliary modules without risking the active authentication session
-                fetchGuilds(t).catch(err => console.warn('[Guilds Fetch]:', err.message)); 
+                fetchGuilds(t).then(() => {
+                    const pendingGuildDest = window._noraPendingDeepDest || window.location.hash;
+                    if (pendingGuildDest && /^#(?:guild|server)\//i.test(pendingGuildDest) && typeof window.applyDashboardHashDestination === 'function') {
+                        window.applyDashboardHashDestination(pendingGuildDest);
+                    }
+                }).catch(err => console.warn('[Guilds Fetch]:', err.message)); 
                 fetchRobloxStatus(t).catch(err => console.warn('[Roblox Status]:', err.message)); 
                 if (typeof fetchUserProfile === 'function') fetchUserProfile().catch(err => console.warn('[Profile Fetch]:', err.message));
                 if (typeof startPeriodicRefresh === 'function') startPeriodicRefresh();
@@ -19273,6 +19368,14 @@
                 dSettings.perServerRankCards = window.userPerServerRankCards;
             }
             dSettings.socialLinks = { github: linkGithub, twitter: linkTwitter, youtube: linkYoutube, web: linkWeb };
+            dSettings.mycardPrefs = {
+                showBio: document.getElementById('user-mycard-showBio')?.checked !== false,
+                showStats: document.getElementById('user-mycard-showStats')?.checked !== false,
+                showClearance: document.getElementById('user-mycard-showClearance')?.checked !== false,
+                showBadges: document.getElementById('user-mycard-showBadges')?.checked !== false,
+                showDates: document.getElementById('user-mycard-showDates')?.checked !== false,
+                showRoblox: document.getElementById('user-mycard-showRoblox')?.checked !== false
+            };
 
             const t = sessionStorage.getItem('discord_token');
             try {
@@ -24794,6 +24897,139 @@
             }
         }
         window.runLiveAutoModSimulation = runLiveAutoModSimulation;
+
+        window.applyDashboardHashDestination = function(rawHash) {
+            const h = String(rawHash || window.location.hash || '').trim();
+            if (!h || h === '#' || /access_token=|token_type=|pair=|state=/i.test(h)) return false;
+            const rawDest = decodeURIComponent(h.replace(/^#\/?/, '').trim());
+            if (!rawDest) return false;
+
+            const norm = rawDest.toLowerCase().replace(/[^a-z0-9/_-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+            const scrollToInView = (viewEl, selectorOrSlug) => {
+                setTimeout(() => {
+                    let target = null;
+                    if (selectorOrSlug && selectorOrSlug.startsWith('#')) {
+                        target = document.querySelector(selectorOrSlug);
+                    }
+                    if (!target && typeof window.noraFindHeadingBySlug === 'function') {
+                        target = window.noraFindHeadingBySlug(selectorOrSlug || norm, viewEl || document);
+                    }
+                    if (target && typeof window.noraScrollAndHighlightTarget === 'function') {
+                        window.noraScrollAndHighlightTarget(target);
+                    }
+                }, 110);
+            };
+
+            // 1. Direct Settings -> My Data routes (from /mycard Delete Data button or bookmarks)
+            if (/^(my-?data|data-?sovereignty|erase-?data|delete-?data|privacy-?data|settings\/my-?data|settings-my-?data)$/.test(norm)) {
+                showTab('prefs');
+                scrollToInView(document.getElementById('view-prefs'), '#pref-my-data-card');
+                setTimeout(() => {
+                    if (typeof openDataSovereigntyModal === 'function') openDataSovereigntyModal();
+                }, 220);
+                return true;
+            }
+
+            // 2. Profile & Card Customization routes (from /mycard Customize Card button or bookmarks)
+            if (/^(customize-?card|card-?appearance|rank-?card|profile-?card|card)$/.test(norm)) {
+                showTab('profile');
+                scrollToInView(document.getElementById('view-profile'), '#section-card-appearance');
+                return true;
+            }
+            if (/^(mycard-?display|card-?display|card-?options)$/.test(norm)) {
+                showTab('profile');
+                scrollToInView(document.getElementById('view-profile'), '#section-mycard-display');
+                return true;
+            }
+            if (/^(special-?titles|titles|profile-?titles)$/.test(norm)) {
+                showTab('profile');
+                scrollToInView(document.getElementById('view-profile'), '#profile-titles-panel');
+                return true;
+            }
+            if (/^(roblox-?accounts|roblox-?groups|roblox|bio|about-?me|profile)$/.test(norm)) {
+                showTab('profile');
+                scrollToInView(document.getElementById('view-profile'), norm === 'profile' ? null : norm);
+                return true;
+            }
+
+            // 3. Notifications & Delayed Tasks routes
+            if (/^(delayed-?tasks?|schedule-?task)$/.test(norm)) {
+                showTab('notifications');
+                setTimeout(() => {
+                    if (typeof onReminderModeChange === 'function') onReminderModeChange('delayed_task');
+                }, 80);
+                scrollToInView(document.getElementById('view-notifications'), '#reminder-mode-task');
+                return true;
+            }
+            if (/^(notifications|reminders)$/.test(norm)) {
+                showTab('notifications');
+                scrollToInView(document.getElementById('view-notifications'), norm);
+                return true;
+            }
+
+            // 4. Settings sub-destinations
+            if (/^(settings|prefs|preferences|language|push-?notifications|device-?push|sessions|appearance|premium-?center)$/.test(norm)) {
+                showTab('prefs');
+                if (norm !== 'settings' && norm !== 'prefs' && norm !== 'preferences') {
+                    scrollToInView(document.getElementById('view-prefs'), norm);
+                }
+                return true;
+            }
+            if (norm.startsWith('settings/')) {
+                showTab('prefs');
+                scrollToInView(document.getElementById('view-prefs'), norm.slice('settings/'.length));
+                return true;
+            }
+
+            // 5. Servers directory & direct guild/:id routes
+            if (/^(servers|server-?directory)$/.test(norm)) {
+                showTab('servers');
+                return true;
+            }
+            const guildMatch = norm.match(/^(?:guild|server)\/(\d{17,20})(?:\/([a-z0-9_-]+))?$/);
+            if (guildMatch) {
+                const gid = guildMatch[1];
+                const subTab = guildMatch[2] ? (guildMatch[2].startsWith('tab-') ? guildMatch[2] : 'tab-' + guildMatch[2]) : null;
+                const list = Array.isArray(window.userGuilds) ? window.userGuilds : [];
+                const gObj = list.find(g => String(g.id) === gid);
+                if (gObj && typeof openConfig === 'function') {
+                    Promise.resolve(openConfig(gObj)).then(() => {
+                        if (subTab && document.getElementById(subTab)) showTab(subTab);
+                    }).catch(() => {});
+                }
+                return true;
+            }
+
+            // 6. Config tabs if already inside a server
+            if (norm.startsWith('tab-') && document.getElementById(norm)) {
+                showTab(norm);
+                return true;
+            }
+
+            // 7. Generic section/header/subheader discovery across all dashboard views
+            const viewContainers = [
+                { id: 'servers', el: document.getElementById('view-greeting') || document.getElementById('view-servers') },
+                { id: 'profile', el: document.getElementById('view-profile') },
+                { id: 'notifications', el: document.getElementById('view-notifications') },
+                { id: 'prefs', el: document.getElementById('view-prefs') }
+            ];
+            for (const vc of viewContainers) {
+                if (!vc.el) continue;
+                const hit = typeof window.noraFindHeadingBySlug === 'function' ? window.noraFindHeadingBySlug(norm, vc.el) : null;
+                if (hit) {
+                    showTab(vc.id);
+                    scrollToInView(vc.el, norm);
+                    return true;
+                }
+            }
+            return false;
+        };
+
+        window.addEventListener('hashchange', () => {
+            if (!/access_token=|token_type=|pair=|state=/i.test(window.location.hash || '')) {
+                window.applyDashboardHashDestination(window.location.hash);
+            }
+        });
 
         function showTab(tabId) {
             if (tabId === 'tab-automod') tabId = 'tab-safety';

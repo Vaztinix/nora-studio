@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const Case = require('../../database/models/Case');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 
 // Type badge and color mapping
 const TYPE_BADGES = {
@@ -268,7 +268,7 @@ module.exports = {
         }
 
         if (c.status === 'resolved') {
-            return await handleError(interaction, 'Already Resolved', `Case \`#${number}\` is already marked as resolved.`);
+            return await handleCasualNotice(interaction, 'Case Already Closed', `Case \`#${number}\` is already marked resolved — no need to stamp it twice.`);
         }
 
         await c.update({

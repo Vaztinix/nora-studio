@@ -2,7 +2,7 @@ const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('disc
 const Warning = require('../../database/models/Warning');
 const Case = require('../../database/models/Case');
 const settingsCache = require('../../utils/settingsCache');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 
 // Severity badge mapping for embeds
 const SEVERITY_BADGES = {
@@ -272,7 +272,7 @@ module.exports = {
         }
 
         if (!warning.active) {
-            return await handleError(interaction, 'Already Removed', `Warning \`#${id}\` has already been deactivated.`);
+            return await handleCasualNotice(interaction, 'Already Wiped', `Warning \`#${id}\` was already cleared earlier — spotless record!`);
         }
 
         await warning.update({
@@ -297,7 +297,7 @@ module.exports = {
         );
 
         if (clearedCount === 0) {
-            return await handleError(interaction, 'No Warnings', `**${user.tag}** has no active warnings to clear.`);
+            return await handleCasualNotice(interaction, 'Squeaky Clean', `**${user.tag}** doesn't have any active warnings to clear. Gold star behavior right there.`);
         }
 
         return await handleSuccess(

@@ -525,10 +525,10 @@
             border: none;
             background: transparent;
         }
-        .comp-status-badge.badge-operational { color: #34d399; }
-        .comp-status-badge.badge-degraded { color: #fbbf24; }
-        .comp-status-badge.badge-outage { color: #fb7185; }
-        .comp-status-badge.badge-offline { color: #94a3b8; }
+        .comp-status-badge.badge-operational { color: #22c55e; }
+        .comp-status-badge.badge-degraded { color: #eab308; }
+        .comp-status-badge.badge-outage,
+        .comp-status-badge.badge-offline { color: #ef4444; }
 
         .hero-info h1 {
             font-size: 1.25rem;
@@ -1085,26 +1085,36 @@
     .nora-offline-report-banner.visible { display: flex; }
     .nora-uptime-bars {
         display: grid;
-        grid-template-columns: repeat(24, 1fr);
-        gap: 3px;
+        grid-template-columns: repeat(90, 1fr);
+        gap: 1.5px;
         margin-top: 10px;
-        height: 16px;
+        height: 18px;
         align-items: end;
     }
     .nora-uptime-tick {
         height: 100%;
         border-radius: 2px;
-        background: rgba(76, 183, 130, 0.72);
-        transition: transform 0.15s ease, opacity 0.15s ease;
+        background: #22c55e;
+        opacity: 0.88;
+        transition: transform 0.12s ease, opacity 0.12s ease;
+        cursor: pointer;
     }
-    .nora-uptime-tick:hover { transform: scaleY(1.15); opacity: 1; }
-    .nora-uptime-tick.offline { background: rgba(56, 189, 248, 0.45); }
-    .nora-uptime-tick.degraded { background: rgba(242, 201, 76, 0.75); }
-    .nora-uptime-tick.outage { background: rgba(235, 87, 87, 0.75); }
+    .nora-uptime-tick:hover { transform: scaleY(1.18); opacity: 1; }
+    .nora-uptime-tick.operational { background: #22c55e; }
+    .nora-uptime-tick.degraded { background: #eab308; opacity: 0.95; }
+    .nora-uptime-tick.offline,
+    .nora-uptime-tick.outage { background: #ef4444; opacity: 0.95; }
+    .nora-uptime-scale {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 5px;
+        font-size: 0.65rem;
+        color: #62666d;
+    }
     .badge-offline {
-        background: rgba(56, 189, 248, 0.14) !important;
-        color: #f7f8f8 !important;
-        border: 1px solid rgba(56, 189, 248, 0.35) !important;
+        background: rgba(239, 68, 68, 0.14) !important;
+        color: #fca5a5 !important;
+        border: 1px solid rgba(239, 68, 68, 0.35) !important;
     }
 </style>
 </head>
@@ -1224,28 +1234,32 @@
                     <span class="comp-title">Nora Core API</span>
                     <span class="comp-status-badge badge-operational" id="comp-nora-api-badge">Operational</span>
                 </div>
-                <div class="nora-uptime-bars" id="comp-nora-api-uptime" title="24h uptime"></div>
+                <div class="nora-uptime-bars" id="comp-nora-api-uptime" title="90-day uptime history"></div>
+                <div class="nora-uptime-scale"><span>90 days ago</span><span id="comp-nora-api-pct">90-day history</span><span>Today</span></div>
             </div>
             <div class="service-component-card" id="comp-nora-db">
                 <div class="comp-header">
                     <span class="comp-title">Database</span>
                     <span class="comp-status-badge badge-operational" id="comp-nora-db-badge">Operational</span>
                 </div>
-                <div class="nora-uptime-bars" id="comp-nora-db-uptime" title="24h uptime"></div>
+                <div class="nora-uptime-bars" id="comp-nora-db-uptime" title="90-day uptime history"></div>
+                <div class="nora-uptime-scale"><span>90 days ago</span><span id="comp-nora-db-pct">90-day history</span><span>Today</span></div>
             </div>
             <div class="service-component-card" id="comp-discord-gw">
                 <div class="comp-header">
                     <span class="comp-title">Discord Gateway</span>
                     <span class="comp-status-badge badge-operational" id="comp-discord-gw-badge">Operational</span>
                 </div>
-                <div class="nora-uptime-bars" id="comp-discord-gw-uptime" title="24h uptime"></div>
+                <div class="nora-uptime-bars" id="comp-discord-gw-uptime" title="90-day uptime history"></div>
+                <div class="nora-uptime-scale"><span>90 days ago</span><span id="comp-discord-gw-pct">90-day history</span><span>Today</span></div>
             </div>
             <div class="service-component-card" id="comp-discord-rest">
                 <div class="comp-header">
                     <span class="comp-title">Discord REST API</span>
                     <span class="comp-status-badge badge-operational" id="comp-discord-rest-badge">Operational</span>
                 </div>
-                <div class="nora-uptime-bars" id="comp-discord-rest-uptime" title="24h uptime"></div>
+                <div class="nora-uptime-bars" id="comp-discord-rest-uptime" title="90-day uptime history"></div>
+                <div class="nora-uptime-scale"><span>90 days ago</span><span id="comp-discord-rest-pct">90-day history</span><span>Today</span></div>
             </div>
         </div>
 
@@ -1477,14 +1491,29 @@
                 status: 'offline'
             });
 
-            // Preserve previous incidents list and prepend offline disconnection event cleanly
-            const priorIncidents = Array.isArray(cachedFull?.incidents) ? [...cachedFull.incidents] : [];
+            // Preserve previous incidents list (from both cache & dedicated local incident ledger) and prepend offline disconnection event cleanly
+            let savedLocalIncidents = [];
+            try {
+                savedLocalIncidents = JSON.parse(localStorage.getItem('nora_status_incidents_v1') || '[]');
+                if (!Array.isArray(savedLocalIncidents)) savedLocalIncidents = [];
+            } catch (_) { savedLocalIncidents = []; }
+
+            const priorIncidents = [];
+            const seenOfflineInc = new Set();
+            [...(Array.isArray(cachedFull?.incidents) ? cachedFull.incidents : []), ...savedLocalIncidents].forEach(inc => {
+                if (!inc) return;
+                const k = String(inc.id || (inc.title + '::' + String(inc.createdAt || '').slice(0, 16)));
+                if (seenOfflineInc.has(k)) return;
+                seenOfflineInc.add(k);
+                priorIncidents.push(inc);
+            });
+
             const topInc = priorIncidents[0];
             if (!topInc || topInc.isResolved || topInc.title !== 'Backend Gateway Disconnected') {
                 priorIncidents.unshift({
                     id: 'offline-' + Date.now(),
                     title: 'Backend Gateway Disconnected',
-                    message: `Nora bot core or API gateway is currently unreachable. Last working latency before downtime: ${lastWorkingPing} ms.`,
+                    message: `Nora Core API, Database link, Discord Gateway, and Discord REST API checks are unreachable while the site/backend is offline. Last working latency before downtime: ${lastWorkingPing} ms.`,
                     severity: 'outage',
                     isResolved: false,
                     author: 'Cluster Watchdog',
@@ -1492,14 +1521,26 @@
                     createdAt: new Date().toISOString()
                 });
             }
+            try {
+                localStorage.setItem('nora_status_incidents_v1', JSON.stringify(priorIncidents.slice(0, 25)));
+            } catch (_) {}
 
-            // Render offline state while keeping older working trajectory & incident history intact
+            // Build explicit offline component statuses so none stay stuck on "Operational"
+            const offlineComponents = {
+                noraApi: { name: 'Nora Core API', status: 'offline', label: 'Offline' },
+                noraDatabase: { name: 'Database', status: 'offline', label: 'Offline' },
+                discordGateway: { name: 'Discord Gateway', status: 'offline', label: 'Offline' },
+                discordRest: { name: 'Discord REST API', status: 'offline', label: 'Offline' }
+            };
+
+            // Render offline state while keeping older working trajectory, 90-day markers, & incident history intact
             renderStatus({
                 systemStatus: 'offline',
                 statusText: 'Offline',
                 statusDesc: `API gateway unreachable. Last working ping (${lastWorkingPing} ms) and ${priorIncidents.length} incident record(s) preserved locally.`,
                 isPreservedOfflineData: true,
                 isGatewayOnline: false,
+                components: offlineComponents,
                 serverCount: cachedServers,
                 memberCount: cachedMembers,
                 ping: 0,
@@ -1522,22 +1563,95 @@
                     }
                 ],
                 incidents: priorIncidents.slice(0, 12),
-                activeCount: 1,
+                activeCount: priorIncidents.filter(i => !i.isResolved).length || 1,
                 updatedAt: new Date().toISOString()
             });
         }
 
+        function noraStatusSeverityRank(st) {
+            const s = String(st || '').toLowerCase();
+            if (s === 'offline' || s === 'outage') return 3;
+            if (s === 'degraded' || s === 'slow') return 2;
+            return 1;
+        }
+
+        function noraWorstStatus(a, b) {
+            return noraStatusSeverityRank(a) >= noraStatusSeverityRank(b) ? (a || 'operational') : (b || 'operational');
+        }
+
+        function mergeAndPersist90dMarkers(data) {
+            let store = {};
+            try {
+                const raw = localStorage.getItem('nora_status_90d_history_v1');
+                if (raw) store = JSON.parse(raw) || {};
+                if (!store || typeof store !== 'object' || Array.isArray(store)) store = {};
+            } catch (_) { store = {}; }
+
+            // Merge server-supplied 90-day daily records
+            if (Array.isArray(data?.dailyHistory90d)) {
+                data.dailyHistory90d.forEach(entry => {
+                    if (!entry || !entry.date) return;
+                    const prev = store[entry.date] || {};
+                    store[entry.date] = {
+                        noraApi: noraWorstStatus(prev.noraApi, entry.noraApi),
+                        noraDatabase: noraWorstStatus(prev.noraDatabase, entry.noraDatabase),
+                        discordGateway: noraWorstStatus(prev.discordGateway, entry.discordGateway),
+                        discordRest: noraWorstStatus(prev.discordRest, entry.discordRest)
+                    };
+                });
+            }
+
+            // Record today's status for all 4 services (worst-state wins so offline red stays red for 90 days)
+            const todayStr = new Date().toISOString().slice(0, 10);
+            const cur = store[todayStr] || {};
+            const comps = data?.components || {};
+            const isOfflineAll = Boolean(data?.isPreservedOfflineData || String(data?.systemStatus || '').toLowerCase() === 'offline');
+            const normComp = (compObj) => {
+                if (isOfflineAll && !compObj) return 'offline';
+                const s = String(compObj?.status || (isOfflineAll ? 'offline' : 'operational')).toLowerCase();
+                if (s === 'offline' || s === 'outage') return 'offline';
+                if (s === 'degraded' || s === 'slow') return 'degraded';
+                return 'operational';
+            };
+            store[todayStr] = {
+                noraApi: noraWorstStatus(cur.noraApi, normComp(comps.noraApi)),
+                noraDatabase: noraWorstStatus(cur.noraDatabase, normComp(comps.noraDatabase)),
+                discordGateway: noraWorstStatus(cur.discordGateway, normComp(comps.discordGateway)),
+                discordRest: noraWorstStatus(cur.discordRest, normComp(comps.discordRest))
+            };
+
+            // Keep rolling 90 days only
+            const minTs = Date.now() - 89 * 86400000;
+            Object.keys(store).forEach(dKey => {
+                const ts = Date.parse(dKey + 'T00:00:00Z');
+                if (Number.isFinite(ts) && ts < minTs) delete store[dKey];
+            });
+
+            try {
+                localStorage.setItem('nora_status_90d_history_v1', JSON.stringify(store));
+            } catch (_) {}
+            return store;
+        }
+
         function renderStatus(data) {
-            if (data && Array.isArray(data.latencyHistory) && data.latencyHistory.some(p => Number(p.ping) > 0)) {
+            if (data) {
                 try {
+                    const prevCache = JSON.parse(localStorage.getItem('nora_status_full_cache_v3') || '{}') || {};
+                    const hasPositiveHistory = Array.isArray(data.latencyHistory) && data.latencyHistory.some(p => Number(p.ping) > 0);
+                    const existingInc = Array.isArray(prevCache.incidents) ? prevCache.incidents : [];
+                    const incomingInc = Array.isArray(data.incidents) ? data.incidents : [];
+                    const mergedIncList = incomingInc.length ? incomingInc : existingInc;
+                    if (mergedIncList.length > 0) {
+                        localStorage.setItem('nora_status_incidents_v1', JSON.stringify(mergedIncList.slice(0, 25)));
+                    }
                     localStorage.setItem('nora_status_full_cache_v3', JSON.stringify({
-                        serverCount: data.serverCount,
-                        memberCount: data.memberCount,
-                        ping: data.lastWorkingPing || data.ping || 24,
-                        lastWorkingPing: data.lastWorkingPing || (data.ping > 0 ? data.ping : 24),
-                        latencyHistory: data.latencyHistory.slice(-360),
-                        incidents: Array.isArray(data.incidents) ? data.incidents.slice(0, 12) : [],
-                        memory: data.memory || {},
+                        serverCount: data.serverCount ?? prevCache.serverCount ?? 85,
+                        memberCount: data.memberCount ?? prevCache.memberCount ?? 10700,
+                        ping: data.lastWorkingPing || (data.ping > 0 ? data.ping : prevCache.ping) || 24,
+                        lastWorkingPing: data.lastWorkingPing || (data.ping > 0 ? data.ping : prevCache.lastWorkingPing) || 24,
+                        latencyHistory: (hasPositiveHistory ? data.latencyHistory : (prevCache.latencyHistory || [])).slice(-360),
+                        incidents: mergedIncList.slice(0, 25),
+                        memory: data.memory || prevCache.memory || {},
                         updatedAt: data.updatedAt || new Date().toISOString()
                     }));
                 } catch (_) {}
@@ -1587,38 +1701,69 @@
                 desc.textContent = data.statusDesc || 'All cluster shards, API services, and gateway connectors are running smoothly.';
             }
 
-            // Update Service Components Breakdown (Nora Core vs Discord APIs)
-            if (data.components) {
-                const compMappings = [
-                    { id: 'comp-nora-api', comp: data.components.noraApi },
-                    { id: 'comp-nora-db', comp: data.components.noraDatabase },
-                    { id: 'comp-discord-gw', comp: data.components.discordGateway },
-                    { id: 'comp-discord-rest', comp: data.components.discordRest }
-                ];
+            // Merge & persist rolling 90-day component history (worst-state wins: red offline stays for 90 days)
+            const history90d = mergeAndPersist90dMarkers(data);
+            const fallbackCompStatus = (rawStatus === 'offline' || rawStatus === 'outage')
+                ? { status: 'offline', label: 'Offline' }
+                : ((rawStatus === 'degraded') ? { status: 'degraded', label: 'Slower Service' } : { status: 'operational', label: 'Operational' });
+            const compsData = data.components || {
+                noraApi: { ...fallbackCompStatus },
+                noraDatabase: { ...fallbackCompStatus },
+                discordGateway: { ...fallbackCompStatus },
+                discordRest: { ...fallbackCompStatus }
+            };
 
-                compMappings.forEach(({ id, comp }) => {
-                    if (!comp) return;
-                    const badge = document.getElementById(`${id}-badge`);
-                    if (badge) {
-                        const st = (comp.status || 'operational').toLowerCase();
-                        badge.className = `comp-status-badge badge-${st}`;
-                        const dotCol = st === 'operational' ? '#34d399' : (st === 'degraded' ? '#fbbf24' : (st === 'offline' ? '#94a3b8' : '#fb7185'));
-                        const labelText = st === 'operational' ? (comp.label || 'Operational') : (st === 'offline' ? (comp.label || 'Offline') : (st === 'degraded' ? (comp.label || 'Degraded') : (comp.label || 'Disruption')));
-                        badge.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:${dotCol};display:inline-block;"></span> ${labelText}`;
+            const compMappings = [
+                { id: 'comp-nora-api', field: 'noraApi', comp: compsData.noraApi || fallbackCompStatus },
+                { id: 'comp-nora-db', field: 'noraDatabase', comp: compsData.noraDatabase || fallbackCompStatus },
+                { id: 'comp-discord-gw', field: 'discordGateway', comp: compsData.discordGateway || fallbackCompStatus },
+                { id: 'comp-discord-rest', field: 'discordRest', comp: compsData.discordRest || fallbackCompStatus }
+            ];
+
+            compMappings.forEach(({ id, field, comp }) => {
+                let st = String(comp.status || 'operational').toLowerCase();
+                if (st === 'outage') st = 'offline';
+                if (st === 'slow') st = 'degraded';
+
+                const badge = document.getElementById(`${id}-badge`);
+                if (badge) {
+                    badge.className = `comp-status-badge badge-${st}`;
+                    const dotCol = st === 'operational' ? '#22c55e' : (st === 'degraded' ? '#eab308' : '#ef4444');
+                    let labelText = 'Operational';
+                    if (st === 'offline') {
+                        labelText = (comp.label && /standby/i.test(comp.label)) ? 'Offline Standby' : 'Offline';
+                    } else if (st === 'degraded') {
+                        labelText = 'Slower Service';
+                    } else if (comp.label && comp.label !== 'Connected') {
+                        labelText = comp.label;
                     }
-                    const uptimeEl = document.getElementById(`${id}-uptime`);
-                    if (uptimeEl) {
-                        const buckets = Array.isArray(data.uptimeBuckets) && data.uptimeBuckets.length === 24
-                            ? data.uptimeBuckets
-                            : Array(24).fill('operational');
-                        const stComp = (comp.status || 'operational').toLowerCase();
-                        uptimeEl.innerHTML = buckets.map((b, i) => {
-                            const cls = (i === buckets.length - 1) ? stComp : (id.includes('nora') ? 'operational' : b);
-                            return '<span class="nora-uptime-tick ' + cls + '"></span>';
-                        }).join('');
+                    badge.innerHTML = `<span style="width:6px;height:6px;border-radius:50%;background:${dotCol};display:inline-block;"></span> ${labelText}`;
+                }
+
+                const uptimeEl = document.getElementById(`${id}-uptime`);
+                if (uptimeEl) {
+                    let healthyDays = 0;
+                    const barsHtml = [];
+                    for (let dIdx = 89; dIdx >= 0; dIdx--) {
+                        const dateKey = new Date(Date.now() - dIdx * 86400000).toISOString().slice(0, 10);
+                        const rec = history90d[dateKey] || {};
+                        const dayState = String(rec[field] || 'operational').toLowerCase();
+                        if (dayState === 'operational') healthyDays++;
+                        const tipLabel = dayState === 'offline' || dayState === 'outage'
+                            ? `${dateKey}: Offline / Disruption`
+                            : (dayState === 'degraded' ? `${dateKey}: Slower Service` : `${dateKey}: Operational`);
+                        const cls = (dayState === 'outage' || dayState === 'offline') ? 'offline' : (dayState === 'degraded' ? 'degraded' : 'operational');
+                        barsHtml.push(`<span class="nora-uptime-tick ${cls}" title="${tipLabel}"></span>`);
                     }
-                });
-            }
+                    uptimeEl.innerHTML = barsHtml.join('');
+
+                    const pctEl = document.getElementById(`${id}-pct`);
+                    if (pctEl) {
+                        const pctVal = ((healthyDays / 90) * 100).toFixed(1).replace(/\.0$/, '');
+                        pctEl.textContent = `${pctVal}% (90d)`;
+                    }
+                }
+            });
 
             timeTag.textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -1768,11 +1913,17 @@
                 });
             }
 
-            // Render Incidents
+            // Render Incidents (always fall back to locally saved incident ledger if empty)
             const incidentsContainer = document.getElementById('incidents-container');
             if (incidentsContainer) {
                 incidentsContainer.innerHTML = '';
-                const incList = Array.isArray(data.incidents) ? data.incidents : [];
+                let incList = Array.isArray(data.incidents) ? data.incidents : [];
+                if (incList.length === 0) {
+                    try {
+                        const savedInc = JSON.parse(localStorage.getItem('nora_status_incidents_v1') || '[]');
+                        if (Array.isArray(savedInc) && savedInc.length > 0) incList = savedInc;
+                    } catch (_) {}
+                }
                 if (incList.length === 0) {
                     incidentsContainer.innerHTML = `
                         <div class="no-incidents">

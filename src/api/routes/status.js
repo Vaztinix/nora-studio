@@ -40,7 +40,8 @@ module.exports = function(client) {
         lastOnlineAt: null,
         offlineSince: null,
         mode: 'initializing',
-        uptimeBuckets: Array(24).fill('operational'),
+        uptimeBuckets: Array(90).fill('operational'),
+        dailyHistory90d: {},
         statusTransitions: []
     };
 
@@ -316,11 +317,55 @@ module.exports = function(client) {
             ? Math.max(0, Math.round((Date.now() - new Date(persistedSnapshot.offlineSince).getTime()) / 1000))
             : 0;
 
-        if (Array.isArray(persistedSnapshot.uptimeBuckets)) {
-            persistedSnapshot.uptimeBuckets[persistedSnapshot.uptimeBuckets.length - 1] = isWsConnected
-                ? (sector === 'degraded' ? 'degraded' : 'operational')
-                : 'offline';
+        const severityRank = (st) => {
+            const s = String(st || '').toLowerCase();
+            if (s === 'offline' || s === 'outage') return 3;
+            if (s === 'degraded' || s === 'slow') return 2;
+            return 1;
+        };
+        const worstState = (prev, next) => (severityRank(prev) >= severityRank(next) ? (prev || 'operational') : (next || 'operational'));
+
+        if (!persistedSnapshot.dailyHistory90d || typeof persistedSnapshot.dailyHistory90d !== 'object' || Array.isArray(persistedSnapshot.dailyHistory90d)) {
+            persistedSnapshot.dailyHistory90d = {};
         }
+        const todayKey = new Date().toISOString().slice(0, 10);
+        const existingDay = persistedSnapshot.dailyHistory90d[todayKey] || {};
+        const overallNow = (!isWsConnected || activeOutage || restInfo.status === 'outage')
+            ? 'offline'
+            : ((wsPing > 250 || activeDegraded || restInfo.status === 'degraded' || !dbInfo.ok) ? 'degraded' : 'operational');
+
+        persistedSnapshot.dailyHistory90d[todayKey] = {
+            overall: worstState(existingDay.overall, overallNow),
+            noraApi: worstState(existingDay.noraApi, noraApiStatus),
+            noraDatabase: worstState(existingDay.noraDatabase, noraDbStatus),
+            discordGateway: worstState(existingDay.discordGateway, gatewayStatus),
+            discordRest: worstState(existingDay.discordRest, restInfo.status)
+        };
+
+        // Prune keys older than 90 days
+        const cutoffMs90 = Date.now() - 89 * 86400000;
+        Object.keys(persistedSnapshot.dailyHistory90d).forEach((k) => {
+            const ts = Date.parse(k + 'T00:00:00Z');
+            if (Number.isFinite(ts) && ts < cutoffMs90) {
+                delete persistedSnapshot.dailyHistory90d[k];
+            }
+        });
+
+        // Build chronological 90-day array (89 days ago -> today)
+        const dailyHistoryList90d = [];
+        for (let dIdx = 89; dIdx >= 0; dIdx--) {
+            const dStr = new Date(Date.now() - dIdx * 86400000).toISOString().slice(0, 10);
+            const rec = persistedSnapshot.dailyHistory90d[dStr] || {};
+            dailyHistoryList90d.push({
+                date: dStr,
+                overall: rec.overall || 'operational',
+                noraApi: rec.noraApi || 'operational',
+                noraDatabase: rec.noraDatabase || 'operational',
+                discordGateway: rec.discordGateway || 'operational',
+                discordRest: rec.discordRest || 'operational'
+            });
+        }
+        persistedSnapshot.uptimeBuckets = dailyHistoryList90d.map(d => d.overall);
 
         const reportSummary = isWsConnected
             ? `All Systems Operational • ${wsPing}ms Gateway Ping • SQLite OK`
@@ -382,7 +427,8 @@ module.exports = function(client) {
             offlineDurationSeconds,
             reportSummary,
             activeFlags: flags,
-            allIncidents
+            allIncidents,
+            dailyHistory90d: dailyHistoryList90d
         };
     }
 
@@ -840,7 +886,8 @@ module.exports = function(client) {
                 },
                 shardingSummary,
                 shards,
-                uptimeBuckets: persistedSnapshot.uptimeBuckets || Array(24).fill('operational'),
+                uptimeBuckets: evaluation.dailyHistory90d ? evaluation.dailyHistory90d.map(d => d.overall) : (persistedSnapshot.uptimeBuckets || Array(90).fill('operational')),
+                dailyHistory90d: evaluation.dailyHistory90d || [],
                 statusTransitions: persistedSnapshot.statusTransitions || [],
                 latencyHistory: [...latencyHistory],
                 incidents: mergedIncidents.slice(0, 12),

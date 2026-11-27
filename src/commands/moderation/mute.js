@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const Case = require('../../database/models/Case');
 const GuildSettings = require('../../database/models/GuildSettings');
 
@@ -55,7 +55,7 @@ module.exports = {
         }
         
         if (member.isCommunicationDisabled()) {
-            return handleError(interaction, 'Already Muted', `The user <@${target.id}> is already timed out.`);
+            return handleCasualNotice(interaction, 'Already in Timeout', `<@${target.id}> is already sitting in timeout... trying to give them double detention? 😅`);
         }
 
         if (interaction.member.roles.highest.position <= member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {

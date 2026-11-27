@@ -5,7 +5,7 @@ const {
     EmbedBuilder 
 } = require('discord.js');
 const settingsCache = require('../../utils/settingsCache');
-const { handleError, handleSuccess, handleInfo } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleInfo, handleCasualNotice } = require('../../utils/embeds');
 
 module.exports = {
     category: 'moderation',
@@ -156,7 +156,7 @@ module.exports = {
             const existingIdx = stickyList.findIndex(s => s && s.channelId === channel.id);
 
             if (existingIdx === -1) {
-                return handleError(interaction, 'Not Found', `There is no active sticky message configured for ${channel}.`);
+                return handleCasualNotice(interaction, 'No Sticky Here', `There's no active sticky message in ${channel} right now, so nothing needed unsticking.`);
             }
 
             const removed = stickyList[existingIdx];

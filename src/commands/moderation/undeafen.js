@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const { logAction } = require('../../utils/actionLogger');
 
 module.exports = {
@@ -43,7 +43,7 @@ module.exports = {
         }
 
         if (!member.voice.serverDeaf) {
-            return handleError(interaction, 'Not Deafened', `<@${target.id}> is not currently server deafened.`);
+            return handleCasualNotice(interaction, 'Ears Are Wide Open', `<@${target.id}> isn't server deafened right now — they can hear everything already.`);
         }
 
         try {

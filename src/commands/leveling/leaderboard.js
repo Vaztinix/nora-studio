@@ -124,18 +124,22 @@ module.exports = {
                 console.warn('[Leaderboard] Image generation fallback to Embed:', imgErr.message);
             }
 
-            // Rich Embed Fallback
-            let leaderboardText = resolvedUsers.length > 0
-                ? resolvedUsers.map(u => {
-                    const medal = u.rank === 1 ? '🥇' : u.rank === 2 ? '🥈' : u.rank === 3 ? '🥉' : `**#${u.rank}**`;
-                    return `${medal} <@${u.userId}> — Level **${u.level}** (${u.totalXp.toLocaleString()} XP)`;
-                  }).join('\n')
-                : '*No XP recorded in this server yet.*';
+            // Rich Embed Fallback (separating Top 3 Podium on Page 1 cleanly from remaining ranks)
+            const topThreeText = (clampedPage === 1 && resolvedUsers.some(u => u.rank <= 3))
+                ? resolvedUsers.filter(u => u.rank <= 3).map(u => {
+                    const medal = u.rank === 1 ? '🥇 #1 Champion' : u.rank === 2 ? '🥈 #2 Runner-Up' : '🥉 #3 Third Place';
+                    return `**${medal}** — <@${u.userId}> • Level **${u.level}** (**${u.totalXp.toLocaleString()} XP**)`;
+                }).join('\n')
+                : null;
+            const listRows = clampedPage === 1 ? resolvedUsers.filter(u => u.rank > 3) : resolvedUsers;
+            const leaderboardText = listRows.length > 0
+                ? listRows.map(u => `**#${u.rank}** <@${u.userId}> — Level **${u.level}** (${u.totalXp.toLocaleString()} XP)`).join('\n')
+                : (topThreeText ? '*Climb to join the leaderboard below the podium!*' : '*No XP recorded in this server yet.*');
 
             const embed = new EmbedBuilder()
                 .setTitle(`🏆 Server XP Leaderboard — ${interaction.guild.name}`)
-                .setColor(0x57acf2)
-                .setDescription(leaderboardText)
+                .setColor(0x5e6ad2)
+                .setDescription(topThreeText ? `**Server Champions Podium**\n${topThreeText}\n\n**Rankings**\n${leaderboardText}` : leaderboardText)
                 .addFields({ name: 'Your Progress', value: statsText })
                 .setFooter({ text: `Page ${clampedPage} of ${totalPages} • Total Members Tracked: ${count}` })
                 .setTimestamp();
@@ -149,11 +153,11 @@ module.exports = {
         const initialPayload = await renderPage(currentPage);
         const responseMsg = await interaction.editReply(initialPayload);
 
-        // Interactive Button Collector (60s active duration)
+        // Interactive Button Collector (5m active duration)
         if (responseMsg && typeof responseMsg.createMessageComponentCollector === 'function') {
             const collector = responseMsg.createMessageComponentCollector({
                 componentType: ComponentType.Button,
-                time: 60000
+                time: 300000
             });
 
             collector.on('collect', async (i) => {

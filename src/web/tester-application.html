@@ -1,1550 +1,691 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nora Studio • Tester Application</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tester Program (Applications Closed) — Nora 5.0</title>
+  <meta name="description" content="Nora Studio tester applications are currently closed. Watch Milo's World and Nora's Hub Discord servers for reopening announcements, explore testing video guides, and preview the upgraded next-round requirements.">
   <meta name="author" content="Damien Adams (Vaztinix)">
-    <meta name="description" content="Apply to become an official feature tester for Nora Bot & Nora Studio. Test new features, hunt glitches, and help make Nora the best Discord companion.">
-    <link rel="icon" type="image/png" href="https://cdn.discordapp.com/emojis/1234567890.png" id="favicon">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-    <style>
-        :root {
-            --bg-primary: #07090E;
-            --bg-secondary: #0D111A;
-            --bg-card: rgba(17, 24, 39, 0.7);
-            --bg-card-hover: rgba(23, 32, 51, 0.85);
-            --border-glass: rgba(255, 255, 255, 0.08);
-            --border-glow: rgba(88, 101, 242, 0.35);
-            --blurple: #5865F2;
-            --blurple-glow: rgba(88, 101, 242, 0.4);
-            --blurple-hover: #4752C4;
-            --emerald: #10B981;
-            --emerald-glow: rgba(16, 185, 129, 0.25);
-            --rose: #F43F5E;
-            --amber: #F59E0B;
-            --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
-            --text-dim: #64748B;
-            --radius-lg: 20px;
-            --radius-md: 14px;
-            --radius-sm: 8px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        body {
-            background-color: var(--bg-primary);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 15% 20%, rgba(88, 101, 242, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 85% 75%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
-                radial-gradient(circle at 50% 50%, rgba(13, 17, 26, 0.6) 0%, transparent 80%);
-            background-attachment: fixed;
-        }
-
-        /* Top Header */
-        header {
-            width: 100%;
-            height: 72px;
-            border-bottom: 1px solid var(--border-glass);
-            background: rgba(13, 17, 26, 0.8);
-            backdrop-filter: blur(20px);
-            position: sticky;
-            top: 0;
-            z-index: 50;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 32px;
-        }
-
-        .brand-container {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: var(--text-main);
-        }
-
-        .brand-logo {
-            width: 38px;
-            height: 38px;
-            border-radius: 10px;
-            object-fit: cover;
-            display: block;
-            box-shadow: 0 0 20px rgba(88, 101, 242, 0.4);
-        }
-
-        .brand-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            letter-spacing: -0.02em;
-        }
-
-        .brand-badge {
-            font-size: 0.7rem;
-            padding: 3px 8px;
-            background: rgba(88, 101, 242, 0.15);
-            color: #818CF8;
-            border: 1px solid rgba(88, 101, 242, 0.3);
-            border-radius: 20px;
-            font-weight: 600;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .nav-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-glass);
-            color: var(--text-muted);
-            padding: 8px 16px;
-            border-radius: var(--radius-sm);
-            font-size: 0.85rem;
-            font-weight: 600;
-            text-decoration: none;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .nav-btn:hover {
-            color: var(--text-main);
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.15);
-        }
-
-        /* Main Container */
-        main {
-            flex: 1;
-            max-width: 860px;
-            width: 100%;
-            margin: 0 auto;
-            padding: 40px 24px 80px;
-        }
-
-        /* Hero Banner */
-        .hero-section {
-            text-align: center;
-            margin-bottom: 36px;
-        }
-
-        .hero-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 14px;
-            background: rgba(88, 101, 242, 0.12);
-            border: 1px solid rgba(88, 101, 242, 0.3);
-            border-radius: 30px;
-            color: #A5B4FC;
-            font-size: 0.82rem;
-            font-weight: 600;
-            margin-bottom: 16px;
-        }
-
-        .hero-title {
-            font-size: 2.35rem;
-            font-weight: 800;
-            line-height: 1.2;
-            letter-spacing: -0.03em;
-            margin-bottom: 12px;
-            background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero-subtitle {
-            font-size: 1rem;
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto;
-            line-height: 1.55;
-        }
-
-        /* Stepper Navigation */
-        .stepper-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 32px;
-            position: relative;
-            background: var(--bg-card);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-md);
-            padding: 16px 20px;
-            backdrop-filter: blur(12px);
-        }
-
-        .step-item {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            z-index: 2;
-            opacity: 0.45;
-            transition: all 0.3s ease;
-        }
-
-        .step-item.active {
-            opacity: 1;
-        }
-
-        .step-item.completed {
-            opacity: 1;
-        }
-
-        .step-circle {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-glass);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            transition: all 0.3s ease;
-        }
-
-        .step-item.active .step-circle {
-            background: var(--blurple);
-            border-color: #818CF8;
-            color: white;
-            box-shadow: 0 0 15px var(--blurple-glow);
-        }
-
-        .step-item.completed .step-circle {
-            background: var(--emerald);
-            border-color: #34D399;
-            color: white;
-            box-shadow: 0 0 15px var(--emerald-glow);
-        }
-
-        .step-info {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .step-num {
-            font-size: 0.68rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: var(--text-dim);
-            font-weight: 700;
-        }
-
-        .step-title {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        .step-arrow {
-            color: var(--text-dim);
-            font-size: 0.85rem;
-            opacity: 0.4;
-        }
-
-        /* Step Panels */
-        .step-panel {
-            display: none;
-            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .step-panel.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(8px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        /* Glass Cards */
-        .glass-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-lg);
-            padding: 32px;
-            backdrop-filter: blur(16px);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
-            margin-bottom: 24px;
-        }
-
-        .card-header {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border-glass);
-        }
-
-        .card-icon {
-            width: 44px;
-            height: 44px;
-            border-radius: var(--radius-sm);
-            background: rgba(88, 101, 242, 0.15);
-            border: 1px solid rgba(88, 101, 242, 0.3);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #818CF8;
-            font-size: 1.15rem;
-        }
-
-        .card-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            letter-spacing: -0.01em;
-        }
-
-        .card-desc {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            margin-top: 2px;
-        }
-
-        /* User Profile Pill */
-        .user-preview-card {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 16px 20px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: var(--radius-md);
-            margin-bottom: 24px;
-        }
-
-        .user-preview-left {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .user-preview-avatar {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border: 2px solid var(--blurple);
-            object-fit: cover;
-        }
-
-        .user-preview-name {
-            font-weight: 700;
-            font-size: 1rem;
-        }
-
-        .user-preview-handle {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        .user-status-tag {
-            padding: 6px 12px;
-            background: rgba(16, 185, 129, 0.12);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            color: #34D399;
-            border-radius: 20px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* Buttons */
-        .btn-primary {
-            width: 100%;
-            padding: 14px 24px;
-            background: linear-gradient(135deg, #5865F2, #4F46E5);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: var(--radius-md);
-            color: white;
-            font-size: 0.95rem;
-            font-weight: 700;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            transition: all 0.25s ease;
-            box-shadow: 0 4px 20px rgba(88, 101, 242, 0.35);
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px rgba(88, 101, 242, 0.5);
-            background: linear-gradient(135deg, #6366F1, #4338CA);
-        }
-
-        .btn-secondary {
-            width: 100%;
-            padding: 12px 20px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-md);
-            color: var(--text-main);
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            transition: all 0.2s ease;
-        }
-
-        .btn-secondary:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: rgba(255, 255, 255, 0.15);
-        }
-
-        /* Password Gate Box */
-        .password-box {
-            text-align: center;
-            padding: 20px 0;
-        }
-
-        .password-input-wrapper {
-            position: relative;
-            max-width: 380px;
-            margin: 20px auto;
-        }
-
-        .password-input {
-            width: 100%;
-            padding: 14px 18px;
-            background: rgba(0, 0, 0, 0.4);
-            border: 2px solid var(--border-glass);
-            border-radius: var(--radius-md);
-            color: white;
-            font-size: 1.1rem;
-            font-weight: 700;
-            letter-spacing: 0.1em;
-            text-align: center;
-            text-transform: uppercase;
-            transition: all 0.2s ease;
-        }
-
-        .password-input:focus {
-            outline: none;
-            border-color: var(--blurple);
-            box-shadow: 0 0 20px var(--blurple-glow);
-        }
-
-        .password-hint {
-            font-size: 0.82rem;
-            color: var(--text-muted);
-            margin-top: 10px;
-        }
-
-        /* Form Fields */
-        .form-group {
-            margin-bottom: 24px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: var(--text-main);
-            margin-bottom: 8px;
-        }
-
-        .form-hint {
-            display: block;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            line-height: 1.4;
-        }
-
-        .form-control {
-            width: 100%;
-            padding: 12px 16px;
-            background: rgba(0, 0, 0, 0.35);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-sm);
-            color: white;
-            font-size: 0.9rem;
-            transition: all 0.2s ease;
-        }
-
-        .form-control:focus {
-            outline: none;
-            border-color: var(--blurple);
-            box-shadow: 0 0 15px var(--blurple-glow);
-            background: rgba(0, 0, 0, 0.5);
-        }
-
-        textarea.form-control {
-            min-height: 95px;
-            resize: vertical;
-            line-height: 1.5;
-        }
-
-        /* Grid Selection / Checkboxes */
-        .checkbox-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 10px;
-            margin-top: 8px;
-        }
-
-        .custom-check-card {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px 14px;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-sm);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            user-select: none;
-        }
-
-        .custom-check-card:hover {
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.15);
-        }
-
-        .custom-check-card input {
-            accent-color: var(--blurple);
-            width: 16px;
-            height: 16px;
-            cursor: pointer;
-        }
-
-        .custom-check-label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        /* Multiple Choice Cards */
-        .quiz-option-card {
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 14px 16px;
-            background: rgba(255, 255, 255, 0.025);
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-md);
-            cursor: pointer;
-            margin-bottom: 10px;
-            transition: all 0.2s ease;
-            user-select: none;
-        }
-
-        .quiz-option-card:hover {
-            background: rgba(88, 101, 242, 0.06);
-            border-color: rgba(88, 101, 242, 0.3);
-        }
-
-        .quiz-option-card.selected {
-            background: rgba(88, 101, 242, 0.15);
-            border-color: var(--blurple);
-            box-shadow: 0 0 15px rgba(88, 101, 242, 0.2);
-        }
-
-        .quiz-radio {
-            margin-top: 3px;
-            accent-color: var(--blurple);
-            width: 16px;
-            height: 16px;
-        }
-
-        .quiz-text {
-            font-size: 0.88rem;
-            line-height: 1.45;
-            color: var(--text-main);
-        }
-
-        /* Alerts & Toasts */
-        .alert-box {
-            padding: 16px 20px;
-            border-radius: var(--radius-md);
-            margin-bottom: 20px;
-            display: flex;
-            align-items: flex-start;
-            gap: 12px;
-            font-size: 0.88rem;
-            line-height: 1.5;
-        }
-
-        .alert-warning {
-            background: rgba(245, 158, 11, 0.1);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            color: #FCD34D;
-        }
-
-        .alert-danger {
-            background: rgba(244, 63, 94, 0.1);
-            border: 1px solid rgba(244, 63, 94, 0.3);
-            color: #FDA4AF;
-        }
-
-        .alert-success {
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            color: #6EE7B7;
-        }
-
-        /* Toast Popup */
-        .toast {
-            position: fixed;
-            bottom: 30px;
-            right: 30px;
-            background: #1E293B;
-            border: 1px solid var(--border-glass);
-            border-radius: var(--radius-md);
-            padding: 14px 20px;
-            color: white;
-            font-size: 0.88rem;
-            font-weight: 600;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            transform: translateY(100px);
-            opacity: 0;
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 100;
-        }
-
-        .toast.show {
-            transform: translateY(0);
-            opacity: 1;
-        }
-
-        .toast.toast-success { border-color: rgba(16, 185, 129, 0.5); }
-        .toast.toast-error { border-color: rgba(244, 63, 94, 0.5); }
-
-        /* Success Modal */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.8);
-            backdrop-filter: blur(16px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            z-index: 1000;
-        }
-
-        .modal-overlay.show {
-            display: flex;
-        }
-
-        .modal-card {
-            background: var(--bg-secondary);
-            border: 1px solid rgba(88, 101, 242, 0.4);
-            box-shadow: 0 0 50px rgba(88, 101, 242, 0.3);
-            border-radius: var(--radius-lg);
-            max-width: 520px;
-            width: 100%;
-            padding: 36px 32px;
-            text-align: center;
-            animation: modalPop 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        @keyframes modalPop {
-            from { transform: scale(0.92); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-
-        .modal-icon-badge {
-            width: 68px;
-            height: 68px;
-            border-radius: 50%;
-            background: rgba(16, 185, 129, 0.15);
-            border: 2px solid var(--emerald);
-            color: var(--emerald);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            margin: 0 auto 20px;
-            box-shadow: 0 0 30px var(--emerald-glow);
-        }
-
-        /* Footer */
-        footer {
-            border-top: 1px solid var(--border-glass);
-            padding: 24px;
-            text-align: center;
-            color: var(--text-dim);
-            font-size: 0.82rem;
-        }
-
-        /* Mobile Adjustments */
-        @media (max-width: 640px) {
-            header { padding: 0 16px; }
-            main { padding: 24px 16px 60px; }
-            .hero-title { font-size: 1.8rem; }
-            .glass-card { padding: 22px 18px; }
-            .stepper-container { flex-direction: column; gap: 12px; align-items: flex-start; }
-            .step-arrow { display: none; }
-        }
-    </style>
-    <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
-
-  <link rel="stylesheet" href="/flux-ui.css">
-  <script src="/flux-ui.js" defer></script>
-  <style id="nora-linear-page-override">
-    :root {
-      --bg-base: #08090a !important;
-      --bg-dark: #08090a !important;
-      --bg-surface: #0f1014 !important;
-      --bg-surface-elevated: #15171d !important;
-      --card-bg: #0f1014 !important;
-      --card-border: rgba(255, 255, 255, 0.08) !important;
-      --border-subtle: rgba(255, 255, 255, 0.08) !important;
-      --border-hover: rgba(255, 255, 255, 0.16) !important;
-      --primary: #5e6ad2 !important;
-      --blurple: #5e6ad2 !important;
-      --text-main: #f7f8f8 !important;
-      --text-muted: #8a8f98 !important;
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/translate.js?v=5.6" defer></script>
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+  <style>
+    .ta-shell {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 48px 24px 88px;
+      position: relative;
+      z-index: 2;
     }
-    body {
-      background-color: #08090a !important;
-      background-image: none !important;
-      font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-      color: #f7f8f8 !important;
+    .ta-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(235, 87, 87, 0.12);
+      border: 1px solid rgba(235, 87, 87, 0.35);
+      color: #fca5a5;
+      font-family: var(--nora-font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
     }
-    .nora-glare-backdrop, .nora-ambient-glare-container, .ambient-blob { display: none !important; }
-    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card {
-      background: #0f1014 !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      border-radius: 12px !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    .ta-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #eb5757;
+      display: inline-block;
+    }
+    .ta-section {
+      margin-top: 36px;
+    }
+    .ta-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .ta-eyebrow {
+      font-family: var(--nora-font-mono);
+      font-size: 0.72rem;
+      color: #8a8f98;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .ta-title {
+      font-size: 1.4rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      color: #f7f8f8;
+      margin: 0;
+    }
+    .ta-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .ta-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .ta-card {
+      padding: 22px;
+    }
+    .ta-closed-notice {
+      padding: 28px;
+      border-color: rgba(235, 87, 87, 0.32);
+      background: rgba(15, 16, 20, 0.94);
+    }
+    .ta-server-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .ta-server-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.025);
+      text-decoration: none;
+      color: #f7f8f8;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .ta-server-card:hover {
+      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.045);
+    }
+    .ta-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-family: var(--nora-font-mono);
+      font-size: 0.7rem;
+      color: #d1d5db;
+    }
+    .ta-checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ta-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: #c2c6ce;
+      line-height: 1.5;
+    }
+    .ta-check-item i {
+      color: #9ca3af;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .ta-code-template {
+      margin: 12px 0 0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: #08090a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--nora-font-mono);
+      font-size: 0.76rem;
+      line-height: 1.6;
+      color: #d1d5db;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    .ta-q-card {
+      padding: 20px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 14px;
+    }
+    .ta-q-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #f7f8f8;
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+    .ta-opt-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .ta-opt-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(8, 9, 10, 0.75);
+      color: #d1d5db;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .ta-opt-btn:hover {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .ta-opt-btn.selected {
+      border-color: #5e6ad2;
+      background: rgba(94, 106, 210, 0.14);
+      color: #f7f8f8;
+    }
+    .ta-opt-btn.correct {
+      border-color: #4cb782;
+      background: rgba(76, 183, 130, 0.14);
+    }
+    .ta-opt-btn.wrong {
+      border-color: #eb5757;
+      background: rgba(235, 87, 87, 0.12);
+    }
+    .ta-opt-key {
+      font-family: var(--nora-font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #9ca3af;
+      flex-shrink: 0;
+      padding-top: 1px;
+    }
+    .ta-q-feedback {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      font-size: 0.81rem;
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+    }
+    .ta-scenario-box {
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(15, 16, 20, 0.85);
+    }
+    .ta-tip-tab-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .ta-tab-btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      color: #9ca3af;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .ta-tab-btn.active {
+      background: #f7f8f8;
+      color: #08090a;
+      border-color: #f7f8f8;
     }
   </style>
 </head>
-<body>
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
 
-    <!-- Header Navigation -->
-    <header>
-        <a href="/" class="brand-container">
-            <img src="/nora.png" alt="Nora Logo" class="brand-logo" onerror="this.onerror=null; this.src='https://cdn.discordapp.com/app-icons/1247000104670265354/a_14f3b8909893d56d9be253d8bc6110f2.png';" style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover; box-shadow: 0 0 20px rgba(88, 101, 242, 0.4);">
-            <span class="brand-title">Nora Studio</span>
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Privacy architecture &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">CLI setup &amp; deployment notes</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $1.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title">YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">Development updates &amp; walkthroughs</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; 90-day markers</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger active">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Portal</span><span class="linear-dropdown-desc">Active tester stage &amp; session notes</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Applications</span><span class="linear-dropdown-desc">Closed status, videos &amp; next-round prep</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">Privacy-first transient processing</span></a>
+            <a href="/legal#data-matrix" class="linear-dropdown-link"><span class="linear-dropdown-title">Data Lifecycle Matrix</span><span class="linear-dropdown-desc">What is never stored vs encrypted</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">Platform rules &amp; acceptable use</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR &amp; Disclosures</span><span class="linear-dropdown-desc">1-click /mycard purge &amp; reporting</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()" aria-label="Toggle navigation menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/tester-application" class="linear-nav-link">Tester Program (Closed)</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
+  </div>
+
+  <main class="ta-shell">
+    <!-- Closed Status Notice Hero -->
+    <section id="status-closed" class="linear-card ta-closed-notice" data-reveal>
+      <div class="ta-status-pill" id="ta-live-status-pill">
+        <span class="ta-status-dot"></span>
+        <span>Applications Currently Closed</span>
+      </div>
+      <h1 style="font-size:clamp(1.85rem,3.8vw,2.6rem);font-weight:600;letter-spacing:-0.035em;margin:0 0 12px 0;">
+        Nora Studio Tester Applications
+      </h1>
+      <p style="font-size:0.96rem;color:#cbd5e1;max-width:740px;line-height:1.65;margin:0 0 12px 0;">
+        Tester applications are <strong>closed</strong> for the current testing cycle while we finish platform hardening and upgrade the screening bar for the next round.
+      </p>
+      <p style="font-size:0.9rem;color:#8a8f98;max-width:740px;line-height:1.65;margin:0;">
+        Want to apply when slots open up? Keep an eye on announcements in both the <strong style="color:#f7f8f8;">Milo's World</strong> and <strong style="color:#f7f8f8;">Nora's Hub</strong> Discord servers — reopening dates, access codes, and requirements will always be posted there first.
+      </p>
+
+      <div class="ta-server-row">
+        <a href="https://discord.gg/qCUxAWNB5X" target="_blank" rel="noopener" class="ta-server-card">
+          <div>
+            <div style="font-size:0.94rem;font-weight:600;">Milo's World Discord Server</div>
+            <div style="font-size:0.78rem;color:#8a8f98;margin-top:2px;">Watch announcements for tester reopening pings &amp; access rules</div>
+          </div>
+          <span class="ta-tag">Join Server <i class="fas fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></span>
         </a>
-        <div class="header-actions">
-            <a href="https://discord.gg/qCUxAWNB5X" target="_blank" rel="noopener" class="nav-btn">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Milo's World
-            </a>
-            <a href="/" class="nav-btn">
-                <i class="fas fa-home"></i> Home
-            </a>
-        </div>
-    </header>
+        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="ta-server-card">
+          <div>
+            <div style="font-size:0.94rem;font-weight:600;">Nora's Hub Discord Server</div>
+            <div style="font-size:0.78rem;color:#8a8f98;margin-top:2px;">Official Nora Studio hub for updates, changelogs &amp; tester calls</div>
+          </div>
+          <span class="ta-tag">Join Server <i class="fas fa-arrow-up-right-from-square" style="font-size:0.65rem;"></i></span>
+        </a>
+      </div>
 
-    <!-- Main Content -->
-    <main>
-        <!-- Hero Header -->
-        <div class="hero-section">
-            <div class="hero-badge">
-                <i class="fas fa-flask"></i> Official Testing Assessment
-            </div>
-            <h1 class="hero-title">Become a Nora Studio Tester</h1>
-            <p class="hero-subtitle">
-                Help test upcoming Nora Bot features, catch bugs early, and work directly with Vaztinix to make Nora the top Discord bot.
-            </p>
-        </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px;">
+        <a href="#videos-tips" class="linear-btn linear-btn-ghost"><i class="fas fa-circle-play"></i> Videos &amp; Testing Tips</a>
+        <a href="#next-round-preview" class="linear-btn linear-btn-ghost"><i class="fas fa-shield-halved"></i> Preview Harder Next-Round Questions</a>
+        <a href="/tester" class="linear-btn linear-btn-ghost"><i class="fas fa-terminal"></i> Existing Tester Portal</a>
+      </div>
+    </section>
 
-        <!-- Stepper Indicator -->
-        <div class="stepper-container">
-            <div class="step-item active" id="step-nav-1">
-                <div class="step-circle" id="circle-1">1</div>
-                <div class="step-info">
-                    <span class="step-num">Step 1</span>
-                    <span class="step-title">Connect Discord</span>
-                </div>
-            </div>
-            <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
-            <div class="step-item" id="step-nav-2">
-                <div class="step-circle" id="circle-2">2</div>
-                <div class="step-info">
-                    <span class="step-num">Step 2</span>
-                    <span class="step-title">Server Check</span>
-                </div>
-            </div>
-            <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
-            <div class="step-item" id="step-nav-3">
-                <div class="step-circle" id="circle-3">3</div>
-                <div class="step-info">
-                    <span class="step-num">Step 3</span>
-                    <span class="step-title">Access Code</span>
-                </div>
-            </div>
-            <div class="step-arrow"><i class="fas fa-chevron-right"></i></div>
-            <div class="step-item" id="step-nav-4">
-                <div class="step-circle" id="circle-4">4</div>
-                <div class="step-info">
-                    <span class="step-num">Step 4</span>
-                    <span class="step-title">Assessment</span>
-                </div>
-            </div>
+    <!-- Videos & Testing Tips Section -->
+    <section id="videos-tips" class="ta-section" data-reveal>
+      <div class="ta-section-head">
+        <div>
+          <div class="ta-eyebrow">Field Manual &amp; Walkthroughs</div>
+          <h2 class="ta-title" id="videos-and-testing-tips">Videos &amp; Testing Tips</h2>
+        </div>
+        <span class="ta-tag">Prep Guide for Next Intake</span>
+      </div>
+
+      <div class="ta-grid-2">
+        <div class="linear-card ta-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+            <div style="font-weight:600;font-size:1rem;color:#f7f8f8;">Official Development &amp; Feature Videos</div>
+            <span class="ta-tag">@Vaztinix</span>
+          </div>
+          <p style="font-size:0.86rem;color:#8a8f98;line-height:1.6;margin:0 0 14px;">
+            Before testing a new feature or writing a bug report, watch how updates are meant to behave in the official YouTube walkthroughs and dev logs on <strong style="color:#f7f8f8;">@Vaztinix</strong>. Knowing intended behavior prevents false-positive bug reports.
+          </p>
+          <ul class="ta-checklist" style="margin-bottom:18px;">
+            <li class="ta-check-item"><i class="fas fa-video"></i><span>Check recent UI walkthroughs before reporting visual layout changes as bugs.</span></li>
+            <li class="ta-check-item"><i class="fas fa-film"></i><span>When recording your own bug clips, keep the full browser tab or Discord window uncropped so headers, URLs, and error banners remain visible.</span></li>
+            <li class="ta-check-item"><i class="fas fa-volume-mute"></i><span>Trim dead air before or after the bug — 10 to 25 seconds showing clean state -> trigger -> failure is ideal.</span></li>
+          </ul>
+          <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-btn linear-btn-primary" style="width:100%;">
+            <i class="fab fa-youtube"></i> Watch Walkthroughs on YouTube (@Vaztinix)
+          </a>
         </div>
 
-        <!-- STEP 1: Discord Connection -->
-        <div class="step-panel active" id="panel-step-1">
-            <div class="glass-card">
-                <div class="card-header">
-                    <div class="card-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg></div>
-                    <div>
-                        <h2 class="card-title">Step 1 • Connect Your Discord Account</h2>
-                        <p class="card-desc">We need to link your Discord profile so your application can be verified and reviewed by Vaztinix.</p>
-                    </div>
-                </div>
+        <div class="linear-card ta-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;">
+            <div style="font-weight:600;font-size:1rem;color:#f7f8f8;">Interactive Testing Playbook</div>
+            <span class="ta-tag">QA Essentials</span>
+          </div>
 
-                <div id="auth-unlinked">
-                    <p style="color: var(--text-muted); font-size: 0.92rem; line-height: 1.6; margin-bottom: 24px;">
-                        Before you can take the assessment, please log in with your Discord account. This ensures you are a genuine member and lets us automatically link your Discord handle and ID.
-                    </p>
-                    <button class="btn-primary" onclick="loginWithDiscord()">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Log In with Discord to Begin
-                    </button>
-                </div>
+          <div class="ta-tip-tab-row" role="tablist" aria-label="Testing tip categories">
+            <button type="button" class="ta-tab-btn active" onclick="switchTipTab('devtools', this)">DevTools &amp; Network</button>
+            <button type="button" class="ta-tab-btn" onclick="switchTipTab('discord', this)">Discord Edge Cases</button>
+            <button type="button" class="ta-tab-btn" onclick="switchTipTab('security', this)">Security &amp; OpSec</button>
+          </div>
 
-                <div id="auth-linked" style="display: none;">
-                    <div class="user-preview-card">
-                        <div class="user-preview-left">
-                            <img src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Avatar" class="user-preview-avatar" id="discord-avatar" onerror="this.onerror=null; this.src='https://cdn.discordapp.com/embed/avatars/0.png';">
-                            <div>
-                                <div class="user-preview-name" id="discord-display-name">Discord User</div>
-                                <div class="user-preview-handle" id="discord-username">@username • ID: 123456789</div>
-                            </div>
-                        </div>
-                        <div class="user-status-tag">
-                            <i class="fas fa-check-circle"></i> Linked
-                        </div>
-                    </div>
-                    <button class="btn-primary" onclick="proceedToServerCheck()">
-                        Continue to Step 2 <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
+          <div id="tip-pane-devtools" class="ta-tip-pane">
+            <ul class="ta-checklist">
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Open DevTools (<code style="color:#f7f8f8;">F12</code>) -> <strong>Console</strong> &amp; <strong>Network</strong> (<code style="color:#f7f8f8;">Fetch/XHR</code>) before repeating a bug so failed requests show their HTTP status code (<code style="color:#f7f8f8;">401</code>, <code style="color:#f7f8f8;">403</code>, <code style="color:#f7f8f8;">500</code>).</span></li>
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Test once after a hard refresh (<code style="color:#f7f8f8;">Ctrl+Shift+R</code>) to separate stale browser cache from real regressions.</span></li>
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Check whether a bug also happens after changing site language or scrolling via a <code style="color:#f7f8f8;">#destination</code> hash link.</span></li>
+            </ul>
+          </div>
+
+          <div id="tip-pane-discord" class="ta-tip-pane" style="display:none;">
+            <ul class="ta-checklist">
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Verify bot role position above target roles and channel-specific overwrites before filing permission failures.</span></li>
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Compare both slash commands (<code style="color:#f7f8f8;">/cmd</code>) and prefix aliases (<code style="color:#f7f8f8;">n!cmd</code>), plus desktop vs mobile width.</span></li>
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Note whether an ephemeral button expires (or fails inside DMs vs guild channels) and include the exact command options used.</span></li>
+            </ul>
+          </div>
+
+          <div id="tip-pane-security" class="ta-tip-pane" style="display:none;">
+            <ul class="ta-checklist">
+              <li class="ta-check-item"><i class="fas fa-check"></i><span><strong>Never post screenshots containing Authorization headers, Bearer tokens, or <code style="color:#f7f8f8;">#access_token=</code> URL bars.</strong></span></li>
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Never spam-test rate-limit bypasses or XP exploits on public member accounts; isolate reproduction to a private test channel/server.</span></li>
+              <li class="ta-check-item"><i class="fas fa-check"></i><span>Report unreleased leaks, bypasses, or privilege issues privately to Vaztinix or staff in Milo's World / Nora's Hub immediately.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="linear-card ta-card" style="margin-top:16px;" id="bug-report-template">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:600;font-size:0.98rem;color:#f7f8f8;">Minimum Bug Report Standard (Required Next Cycle)</div>
+            <div style="font-size:0.82rem;color:#8a8f98;margin-top:2px;">Future tester applicants must prove they write concrete, reproducible reports — vague "X is broken" answers will be rejected automatically.</div>
+          </div>
+          <button type="button" class="linear-btn linear-btn-ghost" onclick="copyBugTemplate()" style="font-size:0.8rem;padding:7px 12px;">
+            <i class="fas fa-copy"></i> Copy Template
+          </button>
+        </div>
+        <pre class="ta-code-template" id="bug-template-text">[Area / Command / URL]: e.g. https://vaztinix.dev/dashboard#my-data or /leaderboard
+[Environment]: Browser/App + OS + Viewport (Desktop 1440px / Mobile 390px)
+[Account / Role State]: Clean session vs logged in, Staff vs Non-Admin, Language setting
+[Steps to Reproduce]:
+1. Start from ...
+2. Trigger ...
+3. Observe ...
+[Expected Result]: ...
+[Actual Result]: ... (Include HTTP status code / console error without tokens)
+[Repro Rate]: 3/3 (100%) or Intermittent + Video clip link</pre>
+      </div>
+    </section>
+
+    <!-- Harder Next Cycle Assessment & Scenario Preview -->
+    <section id="next-round-preview" class="ta-section" data-reveal>
+      <div class="ta-section-head">
+        <div>
+          <div class="ta-eyebrow">Upgraded Screening Bar &bull; Read-Only Preview</div>
+          <h2 class="ta-title" id="next-cycle-assessment">Harder Next-Round Assessment &amp; Scenarios</h2>
+        </div>
+        <span class="ta-tag" style="color:#fca5a5;border-color:rgba(235,87,87,0.3);">Submissions Locked Until Reopen</span>
+      </div>
+
+      <div class="linear-card ta-card" style="margin-bottom:16px;">
+        <p style="font-size:0.88rem;color:#c2c6ce;line-height:1.6;margin:0 0 18px;">
+          The previous tester intake was too forgiving. When applications reopen in <strong>Milo's World</strong> and <strong>Nora's Hub</strong>, applicants will face stricter technical triage questions and deeper scenario prompts. You can practice the new multiple-choice knowledge check below to see how you would score (results stay in your browser and are not submitted).
+        </p>
+
+        <div id="ta-practice-questions">
+          <div class="ta-q-card" data-q="q1" data-answer="C">
+            <div class="ta-q-title">1. You run "Log Out of All Devices" in Security Settings, then immediately switch tabs and hit Save Settings. The request returns HTTP 401 and does not save. What should your report say?</div>
+            <div class="ta-opt-list">
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q1','A',this)"><span class="ta-opt-key">[A]</span><span>File a high-priority database outage bug because saving server settings stopped working.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q1','B',this)"><span class="ta-opt-key">[B]</span><span>Screenshot the settings page with your cookie &amp; Authorization header visible and ask everyone in general chat if save is broken.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q1','C',this)"><span class="ta-opt-key">[C]</span><span>Recognize 401 as expected token revocation from logging out all sessions, then check whether the UI properly prompts re-authentication instead of failing silently.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q1','D',this)"><span class="ta-opt-key">[D]</span><span>Keep hammering Save 20 times in a row to see if rate limiting resets the session.</span></button>
             </div>
+            <div class="ta-q-feedback" id="fb-q1"></div>
+          </div>
+
+          <div class="ta-q-card" data-q="q2" data-answer="B">
+            <div class="ta-q-title">2. Nora assigns "@Member" via /role add cleanly, yet fails with a hierarchy error when assigning "@VIP" — even though Nora has "Manage Roles" enabled. What do you verify BEFORE reporting a bug?</div>
+            <div class="ta-opt-list">
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q2','A',this)"><span class="ta-opt-key">[A]</span><span>Tell staff Nora's slash command handler crashed and needs a bot restart.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q2','B',this)"><span class="ta-opt-key">[B]</span><span>Check Server Settings -> Roles to verify Nora's highest role sits strictly above "@VIP" in Discord's role hierarchy and confirm the test user isn't the Server Owner override case.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q2','C',this)"><span class="ta-opt-key">[C]</span><span>Ask users to give Nora Administrator in every production guild just to see if it helps.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q2','D',this)"><span class="ta-opt-key">[D]</span><span>Try adding "@VIP" with prefix commands repeatedly until Discord caches the overwrite.</span></button>
+            </div>
+            <div class="ta-q-feedback" id="fb-q2"></div>
+          </div>
+
+          <div class="ta-q-card" data-q="q3" data-answer="D">
+            <div class="ta-q-title">3. While testing /dashboard#my-data or Delayed Tasks, you accidentally notice two rapid double-clicks queue duplicate execution tasks. What is the single best action?</div>
+            <div class="ta-opt-list">
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q3','A',this)"><span class="ta-opt-key">[A]</span><span>Spam-click it in a live community server 50 times to prove how severe it can get.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q3','B',this)"><span class="ta-opt-key">[B]</span><span>Record a funny TikTok/Discord clip of the glitch in public chat before filing a ticket.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q3','C',this)"><span class="ta-opt-key">[C]</span><span>Ignore it if a page refresh hides one of the duplicates visually.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q3','D',this)"><span class="ta-opt-key">[D]</span><span>Reproduce it once cleanly on an isolated test setup, inspect the duplicate POST requests in Network DevTools, and send the exact repro steps + clip directly to Vaztinix.</span></button>
+            </div>
+            <div class="ta-q-feedback" id="fb-q3"></div>
+          </div>
+
+          <div class="ta-q-card" data-q="q4" data-answer="A">
+            <div class="ta-q-title">4. You change the site language to Japanese while browsing docs, then click an anchor like /dashboard#customize-card while logged out. After Discord login redirects back, the UI lands on the wrong section or shows mixed untranslated dynamic labels. How should you document this?</div>
+            <div class="ta-opt-list">
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q4','A',this)"><span class="ta-opt-key">[A]</span><span>Include the exact starting URL with hash, OAuth roundtrip steps, selected locale, Console warnings, and an uncropped video showing both the missing scroll target and which dynamic selector stayed untranslated.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q4','B',this)"><span class="ta-opt-key">[B]</span><span>Write "translations and hash links broke after login, please fix asap" with a 200x200 crop of one English button.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q4','C',this)"><span class="ta-opt-key">[C]</span><span>Report only the hash bug and assume translators manually forgot one word.</span></button>
+              <button type="button" class="ta-opt-btn" onclick="selectPracticeOption('q4','D',this)"><span class="ta-opt-key">[D]</span><span>Close DevTools and paste raw page HTML source into chat.</span></button>
+            </div>
+            <div class="ta-q-feedback" id="fb-q4"></div>
+          </div>
         </div>
 
-        <!-- STEP 2: Milo's World Server Check -->
-        <div class="step-panel" id="panel-step-2">
-            <div class="glass-card">
-                <div class="card-header">
-                    <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
-                    <div>
-                        <h2 class="card-title">Step 2 • Milo's World Server Verification</h2>
-                        <p class="card-desc">Applicants must be active members of the Milo's World server (1487342521133830174).</p>
-                    </div>
-                </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px;">
+          <button type="button" class="linear-btn linear-btn-iris" onclick="gradePracticeQuiz()">
+            <i class="fas fa-clipboard-check"></i> Check Practice Score (Local Only)
+          </button>
+          <span id="ta-practice-score" style="font-family:var(--nora-font-mono);font-size:0.82rem;color:#cbd5e1;"></span>
+        </div>
+      </div>
 
-                <div id="server-checking" style="text-align: center; padding: 30px 0;">
-                    <i class="fas fa-spinner fa-spin" style="font-size: 2.2rem; color: var(--blurple); margin-bottom: 16px;"></i>
-                    <p style="font-weight: 600; font-size: 1rem;">Verifying your membership in Milo's World...</p>
-                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 6px;">Contacting Nora Verification Gateway</p>
-                </div>
-
-                <div id="server-not-in" style="display: none;">
-                    <div class="alert-box alert-warning">
-                        <i class="fas fa-exclamation-triangle" style="font-size: 1.25rem; margin-top: 2px;"></i>
-                        <div>
-                            <strong>Membership Required:</strong> Your linked Discord account is not currently in the <strong>Milo's World</strong> server (<code style="font-family: monospace;">1487342521133830174</code>).
-                            <p style="margin-top: 6px; font-size: 0.82rem;">Please join Milo's World using the invite link below, then click "Re-check Membership".</p>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; gap: 12px; margin-top: 20px;">
-                        <a href="https://discord.gg/qCUxAWNB5X" target="_blank" rel="noopener" class="btn-primary" style="text-decoration: none;">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Join Milo's World Now
-                        </a>
-                        <button class="btn-secondary" onclick="checkEligibility()">
-                            <i class="fas fa-rotate"></i> Re-check Membership
-                        </button>
-                    </div>
-                </div>
-
-                <div id="server-in" style="display: none;">
-                    <div class="alert-box alert-success">
-                        <i class="fas fa-check-circle" style="font-size: 1.25rem; margin-top: 2px;"></i>
-                        <div>
-                            <strong>Verified Member:</strong> Great news! You are confirmed as a member of <strong>Milo's World</strong>.
-                        </div>
-                    </div>
-
-                    <button class="btn-primary" onclick="proceedToPasswordGate()">
-                        Proceed to Access Code <i class="fas fa-arrow-right"></i>
-                    </button>
-                </div>
-            </div>
+      <div class="ta-grid-2">
+        <div class="ta-scenario-box">
+          <div class="ta-eyebrow">Scenario Prompt 1 &bull; Deep State Triage</div>
+          <h3 style="font-size:1rem;font-weight:600;margin:0 0 8px;color:#f7f8f8;">Status &amp; Offline Telemetry Discrepancy</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;line-height:1.55;margin:0;">
+            Imagine the bot gateway goes offline while the web server stays up: how would you verify whether `/api/status/public`, the 90-day component history markers, and incident logs accurately degrade to Offline instead of showing stale cached green bars?
+          </p>
         </div>
 
-        <!-- STEP 3: Password Gate -->
-        <div class="step-panel" id="panel-step-3">
-            <div class="glass-card">
-                <div class="card-header">
-                    <div class="card-icon"><i class="fas fa-key"></i></div>
-                    <div>
-                        <h2 class="card-title">Step 3 • Enter Access Password</h2>
-                        <p class="card-desc">Enter the tester application access code to unlock the assessment form.</p>
-                    </div>
-                </div>
-
-                <div class="password-box">
-                    <p style="color: var(--text-muted); font-size: 0.92rem; max-width: 480px; margin: 0 auto;">
-                        Please enter the access code provided for the tester program.
-                    </p>
-
-                    <div class="password-input-wrapper">
-                        <input type="text" id="access-password" class="password-input" placeholder="ENTER CODE" autocomplete="off" maxlength="16">
-                    </div>
-
-                    <div id="password-error" class="alert-box alert-danger" style="display: none; max-width: 380px; margin: 16px auto 0;">
-                        <i class="fas fa-times-circle"></i>
-                        <span>Incorrect access code. Please enter the valid code provided to you.</span>
-                    </div>
-
-                    <div style="max-width: 380px; margin: 24px auto 0;">
-                        <button class="btn-primary" onclick="verifyPassword()">
-                            Unlock Assessment <i class="fas fa-lock-open"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
+        <div class="ta-scenario-box">
+          <div class="ta-eyebrow">Scenario Prompt 2 &bull; Privilege &amp; Race Conditions</div>
+          <h3 style="font-size:1rem;font-weight:600;margin:0 0 8px;color:#f7f8f8;">Permission Boundary &amp; Exploit Containment</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;line-height:1.55;margin:0;">
+            If switching servers via voice/AI Copilot or invoking a delayed task could expose a role or moderation control you should not have permission for, what exact boundary checks and private disclosure flow must you follow?
+          </p>
         </div>
 
-        <!-- STEP 4: Full Tester Application Form -->
-        <div class="step-panel" id="panel-step-4">
-            <form id="tester-form" onsubmit="handleApplicationSubmit(event)">
-                <!-- Section 1: Basic Information -->
-                <div class="glass-card">
-                    <div class="card-header">
-                        <div class="card-icon"><i class="fas fa-user-check"></i></div>
-                        <div>
-                            <h2 class="card-title">1. Basic Information</h2>
-                            <p class="card-desc">Tell us a little bit about yourself and what you test on.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-age">How old are you? <span style="color: var(--rose);">*</span></label>
-                        <span class="form-hint">Testers must be at least 13 years old in accordance with Discord terms.</span>
-                        <input type="number" id="app-age" class="form-control" placeholder="e.g. 16" min="13" max="99" required style="max-width: 180px;">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">What device(s) do you use most for Discord and testing? <span style="color: var(--rose);">*</span></label>
-                        <span class="form-hint">Check all devices that you regularly use so we know what you can test.</span>
-                        <div class="checkbox-grid">
-                            <label class="custom-check-card">
-                                <input type="checkbox" name="devices" value="Windows PC" checked>
-                                <span class="custom-check-label"><i class="fab fa-windows"></i> Windows PC</span>
-                            </label>
-                            <label class="custom-check-card">
-                                <input type="checkbox" name="devices" value="Mac">
-                                <span class="custom-check-label"><i class="fab fa-apple"></i> Mac / macOS</span>
-                            </label>
-                            <label class="custom-check-card">
-                                <input type="checkbox" name="devices" value="iPhone / iOS">
-                                <span class="custom-check-label"><i class="fas fa-mobile-alt"></i> iPhone / iPad</span>
-                            </label>
-                            <label class="custom-check-card">
-                                <input type="checkbox" name="devices" value="Android">
-                                <span class="custom-check-label"><i class="fab fa-android"></i> Android Phone</span>
-                            </label>
-                            <label class="custom-check-card">
-                                <input type="checkbox" name="devices" value="Chromebook">
-                                <span class="custom-check-label"><i class="fab fa-chrome"></i> Chromebook</span>
-                            </label>
-                            <label class="custom-check-card">
-                                <input type="checkbox" name="devices" value="Linux">
-                                <span class="custom-check-label"><i class="fab fa-linux"></i> Linux</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-activity">How active are you on Discord each week? <span style="color: var(--rose);">*</span></label>
-                        <select id="app-activity" class="form-control" required>
-                            <option value="A few hours a week">A few hours a week (Casual)</option>
-                            <option value="1-2 hours per day" selected>1-2 hours per day (Moderate)</option>
-                            <option value="3-5 hours per day">3-5 hours per day (Very Active)</option>
-                            <option value="5+ hours per day">5+ hours per day (Always around)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- Section 2: Motivation & Experience -->
-                <div class="glass-card">
-                    <div class="card-header">
-                        <div class="card-icon"><i class="fas fa-lightbulb"></i></div>
-                        <div>
-                            <h2 class="card-title">2. Motivation & Experience</h2>
-                            <p class="card-desc">Help us understand why you want to test Nora.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-motivation">Why would you like to be a Tester for Nora? <span style="color: var(--rose);">*</span></label>
-                        <span class="form-hint">What excites you about testing? What kind of features do you enjoy exploring?</span>
-                        <textarea id="app-motivation" class="form-control" placeholder="Share your thoughts in simple words..." required minlength="10"></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-experience">Have you ever helped test a bot, game, or website before? <span style="color: var(--rose);">*</span></label>
-                        <span class="form-hint">It's completely okay if this is your first time! Just be honest.</span>
-                        <textarea id="app-experience" class="form-control" placeholder="e.g. Yes, I helped test beta bots for my friend's server, or No, this is my first time but I pay close attention to details." required></textarea>
-                    </div>
-                </div>
-
-                <!-- Section 3: Little Scenarios -->
-                <div class="glass-card">
-                    <div class="card-header">
-                        <div class="card-icon"><i class="fas fa-puzzle-piece"></i></div>
-                        <div>
-                            <h2 class="card-title">3. Real Testing Scenarios</h2>
-                            <p class="card-desc">Here are 4 simple scenarios. Tell us how you would handle each one.</p>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-scenario1">
-                            Scenario 1: You run a command like <code>/rank</code>, but Nora doesn't reply at all. What is the very first thing you check? <span style="color: var(--rose);">*</span>
-                        </label>
-                        <span class="form-hint">Think about permissions, channels, other commands, or server status.</span>
-                        <textarea id="app-scenario1" class="form-control" placeholder="What would you check first?" required></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-scenario2">
-                            Scenario 2: You find a glitch that lets users generate unlimited leveling XP or bypass channel slowmode. What do you do? <span style="color: var(--rose);">*</span>
-                        </label>
-                        <span class="form-hint">This tests your honesty and integrity as a trusted team member.</span>
-                        <textarea id="app-scenario2" class="form-control" placeholder="How would you handle finding an exploit?" required></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-scenario3">
-                            Scenario 3: A friend in the server asks you to tell them about secret features or test commands before they are officially released. What is your response? <span style="color: var(--rose);">*</span>
-                        </label>
-                        <span class="form-hint">This checks confidentiality and privacy.</span>
-                        <textarea id="app-scenario3" class="form-control" placeholder="What would you tell your friend?" required></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label" for="app-scenario4">
-                            Scenario 4: Write a quick sample bug report for this issue: "Clicking the Erase Data button on the web dashboard gives a red error." <span style="color: var(--rose);">*</span>
-                        </label>
-                        <span class="form-hint">Write it in a way that gives developers enough details to fix it quickly.</span>
-                        <textarea id="app-scenario4" class="form-control" placeholder="Write your bug report with steps, expected result, and what device you were using..." required></textarea>
-                    </div>
-                </div>
-
-                <!-- Section 4: Small Knowledge Assessment -->
-                <div class="glass-card">
-                    <div class="card-header">
-                        <div class="card-icon"><i class="fas fa-clipboard-check"></i></div>
-                        <div>
-                            <h2 class="card-title">4. Quick Skill & Integrity Assessment</h2>
-                            <p class="card-desc">Answer these 3 quick multiple-choice questions.</p>
-                        </div>
-                    </div>
-
-                    <!-- Question A -->
-                    <div class="form-group">
-                        <label class="form-label">Question A: Which of these is the BEST way to report a bug to developers? <span style="color: var(--rose);">*</span></label>
-                        <div class="quiz-option-card" onclick="selectRadio('qa', 'A', this)">
-                            <input type="radio" name="questionA" value="A" class="quiz-radio" id="qa_A" required>
-                            <label class="quiz-text" for="qa_A">"The bot is broken please fix it."</label>
-                        </div>
-                        <div class="quiz-option-card" onclick="selectRadio('qa', 'B', this)">
-                            <input type="radio" name="questionA" value="B" class="quiz-radio" id="qa_B">
-                            <label class="quiz-text" for="qa_B"><strong>[Bug]: /mycard gives an error.</strong> Steps to reproduce: 1. Run /mycard. 2. Click Erase Data. Expected: Confirmation dialog. Actual: Red 'Interaction Failed'. Device: Windows 11 Chrome.</label>
-                        </div>
-                        <div class="quiz-option-card" onclick="selectRadio('qa', 'C', this)">
-                            <input type="radio" name="questionA" value="C" class="quiz-radio" id="qa_C">
-                            <label class="quiz-text" for="qa_C">Ping the owner 10 times in general chat with all-caps.</label>
-                        </div>
-                    </div>
-
-                    <!-- Question B -->
-                    <div class="form-group" style="margin-top: 28px;">
-                        <label class="form-label">Question B: If you accidentally did something during testing that caused a command or feature to crash, what should you do? <span style="color: var(--rose);">*</span></label>
-                        <div class="quiz-option-card" onclick="selectRadio('qb', 'A', this)">
-                            <input type="radio" name="questionB" value="A" class="quiz-radio" id="qb_A" required>
-                            <label class="quiz-text" for="qb_A">Hide it, delete your message, and pretend you didn't do anything.</label>
-                        </div>
-                        <div class="quiz-option-card" onclick="selectRadio('qb', 'B', this)">
-                            <input type="radio" name="questionB" value="B" class="quiz-radio" id="qb_B">
-                            <label class="quiz-text" for="qb_B">Tell Vaztinix / Lead Developers honestly what you clicked or typed so they can reproduce and patch the crash safely.</label>
-                        </div>
-                        <div class="quiz-option-card" onclick="selectRadio('qb', 'C', this)">
-                            <input type="radio" name="questionB" value="C" class="quiz-radio" id="qb_C">
-                            <label class="quiz-text" for="qb_C">Blame it on Discord's API without saying what happened.</label>
-                        </div>
-                    </div>
-
-                    <!-- Question C -->
-                    <div class="form-group" style="margin-top: 28px;">
-                        <label class="form-label">Question C: In software testing, what does "reproducing a bug" mean? <span style="color: var(--rose);">*</span></label>
-                        <div class="quiz-option-card" onclick="selectRadio('qc', 'A', this)">
-                            <input type="radio" name="questionC" value="A" class="quiz-radio" id="qc_A" required>
-                            <label class="quiz-text" for="qc_A">Making a duplicate copy of the bot code.</label>
-                        </div>
-                        <div class="quiz-option-card" onclick="selectRadio('qc', 'B', this)">
-                            <input type="radio" name="questionC" value="B" class="quiz-radio" id="qc_B">
-                            <label class="quiz-text" for="qc_B">Finding the exact, step-by-step actions that make the same glitch happen again reliably.</label>
-                        </div>
-                        <div class="quiz-option-card" onclick="selectRadio('qc', 'C', this)">
-                            <input type="radio" name="questionC" value="C" class="quiz-radio" id="qc_C">
-                            <label class="quiz-text" for="qc_C">Asking another user to fix the issue for you.</label>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Section 5: Extra Notes -->
-                <div class="glass-card">
-                    <div class="card-header">
-                        <div class="card-icon"><i class="fas fa-comment-dots"></i></div>
-                        <div>
-                            <h2 class="card-title">5. Extra Notes for Vaztinix</h2>
-                            <p class="card-desc">Anything else you want to tell Vaztinix directly? (Optional)</p>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <textarea id="app-extra" class="form-control" placeholder="Any special skills, hobbies, or nice words you'd like to share..."></textarea>
-                    </div>
-
-                    <div style="margin-top: 32px;">
-                        <button type="submit" class="btn-primary" id="submit-btn" style="padding: 16px;">
-                            <i class="fas fa-paper-plane"></i> Submit Tester Application to Vaztinix
-                        </button>
-                    </div>
-                </div>
-            </form>
+        <div class="ta-scenario-box">
+          <div class="ta-eyebrow">Scenario Prompt 3 &bull; Visual &amp; Mobile QA</div>
+          <h3 style="font-size:1rem;font-weight:600;margin:0 0 8px;color:#f7f8f8;">Canvas / Image Command Output Verification</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;line-height:1.55;margin:0;">
+            When testing image-rendered commands (`/mycard`, `/leaderboard`, `/info`), how do you spot XML entity escaping glitches, overlapping long usernames, clipped avatars, or broken button links across dark/light themes and mobile Discord?
+          </p>
         </div>
-    </main>
 
-    <!-- Success Modal -->
-    <div class="modal-overlay" id="success-modal">
-        <div class="modal-card">
-            <div class="modal-icon-badge">
-                <i class="fas fa-check"></i>
-            </div>
-            <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 12px;">Application Forwarded!</h2>
-            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">
-                Your tester application has been successfully delivered directly to <strong>Vaztinix's Discord DMs</strong> via Nora!
-            </p>
-            <div class="alert-box alert-success" style="text-align: left; margin-bottom: 24px;">
-                <i class="fas fa-paper-plane" style="font-size: 1.1rem; margin-top: 2px;"></i>
-                <div>
-                    <strong>What happens next?</strong><br>
-                    Vaztinix will review your answers and scenarios. If accepted, you will receive a notification in your Discord DMs and special access in <strong>Milo's World</strong>!
-                </div>
-            </div>
-            <a href="/" class="btn-primary" style="text-decoration: none;">
-                Return to Home <i class="fas fa-home"></i>
-            </a>
+        <div class="ta-scenario-box">
+          <div class="ta-eyebrow">Scenario Prompt 4 &bull; Privacy &amp; NDA Integrity</div>
+          <h3 style="font-size:1rem;font-weight:600;margin:0 0 8px;color:#f7f8f8;">Zero-Leakage Testing Discipline</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;line-height:1.55;margin:0;">
+            If another member asks in DMs what features or commands are currently locked behind the tester stage, or asks you to bypass a closed application code, how do you handle it cleanly without sharing internal details?
+          </p>
         </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="linear-footer" style="padding:28px 24px;">
+    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+      <span>© 2026 Nora Studio &bull; Engineered by Nora Studio</span>
+      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support Hub</a> &bull; <a href="/team" style="color:#8a8f98;text-decoration:none;">Team</a> &bull; <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
     </div>
+  </footer>
 
-    <!-- Toast Notification -->
-    <div class="toast" id="toast">
-        <i class="fas fa-info-circle"></i> <span id="toast-text">Message</span>
-    </div>
+  <script>
+    const practiceChoices = {};
+    const PRACTICE_EXPLANATIONS = {
+      q1: 'Correct: HTTP 401 after logging out all sessions is expected token invalidation. Your report should focus solely on whether the UI surfaces a clean re-login prompt instead of a confusing generic error.',
+      q2: 'Correct: Discord enforces strict role position hierarchy. Always verify role order and owner overrides before treating a role permission denial as a bot bug.',
+      q3: 'Correct: Isolate concurrency bugs once without abusing production guilds, grab exact Network request details (never tokens), and share directly with Vaztinix.',
+      q4: 'Correct: Hash routing across OAuth roundtrips and dynamic i18n text require exact URL state, locale, console logs, and an uncropped video walkthrough.'
+    };
 
-    <!-- Footer -->
-    <footer>
-        Nora Studio Testing Program • Created & Operated by Vaztinix • Zero-Access Privacy Standards
-    </footer>
+    function switchTipTab(key, btn) {
+      document.querySelectorAll('.ta-tip-pane').forEach((el) => {
+        el.style.display = 'none';
+      });
+      document.querySelectorAll('.ta-tab-btn').forEach((b) => {
+        b.classList.remove('active');
+      });
+      const target = document.getElementById('tip-pane-' + key);
+      if (target) target.style.display = 'block';
+      if (btn) btn.classList.add('active');
+    }
 
-    <script>
-        const CLIENT_ID = "1375943730951098549";
-        const REDIRECT_URI = encodeURIComponent(
-            (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.port === '3000')
-                ? window.location.origin + '/tester-application'
-                : 'https://vaztinix.dev/tester-application'
-        );
+    function selectPracticeOption(qKey, choice, btn) {
+      practiceChoices[qKey] = choice;
+      const card = btn.closest('.ta-q-card');
+      if (!card) return;
+      card.querySelectorAll('.ta-opt-btn').forEach((b) => {
+        b.classList.remove('selected', 'correct', 'wrong');
+      });
+      btn.classList.add('selected');
+      const fb = document.getElementById('fb-' + qKey);
+      if (fb) fb.style.display = 'none';
+    }
 
-        let currentUser = null;
-        let isEligible = false;
-        let hasUnlockedPassword = false;
-
-        function getApiBaseUrl() {
-            const host = window.location.hostname;
-            if (host === 'localhost' || host === '127.0.0.1' || host.startsWith('192.168.') || host.startsWith('10.') || host.startsWith('172.') || !host || window.location.protocol === 'file:') {
-                return (window.location.protocol.startsWith('http') && window.location.origin && window.location.origin !== 'null')
-                    ? window.location.origin
-                    : 'http://localhost:3000';
-            }
-            if (host === 'api.vaztinix.dev') return window.location.origin;
-            return 'https://api.vaztinix.dev';
-        }
-
-        function showToast(message, isSuccess = false) {
-            const toast = document.getElementById('toast');
-            const text = document.getElementById('toast-text');
-            text.textContent = message;
-            toast.className = `toast show ${isSuccess ? 'toast-success' : 'toast-error'}`;
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3800);
-        }
-
-        function loginWithDiscord() {
-            const authUrl = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&response_type=token&redirect_uri=${REDIRECT_URI}&scope=identify`;
-            window.location.href = authUrl;
-        }
-
-        function setStep(stepNumber) {
-            for (let i = 1; i <= 4; i++) {
-                const nav = document.getElementById(`step-nav-${i}`);
-                const panel = document.getElementById(`panel-step-${i}`);
-
-                if (i < stepNumber) {
-                    nav.className = 'step-item completed';
-                } else if (i === stepNumber) {
-                    nav.className = 'step-item active';
-                } else {
-                    nav.className = 'step-item';
-                }
-
-                if (panel) {
-                    panel.className = i === stepNumber ? 'step-panel active' : 'step-panel';
-                }
-            }
-            window.scrollTo({ top: 120, behavior: 'smooth' });
-        }
-
-        function getStoredAuthToken() {
-            try {
-                return sessionStorage.getItem('discord_token') ||
-                       localStorage.getItem('nora_discord_token') ||
-                       localStorage.getItem('discord_token') ||
-                       localStorage.getItem('discord_token_val') ||
-                       localStorage.getItem('token') ||
-                       localStorage.getItem('nora_auth_token') ||
-                       '';
-            } catch(e) {
-                return '';
-            }
-        }
-
-        function saveAuthToken(tok) {
-            if (!tok) return;
-            try { sessionStorage.setItem('discord_token', tok); } catch(e) {}
-            try { localStorage.setItem('nora_discord_token', tok); } catch(e) {}
-            try { localStorage.setItem('discord_token', tok); } catch(e) {}
-        }
-
-        function resolveDiscordUserAvatarUrl(user) {
-            if (!user) return 'https://cdn.discordapp.com/embed/avatars/0.png';
-            const rawAvatar = typeof user === 'string' ? user : (user.avatar || '');
-            const userId = typeof user === 'object' && user ? user.id : '';
-
-            if (!rawAvatar) {
-                if (userId) {
-                    try {
-                        const index = Number(BigInt(userId) % 5n);
-                        return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
-                    } catch (e) {
-                        return 'https://cdn.discordapp.com/embed/avatars/0.png';
-                    }
-                }
-                return 'https://cdn.discordapp.com/embed/avatars/0.png';
-            }
-
-            if (typeof rawAvatar === 'string' && (rawAvatar.startsWith('http://') || rawAvatar.startsWith('https://') || rawAvatar.startsWith('data:'))) {
-                return rawAvatar;
-            }
-
-            if (typeof rawAvatar === 'string' && userId) {
-                const isAnimated = rawAvatar.startsWith('a_');
-                return `https://cdn.discordapp.com/avatars/${userId}/${rawAvatar}.${isAnimated ? 'gif' : 'png'}?size=128`;
-            }
-
-            return 'https://cdn.discordapp.com/embed/avatars/0.png';
-        }
-
-        function renderUserProfile(user) {
-            if (!user) return;
-            document.getElementById('auth-unlinked').style.display = 'none';
-            document.getElementById('auth-linked').style.display = 'block';
-
-            document.getElementById('discord-display-name').textContent = user.global_name || user.username || 'Discord User';
-            document.getElementById('discord-username').textContent = `@${user.username} • ID: ${user.id}`;
-            
-            const avatarImg = document.getElementById('discord-avatar');
-            if (avatarImg) {
-                avatarImg.src = resolveDiscordUserAvatarUrl(user);
-            }
-        }
-
-        function proceedToServerCheck() {
-            setStep(2);
-            checkEligibility();
-        }
-
-        function proceedToPasswordGate() {
-            setStep(3);
-            setTimeout(() => {
-                const passInput = document.getElementById('access-password');
-                if (passInput) passInput.focus();
-            }, 200);
-        }
-
-        async function checkEligibility() {
-            const token = getStoredAuthToken();
-            if (!token) {
-                setStep(1);
-                return;
-            }
-
-            document.getElementById('server-checking').style.display = 'block';
-            document.getElementById('server-not-in').style.display = 'none';
-            document.getElementById('server-in').style.display = 'none';
-
-            try {
-                const res = await fetch(`${getApiBaseUrl()}/api/tester-application/check-eligibility`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-
-                const data = await res.json();
-                document.getElementById('server-checking').style.display = 'none';
-
-                if (res.ok && data.inMilosWorld) {
-                    isEligible = true;
-                    document.getElementById('server-in').style.display = 'block';
-                } else {
-                    isEligible = false;
-                    document.getElementById('server-not-in').style.display = 'block';
-                }
-            } catch (err) {
-                console.error('[Eligibility check error]:', err);
-                document.getElementById('server-checking').style.display = 'none';
-                document.getElementById('server-not-in').style.display = 'block';
-            }
-        }
-
-        function verifyPassword() {
-            const input = document.getElementById('access-password');
-            const errorDiv = document.getElementById('password-error');
-            const val = (input?.value || '').trim().toUpperCase();
-
-            if (val === 'MILO') {
-                hasUnlockedPassword = true;
-                errorDiv.style.display = 'none';
-                showToast('Access code verified! Unlocking application...', true);
-                setStep(4);
-            } else {
-                errorDiv.style.display = 'flex';
-                input.classList.add('shake');
-                setTimeout(() => input.classList.remove('shake'), 400);
-            }
-        }
-
-        document.getElementById('access-password')?.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                verifyPassword();
-            }
+    function gradePracticeQuiz() {
+      const cards = document.querySelectorAll('#ta-practice-questions .ta-q-card');
+      let answered = 0;
+      let correct = 0;
+      cards.forEach((card) => {
+        const qKey = card.getAttribute('data-q');
+        const expected = card.getAttribute('data-answer');
+        const chosen = practiceChoices[qKey];
+        const fb = document.getElementById('fb-' + qKey);
+        if (!chosen) return;
+        answered++;
+        card.querySelectorAll('.ta-opt-btn').forEach((b) => {
+          b.classList.remove('correct', 'wrong');
+          const keyText = (b.querySelector('.ta-opt-key')?.textContent || '').replace(/[\[\]]/g, '').trim();
+          if (keyText === expected) b.classList.add('correct');
+          else if (keyText === chosen) b.classList.add('wrong');
         });
-
-        function selectRadio(groupName, value, element) {
-            const radio = element.querySelector(`input[type="radio"]`);
-            if (radio) {
-                radio.checked = true;
-            }
-            // Clear siblings selected state
-            const parent = element.parentElement;
-            parent.querySelectorAll('.quiz-option-card').forEach(el => el.classList.remove('selected'));
-            element.classList.add('selected');
+        if (chosen === expected) correct++;
+        if (fb) {
+          fb.style.display = 'block';
+          fb.textContent = (chosen === expected ? 'Pass — ' : 'Review — ') + (PRACTICE_EXPLANATIONS[qKey] || '');
         }
+      });
 
-        async function verifyDiscordSession(token) {
-            if (!token) return;
-            try {
-                const res = await fetch(`${getApiBaseUrl()}/api/user/me`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-
-                if (res.ok) {
-                    currentUser = await res.json();
-                    saveAuthToken(token);
-                    try {
-                        localStorage.setItem('nora_cached_tester_user', JSON.stringify(currentUser));
-                    } catch(e) {}
-
-                    renderUserProfile(currentUser);
-                } else {
-                    sessionStorage.removeItem('discord_token');
-                    if (!currentUser) {
-                        document.getElementById('auth-unlinked').style.display = 'block';
-                        document.getElementById('auth-linked').style.display = 'none';
-                    }
-                }
-            } catch (err) {
-                console.error('[Session verify fault]:', err);
-                if (!currentUser) {
-                    document.getElementById('auth-unlinked').style.display = 'block';
-                    document.getElementById('auth-linked').style.display = 'none';
-                }
-            }
+      const scoreEl = document.getElementById('ta-practice-score');
+      if (scoreEl) {
+        if (answered < cards.length) {
+          scoreEl.textContent = 'Select an option for all ' + cards.length + ' questions first (' + answered + '/' + cards.length + ' answered).';
+        } else {
+          scoreEl.textContent = 'Practice Score: ' + correct + '/' + cards.length + ' (' + Math.round((correct / cards.length) * 100) + '%) — Applications are currently closed.';
         }
+      }
+    }
 
-        // Handle Application Form Submit
-        async function handleApplicationSubmit(e) {
-            e.preventDefault();
-            const token = getStoredAuthToken();
-            if (!token || !currentUser) {
-                showToast('Please log in with Discord first.');
-                setStep(1);
-                return;
-            }
+    function copyBugTemplate() {
+      const text = document.getElementById('bug-template-text')?.textContent || '';
+      if (!text) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (window.noraToast) window.noraToast('Bug report template copied.', 'success');
+        }).catch(() => {});
+      }
+    }
 
-            if (!isEligible) {
-                showToast('You must be in Milo\'s World to apply.');
-                setStep(2);
-                return;
-            }
-
-            if (!hasUnlockedPassword) {
-                showToast('Please enter the access code first.');
-                setStep(3);
-                return;
-            }
-
-            const age = document.getElementById('app-age').value;
-            const motivation = document.getElementById('app-motivation').value;
-            const experience = document.getElementById('app-experience').value;
-            const scenario1 = document.getElementById('app-scenario1').value;
-            const scenario2 = document.getElementById('app-scenario2').value;
-            const scenario3 = document.getElementById('app-scenario3').value;
-            const scenario4 = document.getElementById('app-scenario4').value;
-            const activity = document.getElementById('app-activity').value;
-            const extraNotes = document.getElementById('app-extra').value;
-
-            // Devices checkboxes
-            const deviceCheckboxes = document.querySelectorAll('input[name="devices"]:checked');
-            const devices = Array.from(deviceCheckboxes).map(cb => cb.value);
-
-            // Assessment Radio choices
-            const qA = document.querySelector('input[name="questionA"]:checked')?.value || '';
-            const qB = document.querySelector('input[name="questionB"]:checked')?.value || '';
-            const qC = document.querySelector('input[name="questionC"]:checked')?.value || '';
-
-            if (!qA || !qB || !qC) {
-                showToast('Please answer all 3 assessment multiple-choice questions.');
-                return;
-            }
-
-            const submitBtn = document.getElementById('submit-btn');
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Forwarding Application to Vaztinix's DMs...`;
-
-            try {
-                const res = await fetch(`${getApiBaseUrl()}/api/tester-application/submit`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Authorization': `Bearer ${token}`
-                    },
-                    body: JSON.stringify({
-                        password: 'MILO',
-                        age,
-                        devices,
-                        activity,
-                        motivation,
-                        experience,
-                        scenario1,
-                        scenario2,
-                        scenario3,
-                        scenario4,
-                        questionA: qA,
-                        questionB: qB,
-                        questionC: qC,
-                        extraNotes
-                    })
-                });
-
-                const data = await res.json();
-                if (res.ok && data.success) {
-                    document.getElementById('success-modal').classList.add('show');
-                } else {
-                    showToast(data.error || 'Failed to submit application. Please try again.');
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = `<i class="fas fa-paper-plane"></i> Submit Tester Application to Vaztinix`;
-                }
-            } catch (err) {
-                console.error('[Submit Error]:', err);
-                showToast('Network error while submitting. Please check connection and try again.');
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = `<i class="fas fa-paper-plane"></i> Submit Tester Application to Vaztinix`;
-            }
-        }
-
-        // On Page Load: Handle OAuth hash or saved token
-        window.addEventListener('DOMContentLoaded', () => {
-            // Instant cache hydration for lightning-fast UI rendering
-            try {
-                const cached = JSON.parse(localStorage.getItem('nora_cached_tester_user') || localStorage.getItem('nora_cached_verify_user') || 'null');
-                if (cached && cached.id) {
-                    currentUser = cached;
-                    renderUserProfile(cached);
-                }
-            } catch (e) {}
-
-            const fragment = new URLSearchParams(window.location.hash.slice(1));
-            const accessToken = fragment.get('access_token');
-
-            if (accessToken) {
-                saveAuthToken(accessToken);
-                window.history.replaceState(null, null, window.location.pathname);
-                verifyDiscordSession(accessToken);
-            } else {
-                const savedToken = getStoredAuthToken();
-                if (savedToken) {
-                    verifyDiscordSession(savedToken);
-                }
-            }
-        });
-    </script>
+    document.addEventListener('DOMContentLoaded', () => {
+      fetch('/api/tester-application/status')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (!data || data.open) return;
+          const pill = document.getElementById('ta-live-status-pill');
+          if (pill) {
+            pill.innerHTML = '<span class="ta-status-dot"></span><span>Applications Currently Closed</span>';
+          }
+        })
+        .catch(() => {});
+    });
+  </script>
 </body>
 </html>
-

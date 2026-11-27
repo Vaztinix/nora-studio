@@ -2,7 +2,7 @@ const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType } = 
 const axios = require('axios');
 const RobloxVerify = require('../../database/models/RobloxVerify');
 const settingsCache = require('../../utils/settingsCache');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
 const robloxSystem = require('../../utils/robloxSystem');
 const verifyEngine = require('../../bot/engines/verify');
 
@@ -313,7 +313,7 @@ module.exports = {
                 });
 
                 if (alreadyVerifiedByOther) {
-                    return await handleError(interaction, 'Already Claimed', 'This Roblox account is already verified by another user.');
+                    return await handleCasualNotice(interaction, 'Account Already Taken', 'Whoa there — that Roblox account is already verified to someone else on Discord!');
                 }
 
                 // 3. Check if user already verified this exact Roblox account
@@ -321,7 +321,7 @@ module.exports = {
                     where: { userId: interaction.user.id, robloxId: robloxIdStr, status: 'VERIFIED' }
                 });
                 if (userExisting) {
-                    return await handleError(interaction, 'Already Verified', `You have already linked and verified **${username}**.`);
+                    return await handleCasualNotice(interaction, 'Already Linked!', `You already linked and verified **${username}** — no need to verify the same account twice!`);
                 }
 
                 // 4. Generate verification code and create pending record
