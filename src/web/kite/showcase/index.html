@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kite Showcase — Nora Studio</title>
+  <meta name="author" content="Damien Adams (Vaztinix)">
     <meta name="description" content="Discover community bot creations, visual workflow flows, and next-generation Discord automations powered by Nora Studio and Kite.">
     <link rel="icon" type="image/png" href="/nora.png">
     
@@ -842,6 +843,38 @@
             font-weight: 600;
         }
     </style>
+
+  <link rel="stylesheet" href="/flux-ui.css">
+  <script src="/flux-ui.js" defer></script>
+  <style id="nora-linear-page-override">
+    :root {
+      --bg-base: #08090a !important;
+      --bg-dark: #08090a !important;
+      --bg-surface: #0f1014 !important;
+      --bg-surface-elevated: #15171d !important;
+      --card-bg: #0f1014 !important;
+      --card-border: rgba(255, 255, 255, 0.08) !important;
+      --border-subtle: rgba(255, 255, 255, 0.08) !important;
+      --border-hover: rgba(255, 255, 255, 0.16) !important;
+      --primary: #5e6ad2 !important;
+      --blurple: #5e6ad2 !important;
+      --text-main: #f7f8f8 !important;
+      --text-muted: #8a8f98 !important;
+    }
+    body {
+      background-color: #08090a !important;
+      background-image: none !important;
+      font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      color: #f7f8f8 !important;
+    }
+    .nora-glare-backdrop, .nora-ambient-glare-container, .ambient-blob { display: none !important; }
+    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card {
+      background: #0f1014 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    }
+  </style>
 </head>
 <body>
 

@@ -369,6 +369,7 @@ async function pollFeeds(client) {
     try {
         const feeds = await ContentFeed.findAll();
         for (const feed of feeds) {
+            if (!require('./testerAccessGuard').isAllowedGuildId(client, feed.guildId)) continue;
             if (feed.platform === 'TWITCH') {
                 await checkTwitch(feed, client);
             }

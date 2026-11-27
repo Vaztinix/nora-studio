@@ -202,6 +202,7 @@ async function runReactionCatchUp(client) {
     isSyncRunning = true;
     try {
         for (const [, guild] of client.guilds.cache) {
+            if (!require('./testerAccessGuard').isAllowedGuild(guild, client)) continue;
             await syncGuildVerification(guild);
             await syncGuildReactionRoles(guild);
         }

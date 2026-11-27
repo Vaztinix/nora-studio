@@ -414,9 +414,12 @@ module.exports = {
 
         const row = new ActionRowBuilder().addComponents(dropdown);
 
+        const { buildEmbedV2Container } = require('../../utils/embeds');
+        const initialV2 = buildEmbedV2Container(getEmbed('main'), [row]);
+
         const response = await interaction.reply({
-            embeds: [getEmbed('main')],
-            components: [row]
+            components: initialV2.components,
+            flags: initialV2.flags
         });
 
         if (response && typeof response.createMessageComponentCollector === 'function') {
@@ -430,13 +433,14 @@ module.exports = {
                     return i.reply({ content: '⚠️ This help menu is controlled by another user.', ephemeral: true });
                 }
                 const selected = i.values[0];
+                const updatedV2 = buildEmbedV2Container(getEmbed(selected), [
+                    new ActionRowBuilder().addComponents(
+                        dropdown.setOptions(dropdownOptions.map(opt => ({ ...opt, default: opt.value === selected })))
+                    )
+                ]);
                 await i.update({
-                    embeds: [getEmbed(selected)],
-                    components: [
-                        new ActionRowBuilder().addComponents(
-                            dropdown.setOptions(dropdownOptions.map(opt => ({ ...opt, default: opt.value === selected })))
-                        )
-                    ]
+                    components: updatedV2.components,
+                    flags: updatedV2.flags
                 });
             });
         }

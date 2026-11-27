@@ -1,11 +1,11 @@
 {
-  "name": "Nora Studio Web App",
+  "name": "Nora 5.0 — Studio Workspace",
   "short_name": "Nora",
   "start_url": "/dashboard",
   "display": "standalone",
-  "background_color": "#0B0E14",
-  "theme_color": "#7C3AED",
-  "description": "Nora Studio Web Management Dashboard & PWA",
+  "background_color": "#08090a",
+  "theme_color": "#5e6ad2",
+  "description": "Privacy-first Discord server manager & automation ecosystem engineered by Damien Adams (Vaztinix).",
   "icons": [
     {
       "src": "/favicon.ico",

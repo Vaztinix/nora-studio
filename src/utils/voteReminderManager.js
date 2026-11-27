@@ -123,6 +123,8 @@ class VoteReminderManager {
             }
 
             for (const reminder of dueReminders) {
+            const testerAccessGuard = require('./testerAccessGuard');
+            if (testerAccessGuard.isCommunityLockActive() && !testerAccessGuard.isAllowedTester(reminder.userId)) continue;
                 try {
                     // Mark as reminded first to prevent duplicate DMs if network hangs
                     reminder.isReminded = true;

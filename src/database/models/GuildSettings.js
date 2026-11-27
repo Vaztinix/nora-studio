@@ -1531,6 +1531,61 @@ const GuildSettings = sequelize.define('GuildSettings', {
     stickyMessages: {
         type: DataTypes.TEXT,
         defaultValue: '[]'
+    },
+    // ---- Card Images, Emojis, Quick Setup & Analytics ----
+    ticketEmbedImage: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        defaultValue: null
+    },
+    ticketBtnEmojiSupport: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    ticketBtnEmojiReporting: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    ticketBtnEmojiAppeals: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    ticketBtnEmojiOther: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    verifyEmbedImage: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        defaultValue: null
+    },
+    welcomeEmbedEmoji: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    levelingCardEmoji: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    setupPreset: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: 'custom'
+    },
+    onboardingChecklist: {
+        type: DataTypes.TEXT,
+        defaultValue: '{}'
+    },
+    // Unified Extended Configuration Vault (Security Fortress, TempVC/Sticky/Suggestions/ComponentsV2, Economy/Arcade/Seasonal Events, Utility/Tags/VoiceStats)
+    extendedModulesConfig: {
+        type: DataTypes.TEXT,
+        defaultValue: '{}'
     }
 });
 

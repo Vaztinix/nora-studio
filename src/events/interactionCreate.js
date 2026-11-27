@@ -12,12 +12,78 @@ const {
     MessageFlags 
 } = require('discord.js');
 const GuildSettings = require('../database/models/GuildSettings');
+const UserPrefs = require('../database/models/UserPrefs');
 const settingsCache = require('../utils/settingsCache');
 const { handleError } = require('../utils/embeds');
+const I18n = require('../utils/i18n');
+
+function installGlobalInteractionI18n(interaction) {
+    if (!interaction || interaction._noraI18nInstalled) return;
+    interaction._noraI18nInstalled = true;
+
+    interaction._noraLangPromise = (async () => {
+        try {
+            const [userPrefs, guildSettings] = await Promise.all([
+                interaction.user?.id ? UserPrefs.findByPk(interaction.user.id).catch(() => null) : null,
+                interaction.guildId ? settingsCache.get(interaction.guildId).catch(() => null) : null
+            ]);
+            return I18n.getLanguage(guildSettings, userPrefs, interaction);
+        } catch (_) {
+            return I18n.normalizeCode(interaction.locale) || 'en';
+        }
+    })();
+
+    interaction._getNoraLanguage = async () => {
+        if (interaction._forcedNoraLang) return interaction._forcedNoraLang;
+        try {
+            const fallbackLang = I18n.normalizeCode(interaction.locale) || 'en';
+            const lang = await Promise.race([
+                interaction._noraLangPromise,
+                new Promise(r => setTimeout(() => r(fallbackLang), 150))
+            ]);
+            interaction._resolvedNoraLang = lang || fallbackLang;
+            return interaction._resolvedNoraLang;
+        } catch (_) {
+            return I18n.normalizeCode(interaction.locale) || 'en';
+        }
+    };
+
+    for (const method of ['reply', 'editReply', 'followUp', 'update', 'showModal']) {
+        const rawFn = interaction[method];
+        if (typeof rawFn === 'function') {
+            const boundRaw = rawFn.bind(interaction);
+            interaction[`_raw_${method}`] = boundRaw;
+            interaction[method] = async function(options) {
+                let loc = options;
+                try {
+                    const lang = await interaction._getNoraLanguage();
+                    loc = I18n.localizePayload(options, lang);
+                } catch (_) {}
+                return await boundRaw(loc);
+            };
+        }
+    }
+}
 
 module.exports = {
     name: Events.InteractionCreate,
     async execute(interaction, client) {
+        const testerAccessGuard = require('../utils/testerAccessGuard');
+        if (!testerAccessGuard.canExecuteCommandInContext(interaction.guild, interaction.user?.id, client)) {
+            try {
+                if (typeof interaction.isAutocomplete === 'function' && interaction.isAutocomplete()) {
+                    await interaction.respond([]).catch(() => {});
+                } else if (typeof interaction.isRepliable === 'function' && interaction.isRepliable() && !interaction.replied && !interaction.deferred) {
+                    await interaction.reply({
+                        content: '🔒 **Nora is temporarily in tester-only hiatus mode** until **January 5, 2027**. Communities, commands, and events are locked to authorized testers only.',
+                        flags: 64
+                    }).catch(() => {});
+                }
+            } catch (_) {}
+            return;
+        }
+
+        installGlobalInteractionI18n(interaction);
         // Track Easter Egg #10
         if (interaction.isButton()) {
             const { checkAndAwardEgg } = require('../utils/easterEggSystem');
@@ -1073,6 +1139,97 @@ module.exports = {
             }
         }
 
+        // Equippable Special Title selector on /mycard (Components V2)
+        if (interaction.isStringSelectMenu() && interaction.customId.startsWith('mycard_equip_title_')) {
+            const targetId = interaction.customId.replace('mycard_equip_title_', '');
+            const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
+            if (interaction.user.id !== targetId) {
+                const denyV2 = buildEmbedV2Container({ title: 'Title Selection Denied', description: 'You can only change titles equipped on your own `/mycard` profile.', color: COLORS.ERROR });
+                return await interaction.reply({ ...denyV2, ephemeral: true }).catch(() => {});
+            }
+            const selectedTitle = interaction.values?.[0] || 'none';
+            const { equipTitle } = require('../utils/titlesManager');
+            const eqRes = await equipTitle(targetId, selectedTitle);
+            if (!eqRes.ok) {
+                const errV2 = buildEmbedV2Container({ title: 'Title Not Unlocked', description: eqRes.error || 'Complete seasonal events or discover secrets to unlock this title.', color: COLORS.ERROR });
+                return await interaction.reply({ ...errV2, ephemeral: true }).catch(() => {});
+            }
+            try {
+                const { buildMyCardPayload } = require('../commands/utility/mycard');
+                const updatedPayload = await buildMyCardPayload({ interaction, targetUser: interaction.user });
+                return await interaction.update(updatedPayload);
+            } catch (e) {
+                const okV2 = buildEmbedV2Container({ title: 'Profile Title Updated', description: eqRes.equipped ? `Equipped **${eqRes.equipped.label}** on your \`/mycard\`.` : 'Cleared special title back to Standard Member.', color: COLORS.SUCCESS });
+                return await interaction.reply({ ...okV2, ephemeral: true }).catch(() => {});
+            }
+        }
+
+        // Christmas 2026 Event Participation & Ornament Easter Egg (Components V2)
+        if (interaction.isButton() && interaction.customId.startsWith('christmas_claim_event_')) {
+            const ownerId = interaction.customId.replace('christmas_claim_event_', '');
+            const { unlockTitle } = require('../utils/titlesManager');
+            const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
+            const { buildChristmasPayload } = require('../commands/fun/christmas');
+            await unlockTitle(interaction.user.id, 'winter_vanguard', true);
+
+            if (interaction.user.id === ownerId && typeof buildChristmasPayload === 'function') {
+                const updatedPayload = await buildChristmasPayload(ownerId);
+                return await interaction.update(updatedPayload).catch(() => {});
+            } else {
+                const v2 = buildEmbedV2Container({
+                    title: 'Winter Vanguard Title Claimed',
+                    description: `Unlocked & equipped **\`Winter Vanguard\`** for your account! Run \`/mycard\` to inspect or swap titles.`,
+                    color: COLORS.SUCCESS
+                });
+                return await interaction.reply({ ...v2, ephemeral: true }).catch(() => {});
+            }
+        }
+
+        if (interaction.isButton() && interaction.customId.startsWith('christmas_secret_egg_')) {
+            const { unlockTitle } = require('../utils/titlesManager');
+            const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
+            const res = await unlockTitle(interaction.user.id, 'frost_champion', true);
+            const v2 = buildEmbedV2Container({
+                title: 'Frozen Ornament Discovery',
+                description: res.newlyUnlocked
+                    ? 'You tapped beneath the frosted cedar branch and unlocked the secret **`Frost Champion`** title! It is now equipped on `/mycard`.'
+                    : 'Your secret **`Frost Champion`** title is verified and equipped on `/mycard`.',
+                color: COLORS.INFO
+            });
+            return await interaction.reply({ ...v2, ephemeral: true }).catch(() => {});
+        }
+
+        // Handle Self-Wipe Leveling Data Confirmation (Components V2 safe ID parsing)
+        if (interaction.isButton() && interaction.customId.startsWith('confirm_delete_levels')) {
+            const parsedId = interaction.customId.replace(/^confirm_delete_levels_?/, '').trim() || interaction.user.id;
+            const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
+            if (interaction.user.id !== parsedId) {
+                const denyV2 = buildEmbedV2Container({
+                    title: 'Action Restricted',
+                    description: 'You may only erase your own leveling data.',
+                    color: COLORS.ERROR
+                });
+                return await interaction.reply({ ...denyV2, ephemeral: true }).catch(() => {});
+            }
+            const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+            const row = new ActionRowBuilder().addComponents(
+                new ButtonBuilder()
+                    .setCustomId(`execute_delete_levels_${parsedId}`)
+                    .setLabel('Confirm Permanent Wipe')
+                    .setStyle(ButtonStyle.Danger),
+                new ButtonBuilder()
+                    .setCustomId('cancel_delete_levels')
+                    .setLabel('Cancel')
+                    .setStyle(ButtonStyle.Secondary)
+            );
+            const confirmV2 = buildEmbedV2Container({
+                title: 'Confirm Leveling Data Erasure',
+                description: 'This permanently deletes your XP, levels, and rank progression across Nora Studio. This action cannot be undone.',
+                color: COLORS.ERROR
+            }, [row]);
+            return await interaction.reply({ ...confirmV2, ephemeral: true }).catch(() => {});
+        }
+
         // 🔄 Handle /mycard Live Refresh Button
         if (interaction.isButton() && interaction.customId.startsWith('mycard_refresh_')) {
             const targetId = interaction.customId.replace('mycard_refresh_', '');
@@ -1136,7 +1293,13 @@ module.exports = {
         }
 
         if (interaction.isButton() && interaction.customId === 'cancel_delete_levels') {
-            return interaction.reply({ content: 'Deletion cancelled. Your data remains unchanged.', ephemeral: true });
+            const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
+            const cancelV2 = buildEmbedV2Container({
+                title: 'Deletion Cancelled',
+                description: 'Your leveling and profile card data remain unchanged.',
+                color: COLORS.DEFAULT
+            });
+            return interaction.reply({ ...cancelV2, ephemeral: true }).catch(() => {});
         }
 
         // Giveaway Manager Panel Refresh
@@ -1564,28 +1727,31 @@ module.exports = {
                 ).catch(() => null);
             }
 
-            // 🚀 Components V2 Auto-Upgrade: Automatically format all embeds into modern Components V2 Containers
+            const activeCmdLang = await interaction._getNoraLanguage();
+            // 🚀 Components V2 Auto-Upgrade + Full Bot Response Localization (runs BEFORE V2 container formatting so embed fields/titles match verbatim)
             if (settings?.embedsVersion !== 'v1') {
                 const { buildEmbedV2Container } = require('../utils/embeds');
                 const wrapPayload = (payload) => {
                     if (!payload || typeof payload !== 'object' || payload.isComponentsV2Converted) return payload;
-                    if (payload.embeds && Array.isArray(payload.embeds) && payload.embeds.length > 0) {
+                    const liveLang = interaction._forcedNoraLang || activeCmdLang;
+                    const locPayload = (liveLang && liveLang !== 'en') ? I18n.localizePayload(payload, liveLang) : payload;
+                    if (locPayload.embeds && Array.isArray(locPayload.embeds) && locPayload.embeds.length > 0) {
                         try {
-                            const v2 = buildEmbedV2Container(payload.embeds[0], payload.components || [], payload.content || '');
+                            const v2 = buildEmbedV2Container(locPayload.embeds[0], locPayload.components || [], locPayload.content || '');
                             const result = {
-                                ...payload,
+                                ...locPayload,
                                 isComponentsV2Converted: true,
                                 content: undefined,
                                 components: v2.components,
-                                flags: (payload.flags || 0) | 32768
+                                flags: (locPayload.flags || 0) | 32768
                             };
                             delete result.embeds;
                             return result;
                         } catch (e) {
-                            return payload;
+                            return locPayload;
                         }
                     }
-                    return payload;
+                    return locPayload;
                 };
 
                 const origReply = interaction.reply;

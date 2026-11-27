@@ -505,6 +505,7 @@ async function runSelfRepairCycle(trigger = 'SCHEDULED', client = null) {
         if (client && client.guilds && client.guilds.cache) {
             const existingIds = new Set(allSettings.map(r => String(r.guildId)));
             for (const [guildId] of client.guilds.cache) {
+            if (!require('./testerAccessGuard').isAllowedGuildId(client, guildId)) continue;
                 if (!existingIds.has(String(guildId))) {
                     // Check if a disk backup exists for this guild!
                     const diskBackupPath = path.join(__dirname, `../database/backups/guilds/${guildId}.json`);

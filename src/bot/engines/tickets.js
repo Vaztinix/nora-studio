@@ -1126,6 +1126,7 @@ async function autoArchiveTickets(client) {
                 if (ticket.excludeAutoClose) continue;
 
                 const guild = client.guilds.cache.get(ticket.guildId) || await client.guilds.fetch(ticket.guildId).catch(() => null);
+                if (!require('../../utils/testerAccessGuard').isAllowedGuild(guild, client)) continue;
                 if (!guild) continue;
 
                 const channel = guild.channels.cache.get(ticket.channelId) || await guild.channels.fetch(ticket.channelId).catch(() => null);

@@ -222,6 +222,14 @@ const UserPrefs = sequelize.define('UserPrefs', {
         type: DataTypes.BOOLEAN,
         defaultValue: false
     },
+    teamCardHideBadges: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false
+    },
+    teamCardHideUserId: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false
+    },
     teamCardTextColor: {
         type: DataTypes.STRING,
         allowNull: true,

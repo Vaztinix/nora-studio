@@ -5,35 +5,103 @@ const guildsCache = new Map();
 const activeRequests = new Map(); // token -> Promise
 const CACHE_TTL = 5 * 60 * 1000; // 5 minutes cache to prevent Discord 429 Rate Limits
 
-// In-memory cache for resolved custom session tokens to prevent SQLite roundtrips on every API call
+// In-memory cache for resolved custom session tokens & explicit revocation tracking
 const resolvedSessionsCache = new Map();
+const revokedTokenHashes = new Map(); // tokenHash -> expiresAtMs (max 7 days)
 const SESSION_CACHE_TTL = 5 * 60 * 1000;
+const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+const hashSessionToken = (token) => {
+    const crypto = require('crypto');
+    return crypto.createHash('sha256').update(String(token || '')).digest('hex');
+};
+
+const isTokenRevoked = (token) => {
+    if (!token || typeof token !== 'string') return false;
+    try {
+        const tokenHash = hashSessionToken(token);
+        const expiry = revokedTokenHashes.get(tokenHash);
+        if (!expiry) return false;
+        if (Date.now() > expiry) {
+            revokedTokenHashes.delete(tokenHash);
+            return false;
+        }
+        return true;
+    } catch (_) {
+        return false;
+    }
+};
+
+const revokeSessionToken = (token, ttlMs = ONE_WEEK_MS) => {
+    if (!token || typeof token !== 'string' || token === 'nora_mock_token') return;
+    try {
+        const tokenHash = hashSessionToken(token);
+        const cached = resolvedSessionsCache.get(tokenHash);
+        revokedTokenHashes.set(tokenHash, Date.now() + ttlMs);
+        resolvedSessionsCache.delete(tokenHash);
+        userCache.delete(token);
+        guildsCache.delete(token);
+        if (cached && cached.discordToken) {
+            userCache.delete(cached.discordToken);
+            guildsCache.delete(cached.discordToken);
+        }
+    } catch (e) {}
+};
+
+const unrevokeToken = (token) => {
+    if (!token || typeof token !== 'string') return;
+    try {
+        revokedTokenHashes.delete(hashSessionToken(token));
+    } catch (_) {}
+};
 
 const resolveDiscordToken = async (token) => {
-    if (token && token.startsWith('nora_sess_')) {
-        const crypto = require('crypto');
-        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    if (!token || typeof token !== 'string') {
+        const err = new Error('Missing token');
+        err.status = 401;
+        throw err;
+    }
+    if (isTokenRevoked(token)) {
+        const err = new Error('Session has been revoked or logged out');
+        err.status = 401;
+        throw err;
+    }
+    if (token.startsWith('nora_sess_')) {
+        const tokenHash = hashSessionToken(token);
 
-        // Check in-memory cache first for instant 0ms resolution
+        // Check in-memory cache first for fast resolution
         const cached = resolvedSessionsCache.get(tokenHash);
         const now = Date.now();
-        if (cached && cached.expires > now) {
+        if (cached && cached.expires > now && (!cached.sessionExpiresAt || cached.sessionExpiresAt > now)) {
             return cached.discordToken;
         }
 
         const SessionModel = require('../../database/models/Session');
         const session = await SessionModel.findByPk(tokenHash);
         if (!session || (session.expiresAt && new Date() > new Date(session.expiresAt))) {
+            if (session) await session.destroy().catch(() => {});
             resolvedSessionsCache.delete(tokenHash);
             const err = new Error('Invalid or expired custom session');
             err.status = 401;
             throw err;
         }
 
+        const UserPrefs = require('../../database/models/UserPrefs');
+        const prefs = await UserPrefs.findOne({ where: { userId: session.userId }, attributes: ['userId', 'sessionGenerationMarker'] });
+        if (prefs && session.sessionGenerationMarker && prefs.sessionGenerationMarker && session.sessionGenerationMarker !== prefs.sessionGenerationMarker) {
+            await session.destroy().catch(() => {});
+            resolvedSessionsCache.delete(tokenHash);
+            const err = new Error('Session invalidated by user logout or rotation');
+            err.status = 401;
+            throw err;
+        }
+
         const resolved = session.discordToken || token;
+        const sessionExpMs = session.expiresAt ? new Date(session.expiresAt).getTime() : (now + ONE_WEEK_MS);
         resolvedSessionsCache.set(tokenHash, {
             discordToken: resolved,
-            expires: now + SESSION_CACHE_TTL
+            expires: Math.min(now + SESSION_CACHE_TTL, sessionExpMs),
+            sessionExpiresAt: sessionExpMs
         });
         return resolved;
     }
@@ -42,13 +110,7 @@ const resolveDiscordToken = async (token) => {
 
 const invalidateSessionToken = (token) => {
     if (!token) return;
-    try {
-        const crypto = require('crypto');
-        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-        resolvedSessionsCache.delete(tokenHash);
-        userCache.delete(token);
-        guildsCache.delete(token);
-    } catch (e) {}
+    revokeSessionToken(token);
 };
 
 
@@ -82,6 +144,7 @@ const getCachedUserGuilds = async (token) => {
     try {
         resolvedToken = await resolveDiscordToken(token);
     } catch (e) {
+        if (e?.status === 401) throw e;
         resolvedToken = token;
     }
     const now = Date.now();
@@ -194,7 +257,8 @@ const requireGuildPermission = async (req, res, next) => {
             const user = await getDiscordUser(token).catch(() => null);
             if (user) {
                 const UserPrefs = require('../../database/models/UserPrefs');
-                const prefs = await UserPrefs.findOne({ where: { userId: user.id }, attributes: ['userId', 'isTerminated', 'tempBlacklistExpiresAt', 'terminationReason'] }); req._authedUser = user;
+                const prefs = await UserPrefs.findOne({ where: { userId: user.id }, attributes: ['userId', 'isTerminated', 'tempBlacklistExpiresAt', 'terminationReason'] });
+                req._authedUser = user;
                 const isTerminated = prefs && (prefs.isTerminated || (prefs.tempBlacklistExpiresAt && new Date() < new Date(prefs.tempBlacklistExpiresAt)));
                 if (isTerminated) {
                     return res.status(403).json({ error: 'Terminated', reason: prefs.terminationReason || 'Violation of terms of service.' });
@@ -311,7 +375,7 @@ const userCache = new Map();
 const activeUserRequests = new Map();
 const USER_CACHE_TTL = 5 * 60 * 1000; // 5 minutes cache for high stability & speed
 
-const getDiscordUser = async (token) => {
+const getDiscordUser = async (token, forceRefresh = false) => {
     if (token && typeof token === 'object') {
         const authHeader = token.headers?.authorization;
         token = (authHeader && authHeader.startsWith('Bearer ')) ? authHeader.split(' ')[1] : null;
@@ -331,15 +395,16 @@ const getDiscordUser = async (token) => {
     try {
         resolvedToken = await resolveDiscordToken(token);
     } catch (e) {
+        if (e?.status === 401) throw e;
         resolvedToken = token;
     }
     const now = Date.now();
-    const cached = userCache.get(resolvedToken);
+    const cached = !forceRefresh ? userCache.get(resolvedToken) : null;
     if (cached && cached.expires > now) {
         return cached.user;
     }
 
-    if (activeUserRequests.has(resolvedToken)) {
+    if (!forceRefresh && activeUserRequests.has(resolvedToken)) {
         return activeUserRequests.get(resolvedToken);
     }
 
@@ -406,7 +471,7 @@ const getDiscordUser = async (token) => {
     return fetchPromise;
 };
 
-// Clean up user cache periodically
+// Clean up user cache and expired revocations periodically
 setInterval(() => {
     const now = Date.now();
     for (const [token, data] of userCache.entries()) {
@@ -414,6 +479,20 @@ setInterval(() => {
             userCache.delete(token);
         }
     }
+    for (const [tokenHash, expiry] of revokedTokenHashes.entries()) {
+        if (expiry < now) {
+            revokedTokenHashes.delete(tokenHash);
+        }
+    }
 }, 5 * 60 * 1000);
 
-module.exports = { requireGuildPermission, getCachedUserGuilds, getDiscordUser, invalidateSessionToken };
+module.exports = {
+    requireGuildPermission,
+    getCachedUserGuilds,
+    getDiscordUser,
+    invalidateSessionToken,
+    revokeSessionToken,
+    unrevokeToken,
+    isTokenRevoked,
+    hashSessionToken
+};

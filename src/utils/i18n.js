@@ -1381,34 +1381,788 @@ const translations = {
     }
 };
 
+const COMPLETE_BOT_EXTRA_PACKS = {
+    en: {
+        christmas_event_title: 'Christmas 2026 Event',
+        christmas_winter_vanguard: 'Winter Vanguard Title Unlocked on /mycard!',
+        privacy_zero_access: 'Zero-Access RAM architecture active. Use /mycard anytime to inspect or erase your personal data.'
+    },
+    es: {
+        christmas_event_title: 'Evento de Navidad 2026',
+        christmas_winter_vanguard: '¡Título Winter Vanguard desbloqueado en /mycard!',
+        privacy_zero_access: 'Arquitectura Zero-Access en memoria RAM activa. Usa /mycard para ver o borrar tus datos.'
+    },
+    fr: {
+        action_denied: 'Action refusée',
+        cannot_ban_self: 'Vous ne pouvez pas vous bannir vous-même.',
+        cannot_ban_bot: 'Vous ne pouvez pas me bannir avec ma propre commande !',
+        cannot_modify_owner: 'Vous ne pouvez pas modifier le propriétaire du serveur.',
+        user_not_found: 'Utilisateur introuvable',
+        user_not_found_desc: 'Cet utilisateur n\'est pas sur ce serveur ou l\'ID est incorrect.',
+        missing_perms: 'Permissions manquantes',
+        cannot_ban_member: 'Impossible de bannir <@{id}>. Son rôle est peut-être supérieur ou égal au mien.',
+        hierarchy_error: 'Erreur de hiérarchie',
+        hierarchy_error_desc: 'Vous ne pouvez pas bannir <@{id}> car son rôle le plus élevé est supérieur ou égal au vôtre.',
+        bot_perms_error: 'Erreur de permission du bot',
+        bot_perms_error_desc: 'Il me manque la permission **Bannir des membres**.',
+        bot_hierarchy_error: 'Erreur de hiérarchie du bot',
+        bot_hierarchy_error_desc: 'Impossible de bannir <@{id}> car son rôle dépasse mon rôle le plus élevé.',
+        user_banned: 'Utilisateur banni',
+        user_banned_desc: '**{tag}** a été banni avec succès.\n**Raison :** {reason}',
+        execution_error: 'Erreur d\'exécution',
+        execution_error_desc: 'Une erreur inattendue est survenue. Vérifiez mes permissions.',
+        profile_last_message: 'Dernier message',
+        profile_progression: 'Progression',
+        profile_server_rank: 'Rang sur le serveur',
+        profile_card_header: 'Profil de rang de {username}',
+        profile_never: 'Jamais',
+        lb_title: 'Classement du serveur - {name}',
+        lb_your_stats: 'Vos statistiques',
+        lb_user_stats: 'Rang : **#{rank}** | Niveau : **{level}** | XP : **{xp}**',
+        lb_unknown: 'Rang : **Inconnu** (Envoyez des messages pour gagner de l\'XP !)',
+        lb_footer: 'Page {page} sur {pages} | Demandé par {tag}',
+        lb_empty: 'Personne n\'a encore gagné d\'XP. Soyez le premier !',
+        lb_empty_title: 'Classement vide',
+        ask_title: 'Analyse Nora AI',
+        ask_footer: 'Requête privée et sécurisée',
+        ask_no_key: 'Le module IA générative n\'est pas configuré.',
+        ask_offline: 'IA hors ligne',
+        ask_rate_limited: 'Limite de débit atteinte',
+        ask_rate_limited_desc: 'Ralentissez ! Veuillez patienter avant de poser une autre question.',
+        cannot_kick_self: 'Vous ne pouvez pas vous expulser vous-même.',
+        cannot_kick_member: 'Impossible d\'expulser <@{id}>. Son rôle est supérieur ou il est propriétaire.',
+        cannot_kick_bot: 'Vous ne pouvez pas m\'expulser avec ma propre commande !',
+        user_kicked: 'Utilisateur expulsé',
+        user_kicked_desc: '**{tag}** a été expulsé avec succès.\n**Raison :** {reason}',
+        rank_no_data_title: 'Aucune donnée de rang',
+        rank_no_data_desc: '**{username}** n\'a pas encore gagné d\'XP sur ce serveur.',
+        rank_nora_title: 'Nora est Suprême',
+        rank_nora_desc: 'Je n\'ai pas de profil de rang ; je suis là pour vous aider !',
+        help_title: 'Répertoire de Nora',
+        help_desc: 'Nora est une assistante complète d\'utilité et de gestion. Voici l\'index des commandes.',
+        help_section_progression: 'Profils & Progression',
+        help_section_progression_val: '`/rank` - Voir votre niveau.\n`/leaderboard` - Voir le classement.\n`/mycard` - Gérer votre profil.',
+        help_section_setup: 'Configuration Système',
+        help_section_setup_val: '`/setup dashboard` - Ouvrir le panneau central.\n`/info` - Voir la télémétrie technique.',
+        help_section_moderation: 'Modération du Serveur',
+        help_section_moderation_val: '`/ban` - Bannir.\n`/kick` - Expulser.\n`/warn` - Avertir.\n`/purge` - Nettoyer le chat.',
+        help_section_ai: 'Moteur d\'Intelligence',
+        help_section_ai_val: '`/ask` - Interroger NoraAI.',
+        help_footer: 'Documentation Nora',
+        info_title: 'Rapport d\'État Central',
+        info_desc: 'Nora est en ligne depuis **{uptime}** sans interruption.',
+        info_tech_specs: 'Spécifications Techniques',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nPlateforme: `{platform}`',
+        info_network: 'Connectivité Réseau',
+        info_network_val: 'Serveurs: `{servers}`\nUtilisateurs: `{users}`\nCanaux: `{channels}`\nLatence: `{latency}ms`',
+        info_data: 'Données & Mémoire',
+        info_data_val: 'Base de données: `SQLite3`\nMémoire: `{memory} MB` / `{total_memory} GB`\nProfils: `{profiles}`\nServeurs protégés: `{protected_servers}`',
+        info_ai: 'Architecture NoraAI 1.0.0',
+        info_ai_val: 'Moteurs: `NoraAI 1.0.0`, `Google Gemini`\nVision Multimodale: `EN LIGNE`',
+        info_modules: 'Modules Système',
+        info_modules_val: '```diff\n+ Noyau: STABLE\n+ AutoMod: EN LIGNE\n+ Niveaux: SAIN\n+ NoraAI: NOMINAL\n```',
+        info_footer: 'Nora Studio 5.0 - Édition Zero-Access',
+        christmas_event_title: 'Événement de Noël 2026',
+        christmas_winter_vanguard: 'Titre Winter Vanguard débloqué sur /mycard !',
+        privacy_zero_access: 'Architecture Zero-Access RAM active. Utilisez /mycard pour inspecter ou effacer vos données.'
+    },
+    de: {
+        action_denied: 'Aktion verweigert',
+        cannot_ban_self: 'Du kannst dich nicht selbst bannen.',
+        cannot_ban_bot: 'Du kannst mich nicht mit meinem eigenen Befehl bannen!',
+        cannot_modify_owner: 'Du kannst den Server-Eigentümer nicht bearbeiten.',
+        user_not_found: 'Benutzer nicht gefunden',
+        user_not_found_desc: 'Dieser Benutzer befindet sich nicht auf diesem Server.',
+        missing_perms: 'Fehlende Berechtigungen',
+        cannot_ban_member: 'Ich kann <@{id}> nicht bannen. Die Rolle ist höher als meine.',
+        hierarchy_error: 'Hierarchiefehler',
+        hierarchy_error_desc: 'Du kannst <@{id}> nicht bannen, da dessen Rolle gleich oder höher ist.',
+        bot_perms_error: 'Bot-Berechtigungsfehler',
+        bot_perms_error_desc: 'Mir fehlt die Berechtigung **Mitglieder bannen**.',
+        bot_hierarchy_error: 'Bot-Hierarchiefehler',
+        bot_hierarchy_error_desc: 'Ich kann <@{id}> wegen höherer Rollen nicht bannen.',
+        user_banned: 'Benutzer gebannt',
+        user_banned_desc: '**{tag}** wurde erfolgreich gebannt.\n**Grund:** {reason}',
+        execution_error: 'Ausführungsfehler',
+        execution_error_desc: 'Unerwarteter Fehler. Bitte überprüfe meine Berechtigungen.',
+        profile_last_message: 'Letzte Nachricht',
+        profile_progression: 'Fortschritt',
+        profile_server_rank: 'Server-Rang',
+        profile_card_header: 'Rangprofil von {username}',
+        profile_never: 'Nie',
+        lb_title: 'Server-Bestenliste - {name}',
+        lb_your_stats: 'Deine Statistiken',
+        lb_user_stats: 'Rang: **#{rank}** | Level: **{level}** | XP: **{xp}**',
+        lb_unknown: 'Rang: **Unbekannt** (Schreibe Nachrichten für XP!)',
+        lb_footer: 'Seite {page} von {pages} | Angefragt von {tag}',
+        lb_empty: 'Noch keine XP gesammelt.',
+        lb_empty_title: 'Leere Bestenliste',
+        ask_title: 'Nora AI Analyse',
+        ask_footer: 'Private & sichere Anfrage',
+        ask_no_key: 'Das KI-Modul ist nicht konfiguriert.',
+        ask_offline: 'KI Offline',
+        ask_rate_limited: 'Ratenlimit erreicht',
+        ask_rate_limited_desc: 'Bitte warte kurz vor der nächsten Frage.',
+        cannot_kick_self: 'Du kannst dich nicht selbst kicken.',
+        cannot_kick_member: 'Ich kann <@{id}> nicht kicken.',
+        cannot_kick_bot: 'Du kannst mich nicht mit meinem eigenen Befehl kicken!',
+        user_kicked: 'Benutzer gekickt',
+        user_kicked_desc: '**{tag}** wurde erfolgreich gekickt.\n**Grund:** {reason}',
+        rank_no_data_title: 'Keine Rangdaten',
+        rank_no_data_desc: '**{username}** hat hier noch keine XP gesammelt.',
+        rank_nora_title: 'Nora ist Bereit',
+        rank_nora_desc: 'Ich habe kein Rangprofil – ich helfe dir!',
+        help_title: 'Nora Verzeichnis',
+        help_desc: 'Vollständige Befehlsübersicht für Administratoren und Mitglieder.',
+        help_section_progression: 'Profile & Fortschritt',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: 'Systemkonfiguration',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: 'Moderation',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'KI-Engine',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Nora Dokumentation',
+        info_title: 'Zentraler Statusbericht',
+        info_desc: 'Nora ist seit **{uptime}** online.',
+        info_tech_specs: 'Technische Daten',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nPlattform: `{platform}`',
+        info_network: 'Netzwerk',
+        info_network_val: 'Server: `{servers}`\nNutzer: `{users}`\nKanäle: `{channels}`\nLatenz: `{latency}ms`',
+        info_data: 'Daten & Speicher',
+        info_data_val: 'DB: `SQLite3`\nSpeicher: `{memory} MB` / `{total_memory} GB`\nProfile: `{profiles}`\nGeschützt: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0 Architektur',
+        info_ai_val: 'Engines: `NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: 'Systemmodule',
+        info_modules_val: '```diff\n+ Core: STABIL\n+ AutoMod: ONLINE\n+ Leveling: GESUND\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: 'Weihnachts-Event 2026',
+        christmas_winter_vanguard: 'Titel Winter Vanguard auf /mycard freigeschaltet!',
+        privacy_zero_access: 'Zero-Access RAM-Architektur aktiv. Daten jederzeit per /mycard löschbar.'
+    },
+    pt: {
+        action_denied: 'Ação Negada',
+        cannot_ban_self: 'Você não pode banir a si mesmo.',
+        cannot_ban_bot: 'Você não pode me banir usando meu próprio comando!',
+        cannot_modify_owner: 'Você não pode modificar o dono do servidor.',
+        user_not_found: 'Usuário não encontrado',
+        user_not_found_desc: 'Esse usuário não está no servidor ou o ID está incorreto.',
+        missing_perms: 'Permissões ausentes',
+        cannot_ban_member: 'Não consigo banir <@{id}> devido à hierarquia de cargos.',
+        hierarchy_error: 'Erro de Hierarquia',
+        hierarchy_error_desc: 'Seu cargo mais alto é menor ou igual ao de <@{id}>.',
+        bot_perms_error: 'Erro de Permissão do Bot',
+        bot_perms_error_desc: 'Falta a permissão **Banir Membros**.',
+        bot_hierarchy_error: 'Erro de Hierarquia do Bot',
+        bot_hierarchy_error_desc: 'O cargo de <@{id}> é igual ou superior ao meu.',
+        user_banned: 'Usuário Banido',
+        user_banned_desc: '**{tag}** foi banido.\n**Motivo:** {reason}',
+        execution_error: 'Erro de Execução',
+        execution_error_desc: 'Ocorreu um erro inesperado. Verifique as permissões.',
+        profile_last_message: 'Última Mensagem',
+        profile_progression: 'Progressão',
+        profile_server_rank: 'Posição no Servidor',
+        profile_card_header: 'Perfil de {username}',
+        profile_never: 'Nunca',
+        lb_title: 'Placar do Servidor - {name}',
+        lb_your_stats: 'Suas Estatísticas',
+        lb_user_stats: 'Posição: **#{rank}** | Nível: **{level}** | XP: **{xp}**',
+        lb_unknown: 'Posição: **Desconhecida** (Envie mensagens para ganhar XP!)',
+        lb_footer: 'Página {page} de {pages} | Solicitado por {tag}',
+        lb_empty: 'Ninguém ganhou XP ainda.',
+        lb_empty_title: 'Placar Vazio',
+        ask_title: 'Análise Nora AI',
+        ask_footer: 'Consulta Privada e Segura',
+        ask_no_key: 'Módulo de IA não configurado.',
+        ask_offline: 'IA Offline',
+        ask_rate_limited: 'Limite de Taxa',
+        ask_rate_limited_desc: 'Aguarde um momento antes de perguntar novamente.',
+        cannot_kick_self: 'Você não pode expulsar a si mesmo.',
+        cannot_kick_member: 'Não posso expulsar <@{id}>.',
+        cannot_kick_bot: 'Não posso me expulsar!',
+        user_kicked: 'Usuário Expulso',
+        user_kicked_desc: '**{tag}** foi expulso.\n**Motivo:** {reason}',
+        rank_no_data_title: 'Sem Dados de Nível',
+        rank_no_data_desc: '**{username}** ainda não ganhou XP.',
+        rank_nora_title: 'Nora',
+        rank_nora_desc: 'Estou aqui para ajudar seu servidor!',
+        help_title: 'Diretório da Nora',
+        help_desc: 'Índice de comandos e permissões do servidor.',
+        help_section_progression: 'Perfis e Níveis',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: 'Configuração',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: 'Moderação',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'Motor de IA',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Documentação Nora',
+        info_title: 'Relatório de Status',
+        info_desc: 'Nora está online há **{uptime}**.',
+        info_tech_specs: 'Especificações',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nSistema: `{platform}`',
+        info_network: 'Rede',
+        info_network_val: 'Servidores: `{servers}`\nUsuários: `{users}`\nCanais: `{channels}`\nLatência: `{latency}ms`',
+        info_data: 'Dados e Memória',
+        info_data_val: 'BD: `SQLite3`\nMemória: `{memory} MB` / `{total_memory} GB`\nPerfis: `{profiles}`\nProtegidos: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0',
+        info_ai_val: 'Motores: `NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: 'Módulos',
+        info_modules_val: '```diff\n+ Core: ESTÁVEL\n+ AutoMod: ONLINE\n+ Níveis: SAUDÁVEL\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: 'Evento de Natal 2026',
+        christmas_winter_vanguard: 'Título Winter Vanguard desbloqueado em /mycard!',
+        privacy_zero_access: 'Arquitetura Zero-Access em RAM ativa. Use /mycard para apagar seus dados.'
+    },
+    it: {
+        action_denied: 'Azione Negata',
+        cannot_ban_self: 'Non puoi bannare te stesso.',
+        cannot_ban_bot: 'Non puoi bannarmi con il mio stesso comando!',
+        cannot_modify_owner: 'Non puoi modificare il proprietario del server.',
+        user_not_found: 'Utente non trovato',
+        user_not_found_desc: 'Utente assente dal server o ID errato.',
+        missing_perms: 'Permessi mancanti',
+        cannot_ban_member: 'Impossibile bannare <@{id}> per gerarchia ruoli.',
+        hierarchy_error: 'Errore di gerarchia',
+        hierarchy_error_desc: 'Il ruolo più alto di <@{id}> è pari o superiore al tuo.',
+        bot_perms_error: 'Permessi Bot mancanti',
+        bot_perms_error_desc: 'Manca il permesso **Banna membri**.',
+        bot_hierarchy_error: 'Errore gerarchia Bot',
+        bot_hierarchy_error_desc: 'Il ruolo di <@{id}> è pari o superiore al mio.',
+        user_banned: 'Utente Bannato',
+        user_banned_desc: '**{tag}** bannato.\n**Motivo:** {reason}',
+        execution_error: 'Errore di esecuzione',
+        execution_error_desc: 'Errore imprevisto. Controlla i permessi.',
+        profile_last_message: 'Ultimo messaggio',
+        profile_progression: 'Progressione',
+        profile_server_rank: 'Posizione Server',
+        profile_card_header: 'Profilo di {username}',
+        profile_never: 'Mai',
+        lb_title: 'Classifica Server - {name}',
+        lb_your_stats: 'Le tue statistiche',
+        lb_user_stats: 'Posizione: **#{rank}** | Livello: **{level}** | XP: **{xp}**',
+        lb_unknown: 'Posizione: **Sconosciuta** (Scrivi in chat per ottenere XP!)',
+        lb_footer: 'Pagina {page} di {pages} | Richiesto da {tag}',
+        lb_empty: 'Nessuno ha ancora XP.',
+        lb_empty_title: 'Classifica Vuota',
+        ask_title: 'Analisi Nora AI',
+        ask_footer: 'Richiesta Privata',
+        ask_no_key: 'Modulo IA non configurato.',
+        ask_offline: 'IA Offline',
+        ask_rate_limited: 'Limite richieste',
+        ask_rate_limited_desc: 'Attendi un attimo prima di chiedere di nuovo.',
+        cannot_kick_self: 'Non puoi espellere te stesso.',
+        cannot_kick_member: 'Impossibile espellere <@{id}>.',
+        cannot_kick_bot: 'Non puoi espellermi!',
+        user_kicked: 'Utente Espulso',
+        user_kicked_desc: '**{tag}** espulso.\n**Motivo:** {reason}',
+        rank_no_data_title: 'Nessun dato XP',
+        rank_no_data_desc: '**{username}** non ha ancora XP.',
+        rank_nora_title: 'Nora',
+        rank_nora_desc: 'Sono qui per assistere il tuo server!',
+        help_title: 'Indice Comandi Nora',
+        help_desc: 'Comandi principali e permessi necessari.',
+        help_section_progression: 'Profili & Livelli',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: 'Configurazione',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: 'Moderazione',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'Motore IA',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Documentazione Nora',
+        info_title: 'Stato Centrale',
+        info_desc: 'Nora è online da **{uptime}**.',
+        info_tech_specs: 'Specifiche Tecniche',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nPiattaforma: `{platform}`',
+        info_network: 'Rete',
+        info_network_val: 'Server: `{servers}`\nUtenti: `{users}`\nCanali: `{channels}`\nLatenza: `{latency}ms`',
+        info_data: 'Dati & Memoria',
+        info_data_val: 'DB: `SQLite3`\nRAM: `{memory} MB` / `{total_memory} GB`\nProfili: `{profiles}`\nProtetti: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0',
+        info_ai_val: 'Motori: `NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: 'Moduli',
+        info_modules_val: '```diff\n+ Core: STABILE\n+ AutoMod: ONLINE\n+ Livelli: ATTIVO\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: 'Evento di Natale 2026',
+        christmas_winter_vanguard: 'Titolo Winter Vanguard sbloccato su /mycard!',
+        privacy_zero_access: 'Architettura Zero-Access in RAM attiva. Usa /mycard per cancellare i dati.'
+    },
+    ru: {
+        action_denied: 'Действие отклонено',
+        cannot_ban_self: 'Нельзя заблокировать самого себя.',
+        cannot_ban_bot: 'Нельзя заблокировать меня моей же командой!',
+        cannot_modify_owner: 'Нельзя изменить права владельца сервера.',
+        user_not_found: 'Пользователь не найден',
+        user_not_found_desc: 'Пользователь отсутствует на сервере или ID неверен.',
+        missing_perms: 'Недостаточно прав',
+        cannot_ban_member: 'Невозможно заблокировать <@{id}> — роль выше моей.',
+        hierarchy_error: 'Ошибка иерархии',
+        hierarchy_error_desc: 'Вы не можете заблокировать <@{id}> из-за равной или более высокой роли.',
+        bot_perms_error: 'Недостаточно прав бота',
+        bot_perms_error_desc: 'Мне требуется право **Банить участников**.',
+        bot_hierarchy_error: 'Иерархия бота',
+        bot_hierarchy_error_desc: 'Роль <@{id}> выше или равна моей.',
+        user_banned: 'Пользователь заблокирован',
+        user_banned_desc: '**{tag}** заблокирован.\n**Причина:** {reason}',
+        execution_error: 'Ошибка выполнения',
+        execution_error_desc: 'Неожиданная ошибка. Проверьте права бота.',
+        profile_last_message: 'Последнее сообщение',
+        profile_progression: 'Прогресс',
+        profile_server_rank: 'Место на сервере',
+        profile_card_header: 'Профиль {username}',
+        profile_never: 'Никогда',
+        lb_title: 'Таблица лидеров - {name}',
+        lb_your_stats: 'Ваша статистика',
+        lb_user_stats: 'Место: **#{rank}** | Уровень: **{level}** | Опыт: **{xp}**',
+        lb_unknown: 'Место: **Неизвестно** (Отправьте сообщения, чтобы получить XP!)',
+        lb_footer: 'Страница {page} из {pages} | Запрос: {tag}',
+        lb_empty: 'Пока никто не получил опыт.',
+        lb_empty_title: 'Пустая таблица лидеров',
+        ask_title: 'Ответ Nora AI',
+        ask_footer: 'Конфиденциальный запрос',
+        ask_no_key: 'Генеративный ИИ не настроен.',
+        ask_offline: 'ИИ не в сети',
+        ask_rate_limited: 'Слишком много запросов',
+        ask_rate_limited_desc: 'Подождите немного перед следующим вопросом.',
+        cannot_kick_self: 'Нельзя исключить самого себя.',
+        cannot_kick_member: 'Нельзя исключить <@{id}>.',
+        cannot_kick_bot: 'Нельзя исключить меня!',
+        user_kicked: 'Пользователь исключён',
+        user_kicked_desc: '**{tag}** исключён.\n**Причина:** {reason}',
+        rank_no_data_title: 'Нет данных об опыте',
+        rank_no_data_desc: '**{username}** ещё не получил опыт.',
+        rank_nora_title: 'Nora',
+        rank_nora_desc: 'Я ваш ИИ-помощник, а не участник рейтинга!',
+        help_title: 'Справочник Nora',
+        help_desc: 'Основные команды и необходимые права.',
+        help_section_progression: 'Профили и опыт',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: 'Настройка',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: 'Модерация',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'Движок ИИ',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Документация Nora',
+        info_title: 'Системный отчёт',
+        info_desc: 'Nora в сети уже **{uptime}**.',
+        info_tech_specs: 'Характеристики',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nОС: `{platform}`',
+        info_network: 'Сеть',
+        info_network_val: 'Серверы: `{servers}`\nПользователи: `{users}`\nКаналы: `{channels}`\nПинг: `{latency}ms`',
+        info_data: 'Память и БД',
+        info_data_val: 'БД: `SQLite3`\nRAM: `{memory} MB` / `{total_memory} GB`\nПрофили: `{profiles}`\nЗащита: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0',
+        info_ai_val: 'Модули: `NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: 'Модули',
+        info_modules_val: '```diff\n+ Ядро: СТАБИЛЬНО\n+ AutoMod: В СЕТИ\n+ Опыт: ОК\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: 'Рождественское событие 2026',
+        christmas_winter_vanguard: 'Титул Winter Vanguard открыт в /mycard!',
+        privacy_zero_access: 'Zero-Access обработка в RAM активна. Удалите данные через /mycard.'
+    },
+    hi: {
+        action_denied: 'कार्रवाई अस्वीकृत',
+        cannot_ban_self: 'आप स्वयं को बैन नहीं कर सकते।',
+        cannot_ban_bot: 'आप मुझे मेरे ही कमांड से बैन नहीं कर सकते!',
+        cannot_modify_owner: 'आप सर्वर के मालिक को संशोधित नहीं कर सकते।',
+        user_not_found: 'उपयोगकर्ता नहीं मिला',
+        user_not_found_desc: 'यह उपयोगकर्ता इस सर्वर में नहीं है।',
+        missing_perms: 'अनुमतियाँ नहीं हैं',
+        cannot_ban_member: '<@{id}> को बैन नहीं किया जा सकता क्योंकि उनकी भूमिका ऊँची है।',
+        hierarchy_error: 'पदानुक्रम त्रुटि',
+        hierarchy_error_desc: '<@{id}> की सर्वोच्च भूमिका आपसे ऊपर या बराबर है।',
+        bot_perms_error: 'बॉट अनुमति त्रुटि',
+        bot_perms_error_desc: 'मेरे पास **Ban Members** अनुमति नहीं है।',
+        bot_hierarchy_error: 'बॉट पदानुक्रम त्रुटि',
+        bot_hierarchy_error_desc: '<@{id}> की भूमिका मुझसे ऊपर है।',
+        user_banned: 'उपयोगकर्ता बैन',
+        user_banned_desc: '**{tag}** को बैन किया गया।\n**कारण:** {reason}',
+        execution_error: 'निष्पादन त्रुटि',
+        execution_error_desc: 'त्रुटि हुई। कृपया अनुमतियाँ जाँचें।',
+        profile_last_message: 'अंतिम संदेश',
+        profile_progression: 'प्रगति',
+        profile_server_rank: 'सर्वर रैंक',
+        profile_card_header: '{username} की रैंक प्रोफ़ाइल',
+        profile_never: 'कभी नहीं',
+        lb_title: 'सर्वर लीडरबोर्ड - {name}',
+        lb_your_stats: 'आपके आँकड़े',
+        lb_user_stats: 'रैंक: **#{rank}** | स्तर: **{level}** | XP: **{xp}**',
+        lb_unknown: 'रैंक: **अज्ञात** (XP पाने के लिए संदेश भेजें!)',
+        lb_footer: 'पृष्ठ {page}/{pages} | {tag}',
+        lb_empty: 'अभी तक किसी ने XP नहीं कमाया।',
+        lb_empty_title: 'खाली लीडरबोर्ड',
+        ask_title: 'Nora AI विश्लेषण',
+        ask_footer: 'निजी और सुरक्षित प्रश्न',
+        ask_no_key: 'AI मॉड्यूल कॉन्फ़िगर नहीं है।',
+        ask_offline: 'AI ऑफ़लाइन',
+        ask_rate_limited: 'सीमा पार',
+        ask_rate_limited_desc: 'कृपया अगला प्रश्न पूछने से पहले थोड़ी प्रतीक्षा करें।',
+        cannot_kick_self: 'स्वयं को किक नहीं कर सकते।',
+        cannot_kick_member: '<@{id}> को किक नहीं किया जा सकता।',
+        cannot_kick_bot: 'आप मुझे किक नहीं कर सकते!',
+        user_kicked: 'उपयोगकर्ता किक',
+        user_kicked_desc: '**{tag}** को किक किया गया।\n**कारण:** {reason}',
+        rank_no_data_title: 'कोई रैंक डेटा नहीं',
+        rank_no_data_desc: '**{username}** के पास अभी XP नहीं है।',
+        rank_nora_title: 'Nora',
+        rank_nora_desc: 'मैं आपकी सहायक हूँ!',
+        help_title: 'Nora निर्देशिका',
+        help_desc: 'प्रमुख कमांड और अनुमतियाँ।',
+        help_section_progression: 'प्रोफ़ाइल और स्तर',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: 'सिस्टम सेटअप',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: 'मॉडरेशन',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'AI इंजन',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Nora दस्तावेज़',
+        info_title: 'मुख्य स्थिति रिपोर्ट',
+        info_desc: 'Nora **{uptime}** से ऑनलाइन है।',
+        info_tech_specs: 'तकनीकी विवरण',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nसिस्टम: `{platform}`',
+        info_network: 'नेटवर्क',
+        info_network_val: 'सर्वर: `{servers}`\nउपयोगकर्ता: `{users}`\nचैनल: `{channels}`\nपिंग: `{latency}ms`',
+        info_data: 'डेटा और मेमोरी',
+        info_data_val: 'DB: `SQLite3`\nमेमोरी: `{memory} MB` / `{total_memory} GB`\nप्रोफ़ाइल: `{profiles}`\nसुरक्षित: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0',
+        info_ai_val: 'इंजन: `NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: 'सिस्टम मॉड्यूल',
+        info_modules_val: '```diff\n+ Core: STABLE\n+ AutoMod: ONLINE\n+ Leveling: HEALTHY\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: 'क्रिसमस 2026 इवेंट',
+        christmas_winter_vanguard: '/mycard पर Winter Vanguard टाइटल अनलॉक!',
+        privacy_zero_access: 'Zero-Access RAM आर्किटेक्चर सक्रिय है। डेटा हटाने के लिए /mycard चलाएँ।'
+    },
+    ja: {
+        action_denied: '操作が拒否されました',
+        cannot_ban_self: '自分自身をBANすることはできません。',
+        cannot_ban_bot: '私自身のコマンドで私をBANすることはできません！',
+        cannot_modify_owner: 'サーバーオーナーは変更できません。',
+        user_not_found: 'ユーザーが見つかりません',
+        user_not_found_desc: '対象ユーザーはサーバー内にいません。',
+        missing_perms: '権限不足',
+        cannot_ban_member: 'ロール順位のため <@{id}> をBANできません。',
+        hierarchy_error: '権限階層エラー',
+        hierarchy_error_desc: '<@{id}> の最上位ロールがあなた以上です。',
+        bot_perms_error: 'ボット権限エラー',
+        bot_perms_error_desc: '**メンバーをBAN** 権限がありません。',
+        bot_hierarchy_error: 'ボット階層エラー',
+        bot_hierarchy_error_desc: '<@{id}> のロールが私より上位です。',
+        user_banned: 'BAN完了',
+        user_banned_desc: '**{tag}** をBANしました。\n**理由:** {reason}',
+        execution_error: '実行エラー',
+        execution_error_desc: 'エラーが発生しました。権限をご確認ください。',
+        profile_last_message: '最後のメッセージ',
+        profile_progression: '成長状況',
+        profile_server_rank: 'サーバー順位',
+        profile_card_header: '{username} のランクカード',
+        profile_never: 'なし',
+        lb_title: 'サーバーランキング - {name}',
+        lb_your_stats: 'あなたの戦績',
+        lb_user_stats: '順位: **#{rank}** | レベル: **{level}** | XP: **{xp}**',
+        lb_unknown: '順位: **不明** (発言してXPを獲得しよう！)',
+        lb_footer: '{page}/{pages} ページ | {tag}',
+        lb_empty: 'まだ誰もXPを獲得していません。',
+        lb_empty_title: '空のランキング',
+        ask_title: 'Nora AI 分析',
+        ask_footer: '安全・プライベートクエリ',
+        ask_no_key: '生成AIモジュールが未設定です。',
+        ask_offline: 'AI オフライン',
+        ask_rate_limited: 'レート制限',
+        ask_rate_limited_desc: '少し待ってから再度お試しください。',
+        cannot_kick_self: '自分自身をキックできません。',
+        cannot_kick_member: '<@{id}> をキックできません。',
+        cannot_kick_bot: '私をキックすることはできません！',
+        user_kicked: 'キック完了',
+        user_kicked_desc: '**{tag}** をキックしました。\n**理由:** {reason}',
+        rank_no_data_title: 'ランクデータなし',
+        rank_no_data_desc: '**{username}** はまだXPを獲得していません。',
+        rank_nora_title: 'Nora',
+        rank_nora_desc: '私はサーバーアシスタントです！',
+        help_title: 'Nora コマンド一覧',
+        help_desc: '主要コマンドと必要権限の一覧です。',
+        help_section_progression: 'プロフィール',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: '設定',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: 'モデレーション',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'AIエンジン',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Nora ドキュメント',
+        info_title: 'コアステータス',
+        info_desc: '稼働時間: **{uptime}**',
+        info_tech_specs: '技術仕様',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nOS: `{platform}`',
+        info_network: 'ネットワーク',
+        info_network_val: 'サーバー: `{servers}`\nユーザー: `{users}`\nチャンネル: `{channels}`\nPing: `{latency}ms`',
+        info_data: 'データとメモリ',
+        info_data_val: 'DB: `SQLite3`\nRAM: `{memory} MB` / `{total_memory} GB`\nカード: `{profiles}`\n保護中: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0',
+        info_ai_val: 'エンジン: `NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: 'システムモジュール',
+        info_modules_val: '```diff\n+ Core: STABLE\n+ AutoMod: ONLINE\n+ Leveling: HEALTHY\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: 'クリスマス 2026 イベント',
+        christmas_winter_vanguard: '/mycard に Winter Vanguard 称号を解除しました！',
+        privacy_zero_access: 'Zero-Access メモリ処理が有効です。/mycard で個人データを削除できます。'
+    },
+    ko: {
+        action_denied: '작업 거부됨',
+        cannot_ban_self: '자기 자신을 차단할 수 없습니다.',
+        cannot_ban_bot: '제 명령어로 저를 차단할 수 없습니다!',
+        cannot_modify_owner: '서버 소유자는 수정할 수 없습니다.',
+        user_not_found: '사용자를 찾을 수 없음',
+        user_not_found_desc: '해당 사용자가 서버에 없습니다.',
+        missing_perms: '권한 부족',
+        cannot_ban_member: '<@{id}> 님의 역할이 더 높아 차단할 수 없습니다.',
+        hierarchy_error: '역할 계층 오류',
+        hierarchy_error_desc: '<@{id}> 님의 최고 역할이 귀하보다 높거나 같습니다.',
+        bot_perms_error: '봇 권한 오류',
+        bot_perms_error_desc: '**멤버 차단** 권한이 필요합니다.',
+        bot_hierarchy_error: '봇 계층 오류',
+        bot_hierarchy_error_desc: '<@{id}> 님의 역할이 제 역할보다 높습니다.',
+        user_banned: '사용자 차단됨',
+        user_banned_desc: '**{tag}** 님이 차단되었습니다.\n**사유:** {reason}',
+        execution_error: '실행 오류',
+        execution_error_desc: '예상치 못한 오류가 발생했습니다. 권한을 확인하세요.',
+        profile_last_message: '마지막 메시지',
+        profile_progression: '성장 진행도',
+        profile_server_rank: '서버 순위',
+        profile_card_header: '{username} 님의 랭크 프로필',
+        profile_never: '없음',
+        lb_title: '서버 순위표 - {name}',
+        lb_your_stats: '내 통계',
+        lb_user_stats: '순위: **#{rank}** | 레벨: **{level}** | XP: **{xp}**',
+        lb_unknown: '순위: **없음** (채팅을 보내 XP를 얻어보세요!)',
+        lb_footer: '{page}/{pages} 페이지 | 요청자: {tag}',
+        lb_empty: '아직 XP를 획득한 유저가 없습니다.',
+        lb_empty_title: '빈 순위표',
+        ask_title: 'Nora AI 분석',
+        ask_footer: '비공개 보안 질의',
+        ask_no_key: '생성형 AI 모듈이 구성되지 않았습니다.',
+        ask_offline: 'AI 오프라인',
+        ask_rate_limited: '요청 제한',
+        ask_rate_limited_desc: '잠시 후 다시 질문해 주세요.',
+        cannot_kick_self: '자기 자신을 추방할 수 없습니다.',
+        cannot_kick_member: '<@{id}> 님을 추방할 수 없습니다.',
+        cannot_kick_bot: '저를 추방할 수 없습니다!',
+        user_kicked: '사용자 추방됨',
+        user_kicked_desc: '**{tag}** 님이 추방되었습니다.\n**사유:** {reason}',
+        rank_no_data_title: '랭크 데이터 없음',
+        rank_no_data_desc: '**{username}** 님은 아직 XP가 없습니다.',
+        rank_nora_title: 'Nora',
+        rank_nora_desc: '저는 여러분의 서버 어시스턴트입니다!',
+        help_title: 'Nora 명령어 목록',
+        help_desc: '주요 명령어와 필요한 권한 안내입니다.',
+        help_section_progression: '프로필 및 레벨',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: '시스템 설정',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: '관리 및 보안',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'AI 엔진',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Nora 문서',
+        info_title: '핵심 상태 보고서',
+        info_desc: 'Nora 가동 시간: **{uptime}**',
+        info_tech_specs: '기술 사양',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\nOS: `{platform}`',
+        info_network: '네트워크',
+        info_network_val: '서버: `{servers}`\n사용자: `{users}`\n채널: `{channels}`\n지연: `{latency}ms`',
+        info_data: '데이터 및 메모리',
+        info_data_val: 'DB: `SQLite3`\nRAM: `{memory} MB` / `{total_memory} GB`\n프로필: `{profiles}`\n보호 서버: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0',
+        info_ai_val: '엔진: `NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: '시스템 모듈',
+        info_modules_val: '```diff\n+ Core: STABLE\n+ AutoMod: ONLINE\n+ Leveling: HEALTHY\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: '크리스마스 2026 이벤트',
+        christmas_winter_vanguard: '/mycard 에서 Winter Vanguard 칭호가 해금되었습니다!',
+        privacy_zero_access: 'Zero-Access RAM 아키텍처 활성. /mycard 로 내 데이터를 삭제할 수 있습니다.'
+    },
+    zh: {
+        action_denied: '操作被拒绝',
+        cannot_ban_self: '您不能封禁自己。',
+        cannot_ban_bot: '您不能使用我的命令封禁我！',
+        cannot_modify_owner: '无法修改服务器拥有者。',
+        user_not_found: '未找到用户',
+        user_not_found_desc: '该用户不在此服务器中或 ID 错误。',
+        missing_perms: '权限不足',
+        cannot_ban_member: '无法封禁 <@{id}>，对方身份组权限高于或等于我。',
+        hierarchy_error: '权限层级错误',
+        hierarchy_error_desc: '<@{id}> 的最高身份组高于或等于您的最高身份组。',
+        bot_perms_error: '机器人权限不足',
+        bot_perms_error_desc: '缺少 **封禁成员** 权限。',
+        bot_hierarchy_error: '机器人层级错误',
+        bot_hierarchy_error_desc: '<@{id}> 的身份组权限高于或等于我。',
+        user_banned: '已封禁用户',
+        user_banned_desc: '已封禁 **{tag}**。\n**原因：** {reason}',
+        execution_error: '执行错误',
+        execution_error_desc: '发生意外错误，请检查机器人权限。',
+        profile_last_message: '最后发言',
+        profile_progression: '等级进度',
+        profile_server_rank: '服务器排名',
+        profile_card_header: '{username} 的等级名片',
+        profile_never: '从未',
+        lb_title: '服务器排行榜 - {name}',
+        lb_your_stats: '您的统计数据',
+        lb_user_stats: '排名：**#{rank}** | 等级：**{level}** | XP：**{xp}**',
+        lb_unknown: '排名：**暂无**（发送消息获取经验值！）',
+        lb_footer: '第 {page}/{pages} 页 | 请求者：{tag}',
+        lb_empty: '暂无成员获得经验值。',
+        lb_empty_title: '排行榜为空',
+        ask_title: 'Nora AI 分析',
+        ask_footer: '隐私安全问答',
+        ask_no_key: '尚未配置 AI 密钥。',
+        ask_offline: 'AI 离线',
+        ask_rate_limited: '请求过于频繁',
+        ask_rate_limited_desc: '请稍后再试。',
+        cannot_kick_self: '不能踢出自己。',
+        cannot_kick_member: '无法踢出 <@{id}>。',
+        cannot_kick_bot: '不能踢出我！',
+        user_kicked: '已踢出用户',
+        user_kicked_desc: '已踢出 **{tag}**。\n**原因：** {reason}',
+        rank_no_data_title: '暂无等级数据',
+        rank_no_data_desc: '**{username}** 尚未获得经验值。',
+        rank_nora_title: 'Nora',
+        rank_nora_desc: '我是您的服务器助手！',
+        help_title: 'Nora 命令目录',
+        help_desc: '常用命令索引与所需权限说明。',
+        help_section_progression: '个人名片与等级',
+        help_section_progression_val: '`/rank`, `/leaderboard`, `/mycard`',
+        help_section_setup: '系统设置',
+        help_section_setup_val: '`/setup dashboard`, `/info`',
+        help_section_moderation: '安全审核',
+        help_section_moderation_val: '`/ban`, `/kick`, `/warn`, `/purge`',
+        help_section_ai: 'AI 引擎',
+        help_section_ai_val: '`/ask`',
+        help_footer: 'Nora 官方文档',
+        info_title: '核心运行报告',
+        info_desc: 'Nora 已连续运行 **{uptime}**。',
+        info_tech_specs: '技术规格',
+        info_tech_specs_val: 'Node.js: `{node}`\nDiscord.js: `v{djs}`\n平台: `{platform}`',
+        info_network: '网络状态',
+        info_network_val: '服务器: `{servers}`\n用户: `{users}`\n频道: `{channels}`\n延迟: `{latency}ms`',
+        info_data: '存储与内存',
+        info_data_val: '数据库: `SQLite3`\n内存: `{memory} MB` / `{total_memory} GB`\n名片数: `{profiles}`\n受保护: `{protected_servers}`',
+        info_ai: 'NoraAI 1.0.0 架构',
+        info_ai_val: '核心引擎：`NoraAI 1.0.0`, `Google Gemini`',
+        info_modules: '系统模块',
+        info_modules_val: '```diff\n+ Core: STABLE\n+ AutoMod: ONLINE\n+ Leveling: HEALTHY\n```',
+        info_footer: 'Nora Studio 5.0',
+        christmas_event_title: '2026 圣诞节活动',
+        christmas_winter_vanguard: '已在 /mycard 解锁 Winter Vanguard 限定称号！',
+        privacy_zero_access: 'Zero-Access 纯内存架构已启用，随时运行 /mycard 一键清除个人数据。'
+    }
+};
+Object.keys(COMPLETE_BOT_EXTRA_PACKS).forEach(lang => {
+    if (translations[lang]) Object.assign(translations[lang], COMPLETE_BOT_EXTRA_PACKS[lang]);
+});
+
+const fs = require('fs');
+const path = require('path');
+
+const DISCORD_LOCALE_MAP = {
+    es: ['es-ES', 'es-419'],
+    fr: ['fr'],
+    de: ['de'],
+    pt: ['pt-BR'],
+    it: ['it'],
+    ru: ['ru'],
+    hi: ['hi'],
+    ja: ['ja'],
+    ko: ['ko'],
+    zh: ['zh-CN', 'zh-TW']
+};
+
+const SUPPORTED_I18N_CODES = new Set(['en', ...Object.keys(DISCORD_LOCALE_MAP)]);
+let _botBundleCache = { mtimeMs: 0, data: { commands: {}, strings: {} } };
+const _webPackCache = new Map();
+
+function loadBotBundle() {
+    try {
+        const p = path.join(__dirname, 'i18n_bot_bundle.json');
+        if (!fs.existsSync(p)) return _botBundleCache.data;
+        const mtimeMs = fs.statSync(p).mtimeMs;
+        if (mtimeMs !== _botBundleCache.mtimeMs) {
+            const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+            if (parsed && typeof parsed === 'object') {
+                _botBundleCache = { mtimeMs, data: parsed };
+            }
+        }
+    } catch (_) {}
+    return _botBundleCache.data;
+}
+
+function loadWebPack(lang) {
+    if (!lang || lang === 'en' || !SUPPORTED_I18N_CODES.has(lang)) return {};
+    try {
+        const p = path.join(__dirname, '..', 'web', 'i18n', `${lang}.json`);
+        if (!fs.existsSync(p)) return {};
+        const mtimeMs = fs.statSync(p).mtimeMs;
+        const cached = _webPackCache.get(lang);
+        if (cached && cached.mtimeMs === mtimeMs) return cached.data;
+        const parsed = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (parsed && typeof parsed === 'object') {
+            _webPackCache.set(lang, { mtimeMs, data: parsed });
+            return parsed;
+        }
+    } catch (_) {}
+    return {};
+}
+
+// Build reverse English string -> translation key map so literals matching i18n keys also translate cleanly
+const _enLiteralToKey = new Map();
+if (translations.en) {
+    for (const [k, v] of Object.entries(translations.en)) {
+        if (typeof v === 'string' && v.trim() && !v.includes('{')) {
+            _enLiteralToKey.set(v.replace(/\s+/g, ' ').trim(), k);
+        }
+    }
+}
+
+function clampDiscordText(str, maxLen) {
+    if (!str || typeof str !== 'string') return str;
+    if (!maxLen || str.length <= maxLen) return str;
+    return maxLen > 3 ? str.slice(0, maxLen - 3) + '...' : str.slice(0, maxLen);
+}
+
 class I18n {
+    static normalizeCode(raw) {
+        if (!raw || raw === 'auto') return null;
+        const clean = String(raw).trim().toLowerCase();
+        if (SUPPORTED_I18N_CODES.has(clean) || translations[clean]) return clean;
+        const short = clean.split(/[-_]/)[0];
+        return (SUPPORTED_I18N_CODES.has(short) || translations[short]) ? short : null;
+    }
+
     static getLanguage(guildSettings, userPrefs, interaction = null) {
-        if (userPrefs && userPrefs.language) {
-            return userPrefs.language;
-        }
+        const userLang = I18n.normalizeCode(userPrefs && userPrefs.language);
+        if (userLang) return userLang;
+
         if (interaction && interaction.locale) {
-            const loc = interaction.locale.toLowerCase();
-            if (loc.startsWith('es')) return 'es';
-            if (loc.startsWith('fr')) return 'fr';
-            if (loc.startsWith('de')) return 'de';
-            if (loc.startsWith('pt')) return 'pt';
-            if (loc.startsWith('it')) return 'it';
-            if (loc.startsWith('ru')) return 'ru';
-            if (loc.startsWith('hi')) return 'hi';
-            if (loc.startsWith('ja')) return 'ja';
-            if (loc.startsWith('ko')) return 'ko';
-            if (loc.startsWith('zh')) return 'zh';
-            if (loc.startsWith('en')) return 'en';
+            const loc = I18n.normalizeCode(interaction.locale);
+            if (loc) return loc;
         }
-        if (guildSettings && guildSettings.language) {
-            return guildSettings.language;
-        }
+        const guildLang = I18n.normalizeCode(guildSettings && guildSettings.language);
+        if (guildLang) return guildLang;
         return 'en';
     }
 
     static t(lang, key, replacements = {}) {
-        const langPack = translations[lang] || translations['en'];
-        let template = langPack[key] || translations['en'][key] || key;
+        const normLang = I18n.normalizeCode(lang) || 'en';
+        const langPack = translations[normLang] || translations['en'];
+        let template = (langPack && langPack[key]) || translations['en'][key];
+        if (!template && normLang !== 'en') {
+            const tr = I18n.translateDynamicText(key, normLang);
+            template = tr || key;
+        } else if (!template) {
+            template = key;
+        }
 
         Object.keys(replacements).forEach(k => {
             template = template.replace(new RegExp(`{${k}}`, 'g'), replacements[k]);
@@ -1416,6 +2170,258 @@ class I18n {
 
         return template;
     }
+
+    static lookupRaw(normText, lang) {
+        if (!normText || !lang || lang === 'en') return null;
+        const bundle = loadBotBundle();
+        const botStrings = bundle.strings && bundle.strings[lang];
+        if (botStrings && botStrings[normText] && botStrings[normText] !== normText) {
+            return botStrings[normText];
+        }
+        const webPack = loadWebPack(lang);
+        if (webPack && webPack[normText] && webPack[normText] !== normText) {
+            return webPack[normText];
+        }
+        const directKey = _enLiteralToKey.get(normText);
+        if (directKey && translations[lang] && translations[lang][directKey]) {
+            return translations[lang][directKey];
+        }
+        return null;
+    }
+
+    static translateDynamicText(text, lang) {
+        const normLang = I18n.normalizeCode(lang) || 'en';
+        if (!text || typeof text !== 'string' || normLang === 'en') return text;
+
+        const normFull = text.replace(/\s+/g, ' ').trim();
+        if (!normFull) return text;
+        if (/^(?:https?:\/\/|wss?:\/\/|<[@#!&a-zA-Z0-9:_]+>|\d{15,22})$/.test(normFull)) return text;
+
+        const direct = I18n.lookupRaw(normFull, normLang) || I18n.lookupRaw(text.trim(), normLang);
+        if (direct) return direct;
+
+        // Line-by-line & emoji/bold-prefix fallback while keeping fenced code blocks untouched
+        const lines = text.split('\n');
+        let inCodeFence = false;
+        let changed = false;
+
+        const outLines = lines.map(line => {
+            const trimmed = line.trim();
+            if (trimmed.startsWith('```')) {
+                inCodeFence = !inCodeFence;
+                return line;
+            }
+            if (inCodeFence || !trimmed) return line;
+
+            const lineHit = I18n.lookupRaw(trimmed, normLang);
+            if (lineHit) {
+                changed = true;
+                return line.replace(trimmed, lineHit);
+            }
+
+            // Preserve leading emoji/bullet marker if the rest of the text matches
+            const prefixMatch = trimmed.match(/^((?:[\p{Extended_Pictographic}\uFE0F\u20E3]+|[•\-*>⛔✅❌⚠️🛡️🔥🎉🪙🎁❄️🎄🛑💡📊⚙️🔒🔓📌⏱️📜👤🎮🏆🤝])+[\s]+)(.+)$/u);
+            if (prefixMatch) {
+                const bodyHit = I18n.lookupRaw(prefixMatch[2].trim(), normLang);
+                if (bodyHit) {
+                    changed = true;
+                    return line.replace(trimmed, prefixMatch[1] + bodyHit);
+                }
+            }
+
+            // Preserve "**Label:** rest"
+            const boldMatch = trimmed.match(/^\*\*([^*]+?):\*\*\s*(.+)$/);
+            if (boldMatch) {
+                const labelHit = I18n.lookupRaw(boldMatch[1].trim(), normLang) || boldMatch[1].trim();
+                const valHit = I18n.lookupRaw(boldMatch[2].trim(), normLang) || boldMatch[2].trim();
+                if (labelHit !== boldMatch[1].trim() || valHit !== boldMatch[2].trim()) {
+                    changed = true;
+                    return line.replace(trimmed, `**${labelHit}:** ${valHit}`);
+                }
+            }
+
+            // Trailing colon
+            if (trimmed.endsWith(':') && trimmed.length > 2) {
+                const baseHit = I18n.lookupRaw(trimmed.slice(0, -1).trim(), normLang);
+                if (baseHit) {
+                    changed = true;
+                    return line.replace(trimmed, baseHit + ':');
+                }
+            }
+
+            return line;
+        });
+
+        return changed ? outLines.join('\n') : text;
+    }
+
+    static _localizeOptionArray(options, langMapLocales) {
+        if (!Array.isArray(options)) return options;
+        return options.map(opt => {
+            const copy = { ...opt };
+            if (typeof copy.description === 'string' && copy.description.trim()) {
+                const descLocs = { ...(copy.description_localizations || {}) };
+                for (const [lang, discordLocales] of Object.entries(DISCORD_LOCALE_MAP)) {
+                    const tr = I18n.lookupRaw(copy.description.trim(), lang) || I18n.translateDynamicText(copy.description, lang);
+                    if (tr && tr !== copy.description) {
+                        const clamped = clampDiscordText(tr, 100);
+                        discordLocales.forEach(loc => { descLocs[loc] = clamped; });
+                    }
+                }
+                if (Object.keys(descLocs).length > 0) copy.description_localizations = descLocs;
+            }
+            if (Array.isArray(copy.choices)) {
+                copy.choices = copy.choices.map(ch => {
+                    const chCopy = { ...ch };
+                    if (typeof chCopy.name === 'string' && chCopy.name.trim()) {
+                        const nameLocs = { ...(chCopy.name_localizations || {}) };
+                        for (const [lang, discordLocales] of Object.entries(DISCORD_LOCALE_MAP)) {
+                            const tr = I18n.lookupRaw(chCopy.name.trim(), lang);
+                            if (tr && tr !== chCopy.name) {
+                                const clamped = clampDiscordText(tr, 100);
+                                discordLocales.forEach(loc => { nameLocs[loc] = clamped; });
+                            }
+                        }
+                        if (Object.keys(nameLocs).length > 0) chCopy.name_localizations = nameLocs;
+                    }
+                    return chCopy;
+                });
+            }
+            if (Array.isArray(copy.options)) {
+                copy.options = I18n._localizeOptionArray(copy.options, langMapLocales);
+            }
+            return copy;
+        });
+    }
+
+    static localizeCommandDefinition(cmdJson) {
+        if (!cmdJson || typeof cmdJson !== 'object') return cmdJson;
+        const bundle = loadBotBundle();
+        const copy = { ...cmdJson };
+
+        if (typeof copy.description === 'string' && copy.description.trim()) {
+            const descLocs = { ...(copy.description_localizations || {}) };
+            for (const [lang, discordLocales] of Object.entries(DISCORD_LOCALE_MAP)) {
+                const fromCmdMap = bundle.commands && bundle.commands[lang] && bundle.commands[lang][copy.name];
+                const tr = (fromCmdMap && fromCmdMap !== copy.description)
+                    ? fromCmdMap
+                    : I18n.lookupRaw(copy.description.trim(), lang);
+                if (tr && tr !== copy.description) {
+                    const clamped = clampDiscordText(tr, 100);
+                    discordLocales.forEach(loc => { descLocs[loc] = clamped; });
+                }
+            }
+            if (Object.keys(descLocs).length > 0) copy.description_localizations = descLocs;
+        }
+
+        if (Array.isArray(copy.options)) {
+            copy.options = I18n._localizeOptionArray(copy.options, DISCORD_LOCALE_MAP);
+        }
+        return copy;
+    }
+
+    static _localizeComponent(comp, lang) {
+        if (!comp) return comp;
+        const json = typeof comp.toJSON === 'function' ? comp.toJSON() : { ...comp };
+
+        if (typeof json.label === 'string' && json.label.trim()) {
+            const max = json.type === 4 ? 45 : 80;
+            json.label = clampDiscordText(I18n.translateDynamicText(json.label, lang), max);
+        }
+        if (typeof json.placeholder === 'string' && json.placeholder.trim()) {
+            const max = json.type === 4 ? 100 : 150;
+            json.placeholder = clampDiscordText(I18n.translateDynamicText(json.placeholder, lang), max);
+        }
+        if (typeof json.content === 'string' && json.content.trim()) {
+            // Components V2 TextDisplay (type 10)
+            json.content = clampDiscordText(I18n.translateDynamicText(json.content, lang), 4000);
+        }
+        if (Array.isArray(json.options)) {
+            json.options = json.options.map(o => ({
+                ...o,
+                label: typeof o.label === 'string' ? clampDiscordText(I18n.translateDynamicText(o.label, lang), 100) : o.label,
+                description: typeof o.description === 'string' ? clampDiscordText(I18n.translateDynamicText(o.description, lang), 100) : o.description
+            }));
+        }
+        if (Array.isArray(json.items)) {
+            json.items = json.items.map(it => ({
+                ...it,
+                description: typeof it.description === 'string' ? clampDiscordText(I18n.translateDynamicText(it.description, lang), 1024) : it.description
+            }));
+        }
+        if (json.accessory) {
+            json.accessory = I18n._localizeComponent(json.accessory, lang);
+        }
+        if (Array.isArray(json.components)) {
+            json.components = json.components.map(c => I18n._localizeComponent(c, lang));
+        }
+        return json;
+    }
+
+    static _localizeEmbed(embed, lang) {
+        if (!embed) return embed;
+        const e = typeof embed.toJSON === 'function' ? embed.toJSON() : { ...embed };
+        if (typeof e.title === 'string' && e.title.trim()) {
+            e.title = clampDiscordText(I18n.translateDynamicText(e.title, lang), 256);
+        }
+        if (typeof e.description === 'string' && e.description.trim()) {
+            e.description = clampDiscordText(I18n.translateDynamicText(e.description, lang), 4096);
+        }
+        if (Array.isArray(e.fields)) {
+            e.fields = e.fields.map(f => ({
+                ...f,
+                name: typeof f.name === 'string' ? clampDiscordText(I18n.translateDynamicText(f.name, lang), 256) : f.name,
+                value: typeof f.value === 'string' ? clampDiscordText(I18n.translateDynamicText(f.value, lang), 1024) : f.value
+            }));
+        }
+        if (e.footer && typeof e.footer.text === 'string' && e.footer.text.trim()) {
+            e.footer = { ...e.footer, text: clampDiscordText(I18n.translateDynamicText(e.footer.text, lang), 2048) };
+        }
+        if (e.author && typeof e.author.name === 'string' && e.author.name.trim()) {
+            e.author = { ...e.author, name: clampDiscordText(I18n.translateDynamicText(e.author.name, lang), 256) };
+        }
+        return e;
+    }
+
+    static localizePayload(payload, lang) {
+        const normLang = I18n.normalizeCode(lang) || 'en';
+        if (!payload || normLang === 'en') return payload;
+        try {
+            if (typeof payload === 'string') {
+                return clampDiscordText(I18n.translateDynamicText(payload, normLang), 2000);
+            }
+            if (typeof payload.toJSON === 'function') {
+                // ModalBuilder passed directly to interaction.showModal(modal)
+                const modalJson = payload.toJSON();
+                if (typeof modalJson.title === 'string' && modalJson.title.trim()) {
+                    modalJson.title = clampDiscordText(I18n.translateDynamicText(modalJson.title, normLang), 45);
+                }
+                if (Array.isArray(modalJson.components)) {
+                    modalJson.components = modalJson.components.map(c => I18n._localizeComponent(c, normLang));
+                }
+                return modalJson;
+            }
+            if (typeof payload !== 'object') return payload;
+            const out = { ...payload };
+            if (typeof out.title === 'string' && out.title.trim()) {
+                out.title = clampDiscordText(I18n.translateDynamicText(out.title, normLang), 45);
+            }
+            if (typeof out.content === 'string' && out.content.trim()) {
+                out.content = clampDiscordText(I18n.translateDynamicText(out.content, normLang), 2000);
+            }
+            if (Array.isArray(out.embeds)) {
+                out.embeds = out.embeds.map(e => I18n._localizeEmbed(e, normLang));
+            }
+            if (Array.isArray(out.components)) {
+                out.components = out.components.map(c => I18n._localizeComponent(c, normLang));
+            }
+            return out;
+        } catch (_) {
+            return payload;
+        }
+    }
 }
+
+I18n.DISCORD_LOCALE_MAP = DISCORD_LOCALE_MAP;
 
 module.exports = I18n;

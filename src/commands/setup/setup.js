@@ -1,13 +1,13 @@
-const { 
-    SlashCommandBuilder, 
-    PermissionFlagsBits, 
-    EmbedBuilder, 
-    ActionRowBuilder, 
-    StringSelectMenuBuilder, 
-    ChannelSelectMenuBuilder, 
-    RoleSelectMenuBuilder, 
-    ButtonBuilder, 
-    ButtonStyle, 
+const {
+    SlashCommandBuilder,
+    PermissionFlagsBits,
+    EmbedBuilder,
+    ActionRowBuilder,
+    StringSelectMenuBuilder,
+    ChannelSelectMenuBuilder,
+    RoleSelectMenuBuilder,
+    ButtonBuilder,
+    ButtonStyle,
     ChannelType,
     ModalBuilder,
     TextInputBuilder,
@@ -83,7 +83,7 @@ module.exports = {
 
     async execute(interaction) {
         if (!interaction.deferred && !interaction.replied) {
-            await interaction.deferReply({ ephemeral: true }).catch(() => {});
+            await interaction.deferReply({ ephemeral: true }).catch(() => { });
         }
         const subcommand = interaction.options.getSubcommand();
         const settings = await settingsCache.get(interaction.guild.id);
@@ -167,11 +167,11 @@ module.exports = {
                 const autoRoles = parseRoleIds(settings.welcomeRoleId);
                 const verifyRoles = parseRoleIds(settings.verifyRoleId);
 
-                const autoRoleText = autoRoles.length > 0 
-                    ? (autoRoles.length <= 2 ? autoRoles.map(id => `<@&${id}>`).join(' ') : `**${autoRoles.length} roles**`) 
+                const autoRoleText = autoRoles.length > 0
+                    ? (autoRoles.length <= 2 ? autoRoles.map(id => `<@&${id}>`).join(' ') : `**${autoRoles.length} roles**`)
                     : '*None*';
-                const verifyRoleText = verifyRoles.length > 0 
-                    ? (verifyRoles.length <= 2 ? verifyRoles.map(id => `<@&${id}>`).join(' ') : `**${verifyRoles.length} roles**`) 
+                const verifyRoleText = verifyRoles.length > 0
+                    ? (verifyRoles.length <= 2 ? verifyRoles.map(id => `<@&${id}>`).join(' ') : `**${verifyRoles.length} roles**`)
                     : '*Unset*';
 
                 embed.setTitle('Nora Server Management')
@@ -180,35 +180,35 @@ module.exports = {
                         `Select a category from the dropdown below to configure settings in real-time.`
                     )
                     .addFields(
-                        { 
-                            name: 'Safety & AutoMod', 
-                            value: `Anti-Raid: **${settings.antiRaidEnabled ? 'On' : 'Off'}**\nAutoMod: **${autoModCount}/7 Active**\nLockdown: **${settings.lockdownMode ? 'Active' : 'Normal'}**`, 
-                            inline: true 
+                        {
+                            name: 'Safety & AutoMod',
+                            value: `Anti-Raid: **${settings.antiRaidEnabled ? 'On' : 'Off'}**\nAutoMod: **${autoModCount}/7 Active**\nLockdown: **${settings.lockdownMode ? 'Active' : 'Normal'}**`,
+                            inline: true
                         },
-                        { 
-                            name: 'Welcomer & Verify', 
-                            value: `Welcomer: **${settings.welcomerEnabled ? 'On' : 'Off'}**\nAuto-Roles: ${autoRoleText}\nVerification: **${settings.verifyRoleId ? 'On' : 'Off'}** (${verifyRoleText})\nTier: **${isPremium ? 'Nora Plus' : 'Free Tier'}**`, 
-                            inline: true 
+                        {
+                            name: 'Welcomer & Verify',
+                            value: `Welcomer: **${settings.welcomerEnabled ? 'On' : 'Off'}**\nAuto-Roles: ${autoRoleText}\nVerification: **${settings.verifyRoleId ? 'On' : 'Off'}** (${verifyRoleText})\nTier: **${isPremium ? 'Nora Plus' : 'Free Tier'}**`,
+                            inline: true
                         },
-                        { 
-                            name: 'Leveling & XP', 
-                            value: `Chat XP: **${settings.levelingEnabled ? 'On' : 'Off'}**\nLevel Alerts: **${settings.levelUpNotificationsEnabled !== false ? 'On' : 'Off'}**\nAlert Channel: ${settings.levelUpChannelId ? `<#${settings.levelUpChannelId}>` : '*Current*'}`, 
-                            inline: true 
+                        {
+                            name: 'Leveling & XP',
+                            value: `Chat XP: **${settings.levelingEnabled ? 'On' : 'Off'}**\nLevel Alerts: **${settings.levelUpNotificationsEnabled !== false ? 'On' : 'Off'}**\nAlert Channel: ${settings.levelUpChannelId ? `<#${settings.levelUpChannelId}>` : '*Current*'}`,
+                            inline: true
                         },
-                        { 
-                            name: 'Audit Logging', 
-                            value: `Default Log: ${settings.loggingChannelId ? `<#${settings.loggingChannelId}>` : '*None*'}\nRouted Channels: **${typeof settings.loggingChannels === 'object' ? Object.keys(settings.loggingChannels || {}).length : 0} active**`, 
-                            inline: true 
+                        {
+                            name: 'Audit Logging',
+                            value: `Default Log: ${settings.loggingChannelId ? `<#${settings.loggingChannelId}>` : '*None*'}\nRouted Channels: **${typeof settings.loggingChannels === 'object' ? Object.keys(settings.loggingChannels || {}).length : 0} active**`,
+                            inline: true
                         },
-                        { 
-                            name: 'Games & AFK', 
-                            value: `AFK System: **${settings.afkEnabled !== false ? 'On' : 'Off'}**\nCounting: ${settings.countingChannelId ? `<#${settings.countingChannelId}>` : '*Disabled*'}\nStarboard: **${settings.starboardEnabled ? 'On' : 'Off'}**`, 
-                            inline: true 
+                        {
+                            name: 'Games & AFK',
+                            value: `AFK System: **${settings.afkEnabled !== false ? 'On' : 'Off'}**\nCounting: ${settings.countingChannelId ? `<#${settings.countingChannelId}>` : '*Disabled*'}\nStarboard: **${settings.starboardEnabled ? 'On' : 'Off'}**`,
+                            inline: true
                         },
-                        { 
-                            name: 'Support & Utility', 
-                            value: `Tickets: **${settings.ticketCategoryId ? 'Configured' : 'Unset'}**\nAutoresponders: **${state.autoresponderCount} rules**\nYouTube Feeds: **${state.youtubeFeedCount} active**`, 
-                            inline: true 
+                        {
+                            name: 'Support & Utility',
+                            value: `Tickets: **${settings.ticketCategoryId ? 'Configured' : 'Unset'}**\nAutoresponders: **${state.autoresponderCount} rules**\nYouTube Feeds: **${state.youtubeFeedCount} active**`,
+                            inline: true
                         }
                     );
 
@@ -364,16 +364,16 @@ module.exports = {
                 const { parseRoleIds } = require('../../utils/roleUtils');
                 const currentRoles = parseRoleIds(settings.welcomeRoleId);
 
-                const welcomeTypeLabel = settings.welcomeType === 'text' ? '💬 Normal Text' : (settings.welcomeType === 'embed' ? '📑 Rich Embed' : '🖼️ Liquid Glass Card');
-                const goodbyeTypeLabel = settings.goodbyeType === 'text' ? '💬 Normal Text' : (settings.goodbyeType === 'embed' ? '📑 Rich Embed' : '🖼️ Liquid Glass Card');
+                const welcomeTypeLabel = settings.welcomeType === 'text' ? '💬 Normal Text' : (settings.welcomeType === 'embed' ? '📦 Components V2' : '🖼️ Linear Card');
+                const goodbyeTypeLabel = settings.goodbyeType === 'text' ? '💬 Normal Text' : (settings.goodbyeType === 'embed' ? '📦 Components V2' : '🖼️ Linear Card');
 
-                const welcomeBtnLabel = settings.welcomeType === 'text' ? 'Join: 💬 Text' : (settings.welcomeType === 'embed' ? 'Join: 📑 Embed' : 'Join: 🖼️ Image');
-                const goodbyeBtnLabel = settings.goodbyeType === 'text' ? 'Exit: 💬 Text' : (settings.goodbyeType === 'embed' ? 'Exit: 📑 Embed' : 'Exit: 🖼️ Image');
+                const welcomeBtnLabel = settings.welcomeType === 'text' ? 'Join: 💬 Text' : (settings.welcomeType === 'embed' ? 'Join: 📦 V2' : 'Join: 🖼️ Image');
+                const goodbyeBtnLabel = settings.goodbyeType === 'text' ? 'Exit: 💬 Text' : (settings.goodbyeType === 'embed' ? 'Exit: 📦 V2' : 'Exit: 🖼️ Image');
 
                 embed.setTitle('Welcomer & Goodbye Configuration Suite')
                     .setDescription(
                         `Configure dedicated welcome cards, goodbye announcements, delivery formats, and auto-roles.\n` +
-                        `Choose between **Liquid Glass Image Cards**, **Rich Embeds**, or **Normal Text Messages**.`
+                        `Choose between **Linear Image Cards**, **Components V2 Containers**, or **Normal Text Messages**.`
                     )
                     .addFields(
                         { name: 'Welcome System', value: settings.welcomerEnabled ? '**Enabled**' : '**Disabled**', inline: true },
@@ -442,9 +442,9 @@ module.exports = {
                 let currentIgnored = [];
                 if (Array.isArray(settings.levelingIgnoredChannels)) currentIgnored = settings.levelingIgnoredChannels;
                 else if (typeof settings.levelingIgnoredChannels === 'string') {
-                    try { currentIgnored = JSON.parse(settings.levelingIgnoredChannels); } catch(e) { currentIgnored = []; }
+                    try { currentIgnored = JSON.parse(settings.levelingIgnoredChannels); } catch (e) { currentIgnored = []; }
                 }
-                const ignoredDisplay = currentIgnored.length > 0 
+                const ignoredDisplay = currentIgnored.length > 0
                     ? (currentIgnored.length <= 5 ? currentIgnored.map(id => `<#${id}>`).join(', ') : `${currentIgnored.slice(0, 5).map(id => `<#${id}>`).join(', ')} + ${currentIgnored.length - 5} more`)
                     : '*None (All channels earn XP)*';
 
@@ -494,7 +494,7 @@ module.exports = {
                 if (typeof settings.loggingChannels === 'object' && settings.loggingChannels !== null) {
                     logChannels = settings.loggingChannels;
                 } else if (typeof settings.loggingChannels === 'string') {
-                    try { logChannels = JSON.parse(settings.loggingChannels); } catch(e) { logChannels = {}; }
+                    try { logChannels = JSON.parse(settings.loggingChannels); } catch (e) { logChannels = {}; }
                 }
 
                 const activeSection = state.selectedLogCategory || 'default';
@@ -649,10 +649,10 @@ module.exports = {
                 let rewardsListStr = '*No role rewards configured. Select a role and condition below to add one!*';
                 if (rewards.length > 0) {
                     rewardsListStr = rewards.map((rew, idx) => {
-                        const condLabel = rew.condition === 'times_starboarded' 
+                        const condLabel = rew.condition === 'times_starboarded'
                             ? `🏆 ${rew.threshold} Times Starboarded`
-                            : (rew.condition === 'single_message_stars' 
-                                ? `🌟 ${rew.threshold} Stars on Single Post` 
+                            : (rew.condition === 'single_message_stars'
+                                ? `🌟 ${rew.threshold} Stars on Single Post`
                                 : `⭐ ${rew.threshold} Total Stars`);
                         return `**${idx + 1}.** <@&${rew.roleId}> — Requires: \`${condLabel}\``;
                     }).join('\n');
@@ -1001,7 +1001,7 @@ module.exports = {
             // ==========================================
             // 🧠 NORA AI & AUTO-RESPONSE
             // ==========================================
-                        if (viewName === 'view_ai') {
+            if (viewName === 'view_ai') {
                 const isAiEnabled = settings.noraAiEnabled !== false;
                 const autoChannelText = settings.aiAutoRespondChannelId ? `<#${settings.aiAutoRespondChannelId}>` : '*None (Mentions/Replies Only)*';
                 const autoRespondActive = settings.aiAutoRespondEnabled !== false && settings.aiAutoRespondChannelId;
@@ -1015,7 +1015,7 @@ module.exports = {
                     if (Array.isArray(excluded) && excluded.length > 0) {
                         excludedList = excluded.map(id => `<#${id}>`).join(', ');
                     }
-                } catch (_) {}
+                } catch (_) { }
 
                 let allowedList = '*All Channels (Default)*';
                 try {
@@ -1023,7 +1023,7 @@ module.exports = {
                     if (Array.isArray(allowed) && allowed.length > 0) {
                         allowedList = allowed.map(id => `<#${id}>`).join(', ');
                     }
-                } catch (_) {}
+                } catch (_) { }
 
                 const isImageGenActive = settings.aiImageGenerationEnabled !== false;
                 const privacyFlags = [
@@ -1167,7 +1167,7 @@ module.exports = {
             // ==========================================
             // 📺 ROKU SMART TV HARDWARE CONTROLS
             // ==========================================
-            
+
             // ==========================================
             // 🔒 ZERO-ACCESS PRIVACY & DATA SOVEREIGNTY
             // ==========================================
@@ -1182,28 +1182,28 @@ module.exports = {
                         {
                             name: '🧠 Zero-Access Ephemeral RAM Processing',
                             value: '• Messages processed by Nora are analyzed strictly inside **volatile memory (RAM)** and immediately purged.\n' +
-                                   '• Nora **NEVER permanently logs, retains, or sells** message content or chat logs.\n' +
-                                   '• No user messages or server discussions are ever used to train AI models.',
+                                '• Nora **NEVER permanently logs, retains, or sells** message content or chat logs.\n' +
+                                '• No user messages or server discussions are ever used to train AI models.',
                             inline: false
                         },
                         {
                             name: '🗄️ User Sovereignty & 1-Click Erasure',
                             value: '• Any user can execute **`/mycard`** anytime to inspect all data and preferences stored on their account.\n' +
-                                   '• A single click on the **"Erase Data"** button instantly and permanently purges their record.\n' +
-                                   '• Server owners can execute **`/settings data-delete`** to wipe server configurations.',
+                                '• A single click on the **"Erase Data"** button instantly and permanently purges their record.\n' +
+                                '• Server owners can execute **`/settings data-delete`** to wipe server configurations.',
                             inline: false
                         },
                         {
                             name: '🔐 Enterprise Security & Token Encryption',
                             value: '• Sensitive tokens and API credentials are kept encrypted using **AES-256-GCM**.\n' +
-                                   '• Zero backdoors: There are no developer inspection routes or hidden telemetry backchannels.',
+                                '• Zero backdoors: There are no developer inspection routes or hidden telemetry backchannels.',
                             inline: false
                         },
                         {
                             name: '📋 Expected Community Conduct & Terms',
                             value: '• **Safe Interaction:** Nora strictly forbids harassment, hate speech, raid coordination, and malicious bypass attempts.\n' +
-                                   '• **Server Governance:** Server admins are expected to use AutoMod, anti-raid, and verification tools responsibly.\n' +
-                                   '• Full terms & privacy legal center: [vaztinix.dev/legal](https://vaztinix.dev/legal)',
+                                '• **Server Governance:** Server admins are expected to use AutoMod, anti-raid, and verification tools responsibly.\n' +
+                                '• Full terms & privacy legal center: [vaztinix.dev/legal](https://vaztinix.dev/legal)',
                             inline: false
                         }
                     );
@@ -1223,7 +1223,7 @@ module.exports = {
                         if (Array.isArray(parsed) && parsed.length > 0) {
                             channelListText = parsed.map(id => `<#${id}>`).join(' ');
                         }
-                    } catch (_) {}
+                    } catch (_) { }
                 }
 
                 let ignoredRolesText = 'None (All Roles Affected)';
@@ -1233,7 +1233,7 @@ module.exports = {
                         if (Array.isArray(parsed) && parsed.length > 0) {
                             ignoredRolesText = parsed.map(id => `<@&${id}>`).join(' ');
                         }
-                    } catch (_) {}
+                    } catch (_) { }
                 }
 
                 embed.setTitle('⏱️ Adaptive Slowmode')
@@ -1525,7 +1525,7 @@ module.exports = {
                     if (typeof settings.loggingChannels === 'object' && settings.loggingChannels !== null) {
                         currentMap = { ...settings.loggingChannels };
                     } else if (typeof settings.loggingChannels === 'string') {
-                        try { currentMap = JSON.parse(settings.loggingChannels); } catch(e) { currentMap = {}; }
+                        try { currentMap = JSON.parse(settings.loggingChannels); } catch (e) { currentMap = {}; }
                     }
 
                     // Enforce log channel limit (Studio Plus: 15+ channels, Free: 3)
@@ -1721,8 +1721,8 @@ module.exports = {
                     await settings.save();
                     settingsCache.invalidate(interaction.guild.id);
 
-                    await submitted.deferUpdate().catch(() => {});
-                    return targetMessage.edit(buildDashboard('view_verify')).catch(() => {});
+                    await submitted.deferUpdate().catch(() => { });
+                    return targetMessage.edit(buildDashboard('view_verify')).catch(() => { });
                 }
 
                 // Tickets
@@ -1767,7 +1767,7 @@ module.exports = {
                     }
                 }
 
-                                // Self Roles & AI Management
+                // Self Roles & AI Management
                 if (i.customId === 'action_ai_master_toggle') {
                     settings.noraAiEnabled = settings.noraAiEnabled === false ? true : false;
                     update = true;
@@ -1892,14 +1892,14 @@ module.exports = {
                     let submitted;
                     try {
                         submitted = await i.awaitModalSubmit({ time: 300000, filter: x => x.user.id === interaction.user.id && x.customId === 'modal_selfroles_build' });
-                        await submitted.deferReply({ ephemeral: true }).catch(() => {});
+                        await submitted.deferReply({ ephemeral: true }).catch(() => { });
                         const title = submitted.fields.getTextInputValue('sr_title');
                         const desc = submitted.fields.getTextInputValue('sr_desc');
                         const rawRoleInput = submitted.fields.getTextInputValue('sr_roles');
                         const roleStrs = rawRoleInput.split(',').map(r => r.trim()).filter(r => r.length > 0);
 
                         if (roleStrs.length > 5 || roleStrs.length === 0) {
-                            return await submitted.editReply({ content: '⚠️ Provide between 1 and 5 valid numeric Role IDs.' }).catch(() => {});
+                            return await submitted.editReply({ content: '⚠️ Provide between 1 and 5 valid numeric Role IDs.' }).catch(() => { });
                         }
 
                         const targetChannel = i.channel || interaction.channel;
@@ -1919,11 +1919,11 @@ module.exports = {
                         }
 
                         if (loaded === 0) {
-                            return await submitted.editReply({ content: '⚠️ Could not find those Role IDs in this server.' }).catch(() => {});
+                            return await submitted.editReply({ content: '⚠️ Could not find those Role IDs in this server.' }).catch(() => { });
                         }
 
                         await targetChannel.send({ embeds: [panelEmbed], components: [row] });
-                        return await submitted.editReply({ content: '✅ Self-roles panel successfully created!' }).catch(() => {});
+                        return await submitted.editReply({ content: '✅ Self-roles panel successfully created!' }).catch(() => { });
                     } catch (e) {
                         return;
                     }
@@ -1938,7 +1938,7 @@ module.exports = {
                 if (i.customId === 'dev_dbsync') {
                     if (!APP_OWNER_IDS.includes(i.user.id)) return i.reply({ content: 'Unauthorized.', ephemeral: true });
                     const sequelize = require('../../database/db');
-                    await sequelize.sync({ alter: true }).catch(() => {});
+                    await sequelize.sync({ alter: true }).catch(() => { });
                     return i.reply({ content: '✅ Database correctly synchronized.', ephemeral: true });
                 }
 
@@ -1964,7 +1964,7 @@ module.exports = {
 
             } catch (err) {
                 console.error('Setup collector error:', err);
-                if (!i.replied && !i.deferred) i.reply({ content: '⚠️ Save failed.', ephemeral: true }).catch(() => {});
+                if (!i.replied && !i.deferred) i.reply({ content: '⚠️ Save failed.', ephemeral: true }).catch(() => { });
             }
         });
     }

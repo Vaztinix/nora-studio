@@ -53,6 +53,10 @@ function initReminderScheduler(client) {
                 // 3. Send Discord DM if client is active and user is reachable
                 if (client && client.users) {
                     try {
+                        const testerAccessGuard = require('./testerAccessGuard');
+                        if (testerAccessGuard.isCommunityLockActive() && !testerAccessGuard.isAllowedTester(reminder.userId)) {
+                            continue;
+                        }
                         const discordUser = await client.users.fetch(reminder.userId).catch(() => null);
                         if (discordUser) {
                             const { EmbedBuilder } = require('discord.js');

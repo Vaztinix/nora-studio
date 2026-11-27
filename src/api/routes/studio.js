@@ -202,12 +202,12 @@ router.post('/autoresponders', requireAuth, async (req, res) => {
             record = await Autoresponder.findOne({ where: { id, guildId } });
         }
 
-        // 1. Capacity limit check (Studio Plus: 200, Free: 5)
+        // 1. Capacity limit check (Studio Pro: 200, Free: 5)
         if (!record) {
             const currentCount = await Autoresponder.count({ where: { guildId } });
             const cap = isPremium ? 200 : 5;
             if (currentCount >= cap) {
-                return res.status(400).json({ error: `Limit exceeded: Free servers are capped at 5 triggers, while Studio Plus servers get up to 200. Please upgrade to Studio Plus ($1.99/mo) to unlock 200 slots.` });
+                return res.status(400).json({ error: `Limit exceeded: Free servers are capped at 5 triggers, while Studio Pro servers get up to 200. Please upgrade to Studio Pro ($1.99/mo) to unlock 200 slots.` });
             }
         }
 
@@ -220,12 +220,12 @@ router.post('/autoresponders', requireAuth, async (req, res) => {
         } catch (_) {}
 
         if (!isPremium && hasRoleFilters) {
-            return res.status(400).json({ error: 'Studio Plus Exclusive: Granular Role Ignored/Allowed Filters require Studio Plus ($1.99/mo).' });
+            return res.status(400).json({ error: 'Studio Pro Exclusive: Granular Role Ignored/Allowed Filters require Studio Pro ($1.99/mo).' });
         }
 
         // 3. Regex matching check
         if (matchType === 'regex' && !isPremium) {
-            return res.status(400).json({ error: 'Studio Plus Exclusive: Regular Expression (Regex) matching requires Studio Plus ($1.99/mo).' });
+            return res.status(400).json({ error: 'Studio Pro Exclusive: Regular Expression (Regex) matching requires Studio Pro ($1.99/mo).' });
         }
         
         const payload = {
@@ -793,7 +793,7 @@ router.get('/entitlements', requireAuth, async (req, res) => {
         let tierName = 'Standard Free';
         if (isOwner) tierName = 'Developer Lifetime VIP';
         else if (prefs.isManualPremium) tierName = 'Lifetime Pro Entitlement';
-        else if (prefs.isPremium || hasTime) tierName = 'Studio Plus Subscription';
+        else if (prefs.isPremium || hasTime) tierName = 'Studio Pro Subscription';
 
         // Retrieve user's manageable guilds (admin/owner/manage_guild)
         let availableGuilds = [];
@@ -858,7 +858,7 @@ router.post('/bind-target-server', requireAuth, async (req, res) => {
 
         if (!isPremium) {
             return res.status(403).json({
-                error: 'No active personal premium slot found. Please upgrade to Studio Plus or Booster Tier to unlock entitlement server binding.'
+                error: 'No active personal premium slot found. Please upgrade to Studio Pro or Booster Tier to unlock entitlement server binding.'
             });
         }
 
@@ -896,8 +896,8 @@ router.post('/bind-target-server', requireAuth, async (req, res) => {
         const Notification = require('../../database/models/Notification');
         await Notification.create({
             userId: req.user.id,
-            title: '✨ Premium Slot Bound',
-            content: `Your personal premium entitlement has been successfully bound to **${targetGuildName}**! All Studio Plus perks are now active on that server.`,
+            title: '✨ Studio Pro Slot Bound',
+            content: `Your personal Studio Pro entitlement has been successfully bound to **${targetGuildName}**! All Studio Pro perks are now active on that server.`,
             type: 'special',
             isSpecial: true,
             serverName: targetGuildName

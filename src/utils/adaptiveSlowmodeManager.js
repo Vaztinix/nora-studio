@@ -201,6 +201,10 @@ class AdaptiveSlowmodeManager {
                 this.channelBuffers.delete(channelId);
                 continue;
             }
+            if (channel.guild && !require('./testerAccessGuard').isAllowedGuild(channel.guild, client)) {
+                this.channelBuffers.delete(channelId);
+                continue;
+            }
 
             const currentRateLimit = channel.rateLimitPerUser || 0;
             buffer.currentSlowmode = currentRateLimit;

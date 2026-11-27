@@ -23,7 +23,7 @@ module.exports = {
 
     syncGuild: async (client, guildId) => {
         const guild = client.guilds.cache.get(guildId);
-        if (!guild) return;
+        if (!guild || !require('./testerAccessGuard').isAllowedGuild(guild, client)) return;
 
         const settings = await settingsCache.get(guildId);
         if (!settings || !settings.robloxVerifyEnabled) return;
@@ -147,7 +147,7 @@ async function checkAllPresences(client) {
             let shouldTrack = false;
             for (const guildId of activeGuildIds) {
                 const guild = client.guilds.cache.get(guildId);
-                if (guild && guild.members.cache.has(record.userId)) {
+                if (guild && require('./testerAccessGuard').isAllowedGuild(guild, client) && guild.members.cache.has(record.userId)) {
                     shouldTrack = true;
                     break;
                 }

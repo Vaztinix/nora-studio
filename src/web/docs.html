@@ -1,2086 +1,639 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nora Studio | Documentation & System Architecture Guide</title>
-    <meta name="description" content="Comprehensive documentation and architectural guide for Nora Studio: Discord automation, Top.gg multi-bot tracking, Roblox group rank sync, Starboard v3.0, Leveling, and native AutoMod.">
-    <link rel="icon" type="image/png" href="/nora.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-<script src="/nora-sentinel.js?v=2.2" defer></script>    
-    <style>
-        :root {
-            --bg-base: #08090E;
-            --bg-surface: rgba(15, 17, 26, 0.85);
-            --bg-surface-elevated: rgba(22, 25, 38, 0.92);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(255, 255, 255, 0.18);
-            --border-glow: rgba(88, 101, 242, 0.4);
-            
-            --text-main: #F3F4F6;
-            --text-muted: #9CA3AF;
-            --text-dim: #6B7280;
-            
-            --blurple: #5865F2;
-            --blurple-hover: #4752C4;
-            --blurple-glow: rgba(88, 101, 242, 0.35);
-            
-            --purple: #8B5CF6;
-            --cyan: #06B6D4;
-            --emerald: #10B981;
-            --amber: #F59E0B;
-            --rose: #F43F5E;
-            
-            --code-bg: rgba(0, 0, 0, 0.5);
-            --radius-sm: 8px;
-            --radius-md: 14px;
-            --radius-lg: 22px;
-            --radius-full: 9999px;
-            
-            --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg-base);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 101, 242, 0.16) 0%, transparent 65%),
-                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px;
-            background-attachment: fixed;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 0 24px;
-            width: 100%;
-        }
-
-        /* ===== UNIFIED TOP NAVIGATION & DROPDOWNS ===== */
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            background: rgba(8, 10, 16, 0.85);
-            border-bottom: 1px solid var(--border-subtle);
-            transition: var(--transition-smooth);
-        }
-
-        .nav-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 72px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 800;
-            font-size: 1.22rem;
-            color: #FFFFFF;
-            text-decoration: none;
-            letter-spacing: -0.02em;
-        }
-        .brand img {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            box-shadow: 0 0 16px rgba(88, 101, 242, 0.35);
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            list-style: none;
-        }
-
-        .nav-item-link, .nav-dropdown-trigger {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            user-select: none;
-        }
-        .nav-item-link:hover, .nav-dropdown-trigger:hover,
-        .nav-item-link.active, .nav-dropdown-trigger.active {
-            color: #FFFFFF;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .nav-dropdown-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-
-        .nav-arrow {
-            font-size: 0.72rem;
-            transition: transform 0.25s ease, color 0.25s ease;
-            opacity: 0.7;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-arrow {
-            transform: rotate(180deg);
-            opacity: 1;
-            color: var(--blurple);
-        }
-
-        .nav-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 50%;
-            transform: translateX(-50%) translateY(10px);
-            min-width: 300px;
-            background: rgba(14, 16, 26, 0.96);
-            backdrop-filter: blur(25px) saturate(200%);
-            -webkit-backdrop-filter: blur(25px) saturate(200%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            padding: 8px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(88, 101, 242, 0.15);
-            opacity: 0;
-            pointer-events: none;
-            visibility: hidden;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 1050;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-dropdown-menu,
-        .nav-dropdown-wrapper:focus-within .nav-dropdown-menu {
-            opacity: 1;
-            pointer-events: auto;
-            visibility: visible;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            text-decoration: none;
-            color: #E2E8F0;
-            transition: all 0.2s ease;
-        }
-        .dropdown-item:hover {
-            background: rgba(88, 101, 242, 0.12);
-            transform: translateX(3px);
-        }
-        .dropdown-item i {
-            width: 20px;
-            text-align: center;
-            font-size: 1rem;
-            color: #818CF8;
-            flex-shrink: 0;
-        }
-        .dropdown-item-text {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .dropdown-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #FFFFFF;
-        }
-        .dropdown-desc {
-            font-size: 0.76rem;
-            color: #94A3B8;
-            line-height: 1.3;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .btn-nav-dashboard {
-            background: var(--bg-surface-elevated);
-            border: 1px solid var(--border-subtle);
-            color: #FFFFFF;
-            padding: 9px 20px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-nav-dashboard:hover {
-            border-color: var(--border-hover);
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-1px);
-        }
-
-        .btn-nav-invite {
-            background: linear-gradient(180deg, #5865F2 0%, #4752C4 100%);
-            color: #FFFFFF;
-            padding: 9px 22px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.88rem;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(88, 101, 242, 0.25);
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-nav-invite:hover {
-            background: linear-gradient(180deg, #6470f5 0%, #4e59cf 100%);
-            border-color: rgba(255, 255, 255, 0.25);
-            transform: translateY(-1px);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 20px rgba(88, 101, 242, 0.4);
-        }
-
-        /* ===== MOBILE DRAWER & ACCORDION ===== */
-        .mobile-menu-btn {
-            display: none;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #ffffff;
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-        }
-        .mobile-menu-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--border-hover);
-        }
-
-        .mobile-drawer {
-            position: fixed;
-            top: 0;
-            right: -340px;
-            width: 320px;
-            max-width: 88vw;
-            height: 100vh;
-            background: rgba(10, 12, 20, 0.98);
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-            border-left: 1px solid var(--border-subtle);
-            z-index: 10000;
-            padding: 22px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            box-shadow: -15px 0 50px rgba(0, 0, 0, 0.8);
-            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .mobile-drawer.open { right: 0; }
-        .mobile-drawer-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            z-index: 9999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        .mobile-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-        .mobile-drawer-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .mobile-drawer-close {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #fff;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .mobile-drawer-nav { display: flex; flex-direction: column; gap: 8px; }
-        .mobile-nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: all 0.2s ease;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid transparent;
-        }
-        .mobile-nav-link:hover, .mobile-nav-link.active {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .mobile-accordion {
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            overflow: hidden;
-            transition: all 0.2s ease;
-        }
-        .mobile-accordion-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 14px;
-            color: var(--text-main);
-            font-weight: 700;
-            font-size: 0.92rem;
-            cursor: pointer;
-            user-select: none;
-        }
-        .mobile-accordion-header div { display: flex; align-items: center; gap: 12px; }
-        .mobile-accordion-header .acc-arrow {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            transition: transform 0.25s ease;
-        }
-        .mobile-accordion.open .mobile-accordion-header .acc-arrow {
-            transform: rotate(180deg);
-            color: var(--blurple);
-        }
-        .mobile-accordion-body {
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-            padding: 4px 12px 10px 36px;
-        }
-        .mobile-accordion.open .mobile-accordion-body { display: flex; }
-        .mobile-sublink {
-            padding: 7px 10px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .mobile-sublink:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .mobile-drawer-actions {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-subtle);
-        }
-        .mobile-drawer-actions a {
-            width: 100%;
-            text-align: center;
-            justify-content: center;
-            padding: 12px 20px;
-            border-radius: 999px;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
-        /* ===== DOCS WORKSPACE LAYOUT ===== */
-        .docs-layout {
-            display: grid;
-            grid-template-columns: 280px minmax(0, 1fr);
-            gap: 36px;
-            padding: 40px 0 80px 0;
-            position: relative;
-        }
-
-        /* Sidebar Sticky Table of Contents */
-        .docs-sidebar {
-            position: sticky;
-            top: 96px;
-            height: calc(100vh - 120px);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-            padding-right: 12px;
-        }
-        .docs-sidebar::-webkit-scrollbar {
-            width: 4px;
-        }
-        .docs-sidebar::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-        }
-
-        .docs-search-box {
-            position: relative;
-            width: 100%;
-        }
-        .docs-search-box input {
-            width: 100%;
-            padding: 10px 14px 10px 38px;
-            background: var(--bg-surface-elevated);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            color: #FFFFFF;
-            font-size: 0.88rem;
-            outline: none;
-            transition: var(--transition-smooth);
-        }
-        .docs-search-box input:focus {
-            border-color: var(--blurple);
-            box-shadow: 0 0 16px var(--blurple-glow);
-        }
-        .docs-search-box i {
-            position: absolute;
-            left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-dim);
-            font-size: 0.9rem;
-        }
-
-        .toc-group {
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .toc-heading {
-            font-size: 0.72rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-dim);
-            padding: 6px 12px;
-        }
-        .toc-link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            border-radius: var(--radius-sm);
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.88rem;
-            font-weight: 600;
-            transition: var(--transition-smooth);
-            border-left: 2px solid transparent;
-        }
-        .toc-link:hover, .toc-link.active {
-            color: #FFFFFF;
-            background: rgba(88, 101, 242, 0.1);
-            border-left-color: var(--blurple);
-        }
-        .toc-link i {
-            width: 16px;
-            font-size: 0.9rem;
-            color: #818CF8;
-        }
-
-        /* Main Documentation Content Area */
-        .docs-content {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 48px;
-        }
-
-        .doc-hero-header {
-            background: linear-gradient(135deg, rgba(88, 101, 242, 0.14) 0%, rgba(139, 92, 246, 0.08) 100%);
-            border: 1px solid rgba(88, 101, 242, 0.28);
-            border-radius: var(--radius-lg);
-            padding: 36px 32px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-            position: relative;
-            overflow: hidden;
-        }
-        .doc-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 14px;
-            background: rgba(88, 101, 242, 0.2);
-            border: 1px solid rgba(88, 101, 242, 0.4);
-            border-radius: var(--radius-full);
-            color: #A5B4FC;
-            font-size: 0.78rem;
-            font-weight: 700;
-            letter-spacing: 0.04em;
-            text-transform: uppercase;
-            margin-bottom: 16px;
-        }
-        .doc-hero-header h1 {
-            font-size: clamp(2rem, 3.5vw, 2.7rem);
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.03em;
-            margin-bottom: 12px;
-            line-height: 1.2;
-        }
-        .doc-hero-header p {
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            line-height: 1.65;
-            max-width: 780px;
-        }
-
-        /* Section Cards */
-        .doc-section {
-            background: var(--bg-surface);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: 36px 32px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-            scroll-margin-top: 96px;
-            transition: var(--transition-smooth);
-        }
-        .doc-section:hover {
-            border-color: var(--border-hover);
-        }
-
-        .doc-section-header {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 20px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .section-icon-badge {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.3rem;
-            background: rgba(88, 101, 242, 0.15);
-            color: #818CF8;
-            border: 1px solid rgba(88, 101, 242, 0.3);
-            flex-shrink: 0;
-        }
-        .doc-section-header h2 {
-            font-size: 1.6rem;
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.02em;
-        }
-
-        .doc-body p {
-            color: var(--text-muted);
-            line-height: 1.7;
-            font-size: 0.96rem;
-            margin-bottom: 18px;
-        }
-        .doc-body strong {
-            color: #FFFFFF;
-        }
-        .doc-body ul, .doc-body ol {
-            padding-left: 22px;
-            margin-bottom: 22px;
-            color: var(--text-muted);
-            line-height: 1.75;
-            font-size: 0.95rem;
-        }
-        .doc-body li {
-            margin-bottom: 8px;
-        }
-
-        /* Visual Callout Boxes */
-        .callout {
-            border-radius: var(--radius-md);
-            padding: 18px 20px;
-            margin: 20px 0;
-            display: flex;
-            gap: 14px;
-            align-items: flex-start;
-            font-size: 0.92rem;
-            line-height: 1.6;
-        }
-        .callout-info {
-            background: rgba(88, 101, 242, 0.08);
-            border: 1px solid rgba(88, 101, 242, 0.28);
-            color: #C7D2FE;
-        }
-        .callout-info i { color: #818CF8; font-size: 1.15rem; margin-top: 2px; }
-        .callout-tip {
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.28);
-            color: #A7F3D0;
-        }
-        .callout-tip i { color: #34D399; font-size: 1.15rem; margin-top: 2px; }
-        .callout-warning {
-            background: rgba(245, 158, 11, 0.08);
-            border: 1px solid rgba(245, 158, 11, 0.28);
-            color: #FDE68A;
-        }
-        .callout-warning i { color: #FBBF24; font-size: 1.15rem; margin-top: 2px; }
-
-        /* Code Blocks & Copy Snippets */
-        .code-block-container {
-            background: #05060A;
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            margin: 18px 0 24px 0;
-            overflow: hidden;
-        }
-        .code-block-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 10px 16px;
-            background: rgba(255, 255, 255, 0.03);
-            border-bottom: 1px solid var(--border-subtle);
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--text-dim);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        .btn-copy-code {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.78rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .btn-copy-code:hover {
-            color: #FFFFFF;
-            background: rgba(255, 255, 255, 0.12);
-        }
-        pre.code-content {
-            padding: 16px;
-            font-family: 'JetBrains Mono', 'Consolas', monospace;
-            font-size: 0.88rem;
-            line-height: 1.6;
-            color: #E2E8F0;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        code {
-            font-family: 'JetBrains Mono', 'Consolas', monospace;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 2px 7px;
-            border-radius: 6px;
-            color: #A5B4FC;
-            font-size: 0.88em;
-        }
-
-        /* Interactive Tables */
-        .table-responsive {
-            width: 100%;
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            margin: 20px 0 28px 0;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border-subtle);
-        }
-        .docs-table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-            font-size: 0.92rem;
-            min-width: 600px;
-        }
-        .docs-table th {
-            background: rgba(255, 255, 255, 0.04);
-            color: #FFFFFF;
-            font-weight: 700;
-            padding: 14px 18px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .docs-table td {
-            padding: 13px 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            color: var(--text-muted);
-            vertical-align: middle;
-        }
-        .docs-table tr:hover td {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        /* Starboard Tier Showcase Cards */
-        .starboard-tier-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 16px;
-            margin: 24px 0;
-        }
-        .tier-card {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 20px;
-            transition: var(--transition-smooth);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .tier-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--border-hover);
-        }
-        .tier-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-weight: 800;
-            font-size: 1.05rem;
-            color: #FFFFFF;
-        }
-        .tier-threshold {
-            font-size: 0.78rem;
-            padding: 3px 10px;
-            border-radius: var(--radius-full);
-            background: rgba(255, 255, 255, 0.08);
-            font-weight: 700;
-        }
-
-        /* Footer */
-        footer {
-            border-top: 1px solid var(--border-subtle);
-            background: rgba(5, 6, 9, 0.95);
-            padding: 60px 0 35px 0;
-            margin-top: auto;
-        }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr repeat(3, 1fr);
-            gap: 40px;
-            margin-bottom: 40px;
-        }
-        .footer-brand p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.6;
-            max-width: 320px;
-            margin-top: 12px;
-        }
-        .footer-col h5 {
-            color: #FFFFFF;
-            font-size: 0.92rem;
-            font-weight: 700;
-            margin-bottom: 18px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        .footer-col ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-        .footer-col ul a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: var(--transition-smooth);
-        }
-        .footer-col ul a:hover {
-            color: #FFFFFF;
-            padding-left: 4px;
-        }
-        .footer-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 25px;
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-dim);
-            font-size: 0.85rem;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        /* Mobile & Responsive Rules */
-        @media (max-width: 1024px) {
-            .docs-layout {
-                grid-template-columns: 1fr;
-                gap: 24px;
-            }
-            .docs-sidebar {
-                display: none;
-            }
-            .footer-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 30px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .nav-links { display: none !important; }
-            .mobile-menu-btn { display: flex !important; }
-            .btn-nav-invite { display: none !important; }
-            .btn-nav-dashboard { padding: 7px 14px !important; font-size: 0.82rem !important; }
-            .doc-hero-header { padding: 24px 20px !important; }
-            .doc-hero-header h1 { font-size: 1.85rem !important; }
-            .doc-section { padding: 24px 18px !important; }
-            .doc-section-header h2 { font-size: 1.35rem !important; }
-            .footer-grid { grid-template-columns: 1fr !important; }
-            .footer-bottom { flex-direction: column; text-align: center; }
-        }
-    </style>
-    <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation &amp; Architecture — Nora 5.0</title>
+  <meta name="description" content="Complete technical documentation for Nora 5.0 by Nora Studios (founded by Damien Adams / Vaztinix): Zero-Access RAM processing, Discord Components V2, Anti-Nuke Quarantine, Roblox Sync, and 69 commands.">
+  <meta name="author" content="Damien Adams (Vaztinix)">
+  <meta name="keywords" content="Nora documentation, Nora Studios, Damien Adams, Vaztinix, Discord Components V2, Zero-Access Discord bot, slash commands, Roblox Discord verification">
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <style>
+    .docs-layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+      gap: 44px;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 900px) {
+      .docs-layout { grid-template-columns: 1fr; gap: 28px; }
+      .docs-aside { position: static !important; }
+    }
+    .docs-aside {
+      position: sticky;
+      top: 86px;
+      height: fit-content;
+      background: rgba(13, 15, 20, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 16px;
+      backdrop-filter: blur(16px);
+    }
+    .docs-find-wrap {
+      position: relative;
+      margin-bottom: 10px;
+    }
+    .docs-find-wrap i.fa-search {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.78rem;
+      color: #6b7280;
+      pointer-events: none;
+    }
+    .docs-find-input {
+      width: 100%;
+      background: #08090c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #f7f8f8;
+      padding: 8px 28px 8px 31px;
+      font-size: 0.82rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .docs-find-input:focus {
+      border-color: #5e6ad2;
+      box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.18);
+    }
+    .docs-find-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #8a8f98;
+      cursor: pointer;
+      display: none;
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 5px;
+    }
+    .docs-find-clear.visible { display: block; }
+    .docs-find-meta {
+      font-size: 0.74rem;
+      color: #6b7280;
+      padding: 0 4px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 10px;
+      font-family: var(--nora-font-mono);
+    }
+    .docs-nav-item {
+      display: block;
+      padding: 7px 10px;
+      border-left: 2px solid transparent;
+      border-radius: 0 7px 7px 0;
+      font-size: 0.82rem;
+      color: #9ca3af;
+      text-decoration: none;
+      margin-bottom: 2px;
+      transition: all 0.14s ease;
+    }
+    .docs-nav-item:hover {
+      color: #f7f8f8;
+      background: rgba(255, 255, 255, 0.035);
+    }
+    .docs-nav-item.active {
+      border-left-color: #5e6ad2;
+      background: rgba(94, 106, 210, 0.12);
+      color: #ffffff;
+      font-weight: 500;
+    }
+    .docs-nav-item.hidden-match { display: none; }
+    .docs-aside-tools {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .docs-tool-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 7px;
+      padding: 7px 10px;
+      color: #cbd5e1;
+      font-size: 0.78rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .docs-tool-btn:hover { border-color: rgba(255, 255, 255, 0.22); color: #ffffff; }
+    .docs-doc { max-width: 780px; }
+    .docs-header-block {
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 8px;
+    }
+    .docs-updated {
+      font-family: var(--nora-font-mono);
+      font-size: 0.75rem;
+      color: #9aa5ff;
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+    .docs-section {
+      padding: 30px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      scroll-margin-top: 86px;
+    }
+    .docs-section.hidden-match { display: none; }
+    .docs-section h2 {
+      font-size: 1.32rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin: 0 0 12px;
+    }
+    .docs-section h3 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin: 18px 0 8px;
+    }
+    .docs-section p, .docs-section li {
+      font-size: 0.91rem;
+      line-height: 1.68;
+      color: #9ca3af;
+    }
+    .docs-section ul {
+      margin: 10px 0 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .docs-notice {
+      background: rgba(94, 106, 210, 0.08);
+      border-left: 3px solid #5e6ad2;
+      border-radius: 0 8px 8px 0;
+      padding: 13px 16px;
+      font-size: 0.88rem;
+      line-height: 1.62;
+      color: #d1d5db;
+      margin: 14px 0;
+    }
+    pre.code-box {
+      background: #08090c;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: var(--nora-font-mono);
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      margin: 14px 0 0;
+    }
+    table.docs-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.84rem;
+    }
+    table.docs-table th, table.docs-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      vertical-align: top;
+    }
+    table.docs-table th {
+      color: #9aa5ff;
+      font-weight: 600;
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    table.docs-table td { color: #9ca3af; line-height: 1.55; }
+    table.docs-table td strong { color: #f7f8f8; }
+    .docs-filter-input {
+      width: 100%;
+      background: #08090c;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #f7f8f8;
+      padding: 9px 14px 9px 36px;
+      font-size: 0.85rem;
+      outline: none;
+      margin: 10px 0 8px;
+    }
+    .docs-filter-input:focus { border-color: #5e6ad2; box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.18); }
+    .docs-badge {
+      font-family: var(--nora-font-mono);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(94, 106, 210, 0.14);
+      color: #9aa5ff;
+      border: 1px solid rgba(94, 106, 210, 0.3);
+      white-space: nowrap;
+    }
+    .docs-step-card {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
+      padding: 13px 15px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .docs-empty-msg {
+      display: none;
+      padding: 28px 0;
+      color: #8a8f98;
+      font-size: 0.9rem;
+    }
+    .docs-empty-msg.visible { display: block; }
+  </style>
 </head>
 <body>
-    <!-- Mobile Navigation Drawer Backdrop -->
-    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="toggleMobileMenu()"></div>
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
 
-    <!-- Mobile Navigation Drawer -->
-    <aside class="mobile-drawer" id="mobile-drawer">
-        <div class="mobile-drawer-header">
-            <div class="brand">
-                <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                <span>Nora Studio</span>
-            </div>
-            <button class="mobile-drawer-close" onclick="toggleMobileMenu()" aria-label="Close menu">
-                <i class="fas fa-times"></i>
-            </button>
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Privacy-first engineering &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+          </div>
         </div>
-        <nav class="mobile-drawer-nav">
-            <!-- Home Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-home" style="color: var(--blurple); width: 20px;"></i> Home</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/#hero" class="mobile-sublink"><i class="fas fa-sparkles"></i> Overview</a>
-                    <a href="/#features" class="mobile-sublink"><i class="fas fa-layer-group"></i> Features & Architecture</a>
-                    <a href="/#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Commands Explorer</a>
-                    <a href="/#pricing" class="mobile-sublink"><i class="fas fa-crown"></i> Pricing Tiers</a>
-                    <a href="/#faq" class="mobile-sublink"><i class="fas fa-question-circle"></i> FAQ</a>
-                </div>
-            </div>
-
-            <!-- Docs Accordion -->
-            <div class="mobile-accordion open">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-book" style="color: var(--emerald); width: 20px;"></i> Documentation</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="#quickstart" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-rocket"></i> Quickstart Guide</a>
-                    <a href="#topgg" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-chart-line"></i> Top.gg Multi-Bot Tracker</a>
-                    <a href="#roblox" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-cubes"></i> Roblox Group Sync</a>
-                    <a href="#leveling" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-trophy"></i> Leveling & XP</a>
-                    <a href="#tickets" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-ticket-alt"></i> Support Tickets</a>
-                    <a href="#safety" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-shield-virus"></i> AutoMod Shield</a>
-                    <a href="#verification" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-user-shield"></i> Verification Gatekeeper</a>
-                    <a href="#timezone" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-clock"></i> Timezone & Creator Suite</a>
-                    <a href="#games" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-star"></i> Starboard & Games</a>
-                    <a href="#commands" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-terminal"></i> Command Reference</a>
-                </div>
-            </div>
-
-            <!-- Legal Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-shield-alt" style="color: #60a5fa; width: 20px;"></i> Legal & Privacy</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/legal" class="mobile-sublink"><i class="fas fa-file-contract"></i> Legal Center</a>
-                    <a href="/legal#terms" class="mobile-sublink"><i class="fas fa-file-alt"></i> Terms of Service</a>
-                    <a href="/legal#privacy" class="mobile-sublink"><i class="fas fa-user-shield"></i> Privacy Policy</a>
-                    <a href="/legal#roblox" class="mobile-sublink"><i class="fas fa-lock"></i> Roblox Compliance</a>
-                    <a href="/legal#deletion" class="mobile-sublink"><i class="fas fa-trash-alt"></i> Data Deletion</a>
-                </div>
-            </div>
-
-            <a href="/status" class="mobile-nav-link"><i class="fas fa-chart-line" style="color: #10B981;"></i> Live Systems Status</a>
-            <a href="/team" class="mobile-nav-link"><i class="fas fa-users" style="color: #a78bfa;"></i> Meet Team & Staff</a>
-            
-            <!-- Support Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-headset" style="color: var(--rose); width: 20px;"></i> Support</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/support" class="mobile-sublink"><i class="fas fa-life-ring"></i> Support Hub</a>
-                    <a href="/billing-faq" class="mobile-sublink"><i class="fas fa-credit-card"></i> Billing FAQ</a>
-                    <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="mobile-sublink"><i class="fab fa-discord"></i> Official Discord</a>
-                </div>
-            </div>
-        </nav>
-        <div class="mobile-drawer-actions">
-            <a href="/dashboard" class="btn-nav-dashboard"><i class="fas fa-sliders-h"></i> Web Dashboard</a>
-            <a href="/install" class="btn-nav-invite"><i class="fab fa-discord"></i> Add to Discord</a>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger active">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
+          </div>
         </div>
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#nora-services" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Services Scope</span><span class="linear-dropdown-desc">Bot, Studio, NoraAI &amp; Self-Hosting</span></a>
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Privacy Policy</span><span class="linear-dropdown-desc">Data processing &amp; zero-access rules</span></a>
+            <a href="/legal#child-safety" class="linear-dropdown-link"><span class="linear-dropdown-title">Child Safety Policy</span><span class="linear-dropdown-desc">Age rules, COPPA &amp; zero tolerance</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">Usage, Studio Pro &amp; self-hosting terms</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR / CCPA &amp; /mycard</span><span class="linear-dropdown-desc">1-click data inspection &amp; deletion</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
+  </div>
+
+  <div class="docs-layout">
+    <aside class="docs-aside" aria-label="Find in Documentation">
+      <div class="docs-find-wrap">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input id="docs-find-input" class="docs-find-input" type="search" placeholder="Find in docs..." oninput="filterDocsSections(this.value)" aria-label="Find in Documentation">
+        <button type="button" id="docs-find-clear" class="docs-find-clear" onclick="clearDocsFilter()" title="Clear search">&times;</button>
+      </div>
+      <div class="docs-find-meta" id="docs-find-count">13 sections</div>
+
+      <nav id="docs-nav-list">
+        <a href="#quickstart" class="docs-nav-item active" data-sec="quickstart">1. Quickstart &amp; Routing</a>
+        <a href="#privacy" class="docs-nav-item" data-sec="privacy">2. Zero-Access Privacy</a>
+        <a href="#components-v2" class="docs-nav-item" data-sec="components-v2">3. Components V2</a>
+        <a href="#server-manager" class="docs-nav-item" data-sec="server-manager">4. Server Configuration</a>
+        <a href="#security" class="docs-nav-item" data-sec="security">5. Threat Shield &amp; Shards</a>
+        <a href="#roblox" class="docs-nav-item" data-sec="roblox">6. Roblox Open Cloud</a>
+        <a href="#nora-ai" class="docs-nav-item" data-sec="nora-ai">7. NoraAI 1.0.0 Studio</a>
+        <a href="#profile-rewards" class="docs-nav-item" data-sec="profile-rewards">8. Profile &amp; Streaks</a>
+        <a href="#notifications" class="docs-nav-item" data-sec="notifications">9. Alerts &amp; Reminders</a>
+        <a href="#team-studio" class="docs-nav-item" data-sec="team-studio">10. Team Card Studio</a>
+        <a href="#commands" class="docs-nav-item" data-sec="commands">11. All 69 Commands</a>
+        <a href="#api-reference" class="docs-nav-item" data-sec="api-reference">12. REST &amp; Studio API</a>
+        <a href="#self-hosting" class="docs-nav-item" data-sec="self-hosting">13. Self-Hosting Manual</a>
+      </nav>
+
+      <div class="docs-aside-tools">
+        <button type="button" class="docs-tool-btn" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> Print / Save PDF</button>
+        <a href="/install" class="docs-tool-btn"><i class="fas fa-download" aria-hidden="true"></i> Setup Assistant</a>
+        <a href="/support" class="docs-tool-btn"><i class="fas fa-life-ring" aria-hidden="true"></i> Support Hub</a>
+      </div>
     </aside>
 
-    <!-- Sticky Header -->
-    <header id="main-header">
-        <div class="container nav-container">
-            <a href="/" class="brand" id="brand-logo">
-                <img src="/nora.png" alt="">
-                <span>Nora Studio</span>
-            </a>
-            
-            <nav class="nav-links">
-                <!-- Home Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/" class="nav-dropdown-trigger">
-                        <i class="fas fa-home"></i> Home <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/#hero" class="dropdown-item">
-                            <i class="fas fa-sparkles"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Overview</span>
-                                <span class="dropdown-desc">Hero, live stats & telemetry</span>
-                            </div>
-                        </a>
-                        <a href="/#features" class="dropdown-item">
-                            <i class="fas fa-layer-group"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Features & Architecture</span>
-                                <span class="dropdown-desc">Group sync, Starboard v3.0 & AutoMod</span>
-                            </div>
-                        </a>
-                        <a href="/#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Commands Explorer</span>
-                                <span class="dropdown-desc">Searchable slash command catalog</span>
-                            </div>
-                        </a>
-                        <a href="/#pricing" class="dropdown-item">
-                            <i class="fas fa-crown"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Pricing Tiers</span>
-                                <span class="dropdown-desc">Server capacity & VIP expansion perks</span>
-                            </div>
-                        </a>
-                        <a href="/#faq" class="dropdown-item">
-                            <i class="fas fa-question-circle"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">FAQ</span>
-                                <span class="dropdown-desc">Frequently asked community questions</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+    <main class="docs-doc" id="docs-main-content">
+      <div class="docs-header-block">
+        <div class="docs-updated">TECHNICAL REFERENCE &bull; NORA STUDIOS &bull; VERSION 5.0</div>
+        <h1 style="font-size:clamp(1.85rem,3.4vw,2.5rem);letter-spacing:-0.03em;margin:0 0 12px;color:#ffffff;">Nora Studios Documentation</h1>
+        <p style="font-size:0.95rem;color:#b4bac5;line-height:1.68;margin:0;">
+          Complete specification for all 69 Discord commands, Server Configuration suites (Security, Interaction, Entertainment &amp; Utility), NoraAI 1.0.0, User Profiles &amp; Rewards, Team Card Studio, REST APIs, and Step-by-Step Self-Hosting. Maintained by <strong>Nora Studios</strong>.
+        </p>
+      </div>
 
-                <!-- Docs Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/docs" class="nav-dropdown-trigger active">
-                        <i class="fas fa-book"></i> Docs <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/docs#quickstart" class="dropdown-item">
-                            <i class="fas fa-rocket"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Quickstart Setup</span>
-                                <span class="dropdown-desc">60-second onboarding & setup wizard</span>
-                            </div>
-                        </a>
-                        <a href="/docs#topgg" class="dropdown-item">
-                            <i class="fas fa-chart-line"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Top.gg Tracker & Rewards</span>
-                                <span class="dropdown-desc">Multi-bot vote rewards & webhook pipeline</span>
-                            </div>
-                        </a>
-                        <a href="/docs#roblox" class="dropdown-item">
-                            <i class="fas fa-cubes"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Roblox Group Sync</span>
-                                <span class="dropdown-desc">Bi-directional rank & role mappings</span>
-                            </div>
-                        </a>
-                        <a href="/docs#leveling" class="dropdown-item">
-                            <i class="fas fa-trophy"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Leveling & Progression</span>
-                                <span class="dropdown-desc">Custom rank cards, XP & voice rewards</span>
-                            </div>
-                        </a>
-                        <a href="/docs#safety" class="dropdown-item">
-                            <i class="fas fa-shield-virus"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">AutoMod & Threat Shield</span>
-                                <span class="dropdown-desc">Sub-4ms regex spam & phishing defense</span>
-                            </div>
-                        </a>
-                        <a href="/docs#verification" class="dropdown-item">
-                            <i class="fas fa-user-shield"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Verification Gatekeeper</span>
-                                <span class="dropdown-desc">Pre-entry security screening & threat intel</span>
-                            </div>
-                        </a>
-                        <a href="/docs#timezone" class="dropdown-item">
-                            <i class="fas fa-clock"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Timezone & Creator Suite</span>
-                                <span class="dropdown-desc">Moscow MSK live clock & /time convert</span>
-                            </div>
-                        </a>
-                        <a href="/docs#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Command Reference</span>
-                                <span class="dropdown-desc">Complete parameters & permissions table</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+      <section id="quickstart" class="docs-section">
+        <h2>1. Quickstart &amp; Dual Command Routing</h2>
+        <p>Every feature across all 69 commands supports 1:1 parity across native Discord Slash Commands (<code>/</code>) and lightweight text prefixes (<code>n!</code>, <code>n?</code>, or <code>@Nora</code>), alongside global Search Center chords (<code>Ctrl/Cmd+K</code> or <code>G</code> then <code>H</code>, <code>D</code>, <code>S</code>, <code>T</code>, <code>L</code>, <code>I</code>, <code>O</code>).</p>
+        <pre class="code-box">/setup          # Interactive Linear-grade Discord configuration panel
+/verify link    # Bind Roblox identity &amp; synchronize group rank roles
+n!help counting # Open the mathematical counting manual
+n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles</pre>
+      </section>
 
-                <!-- Legal Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/legal" class="nav-dropdown-trigger">
-                        <i class="fas fa-shield-alt"></i> Legal <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/legal#terms" class="dropdown-item">
-                            <i class="fas fa-file-contract"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Terms of Service</span>
-                                <span class="dropdown-desc">Rules, warranties & acceptable usage</span>
-                            </div>
-                        </a>
-                        <a href="/legal#privacy" class="dropdown-item">
-                            <i class="fas fa-user-shield"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Privacy Policy</span>
-                                <span class="dropdown-desc">Data collection, GDPR & COPPA compliance</span>
-                            </div>
-                        </a>
-                        <a href="/legal#roblox" class="dropdown-item">
-                            <i class="fas fa-lock"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Security & Encryption</span>
-                                <span class="dropdown-desc">AES-256 session token safeguards</span>
-                            </div>
-                        </a>
-                        <a href="/legal#deletion" class="dropdown-item">
-                            <i class="fas fa-trash-alt"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Data Deletion Protocol</span>
-                                <span class="dropdown-desc">Right to erasure & automated purging</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <a href="/status" class="nav-item-link">
-                    <i class="fas fa-chart-line"></i> Status
-                </a>
-
-                <a href="/team" class="nav-item-link">
-                    <i class="fas fa-users"></i> Team
-                </a>
-
-                <!-- Support Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/support" class="nav-dropdown-trigger">
-                        <i class="fas fa-headset"></i> Support <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/support" class="dropdown-item">
-                            <i class="fas fa-life-ring"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Help Center</span>
-                                <span class="dropdown-desc">Community assistance & contact</span>
-                            </div>
-                        </a>
-                        <a href="/billing-faq" class="dropdown-item">
-                            <i class="fas fa-credit-card"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Billing & Upgrades</span>
-                                <span class="dropdown-desc">Subscription FAQs & payment help</span>
-                            </div>
-                        </a>
-                        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="dropdown-item">
-                            <i class="fab fa-discord"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Discord Community</span>
-                                <span class="dropdown-desc">Join our official server</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="nav-actions">
-                <a href="/dashboard" class="btn-nav-dashboard" id="btn-header-dash">Dashboard</a>
-                <a href="/install" class="btn-nav-invite" id="btn-header-invite"><i class="fab fa-discord"></i> Invite</a>
-                <button class="mobile-menu-btn" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
+      <section id="privacy" class="docs-section">
+        <h2>2. Zero-Access Privacy Architecture &amp; /mycard</h2>
+        <p>Unlike legacy Discord bots that store message transcripts for third-party monetization, Nora enforces structural privacy:</p>
+        <div class="docs-notice">
+          Message content is inspected strictly inside volatile RAM and discarded immediately after AutoMod screening or prefix routing. Sensitive server tokens are sealed with AES-256-GCM encryption before touching SQLite WAL storage.
         </div>
-    </header>
+        <ul>
+          <li><strong>1-Week Authenticated Sessions:</strong> Signed-in Web Studio sessions expire automatically after 7 days and invalidate immediately on Sign Out.</li>
+          <li><strong>1-Click User Sovereignty (<code>/mycard</code>):</strong> Inspect stored XP, AFK notes, Roblox links, equippable event Titles (including Obsidian Seeker), and erase personal records cleanly anytime.</li>
+        </ul>
+      </section>
 
-    <!-- Main Docs Workspace -->
-    <main class="container docs-layout">
-        <!-- Sidebar Navigation -->
-        <aside class="docs-sidebar">
-            <div class="docs-search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="docs-search-input" placeholder="Search documentation..." oninput="filterDocsContent(this.value)">
-            </div>
+      <section id="components-v2" class="docs-section">
+        <h2>3. Discord Components V2 Pipeline</h2>
+        <p>Nora deprecates legacy V1 embeds in favor of modern Discord Components V2 Containers (<code>MessageFlags.IsComponentsV2 = 32768</code>), compiling TextDisplays (Type 10), Sections (Type 9), Thumbnails (Type 11), MediaGalleries (Type 12), and interactive ActionRows inside clean Type 17 Containers.</p>
+      </section>
 
-            <div class="toc-group">
-                <span class="toc-heading">Getting Started</span>
-                <a href="#quickstart" class="toc-link"><i class="fas fa-rocket"></i> Quickstart Setup</a>
-                <a href="#topgg" class="toc-link"><i class="fas fa-chart-line"></i> Top.gg Multi-Bot Tracker</a>
-                <a href="#roblox" class="toc-link"><i class="fas fa-cubes"></i> Roblox Group Sync</a>
-            </div>
+      <section id="server-manager" class="docs-section">
+        <h2>4. Server Configuration Suites &amp; /setup Subcommands</h2>
+        <p>Configure every subsystem visually inside the <a href="/dashboard" style="color:#7dd3fc;">Server Configuration</a> workspace, natively inside Discord with <code>/setup</code>, or via natural-language NoraAI 1.0.0 instructions.</p>
+        <table class="docs-table">
+          <thead><tr><th>Workspace Suite / Module</th><th>Category</th><th>Capabilities &amp; Editable Surfaces</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Overview &amp; Analytics</strong></td><td>Core</td><td>Live guild velocity metrics, readiness bar, quick templates, safety score, and command-level toggles.</td></tr>
+            <tr><td><strong>Security Fortress</strong> &bull; <code>/setup automod</code></td><td>Security</td><td>AutoMod Shield, Adaptive Slowmode (3s&ndash;10s), Anti-Raid Gate, Anti-Nuke Quarantine, Captcha &amp; In-Site Verify, and Split Audit Trails.</td></tr>
+            <tr><td><strong>Community &amp; Interaction</strong> &bull; <code>/setup ticket</code></td><td>Interaction</td><td>Support Tickets, Role Menus, Auto-Responders, Sticky Messages, Suggestions Board, Thread Auto-Manager, and Components V2 Builder.</td></tr>
+            <tr><td><strong>Entertainment &amp; Arcade</strong> &bull; <code>/setup leveling</code></td><td>Entertainment</td><td>XP &amp; Rank Card Studio, Starboard V3, MyTV Lounge, Server Economy &amp; Shop, Trivia &amp; Tournaments, Giveaways, Counting &amp; Seasonal Events.</td></tr>
+            <tr><td><strong>Utility &amp; Automation</strong> &bull; <code>/verify</code></td><td>Utility</td><td>Welcomer &amp; Goodbye cards, Scheduled Tasks, Social Feeds, Webhook Relays, Promoter Status Rewards, Activity VC Lock, AFK &amp; Roblox Open Cloud.</td></tr>
+          </tbody>
+        </table>
+      </section>
 
-            <div class="toc-group">
-                <span class="toc-heading">Community & Growth</span>
-                <a href="#leveling" class="toc-link"><i class="fas fa-trophy"></i> Leveling & XP Rewards</a>
-                <a href="#tickets" class="toc-link"><i class="fas fa-ticket-alt"></i> Support Tickets & Mail</a>
-                <a href="#automation" class="toc-link"><i class="fas fa-magic"></i> Reaction Roles & Auto</a>
-                <a href="#games" class="toc-link"><i class="fas fa-gamepad"></i> Games & Starboard v3.0</a>
-                <a href="#timezone" class="toc-link"><i class="fas fa-clock"></i> Timezone & Creator Suite</a>
-            </div>
+      <section id="security" class="docs-section">
+        <h2>5. Threat Shield, Quarantine &amp; Auto-Sharding</h2>
+        <p>Nora protects communities against compromised moderator accounts by tracking destructive action bursts (mass role/channel deletions or bulk bans within a 15-second window). When triggered, Nora strips dangerous admin roles, applies a containment timeout, writes a tamper-evident audit case, and DMs the server owner.</p>
+        <p>The Auto-Shard Manager splits shards proactively before Discord's 2,500-guild limit (soft threshold 1,800; safe ceiling 2,200) with live dry-run simulation via <code>/api/status/shards/simulate</code>.</p>
+      </section>
 
-            <div class="toc-group">
-                <span class="toc-heading">Security & Engineering</span>
-                <a href="#safety" class="toc-link"><i class="fas fa-shield-virus"></i> AutoMod Threat Shield</a>
-                <a href="#verification" class="toc-link"><i class="fas fa-user-shield"></i> Verification Gatekeeper</a>
-                <a href="#premium" class="toc-link"><i class="fas fa-crown"></i> Premium Subscriptions</a>
-                <a href="#commands" class="toc-link"><i class="fas fa-terminal"></i> Command Reference</a>
-                <a href="#webhooks-v2" class="toc-link"><i class="fas fa-paper-plane"></i> Saved Webhooks & Embeds V2</a>
-                <a href="#sharding" class="toc-link"><i class="fas fa-network-wired"></i> Dynamic Sharding (<2,500 Safe Zone)</a>
-                <a href="#dashboard-studio" class="toc-link"><i class="fas fa-sliders-h"></i> Dashboard Background & Drafts</a>
-                <a href="#api-ref" class="toc-link"><i class="fas fa-code"></i> REST API & Webhooks</a>
-            </div>
-        </aside>
+      <section id="roblox" class="docs-section">
+        <h2>6. Roblox Open Cloud Sync</h2>
+        <p>Bind your community's Roblox group ranks directly to Discord roles via <code>/roblox</code> and <code>/verify</code>. Backed by token-bucket rate limiting and parallel caching to avoid 429 congestion.</p>
+      </section>
 
-        <!-- Main Documentation Content -->
-        <div class="docs-content" id="docs-content-root">
-            <!-- Documentation Hero Header -->
-            <div class="doc-hero-header">
-                <div class="doc-badge"><i class="fas fa-book-open"></i> Technical Reference v3.5</div>
-                <h1>System Documentation & Engineering Manual</h1>
-                <p>Comprehensive operational documentation for Nora Studio: Next-Gen Roblox group synchronization, multi-bot Top.gg vote pipelines, sub-4ms AutoMod gateway defense, Starboard v3.0, and leveling progression.</p>
-            </div>
+      <section id="nora-ai" class="docs-section">
+        <h2>7. NoraAI 1.0.0 Studio Copilot &amp; Visual Prompts</h2>
+        <p>NoraAI 1.0.0 pairs local corpus classification with Google Gemini hybrid reasoning directly inside the Studio Copilot drawer to automate configuration changes per guild:</p>
+        <ul>
+          <li><strong>Full Server Mutability:</strong> Edit toggles, textbox copy, numeric thresholds, emojis, and Components V2 card images in natural language with inline drawer progress.</li>
+          <li><strong>Image Upload Review Consent:</strong> Attached reference screenshots ask permission before inspection and render live previews prior to applying edits.</li>
+          <li><strong>Per-Server Audit Logs:</strong> Records every AI change per server with 1-click Revert.</li>
+        </ul>
+      </section>
 
-            <!-- 1. Quickstart Guide -->
-            <section class="doc-section" id="quickstart">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge"><i class="fas fa-rocket"></i></div>
-                    <h2>1. Quickstart Setup Guide</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Deploy Nora to your Discord community and configure your essential modules in less than 60 seconds:</p>
-                    
-                    <ol>
-                        <li><strong>Authorize Application:</strong> Navigate to <a href="/install" style="color: var(--blurple); font-weight: 700;">/install</a> and choose your Discord server. Ensure the bot role is positioned high in role hierarchy.</li>
-                        <li><strong>Interactive Setup in Discord:</strong> Run <code>/setup dashboard</code> in any moderator channel to open instant configuration links and role selectors.</li>
-                        <li><strong>Connect Web Dashboard:</strong> Visit <a href="/dashboard" style="color: var(--blurple); font-weight: 700;">vaztinix.dev/dashboard</a> to manage Top.gg webhook secrets, Roblox Group ID bindings, custom embeds, and audit logs.</li>
-                    </ol>
+      <section id="profile-rewards" class="docs-section">
+        <h2>8. User Profile, Cumulative Weekly Streaks &amp; Inventory</h2>
+        <p>Your Profile tracks cumulative Top.gg vote streaks, auto-loads inventory vouchers, and unlocks special equippable Titles:</p>
+        <ul>
+          <li><strong>Continuous Multi-Week Multiplier:</strong> Uninterrupted 7-day vote cycles scale rewards each consecutive week (Week 1 = <code>1.0x</code>, Week 2 = <code>1.5x</code>, Week 3 = <code>2.0x</code>...) across XP Boosters, AI credits, MyTV passes, and Studio Pro passes.</li>
+          <li><strong>Live Inventory &amp; Titles:</strong> Inventory items load automatically when opening Profile and redeem cleanly into any managed server.</li>
+        </ul>
+      </section>
 
-                    <div class="callout callout-tip">
-                        <i class="fas fa-check-circle"></i>
-                        <div>
-                            <strong>Role Hierarchy Rule:</strong> Always place the <code>@Nora</code> role higher than voter reward roles, verified group roles, and muted roles in Discord Server Settings &rarr; Roles.
-                        </div>
-                    </div>
-                </div>
-            </section>
+      <section id="notifications" class="docs-section">
+        <h2>9. Notification Center, Grouping &amp; Custom Reminders</h2>
+        <p>Manage real-time Web Push subscriptions, collapsible notification groups (Security, NoraAI, Billing, Reminders, System), and personal reminders with quick presets or exact <strong>Custom Delay</strong> scheduling (Minutes, Hours, or Days).</p>
+      </section>
 
-            <!-- 2. Top.gg Tracker -->
-            <section class="doc-section" id="topgg">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #FF3366; background: rgba(255, 51, 102, 0.15); border-color: rgba(255, 51, 102, 0.3);"><i class="fas fa-chart-line"></i></div>
-                    <h2>2. Top.gg Vote Rewards, Weekly Streaks & User Inventory</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Reward your community members for supporting Nora and any linked custom bots on Top.gg with automatic role awards, customizable Leveling XP, weekend multipliers, loyalty vote streaks, and consumable reward inventory.</p>
-                    
-                    <div style="background: rgba(255, 51, 102, 0.08); border: 1px solid rgba(255, 51, 102, 0.25); border-radius: 12px; padding: 16px; margin: 16px 0;">
-                        <h4 style="color: #fff; margin: 0 0 8px 0; font-size: 1rem;"><i class="fas fa-gift" style="color: #FF3366; margin-right: 8px;"></i>7-Day Weekly Vote Rewards & Consumable Inventory</h4>
-                        <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin: 0 0 10px 0;">
-                            Voters maintain a 7-day vote streak to unlock progressive tiered items stored in their profile inventory:
-                        </p>
-                        <ul style="color: #cbd5e1; font-size: 0.84rem; line-height: 1.6; margin: 0 0 10px 18px;">
-                            <li><strong>Day 1:</strong> +250 XP Server Boost Voucher</li>
-                            <li><strong>Day 2:</strong> 5 Free AI Prompt Credits</li>
-                            <li><strong>Day 3:</strong> 3 Tries with My TV Entertainment</li>
-                            <li><strong>Day 4:</strong> +500 XP Server Boost Voucher</li>
-                            <li><strong>Day 5:</strong> 10 Free AI Prompt Credits</li>
-                            <li><strong>Day 6:</strong> 5 My TV Tries + 1,000 XP Server Boost Voucher</li>
-                            <li><strong>Day 7:</strong> 3-Day Nora Premium Pass</li>
-                        </ul>
-                        <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0;">
-                            Server-specific vouchers can be redeemed to any server of the user's choice with a server picker modal. Player-to-player perk trading will be supported in an upcoming Nora Marketplace update.
-                        </p>
-                    </div>
+      <section id="team-studio" class="docs-section">
+        <h2>10. Team Card Studio &amp; Full Discord Profile Sync</h2>
+        <p>Verified staff members can import their Discord profile on <a href="/team" style="color:#7dd3fc;">/team</a> (animated GIF avatar, banner, accent color, display name, username, user ID, and public badges), override any value individually, tune avatar shape &amp; glow intensity, write up to 6 scrollable lines of bio copy, and add up to 2 custom links with uniform monochrome logo &amp; title detection.</p>
+      </section>
 
-                    <!-- Community Autonomy & Custom Bot Promotion Callout -->
-                    <div style="background: rgba(88, 101, 242, 0.08); border: 1px solid rgba(88, 101, 242, 0.25); border-radius: 12px; padding: 18px; margin: 18px 0;">
-                        <h4 style="color: #fff; margin: 0 0 8px 0; font-size: 1.05rem; display: flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-robot" style="color: #818cf8;"></i> Community Bot Promotion Autonomy & Public API
-                        </h4>
-                        <p style="color: #cbd5e1; font-size: 0.88rem; line-height: 1.55; margin: 0 0 10px 0;">
-                            Communities own full autonomy and rights under Nora to track, reward, and promote their <strong>own custom Discord bots and applications</strong>. Only the bots you explicitly register in your server's <strong>Bots</strong> tab appear in your community's vote tracker. Nora does not force or prepend itself into your server's bot directory.
-                        </p>
-                        <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0;">
-                            Use our Unified Webhook URL on Top.gg for your bot's webhook settings. When community members vote for your application, Nora receives the event, verifies the authorization secret, and dispatches automated voter roles and XP rewards server-wide.
-                        </p>
-                    </div>
-
-                    <div class="callout callout-info">
-                        <i class="fas fa-bolt"></i>
-                        <div>
-                            <strong>Sub-Second Webhook Pipeline:</strong> Upvotes are received in real-time via Nora's secure webhook endpoint. If normal bot channel permissions are restricted, Nora falls back to channel webhooks to guarantee delivery.
-                        </div>
-                    </div>
-
-                    <h3 style="color: #fff; margin: 20px 0 10px;">Webhook Endpoint Configuration</h3>
-                    <div class="code-block-container">
-                        <div class="code-block-header">
-                            <span>Unified Top.gg Webhook URL</span>
-                            <button class="btn-copy-code" onclick="copySnippet('https://api.vaztinix.dev/api/webhooks/topgg', this)"><i class="fas fa-copy"></i> Copy</button>
-                        </div>
-                        <pre class="code-content">https://api.vaztinix.dev/api/webhooks/topgg</pre>
-                    </div>
-
-                    <h3 style="color: #fff; margin: 24px 0 12px;">Multiplier & Streak Formula</h3>
-                    <p>Nora calculates voter rewards using a dynamic multiplier matrix:</p>
-                    <div class="table-responsive">
-                        <table class="docs-table">
-                            <thead>
-                                <tr>
-                                    <th>Factor</th>
-                                    <th>Bonus Rate</th>
-                                    <th>Rules & Scheduling</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>Base XP</strong></td>
-                                    <td><code>150 XP</code></td>
-                                    <td>Configurable baseline XP awarded on every verified upvote.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>⭐ Weekend 2x</strong></td>
-                                    <td><code>2.0x Multiplier</code></td>
-                                    <td>Automatically active Friday 00:00 UTC through Sunday 23:59 UTC.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>🔥 Streak Loyalty</strong></td>
-                                    <td><code>+25 XP / count</code></td>
-                                    <td>Increments on consecutive votes cast within a rolling 36-hour window.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Formula</strong></td>
-                                    <td colspan="2"><code>Total XP = (Base XP + [Streak &times; 25]) &times; WeekendMultiplier</code></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 3. Roblox Sync -->
-            <section class="doc-section" id="roblox">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #06B6D4; background: rgba(6, 182, 212, 0.15); border-color: rgba(6, 182, 212, 0.3);"><i class="fas fa-cubes"></i></div>
-                    <h2>3. Automated Roblox Group Rank Sync v2.6</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Link your Roblox group hierarchy directly to Discord server roles with bi-directional real-time verification:</p>
-                    
-                    <ul>
-                        <li><strong>Group Rank Mapping:</strong> Bind any numeric Roblox Group ID to Discord roles (Guests, Members, Officers, Developers, Owners).</li>
-                        <li><strong>4-Way Verification:</strong> Direct OAuth2, In-Game Code, Bio Keyword verification, and automated nickname sync.</li>
-                        <li><strong>Unverified Quarantine:</strong> Automatically assign an Unverified role to newcomers to prevent raid attempts until verified.</li>
-                    </ul>
-
-                    <div class="code-block-container">
-                        <div class="code-block-header">
-                            <span>Setup Command</span>
-                            <button class="btn-copy-code" onclick="copySnippet('/setup verify', this)"><i class="fas fa-copy"></i> Copy</button>
-                        </div>
-                        <pre class="code-content">/setup verify group_id:12345678 verified_role:@Member unverified_role:@Unverified</pre>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 4. Leveling -->
-            <section class="doc-section" id="leveling">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #F59E0B; background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.3);"><i class="fas fa-trophy"></i></div>
-                    <h2>4. Leveling & XP Progression Engine</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Drive active community interaction with custom leveling rank cards, voice XP rewards, and milestone role unlocks:</p>
-                    
-                    <ul>
-                        <li><strong>Chat & Voice XP:</strong> Earn 15–25 XP per message with anti-spam cooldowns, plus voice XP every 5 minutes in unmuted channels.</li>
-                        <li><strong>Milestone Roles:</strong> Grant privilege or cosmetic roles at Level 5, 10, 25, 50, and 100 with optional role stacking.</li>
-                        <li><strong>Rank Cards:</strong> Users can inspect their progress with <code>/rank</code> or customize their card themes in <code>/rank edit</code>.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- 5. Support Tickets -->
-            <section class="doc-section" id="tickets">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #EC4899; background: rgba(236, 72, 153, 0.15); border-color: rgba(236, 72, 153, 0.3);"><i class="fas fa-ticket-alt"></i></div>
-                    <h2>5. Support Ticketing, Analytics & Historical Export</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Enterprise support ticket workflow with interactive embeds, intake modal forms, transcript archives, activity analytics, and historical export:</p>
-                    
-                    <div style="background: rgba(88, 101, 242, 0.08); border: 1px solid rgba(88, 101, 242, 0.25); border-radius: 12px; padding: 16px; margin: 16px 0;">
-                        <h4 style="color: #fff; margin: 0 0 8px 0; font-size: 1rem;"><i class="fas fa-file-export" style="color: #5865F2; margin-right: 8px;"></i>Recent Activity Chart & Full Ticket History Export</h4>
-                        <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin: 0;">
-                            The support dashboard features a 7-day activity volume trendline with interactive line markers and hover/touch details. Administrators can click <strong>Download Server Ticketing History</strong> in the ticket history table to export a comprehensive JSON archive containing all ticket IDs, authors, assisting staff, topics, timestamps, custom questionnaires, and resolution notes.
-                        </p>
-                    </div>
-                    
-                    <ul>
-                        <li><strong>Interactive Panel:</strong> Deploy persistent panels with custom buttons (Support, Reports, Appeals, VIP Inquiry).</li>
-                        <li><strong>Modal Intake Forms:</strong> Collect issue summaries, evidence links, and usernames upfront via pop-up modals.</li>
-                        <li><strong>HTML Transcript Archive:</strong> Automatically generate and post rich HTML transcripts to your staff log channel when closed.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- 6. AutoMod & Threat Shield -->
-            <section class="doc-section" id="safety">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #10B981; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3);"><i class="fas fa-shield-virus"></i></div>
-                    <h2>6. AutoMod, Threat Defense & Anti-Nuke Staff Quarantine</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Shield your server with sub-4ms gateway regex filtering, phishing domain detection, automated escalation, and Wick-style Anti-Nuke Staff Quarantine:</p>
-                    
-                    <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 12px; padding: 16px; margin: 16px 0;">
-                        <h4 style="color: #fff; margin: 0 0 8px 0; font-size: 1rem;"><i class="fas fa-shield-halved" style="color: #f87171; margin-right: 8px;"></i>Wick-Style Anti-Nuke Staff Quarantine</h4>
-                        <p style="color: var(--text-muted); font-size: 0.88rem; line-height: 1.5; margin: 0 0 10px 0;">
-                            Protects communities against compromised administrator accounts and rogue staff by tracking destructive action velocity (mass channel deletions, mass role deletions, mass bans, or mass kicks within a sliding 15-second window). If thresholds are exceeded:
-                        </p>
-                        <ul style="color: #cbd5e1; font-size: 0.84rem; line-height: 1.6; margin: 0 0 10px 18px;">
-                            <li>Revokes dangerous administrative permissions from the offending staff member.</li>
-                            <li>Assigns the configured Quarantine role and enforces a 1-hour containment timeout.</li>
-                            <li>Logs a security audit case with complete forensic metadata.</li>
-                            <li>Dispatches an urgent direct message to the Server Owner.</li>
-                        </ul>
-                        <p style="color: var(--text-muted); font-size: 0.82rem; margin: 0;">
-                            <strong>Enhanced Chat Filters:</strong> Dedicated Hate Speech & Harassment filter, zero-tolerance slur interception, exact-word-boundary profanity filtering (eliminating false positives on normal words like "class" or "assume"), independent Mass Caps and Zalgo toggles, and stream self-promotion filters.
-                        </p>
-                    </div>
-                    
-                    <div class="table-responsive">
-                        <table class="docs-table">
-                            <thead>
-                                <tr>
-                                    <th>Defense Module</th>
-                                    <th>Detection Method</th>
-                                    <th>Default Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>Anti-Phishing</strong></td>
-                                    <td>Real-time blacklist & Levenshtein domain matching</td>
-                                    <td>Instant delete + 24hr Quarantine Timeout</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Anti-Spam</strong></td>
-                                    <td>Rate-limit bucket (5 messages / 3 seconds)</td>
-                                    <td>Warn + Delete Flood</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Anti-Invite</strong></td>
-                                    <td>Discord invite regex pattern matching</td>
-                                    <td>Delete message + Warning log</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Mass Mention</strong></td>
-                                    <td>Mention threshold detector (&gt; 4 mentions)</td>
-                                    <td>Mute 10 minutes + Staff Alert</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <h3 style="color: #fff; margin: 24px 0 10px;">Internal Verification Network (IVN)</h3>
-                    <p>To defend against unauthorized privilege escalation, state tampering, and internal telemetry probing, Nora operates an autonomous <strong>Internal Verification Network (IVN)</strong> layer. All administrative operations, privileged diagnostics, and deep core interactions require verified identity authentication from certified Nora Studio team personnel.</p>
-                    
-                    <div class="callout callout-info" style="margin-top: 16px;">
-                        <i class="fas fa-lock"></i>
-                        <div>
-                            <strong>Core Isolation & Heuristic Shield:</strong> Unauthenticated, masked, or anomalous requests attempting to manipulate internal state or extract sensitive runtime parameters are automatically detected, intercepted, and neutralized at the perimeter before reaching internal application logic. Security events are captured for active risk intelligence to ensure community and infrastructure protection.
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 7. Starboard v3.0 & Entertainment -->
-            <section class="doc-section" id="games">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #FBBF24; background: rgba(251, 191, 36, 0.15); border-color: rgba(251, 191, 36, 0.3);"><i class="fas fa-star"></i></div>
-                    <h2>7. Games, Voice Hangout Minigames & Tiered Starboard v3.0</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Pin outstanding community highlights with dynamic tiered visual flares and reward collaborative engagement with interactive minigames:</p>
-                    
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin: 16px 0;">
-                        <div style="background: rgba(168, 85, 247, 0.08); border: 1px solid rgba(168, 85, 247, 0.25); border-radius: 12px; padding: 14px 16px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <h4 style="color: #fff; margin: 0; font-size: 0.95rem;">💣 Word Bomb (<code>/wordbomb</code>)</h4>
-                                <span style="font-size: 0.7rem; color: #c084fc; font-weight: 700;">+50 XP</span>
-                            </div>
-                            <p style="color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; margin: 0;">
-                                15-second syllable reaction countdown! Type a valid dictionary word containing the given letters before the bomb detonates. Playable in any channel or voice text hangout.
-                            </p>
-                        </div>
-                        <div style="background: rgba(59, 130, 246, 0.08); border: 1px solid rgba(59, 130, 246, 0.25); border-radius: 12px; padding: 14px 16px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <h4 style="color: #fff; margin: 0; font-size: 0.95rem;">🧠 Trivia Quiz (<code>/trivia</code>)</h4>
-                                <span style="font-size: 0.7rem; color: #60a5fa; font-weight: 700;">+75 XP</span>
-                            </div>
-                            <p style="color: var(--text-muted); font-size: 0.82rem; line-height: 1.45; margin: 0;">
-                                Interactive 4-choice quiz across Gaming, Science, Pop Culture, and Discord lore. Players select answers via Discord interactive buttons with instant explanations and XP rewards.
-                            </p>
-                        </div>
-                    </div>
-                    
-                    <div class="starboard-tier-grid">
-                        <div class="tier-card" style="border-color: rgba(205, 127, 50, 0.4);">
-                            <div class="tier-card-header">
-                                <span>🥉 Bronze Star</span>
-                                <span class="tier-threshold">3+ Stars</span>
-                            </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Standard highlight post pinned to the starboard channel.</p>
-                        </div>
-                        <div class="tier-card" style="border-color: rgba(192, 192, 192, 0.4);">
-                            <div class="tier-card-header">
-                                <span>🥈 Silver Radiant</span>
-                                <span class="tier-threshold">7+ Stars</span>
-                            </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Silver radiant badge with author XP bonus.</p>
-                        </div>
-                        <div class="tier-card" style="border-color: rgba(255, 215, 0, 0.5);">
-                            <div class="tier-card-header">
-                                <span>🥇 Golden Cosmic</span>
-                                <span class="tier-threshold">15+ Stars</span>
-                            </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Gilded golden embed with glowing visual flare & community broadcast.</p>
-                        </div>
-                    </div>
-
-                    <h3 style="color: #fff; margin: 24px 0 10px;">Math Counting Game</h3>
-                    <p>Sequential collaborative counting channel with strict anti-double-count checks and full math expression evaluation (e.g. <code>10^2</code>, <code>50*2</code>, <code>sqrt(144)</code>).</p>
-
-                    <h3 style="color: #fff; margin: 24px 0 10px;">Channel-Based Guess the Number Game</h3>
-                    <p>Dedicated channel-based number guessing engine with real-time emoji hints. Configurable range from <code>0</code> up to <code>100,000</code> with customizable guess limits (defaults to 6, bounded by range). Always restarts automatically upon win or expiration:</p>
-                    <ul>
-                        <li><code>⏫</code> (Higher): Secret number is higher than your guess.</li>
-                        <li><code>⏬</code> (Lower): Secret number is lower than your guess.</li>
-                        <li><code>✅</code> (Winner): Correct! Awards XP, congratulates the winner, chooses a new number, and restarts.</li>
-                        <li><code>❌</code> (Expired): Out of guesses! Reveals the answer, selects a fresh number, and restarts.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- 8. Verification Threat Gatekeeper & Pre-Entry Shield -->
-            <section class="doc-section" id="verification">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #6366F1; background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.3);"><i class="fas fa-user-shield"></i></div>
-                    <h2>8. Verification Gatekeeper & Threat Shield</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Protect your server from alt raids, spam syndicates, and ban evaders before they gain access. Nora's Verification Gatekeeper analyzes incoming members during verification with multi-vector security checks:</p>
-                    
-                    <div class="table-responsive">
-                        <table class="docs-table">
-                            <thead>
-                                <tr>
-                                    <th>Security Vector</th>
-                                    <th>Screening Mechanism</th>
-                                    <th>Risk Impact</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>Discord Official Spammer Flag</strong></td>
-                                    <td>Queries Discord API <code>UserFlags.Spammer</code> bitwise mask</td>
-                                    <td>Immediate high risk (+50 pts) & auto-quarantine</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Scam & Phishing Lure Intel</strong></td>
-                                    <td>Regex scans username and bio for Nitro lures, Steam scams, and malicious domains</td>
-                                    <td>Severe risk (+40 pts) & keyword match logging</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Ban Evasion Registry Scan</strong></td>
-                                    <td>Cross-references server ban lists for handle collisions and identical avatar hash matches</td>
-                                    <td>High risk (+45 pts) with original banned user ID match</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Account Freshness & Age</strong></td>
-                                    <td>Evaluates Discord account creation timestamp against configurable day threshold</td>
-                                    <td>Flagged if under minimum age (e.g., &lt; 3–7 days old)</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <h3 style="color: #fff; margin: 24px 0 10px;">Automated Enforcement & Staff Review Dossier</h3>
-                    <p>When an account is flagged with a Risk Score &ge; 40, Nora halts verification role assignment and executes the configured guild action:</p>
-                    <ul>
-                        <li><strong>Deny (Default):</strong> Keeps user restricted with Unverified Quarantine role and blocks access.</li>
-                        <li><strong>Kick:</strong> Automatically kicks high-risk accounts with a DM notification explaining security reasons.</li>
-                        <li><strong>Ban:</strong> Automatically issues a server ban for confirmed evasions or malicious threats.</li>
-                    </ul>
-
-                    <div class="callout callout-tip" style="margin-top: 20px;">
-                        <i class="fas fa-shield-alt"></i>
-                        <div>
-                            <strong>Staff Review Buttons:</strong> Nora posts a real-time Dossier embed to your configured Mod Log channel with three 1-click interactive buttons:
-                            <br>&bull; 🔨 <strong>Ban User:</strong> Instantly bans the account with audit trail.
-                            <br>&bull; 👢 <strong>Kick User:</strong> Removes the account from the guild.
-                            <br>&bull; 🛡️ <strong>Override & Approve:</strong> Bypasses security flags, strips quarantine roles, and grants verified access immediately.
-                        </div>
-                    </div>
-
-                    <h3 style="color: #fff; margin: 24px 0 10px;">Configuration</h3>
-                    <p>Control the Gatekeeper directly in Discord via <code>/setup security</code> or via the Web Dashboard at <a href="/dashboard" style="color: var(--blurple); font-weight: 700;">vaztinix.dev/dashboard</a> under <strong>Verification &rarr; Security & Threat Gatekeeper</strong>.</p>
-
-                    <h3 style="color: #fff; margin: 34px 0 14px; font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 8px;">
-                        <i class="fas fa-fingerprint" style="color: #10B981;"></i> 8b. In-Site Security Pass &amp; Zero-Trust Verification
-                    </h3>
-                    <p>For high-security communities, Nora provides an <strong>In-Site Security Pass</strong> operating under an advanced zero-trust gatekeeper model to definitively stop automated raid scripts, ban evasion syndicates, and malicious proxy networks across all communities:</p>
-
-                    <div class="table-responsive">
-                        <table class="docs-table">
-                            <thead>
-                                <tr>
-                                    <th>Security Layer</th>
-                                    <th>Screening Mechanism</th>
-                                    <th>Operational Enforcement</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>Zero-VPN &amp; Proxy Shield</strong></td>
-                                    <td>Deep inspection of Cloudflare connecting flags, Tor exit nodes, and datacenter ASN ranges via live IP intelligence</td>
-                                    <td>Commercial VPNs, Tor nodes, and proxy tunnels are rejected with zero false positives.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Composite Device Telemetry</strong></td>
-                                    <td>Multi-dimensional client signature: HTML5 canvas, WebGL hardware vendor/caps, AudioContext waveform hashes, CPU/RAM tiers, display metrics, system fonts, and regional keyboard maps</td>
-                                    <td>Mathematical fingerprinting without inspecting private user files or raw browsing history.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Automatic Alt Correlation &amp; Immediate Ban</strong></td>
-                                    <td>Cross-guild database comparison correlating device and network signatures against existing server ban registries</td>
-                                    <td>If an alt's signature matches an existing banned account in the guild, the alt is <strong>automatically and immediately banned</strong>. Alts are strictly prohibited from receiving verified status.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>Ephemeral Session Tickets</strong></td>
-                                    <td>Cryptographically random one-time session tickets valid for exactly 15 minutes generated directly from Discord interaction buttons</td>
-                                    <td>External direct URLs and unauthorized crawler visits are blocked at the gate.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <div class="callout callout-info" style="margin-top: 20px;">
-                        <i class="fas fa-sliders-h"></i>
-                        <div>
-                            <strong>Staff Customization &amp; Panel Studio:</strong> Server administrators have granular control over the verification panel directly inside the Web Dashboard:
-                            <br>&bull; <strong>Custom Embed Text:</strong> Fully editable panel title, welcome description, and embed color.
-                            <br>&bull; <strong>Button Styling:</strong> Custom button label (e.g. <code>Verify</code>, <code>Start In-Site Verification</code>) and custom emoji (e.g. <code>🔒</code>, <code>🛡️</code>).
-                            <br>&bull; <strong>Secondary Help Toggle:</strong> Enable or disable the secondary <em>"Why In-Site?"</em> button with 1 click.
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 9. Global Timezone & Creator Operations Suite -->
-            <section class="doc-section" id="timezone">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #38BDF8; background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.3);"><i class="fas fa-clock"></i></div>
-                    <h2>9. Global Timezone & Creator Operations Suite</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Coordinate seamlessly across international gaming guilds and developer teams. Nora includes a first-class global timezone engine and direct connection to Creator Vaztinix in Moscow, Russia (MSK / UTC+3):</p>
-                    
-                    <div class="starboard-tier-grid">
-                        <div class="tier-card" style="border-color: rgba(56, 189, 248, 0.4);">
-                            <div class="tier-card-header">
-                                <span>🇷🇺 /time vaz</span>
-                                <span class="tier-threshold" style="background: rgba(56, 189, 248, 0.2); color: #38BDF8;">Creator Clock</span>
-                            </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Displays the live Moscow clock (MSK / UTC+3) for developer Vaztinix, current date, and schedule status.</p>
-                        </div>
-                        <div class="tier-card" style="border-color: rgba(168, 85, 247, 0.4);">
-                            <div class="tier-card-header">
-                                <span>🔄 /time convert</span>
-                                <span class="tier-threshold" style="background: rgba(168, 85, 247, 0.2); color: #C084FC;">Bi-Directional</span>
-                            </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Converts any time from your local timezone (e.g. EST, PST, UTC, GMT, JST) directly to Moscow MSK.</p>
-                        </div>
-                        <div class="tier-card" style="border-color: rgba(16, 185, 129, 0.4);">
-                            <div class="tier-card-header">
-                                <span>🌐 /time world</span>
-                                <span class="tier-threshold" style="background: rgba(16, 185, 129, 0.2); color: #34D399;">Global Matrix</span>
-                            </div>
-                            <p style="font-size: 0.85rem; color: var(--text-muted);">Side-by-side snapshot of 9 major global tech & gaming time hubs with UTC offsets and current clocks.</p>
-                        </div>
-                    </div>
-
-                    <div class="callout callout-tip" style="margin-top: 16px;">
-                        <i class="fas fa-info-circle"></i>
-                        <div>
-                            <strong>About Developer Vaztinix:</strong> Vaztinix is a Russian creator based in Moscow, Russia who studies lots of English :3. The <code>/time vaz</code> and AI timezone commands make it effortless for community members and staff worldwide to know if it's day or night for Vaz.
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 10. Essential Command Catalog -->
-            <section class="doc-section" id="commands">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #A78BFA; background: rgba(167, 139, 250, 0.15); border-color: rgba(167, 139, 250, 0.3);"><i class="fas fa-terminal"></i></div>
-                    <h2>10. Essential Command Reference Catalog</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Click any command below to copy its syntax directly to your clipboard:</p>
-
-                    <div class="table-responsive">
-                        <table class="docs-table">
-                            <thead>
-                                <tr>
-                                    <th>Command</th>
-                                    <th>Category</th>
-                                    <th>Required Permission</th>
-                                    <th>Description</th>
-                                </tr>
-                            </thead>
-                            <tbody id="command-table-body">
-                                <tr>
-                                    <td><code onclick="copySnippet('/setup security', this)" style="cursor: pointer;">/setup security</code></td>
-                                    <td>Setup</td>
-                                    <td>Manage Guild</td>
-                                    <td>Configures Verification Threat Gatekeeper, security checks, and online scan.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/time vaz', this)" style="cursor: pointer;">/time vaz</code></td>
-                                    <td>Utility</td>
-                                    <td>Everyone</td>
-                                    <td>Displays live Moscow clock (MSK / UTC+3) for Creator Vaztinix and bio :3.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/time convert [time] [from_tz]', this)" style="cursor: pointer;">/time convert</code></td>
-                                    <td>Utility</td>
-                                    <td>Everyone</td>
-                                    <td>Converts any time/timezone to Moscow Standard Time (MSK / UTC+3).</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/time world', this)" style="cursor: pointer;">/time world</code></td>
-                                    <td>Utility</td>
-                                    <td>Everyone</td>
-                                    <td>Displays global time matrix across UTC, MSK, EST, CST, PST, GMT, CET, JST, AEST.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/setup dashboard', this)" style="cursor: pointer;">/setup dashboard</code></td>
-                                    <td>Setup</td>
-                                    <td>Administrator</td>
-                                    <td>Launches the interactive server control center & dashboard link.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/setup topgg', this)" style="cursor: pointer;">/setup topgg</code></td>
-                                    <td>Integrations</td>
-                                    <td>Manage Guild</td>
-                                    <td>Configures Top.gg voter role, reward XP, and webhook channel.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/vote', this)" style="cursor: pointer;">/vote</code></td>
-                                    <td>Community</td>
-                                    <td>Everyone</td>
-                                    <td>Displays voting links, current voter streak, and weekend multiplier status.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/rank', this)" style="cursor: pointer;">/rank [@user]</code></td>
-                                    <td>Leveling</td>
-                                    <td>Everyone</td>
-                                    <td>Inspects member level, total XP, current progress bar, and standing.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/leaderboard', this)" style="cursor: pointer;">/leaderboard</code></td>
-                                    <td>Leveling</td>
-                                    <td>Everyone</td>
-                                    <td>Displays server top 10 most active members by XP and Level.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/verify check', this)" style="cursor: pointer;">/verify check</code></td>
-                                    <td>Roblox</td>
-                                    <td>Everyone</td>
-                                    <td>Forces immediate synchronization of Roblox group roles and badges.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/ticket', this)" style="cursor: pointer;">/ticket</code></td>
-                                    <td>Support</td>
-                                    <td>Everyone</td>
-                                    <td>Opens a private staff inquiry channel with modal questionnaire.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/purge [count]', this)" style="cursor: pointer;">/purge [count]</code></td>
-                                    <td>Moderation</td>
-                                    <td>Manage Messages</td>
-                                    <td>Bulk purges recent messages with formatted audit log entries.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/warn [@user] [reason]', this)" style="cursor: pointer;">/warn [@user] [reason]</code></td>
-                                    <td>Moderation</td>
-                                    <td>Moderate Members</td>
-                                    <td>Issues an official rule violation warning with automatic punishment escalation.</td>
-                                </tr>
-                                <tr>
-                                    <td><code onclick="copySnippet('/counting stats', this)" style="cursor: pointer;">/counting stats</code></td>
-                                    <td>Games</td>
-                                    <td>Everyone</td>
-                                    <td>Inspects current count, high-score streak, and top server contributors.</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 11. Saved Webhooks, Staff-Sponsored Premium & Embeds V2 -->
-            <section class="doc-section" id="webhooks-v2">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #818CF8; background: rgba(129, 140, 248, 0.15); border-color: rgba(129, 140, 248, 0.3);"><i class="fas fa-paper-plane"></i></div>
-                    <h2>11. Saved Webhooks, Staff-Sponsored Premium &amp; Embeds V2 Engine</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Nora Studio features a next-generation <strong>Embeds V2 (Discord Components V2)</strong> engine enabled by default across all servers, paired with collaborative <strong>Saved Webhooks</strong> and automatic <strong>Staff-Sponsored Server Premium</strong>:</p>
-                    
-                    <ul>
-                        <li><strong>Embeds V2 Default + Per-Module V1/V2 Selector:</strong> Every server module that dispatches embeds (Welcomer, Leveling, Starboard, Tickets, AutoMod, Verification, Top.gg Votes, and Webhook Builder) defaults to <code>Embeds V2 (Components V2 Containers)</code> and includes an instant selector to toggle between <strong>Embeds V2</strong> and <strong>Classic Embeds V1</strong>.</li>
-                        <li><strong>Saved Webhooks (3 Free / 10 Premium Presets):</strong> Server staff with <code>Manage Guild</code> or <code>Administrator</code> permissions can save named webhook presets accessible by all fellow staff in that server.</li>
-                        <li><strong>Staff-Sponsored Server Premium Inheritance:</strong> As long as <strong>one staff member</strong> in a server holds Nora Studio Plus (Premium) or Team access, the entire server dashboard unlocks <strong>Premium status (10 Saved Webhooks &amp; Pro modules)</strong> for all staff members in that server, displaying a header credit badge honoring the sponsoring member(s). If all sponsoring staff leave the server or lose Premium access, the server cleanly reverts to the <strong>Free tier (3 Saved Webhooks)</strong>.</li>
-                        <li><strong>Dual Image Uploader + URL &amp; Modern Hex Swatch:</strong> Every image, thumbnail, avatar, and banner field across the dashboard provides both a direct URL input and a 1-click file uploader, alongside interactive hex color swatches with preset palettes.</li>
-                    </ul>
-
-                    <h3 style="color: #fff; margin: 24px 0 10px;">Sticky Messages &amp; Persistent Notices (<code>/sticky</code>)</h3>
-                    <p>Keep guidelines, rules, or announcements pinned to the bottom of active channels. Nora automatically tracks message count, deletes the prior sticky message, and reposts it according to your configured message frequency, fully supporting modern Components V2 containers:</p>
-                    <ul>
-                        <li><code>/sticky set &lt;channel&gt; &lt;message&gt; [frequency] [embed_title] [embed_description]</code>: Deploy or update a sticky message.</li>
-                        <li><code>/sticky remove &lt;channel&gt;</code>: Deactivate and remove a channel's sticky message.</li>
-                        <li><code>/sticky list</code>: Display all active sticky messages and repost frequencies across the server.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- 12. Dynamic Sharding & Pre-2,500 Safe Zone Balancer -->
-            <section class="doc-section" id="sharding">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #10B981; background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3);"><i class="fas fa-network-wired"></i></div>
-                    <h2>12. Dynamic Sharding &amp; Pre-2,500 Safe Zone Architecture</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Discord enforces a hard ceiling of 2,500 guilds per WebSocket shard. Nora's <strong>Dynamic Sharding Engine</strong> (<code>src/utils/shardManager.js</code> &amp; <code>src/shard.js</code>) proactively separates and balances clusters well before reaching 2,500 servers based on four real-time telemetry factors, viewable live at <a href="/status" style="color: var(--cyan); font-weight: 700;">vaztinix.dev/status</a>:</p>
-
-                    <div class="table-responsive">
-                        <table class="docs-table">
-                            <thead>
-                                <tr>
-                                    <th>Separation Vector</th>
-                                    <th>Soft Split / Warning Threshold</th>
-                                    <th>Hard Safe Ceiling</th>
-                                    <th>Balancer Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><strong>1. Guild Capacity (Pre-2,500 Safe Zone)</strong></td>
-                                    <td><code>1,800 Servers / Shard</code> (72% of Discord Max)</td>
-                                    <td><code>2,200 Servers / Shard</code> (Hard Safe Limit vs 2,500 Max)</td>
-                                    <td>Pre-allocates &amp; spawns additional shards so no shard ever approaches 2,500 servers.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>2. Shard Resource Usage (RAM &amp; CPU)</strong></td>
-                                    <td><code>70% V8 Heap</code> / <code>420 MB RSS</code> / <code>68% CPU</code></td>
-                                    <td><code>85% V8 Heap</code> / <code>580 MB RSS</code> / <code>85% CPU</code></td>
-                                    <td>Triggers memory pressure alerts and isolates high-utilization shards.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>3. Gateway Ping &amp; Event Loop Lag</strong></td>
-                                    <td><code>180ms WS Ping</code> / <code>45ms Loop Lag</code></td>
-                                    <td><code>350ms WS Ping</code> / <code>120ms Loop Lag</code></td>
-                                    <td>Monitors <code>perf_hooks.monitorEventLoopDelay</code> and flags degraded gateway pipes.</td>
-                                </tr>
-                                <tr>
-                                    <td><strong>4. Member Density &amp; Voice Load</strong></td>
-                                    <td><code>150,000 Members / Shard</code></td>
-                                    <td><code>250,000 Members / Shard</code></td>
-                                    <td>Factors large community density and active voice states into composite Shard Health (0–100%).</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </section>
-
-            <!-- 13. Personal Dashboard Background Studio & Announcement Draft Bar -->
-            <section class="doc-section" id="dashboard-studio">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #EC4899; background: rgba(236, 72, 153, 0.15); border-color: rgba(236, 72, 153, 0.3);"><i class="fas fa-sliders-h"></i></div>
-                    <h2>13. Personal Dashboard Background Studio &amp; Live Draft System</h2>
-                </div>
-                <div class="doc-body">
-                    <p>The Nora Studio Web Dashboard combines hardware-accelerated announcement animations with per-user visual customization:</p>
-                    <ul>
-                        <li><strong>Per-User Custom Dashboard Background (Images &amp; Animated GIFs):</strong> Any logged-in user can upload an image or animated GIF (or paste a direct URL) in <strong>Profile</strong> or <strong>Settings</strong>. Static images open in the interactive <strong>16:9 Widescreen Auto-Cropper</strong> (similar to Rank Cards), while animated GIFs can be applied with full looping preservation alongside customizable <strong>Dim Opacity (20%–92%)</strong> and <strong>Glass Blur (0px–24px)</strong> sliders.</li>
-                        <li><strong>Announcement-Inspired Save Data Draft Bar:</strong> Whenever server settings are modified, Nora displays an announcement-style floating draft notification with a pulsing status dot, word-animated summary, collapsible <code>Old &rarr; New</code> diff inspector, and 1-click <strong>Save Data</strong> or <strong>Discard</strong> controls.</li>
-                        <li><strong>Clickable Breadcrumb Navigation &amp; Searchable Comboboxes:</strong> Every breadcrumb segment in the top bar (<code>Server / Category / Section</code>) is interactive, and all channel, role, and preset selectors feature instant search filtering.</li>
-                    </ul>
-                </div>
-            </section>
-
-            <!-- 14. REST API & Webhooks -->
-            <section class="doc-section" id="api-ref">
-                <div class="doc-section-header">
-                    <div class="section-icon-badge" style="color: #60A5FA; background: rgba(96, 165, 250, 0.15); border-color: rgba(96, 165, 250, 0.3);"><i class="fas fa-code"></i></div>
-                    <h2>14. REST API &amp; Sharding Telemetry Specifications</h2>
-                </div>
-                <div class="doc-body">
-                    <p>Integrate your external dashboards and custom Discord applications with Nora's official HTTP telemetry:</p>
-
-                    <div class="code-block-container">
-                        <div class="code-block-header">
-                            <span>GET /api/status/public</span>
-                            <button class="btn-copy-code" onclick="copySnippet('https://api.vaztinix.dev/api/status/public', this)"><i class="fas fa-copy"></i> Copy</button>
-                        </div>
-                        <pre class="code-content">{
-  "status": "operational",
-  "version": "3.5.0",
-  "pingMs": 18,
-  "serverCount": 99,
-  "userCount": 42500,
-  "shardingSummary": {
-    "mode": "Dynamic Multi-Factor Pre-2500 Safe Balancer",
-    "totalShards": 1,
-    "recommendedShards": 1,
-    "overallState": "OPTIMAL",
-    "averageHealthScore": 98,
-    "limits": {
-      "DISCORD_HARD_MAX_GUILDS": 2500,
-      "SAFE_HARD_MAX_GUILDS": 2200,
-      "SOFT_SPLIT_GUILDS": 1800
-    }
-  },
-  "shards": [
-    {
-      "id": 0,
-      "status": "ONLINE",
-      "ping": 18,
-      "guilds": 99,
-      "maxSafeGuilds": 2200,
-      "discordMaxGuilds": 2500,
-      "guildCapacityPct": 4.5,
-      "healthScore": 98,
-      "separationState": "OPTIMAL"
-    }
-  ]
-}</pre>
-                    </div>
-                </div>
-            </section>
+      <section id="commands" class="docs-section">
+        <h2>11. Interactive Command Reference (All 69 Commands)</h2>
+        <p>Filter Nora's slash &amp; prefix command surface by module, prefix alias, or capability.</p>
+        <div style="position:relative;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#62666d" stroke-width="2" style="position:absolute;left:12px;top:21px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="docs-cmd-filter" class="docs-filter-input" placeholder="Search commands (e.g. /setup, ban, roblox, mycard, counting)..." oninput="filterDocsCommands(this.value)">
         </div>
+        <table class="docs-table" id="docs-cmd-table">
+          <thead><tr><th>Command</th><th>Category</th><th>Behavior &amp; Privacy Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>/setup [module]</code></td><td>Setup</td><td>Configure AutoMod, Adaptive Slowmode, Starboard, Verify, Leveling, Tickets, Logging, or Security Gatekeeper.</td></tr>
+            <tr><td><code>/mycard [erase]</code></td><td>Privacy</td><td>Inspect all personal stored XP/AFK metadata or run 1-click irreversible Erasure.</td></tr>
+            <tr><td><code>/help [query]</code></td><td>Utility</td><td>Interactive categorized manual rendered cleanly via Components V2 Type 17 containers.</td></tr>
+            <tr><td><code>/info</code></td><td>Utility</td><td>Runtime shard metrics, memory health, build version, and Zero-Access architecture verification.</td></tr>
+            <tr><td><code>/ban</code> &bull; <code>/kick</code> &bull; <code>/timeout</code></td><td>Moderation</td><td>Enforce guild actions with tamper-evident Case IDs, reason logging, and auto-revert support.</td></tr>
+            <tr><td><code>/purge</code> &bull; <code>/lockdown</code> &bull; <code>/slowmode</code></td><td>Moderation</td><td>Bulk channel message cleanup, emergency channel freeze, and velocity throttling.</td></tr>
+            <tr><td><code>/verify</code> &bull; <code>/roblox</code></td><td>Roblox Sync</td><td>Bind Roblox Open Cloud identity, inspect avatar verification, and auto-assign group rank roles.</td></tr>
+            <tr><td><code>/rank</code> &bull; <code>/leaderboard</code></td><td>Leveling</td><td>Render vector rank progression cards and server activity standings.</td></tr>
+            <tr><td><code>/starboard</code> &bull; <code>/ticket</code> &bull; <code>/giveaway</code></td><td>Community</td><td>Manage reaction highlight boards, private staff support panels, and verifiable winner draws.</td></tr>
+            <tr><td><code>/count</code> &bull; <code>/afk</code> &bull; <code>/remind</code></td><td>Utility &amp; Arcade</td><td>Collaborative math counting (e.g. <code>sqrt(16) + 2</code>), auto-away notices, and scheduled timers.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="api-reference" class="docs-section">
+        <h2>12. Complete REST &amp; Web Studio API Reference</h2>
+        <p>All status endpoints remain available and serve preserved snapshot telemetry even when the Discord Gateway operates in Web-Only Standby mode.</p>
+        <table class="docs-table">
+          <thead><tr><th>Endpoint</th><th>Method</th><th>Response Guarantees</th></tr></thead>
+          <tbody>
+            <tr><td><code>/api/auth/session</code> &bull; <code>/api/auth/logout</code></td><td><span class="docs-badge">POST</span></td><td>Mint 1-week scoped <code>nora_sess_</code> tokens on sign-in and revoke active sessions immediately on logout.</td></tr>
+            <tr><td><code>/api/status/public</code></td><td><span class="docs-badge">GET</span></td><td>Returns <code>systemStatus</code>, <code>telemetrySource</code>, component health checks, persisted guild/member counts, 24h uptime intervals, and WebSocket latency buffer.</td></tr>
+            <tr><td><code>/api/status/shards</code> &bull; <code>/api/status/shards/simulate</code></td><td><span class="docs-badge">GET</span></td><td>Returns shard health array and pre-2,500 safe-zone capacity calculations (soft threshold 1,800; safe max 2,200).</td></tr>
+            <tr><td><code>/api/status/report</code></td><td><span class="docs-badge">GET</span></td><td>Full machine-readable JSON diagnostic report: SQLite vault counts, offline duration, Node memory stats, and transitions.</td></tr>
+            <tr><td><code>/api/guilds/:id/settings</code> &bull; <code>/api/guilds/:id/analytics</code></td><td><span class="docs-badge">GET / PATCH</span></td><td>Read and update every Server Configuration suite and guild insight dataset cleanly without full-DOM clears.</td></tr>
+            <tr><td><code>/api/guilds/:id/ai-copilot</code> &bull; <code>/api/guilds/:id/ai-logs</code></td><td><span class="docs-badge">GET / POST</span></td><td>Execute NoraAI 1.0.0 multimodal guild updates and inspect per-server AI change logs.</td></tr>
+            <tr><td><code>/api/user/rewards/status</code> &bull; <code>/api/user/inventory</code></td><td><span class="docs-badge">GET / POST</span></td><td>Cumulative weekly vote streak multipliers, auto-loaded inventory vouchers, and equippable event titles.</td></tr>
+            <tr><td><code>/api/notifications</code> &bull; <code>/api/notifications/reminders</code></td><td><span class="docs-badge">GET / POST / DELETE</span></td><td>Grouped alert feed, Web Push subscriptions, and custom-delay scheduled reminders.</td></tr>
+            <tr><td><code>/api/team/cards</code> &bull; <code>/api/team/my-card</code></td><td><span class="docs-badge">GET / POST</span></td><td>Public staff card roster, full live Discord profile import (<code>?refreshDiscord=1</code>), and Studio customizations.</td></tr>
+            <tr><td><code>/api/install/preflight</code> &bull; <code>/api/download/setup-assistant</code></td><td><span class="docs-badge">GET</span></td><td>Environment requirement inspector and standalone <code>Nora-Setup-Assistant.zip</code> generator.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="self-hosting" class="docs-section" style="border-bottom:none;">
+        <h2>13. Step-by-Step Self-Hosting Manual</h2>
+        <p>Written for first-time hosts (also kept in the repository at <code>SELF_HOSTING.md</code>). Use the downloadable <strong>Nora Setup Assistant</strong> or follow the numbered steps manually below.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px;">
+          <a href="/api/download/setup-assistant?platform=zip" download="Nora-Setup-Assistant.zip" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;font-size:0.84rem;text-decoration:none;"><i class="fas fa-download" aria-hidden="true"></i> Download Nora-Setup-Assistant.zip</a>
+          <a href="/install" class="docs-tool-btn" style="width:auto;padding:8px 14px;">Open Deployment &amp; Installer Center</a>
+        </div>
+        <table class="docs-table" style="margin-bottom:16px;">
+          <thead>
+            <tr><th>Mode</th><th>Rec RAM</th><th>Rec Disk</th><th>Included Processes</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>@nora-studio/site</code> (Web Studio Only)</td><td>2,048 MB</td><td>1.5 GB</td><td>Dashboard, Docs, Legal &amp; Status API (Discord gateway off)</td></tr>
+            <tr><td><code>@nora-studio/bot</code> (Discord Bot Only)</td><td>2,048 MB</td><td>2.0 GB</td><td>Headless Discord bot, 69 commands, AutoMod &amp; leveling</td></tr>
+            <tr><td><code>@nora-studio/full</code> (Bot + Site + AI)</td><td>4,096 MB</td><td>4.0 GB</td><td>Unified Web Studio, Discord gateway, NoraAI 1.0.0 &amp; SQLite WAL</td></tr>
+          </tbody>
+        </table>
+        <div style="display:grid;gap:10px;margin:14px 0 18px;">
+          <div class="docs-step-card">
+            <strong style="color:#fff;">Step 1 &mdash; Install Node.js 20+ LTS</strong>
+            <p style="margin:6px 0 8px;font-size:0.86rem;">Download <strong>Node.js 20+ LTS</strong> (<a href="https://nodejs.org/" target="_blank" rel="noopener" style="color:#38bdf8;">nodejs.org</a>). Git is optional; Nora Setup Assistant includes an automatic HTTPS ZIP download fallback.</p>
+            <pre class="code-box" style="margin:0;">node -v</pre>
+          </div>
+          <div class="docs-step-card">
+            <strong style="color:#fff;">Step 2 &mdash; Extract &amp; Launch Nora Setup Assistant</strong>
+            <p style="margin:6px 0 0;font-size:0.86rem;">Right-click <code>Nora-Setup-Assistant.zip</code> &rarr; Extract All &rarr; double-click <code>Start-Nora-Setup-Assistant.bat</code> (Windows) or run <code>bash Start-Nora-Setup-Assistant.sh</code> (macOS/Linux). Pick a folder, toggle features you want, paste keys, accept ToS (<a href="/legal" style="color:#38bdf8;">/legal</a>), and click Install.</p>
+          </div>
+          <div class="docs-step-card">
+            <strong style="color:#fff;">Step 3 &mdash; Create Your Discord Bot &amp; Copy OAuth Keys (Skip for Site Only)</strong>
+            <p style="margin:6px 0 0;font-size:0.86rem;">Open <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="color:#38bdf8;">Discord Developer Portal</a> &rarr; <strong>New Application</strong> &rarr; under <strong>Bot</strong> enable <strong>Presence Intent</strong>, <strong>Server Members Intent</strong>, and <strong>Message Content Intent</strong> &rarr; copy your Bot Token. Under <strong>OAuth2 &rarr; Redirects</strong>, add <code>http://localhost:3000/dashboard</code> and copy your Client ID &amp; Secret.</p>
+          </div>
+          <div class="docs-step-card">
+            <strong style="color:#fff;">Step 4 &mdash; Manual CLI Install &amp; Launch</strong>
+            <pre class="code-box" style="margin:6px 0 0;">git clone https://github.com/Vaztinix/nora-studio.git &amp;&amp; cd nora-studio
+npm install
+npm run setup     # Interactive config + ToS gate
+npm run train     # Index all 69 commands into aura_vector_graph.json
+npm run build     # Compile dist/ and run verification
+npm run full      # Launch @nora-studio/full (or npm run web / npm run bot)</pre>
+          </div>
+        </div>
+      </section>
+
+      <div id="docs-empty-state" class="docs-empty-msg">No documentation sections matched your search query.</div>
     </main>
+  </div>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand">
-                        <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                        <span>Nora Studio</span>
-                    </a>
-                    <p>The ultimate privacy-first community operations suite for Discord servers. Robust automations, real-time sync, and security.</p>
-                </div>
-                <div class="footer-col">
-                    <h5>Navigation</h5>
-                    <ul>
-                        <li><a href="/dashboard">Dashboard</a></li>
-                        <li><a href="/install">Invite Bot</a></li>
-                        <li><a href="/status">Network Status</a></li>
-                        <li><a href="/team">Team & Credits</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Resources</h5>
-                    <ul>
-                        <li><a href="/docs">Documentation</a></li>
-                        <li><a href="/docs#roblox">Roblox Group Sync</a></li>
-                        <li><a href="/docs#topgg">Top.gg Tracker</a></li>
-                        <li><a href="/docs#games">Starboard Engine</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Support & Legal</h5>
-                    <ul>
-                        <li><a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener">Discord Support</a></li>
-                        <li><a href="/legal#privacy">Privacy Policy</a></li>
-                        <li><a href="/legal#terms">Terms of Service</a></li>
-                        <li><a href="/billing-faq">Billing FAQ</a></li>
-                    </ul>
-                </div>
-            </div>
+  <footer class="linear-footer">
+    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+      <span>&copy; 2026 Nora Studios &bull; Technical Reference</span>
+      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support Hub</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Privacy &amp; Terms</a> &bull; <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
+    </div>
+  </footer>
+<script>
+function filterDocsCommands(q) {
+  const s = (q || '').toLowerCase().trim();
+  document.querySelectorAll('#docs-cmd-table tbody tr').forEach(tr => {
+    tr.style.display = (!s || tr.textContent.toLowerCase().includes(s)) ? '' : 'none';
+  });
+}
 
-            <div class="footer-bottom">
-                <span>&copy; 2026 Nora Studio. Built for empowering communities.</span>
-                <span style="display: inline-flex; align-items: center; gap: 8px; color: #10B981; font-weight: 700;">
-                    <span style="width: 8px; height: 8px; background: #10B981; border-radius: 50%; box-shadow: 0 0 10px #10B981;"></span>
-                    All Systems Operational
-                </span>
-            </div>
-        </div>
-    </footer>
+function filterDocsSections(rawQuery) {
+  const q = String(rawQuery || '').toLowerCase().trim();
+  const sections = document.querySelectorAll('#docs-main-content .docs-section');
+  const navItems = document.querySelectorAll('#docs-nav-list .docs-nav-item');
+  const clearBtn = document.getElementById('docs-find-clear');
+  const countEl = document.getElementById('docs-find-count');
+  const emptyEl = document.getElementById('docs-empty-state');
 
-    <!-- Interactive Docs Scripts -->
-    <script>
-        function toggleMobileMenu() {
-            const drawer = document.getElementById('mobile-drawer');
-            const backdrop = document.getElementById('mobile-drawer-backdrop');
-            if (drawer && backdrop) {
-                const isOpen = drawer.classList.contains('open');
-                if (isOpen) {
-                    drawer.classList.remove('open');
-                    backdrop.classList.remove('open');
-                    document.body.style.overflow = '';
-                } else {
-                    drawer.classList.add('open');
-                    backdrop.classList.add('open');
-                    document.body.style.overflow = 'hidden';
-                }
-            }
-        }
+  if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
+  let visibleCount = 0;
 
-        function toggleMobileAccordion(headerEl) {
-            const acc = headerEl.closest('.mobile-accordion');
-            if (acc) {
-                acc.classList.toggle('open');
-            }
-        }
+  sections.forEach(sec => {
+    const match = !q || sec.textContent.toLowerCase().includes(q);
+    sec.classList.toggle('hidden-match', !match);
+    if (match) visibleCount++;
+    const navMatch = document.querySelector('#docs-nav-list .docs-nav-item[data-sec="' + sec.id + '"]');
+    if (navMatch) navMatch.classList.toggle('hidden-match', !match);
+  });
 
-        function copySnippet(text, btn) {
-            navigator.clipboard.writeText(text).then(() => {
-                const originalHtml = btn.innerHTML;
-                btn.innerHTML = '<i class="fas fa-check" style="color: #10B981;"></i> Copied!';
-                setTimeout(() => {
-                    btn.innerHTML = originalHtml;
-                }, 2000);
-            }).catch(() => {
-                alert('Copied to clipboard: ' + text);
-            });
-        }
+  if (countEl) {
+    countEl.textContent = q
+      ? `${visibleCount} ${visibleCount === 1 ? 'section' : 'sections'} matching`
+      : `${sections.length} sections`;
+  }
+  if (emptyEl) emptyEl.classList.toggle('visible', visibleCount === 0);
+  if (q && visibleCount > 0) {
+    const firstNav = document.querySelector('#docs-nav-list .docs-nav-item:not(.hidden-match)');
+    if (firstNav) {
+      navItems.forEach(n => n.classList.remove('active'));
+      firstNav.classList.add('active');
+    }
+  }
+}
 
-        // Real-time documentation filter
-        function filterDocsContent(query) {
-            const q = query.toLowerCase().trim();
-            const sections = document.querySelectorAll('.doc-section');
-            sections.forEach(sec => {
-                if (!q) {
-                    sec.style.display = 'block';
-                    return;
-                }
-                const text = sec.textContent.toLowerCase();
-                sec.style.display = text.includes(q) ? 'block' : 'none';
-            });
-        }
+function clearDocsFilter() {
+  const input = document.getElementById('docs-find-input');
+  if (input) {
+    input.value = '';
+    filterDocsSections('');
+    input.focus();
+  }
+}
 
-        // Active TOC link highlighter on scroll
-        window.addEventListener('scroll', () => {
-            const sections = document.querySelectorAll('.doc-section');
-            const scrollPos = window.scrollY + 120;
-            let currentId = '';
-
-            sections.forEach(sec => {
-                if (sec.offsetTop <= scrollPos) {
-                    currentId = sec.getAttribute('id');
-                }
-            });
-
-            if (currentId) {
-                document.querySelectorAll('.toc-link').forEach(link => {
-                    link.classList.toggle('active', link.getAttribute('href') === `#${currentId}`);
-                });
-            }
-        });
-    </script>
+(function initDocsSpy() {
+  const sections = document.querySelectorAll('#docs-main-content .docs-section');
+  const navItems = document.querySelectorAll('#docs-nav-list .docs-nav-item');
+  if (!sections.length || !('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navItems.forEach(n => n.classList.toggle('active', n.dataset.sec === id));
+      }
+    });
+  }, { rootMargin: '-20% 0px -68% 0px', threshold: 0 });
+  sections.forEach(s => observer.observe(s));
+})();
+</script>
 </body>
 </html>

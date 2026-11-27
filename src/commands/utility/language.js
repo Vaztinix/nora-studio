@@ -47,6 +47,8 @@ module.exports = {
             const isDM = !interaction.guild;
             const settings = isDM ? null : await GuildSettings.findOne({ where: { guildId: interaction.guild.id } });
             const lang = I18n.getLanguage(settings, prefs, interaction);
+            interaction._forcedNoraLang = lang;
+            interaction.noraLang = lang;
 
             // Construct beautiful confirmation embed
             const embed = new EmbedBuilder()

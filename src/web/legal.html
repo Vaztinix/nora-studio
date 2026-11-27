@@ -1,1486 +1,507 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nora Studio | Comprehensive Legal Documentation & Compliance Center</title>
-    <meta name="description" content="Exhaustive Terms of Service, Privacy Policy, Roblox Open Cloud Compliance, Data Retention, and Right to Erasure protocols for Nora Studio.">
-    <link rel="icon" type="image/png" href="/nora.png">
-    
-    <!-- Modern Typography & Icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-<script src="/nora-sentinel.js?v=2.2" defer></script>    
-    <style>
-        :root {
-            --bg-base: #08090E;
-            --bg-surface: rgba(14, 17, 29, 0.88);
-            --bg-surface-elevated: rgba(22, 26, 42, 0.95);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(88, 101, 242, 0.4);
-            --border-active: #5865F2;
-            
-            --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
-            --text-dim: #64748B;
-            
-            --blurple: #5865F2;
-            --blurple-hover: #4752C4;
-            --blurple-glow: rgba(88, 101, 242, 0.35);
-            
-            --emerald: #10B981;
-            --amber: #F59E0B;
-            --rose: #F43F5E;
-            --cyan: #06B6D4;
-            --purple: #8B5CF6;
-            
-            --radius-sm: 8px;
-            --radius-md: 14px;
-            --radius-lg: 22px;
-            --radius-full: 9999px;
-            
-            --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--bg-base);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 101, 242, 0.16) 0%, transparent 65%),
-                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px;
-            background-attachment: fixed;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 0 24px;
-            width: 100%;
-        }
-
-        /* ===== UNIFIED TOP NAVIGATION & DROPDOWNS ===== */
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            background: rgba(8, 10, 16, 0.85);
-            border-bottom: 1px solid var(--border-subtle);
-            transition: var(--transition-smooth);
-        }
-
-        .nav-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 72px;
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 800;
-            font-size: 1.22rem;
-            color: #FFFFFF;
-            text-decoration: none;
-            letter-spacing: -0.02em;
-        }
-        .brand img {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            box-shadow: 0 0 16px rgba(88, 101, 242, 0.35);
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            list-style: none;
-        }
-
-        .nav-item-link, .nav-dropdown-trigger {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            user-select: none;
-        }
-        .nav-item-link:hover, .nav-dropdown-trigger:hover,
-        .nav-item-link.active, .nav-dropdown-trigger.active {
-            color: #FFFFFF;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .nav-dropdown-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-
-        .nav-arrow {
-            font-size: 0.72rem;
-            transition: transform 0.25s ease, color 0.25s ease;
-            opacity: 0.7;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-arrow {
-            transform: rotate(180deg);
-            opacity: 1;
-            color: var(--blurple);
-        }
-
-        .nav-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 50%;
-            transform: translateX(-50%) translateY(10px);
-            min-width: 300px;
-            background: rgba(14, 16, 26, 0.96);
-            backdrop-filter: blur(25px) saturate(200%);
-            -webkit-backdrop-filter: blur(25px) saturate(200%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            padding: 8px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(88, 101, 242, 0.15);
-            opacity: 0;
-            pointer-events: none;
-            visibility: hidden;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 1050;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-dropdown-menu,
-        .nav-dropdown-wrapper:focus-within .nav-dropdown-menu {
-            opacity: 1;
-            pointer-events: auto;
-            visibility: visible;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            text-decoration: none;
-            color: #E2E8F0;
-            transition: all 0.2s ease;
-        }
-        .dropdown-item:hover {
-            background: rgba(88, 101, 242, 0.12);
-            transform: translateX(3px);
-        }
-        .dropdown-item i {
-            width: 20px;
-            text-align: center;
-            font-size: 1rem;
-            color: #818CF8;
-            flex-shrink: 0;
-        }
-        .dropdown-item-text {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .dropdown-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #FFFFFF;
-        }
-        .dropdown-desc {
-            font-size: 0.76rem;
-            color: #94A3B8;
-            line-height: 1.3;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .btn-nav-dashboard {
-            background: var(--bg-surface-elevated);
-            border: 1px solid var(--border-subtle);
-            color: #FFFFFF;
-            padding: 9px 20px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-nav-dashboard:hover {
-            border-color: var(--border-hover);
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-1px);
-        }
-
-        .btn-nav-invite {
-            background: var(--blurple);
-            color: #FFFFFF;
-            padding: 9px 20px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 18px var(--blurple-glow);
-        }
-        .btn-nav-invite:hover {
-            background: var(--blurple-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px var(--blurple-glow);
-        }
-
-        .mobile-menu-btn {
-            display: none;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #FFFFFF;
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-        }
-
-        /* ===== MOBILE DRAWER ===== */
-        .mobile-drawer {
-            position: fixed;
-            top: 0;
-            right: -320px;
-            width: 300px;
-            height: 100vh;
-            background: rgba(10, 12, 20, 0.98);
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-            border-left: 1px solid var(--border-subtle);
-            z-index: 10000;
-            padding: 22px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            box-shadow: -15px 0 50px rgba(0, 0, 0, 0.8);
-            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .mobile-drawer.open { right: 0; }
-        .mobile-drawer-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            z-index: 9999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        .mobile-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-        .mobile-drawer-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .mobile-drawer-close {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #fff;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .mobile-drawer-nav { display: flex; flex-direction: column; gap: 8px; }
-        .mobile-nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: all 0.2s ease;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid transparent;
-        }
-        .mobile-nav-link:hover, .mobile-nav-link.active {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .mobile-accordion {
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            overflow: hidden;
-            transition: all 0.2s ease;
-        }
-        .mobile-accordion-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 14px;
-            color: var(--text-main);
-            font-weight: 700;
-            font-size: 0.92rem;
-            cursor: pointer;
-            user-select: none;
-        }
-        .mobile-accordion-header div { display: flex; align-items: center; gap: 12px; }
-        .mobile-accordion-header .acc-arrow {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            transition: transform 0.25s ease;
-        }
-        .mobile-accordion.open .mobile-accordion-header .acc-arrow {
-            transform: rotate(180deg);
-            color: var(--blurple);
-        }
-        .mobile-accordion-body {
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-            padding: 4px 12px 10px 36px;
-        }
-        .mobile-accordion.open .mobile-accordion-body { display: flex; }
-        .mobile-sublink {
-            padding: 7px 10px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .mobile-sublink:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .mobile-drawer-actions {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-subtle);
-        }
-        .mobile-drawer-actions a {
-            width: 100%;
-            text-align: center;
-            justify-content: center;
-            padding: 12px 20px;
-            border-radius: 999px;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
-        /* ===== LEGAL HERO ===== */
-        .legal-wrapper {
-            padding: 50px 0 80px 0;
-            flex-grow: 1;
-        }
-
-        .legal-hero {
-            text-align: center;
-            margin-bottom: 36px;
-        }
-        .legal-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 16px;
-            background: rgba(88, 101, 242, 0.12);
-            border: 1px solid rgba(88, 101, 242, 0.3);
-            border-radius: var(--radius-full);
-            color: #A5B4FC;
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 16px;
-        }
-        .legal-hero h1 {
-            font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.03em;
-            margin-bottom: 12px;
-        }
-        .legal-hero p {
-            color: var(--text-muted);
-            font-size: 1.05rem;
-            max-width: 700px;
-            margin: 0 auto;
-            line-height: 1.6;
-        }
-
-        /* ===== TABS SWITCHER ===== */
-        .tabs-container {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 36px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .tab-btn {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            padding: 10px 22px;
-            border-radius: var(--radius-full);
-            font-size: 0.92rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            user-select: none;
-        }
-        .tab-btn:hover {
-            color: #FFFFFF;
-            border-color: var(--border-hover);
-            background: rgba(255, 255, 255, 0.06);
-        }
-        .tab-btn.active {
-            color: #FFFFFF;
-            background: var(--blurple);
-            border-color: var(--blurple);
-            box-shadow: 0 4px 18px var(--blurple-glow);
-        }
-
-        /* ===== DOCUMENT CONTAINER & TYPOGRAPHY ===== */
-        .legal-card {
-            background: var(--bg-surface);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            padding: 48px 42px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
-        }
-
-        .legal-tab-pane {
-            display: none;
-            animation: fadeIn 0.3s ease forwards;
-        }
-        .legal-tab-pane.active {
-            display: block;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .legal-tab-pane h2 {
-            font-size: 1.85rem;
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.02em;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .legal-meta-bar {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 24px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid var(--border-subtle);
-            font-size: 0.85rem;
-            color: var(--text-dim);
-            flex-wrap: wrap;
-        }
-        .legal-meta-bar span {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .legal-tab-pane h3 {
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: #FFFFFF;
-            margin: 36px 0 14px 0;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            letter-spacing: -0.01em;
-            border-left: 3px solid var(--blurple);
-            padding-left: 12px;
-        }
-        .legal-tab-pane h3.emerald-accent { border-left-color: var(--emerald); }
-        .legal-tab-pane h3.cyan-accent { border-left-color: var(--cyan); }
-        .legal-tab-pane h3.rose-accent { border-left-color: var(--rose); }
-
-        .legal-tab-pane h4 {
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #E2E8F0;
-            margin: 20px 0 10px 0;
-        }
-
-        .legal-tab-pane p {
-            color: var(--text-muted);
-            line-height: 1.8;
-            font-size: 0.96rem;
-            margin-bottom: 16px;
-        }
-        .legal-tab-pane strong {
-            color: #FFFFFF;
-            font-weight: 700;
-        }
-        .legal-tab-pane code {
-            font-family: 'JetBrains Mono', monospace;
-            background: rgba(0, 0, 0, 0.45);
-            border: 1px solid var(--border-subtle);
-            padding: 2px 6px;
-            border-radius: 6px;
-            font-size: 0.88em;
-            color: #A5B4FC;
-        }
-
-        .legal-tab-pane ul, .legal-tab-pane ol {
-            padding-left: 24px;
-            margin-bottom: 22px;
-            color: var(--text-muted);
-            line-height: 1.8;
-            font-size: 0.95rem;
-        }
-        .legal-tab-pane li {
-            margin-bottom: 10px;
-        }
-
-        .notice-box {
-            border-radius: var(--radius-md);
-            padding: 20px 22px;
-            margin: 24px 0;
-            display: flex;
-            gap: 16px;
-            align-items: flex-start;
-            font-size: 0.92rem;
-            line-height: 1.65;
-        }
-        .notice-box.info {
-            background: rgba(88, 101, 242, 0.08);
-            border: 1px solid rgba(88, 101, 242, 0.28);
-            color: #C7D2FE;
-        }
-        .notice-box.success {
-            background: rgba(16, 185, 129, 0.08);
-            border: 1px solid rgba(16, 185, 129, 0.28);
-            color: #A7F3D0;
-        }
-        .notice-box.warning {
-            background: rgba(245, 158, 11, 0.08);
-            border: 1px solid rgba(245, 158, 11, 0.28);
-            color: #FDE68A;
-        }
-        .notice-box.danger {
-            background: rgba(244, 63, 94, 0.08);
-            border: 1px solid rgba(244, 63, 94, 0.28);
-            color: #FECDD3;
-        }
-        .notice-box i {
-            font-size: 1.25rem;
-            margin-top: 2px;
-            flex-shrink: 0;
-        }
-
-        /* Regulatory & Sub-processor Tables */
-        .legal-table-wrapper {
-            overflow-x: auto;
-            margin: 20px 0 28px 0;
-            border-radius: var(--radius-md);
-            border: 1px solid var(--border-subtle);
-        }
-        .legal-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 0.9rem;
-            text-align: left;
-            background: rgba(10, 12, 20, 0.6);
-        }
-        .legal-table th {
-            background: rgba(255, 255, 255, 0.04);
-            color: #FFFFFF;
-            padding: 14px 18px;
-            font-weight: 700;
-            border-bottom: 1px solid var(--border-subtle);
-            text-transform: uppercase;
-            font-size: 0.78rem;
-            letter-spacing: 0.05em;
-        }
-        .legal-table td {
-            padding: 14px 18px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-            color: var(--text-muted);
-            vertical-align: top;
-        }
-        .legal-table tr:last-child td {
-            border-bottom: none;
-        }
-        .legal-table tr:hover td {
-            background: rgba(255, 255, 255, 0.02);
-        }
-
-        /* ===== FOOTER ===== */
-        footer {
-            border-top: 1px solid var(--border-subtle);
-            background: rgba(5, 6, 9, 0.95);
-            padding: 60px 0 35px 0;
-            margin-top: auto;
-        }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr repeat(3, 1fr);
-            gap: 40px;
-            margin-bottom: 40px;
-        }
-        .footer-brand p {
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            line-height: 1.6;
-            margin-top: 12px;
-            max-width: 320px;
-        }
-        .footer-col h5 {
-            color: #FFFFFF;
-            font-size: 0.92rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        .footer-col ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .footer-col a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-        }
-        .footer-col a:hover {
-            color: #FFFFFF;
-            transform: translateX(3px);
-        }
-        .footer-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 24px;
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            gap: 16px;
-        }
-
-        @media (max-width: 768px) {
-            .nav-links { display: none !important; }
-            .mobile-menu-btn { display: flex !important; }
-            .btn-nav-invite { display: none !important; }
-            .btn-nav-dashboard { padding: 7px 14px !important; font-size: 0.82rem !important; }
-            .legal-card { padding: 28px 20px !important; }
-            .legal-hero h1 { font-size: 1.85rem !important; }
-            .footer-grid { grid-template-columns: 1fr !important; }
-            .footer-bottom { flex-direction: column; text-align: center; }
-        }
-    </style>
-    <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy, Terms of Service &amp; Child Safety — Nora Studio</title>
+  <meta name="description" content="Privacy Policy, Terms of Service, Nora Services overview, and Child Safety standards for Nora Bot and Nora Studio, built by Damien Adams (Vaztinix).">
+  <meta name="author" content="Damien Adams (Vaztinix)">
+  <meta name="keywords" content="Nora Privacy Policy, Nora Terms of Service, Child Safety Policy, Nora Services, Discord bot privacy, Damien Adams">
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <style>
+    .legal-layout {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 44px 24px 96px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 48px;
+      position: relative;
+      z-index: 2;
+    }
+    @media (max-width: 880px) {
+      .legal-layout { grid-template-columns: 1fr; padding: 28px 18px 64px; gap: 28px; }
+      .legal-aside { position: static !important; border-right: none !important; padding-right: 0 !important; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 20px; }
+    }
+    .legal-aside {
+      position: sticky;
+      top: 84px;
+      height: fit-content;
+      padding-right: 16px;
+    }
+    .legal-find-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .legal-find-wrap i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      font-size: 0.76rem;
+      pointer-events: none;
+    }
+    .legal-find-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 7px;
+      color: #f3f4f6;
+      padding: 7px 26px 7px 30px;
+      font-size: 0.81rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .legal-find-input:focus {
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+    .legal-find-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      display: none;
+      font-size: 0.85rem;
+    }
+    .legal-find-meta {
+      font-size: 0.73rem;
+      color: #6b7280;
+      margin-bottom: 16px;
+    }
+    .legal-nav-item {
+      display: block;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #8a8f98;
+      text-decoration: none;
+      margin-bottom: 2px;
+      border-left: 2px solid transparent;
+      transition: color 0.14s ease, background 0.14s ease;
+    }
+    .legal-nav-item:hover { color: #f3f4f6; }
+    .legal-nav-item.active {
+      color: #ffffff;
+      border-left-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.07);
+      font-weight: 500;
+    }
+    .legal-nav-item.filtered-out { opacity: 0.32; }
+    .legal-aside-tools {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      display: grid;
+      gap: 6px;
+    }
+    .legal-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: transparent;
+      border: none;
+      color: #8a8f98;
+      font-size: 0.78rem;
+      cursor: pointer;
+      text-decoration: none;
+      border-radius: 6px;
+    }
+    .legal-tool-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.04); }
+    .legal-doc { max-width: 740px; }
+    .legal-header-block {
+      padding-bottom: 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 32px;
+    }
+    .legal-updated {
+      font-family: var(--nora-font-mono);
+      font-size: 0.76rem;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+    .legal-section {
+      padding-bottom: 34px;
+      margin-bottom: 34px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      scroll-margin-top: 86px;
+    }
+    .legal-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .legal-section h2 {
+      font-size: 1.28rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin: 0 0 12px;
+    }
+    .legal-section h3 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #e5e7eb;
+      margin: 22px 0 8px;
+    }
+    .legal-section p, .legal-section li {
+      font-size: 0.91rem;
+      color: #b4bac5;
+      line-height: 1.72;
+    }
+    .legal-section ul {
+      padding-left: 20px;
+      margin: 8px 0 14px;
+    }
+    .legal-section li { margin-bottom: 6px; }
+    .legal-notice {
+      margin: 14px 0;
+      padding: 13px 16px;
+      border-left: 3px solid #38bdf8;
+      background: rgba(56, 189, 248, 0.05);
+      color: #d1d5db;
+      font-size: 0.87rem;
+      line-height: 1.62;
+    }
+    .legal-notice-danger {
+      border-left-color: #ef4444;
+      background: rgba(239, 68, 68, 0.06);
+      color: #fecaca;
+    }
+    .legal-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.84rem;
+    }
+    .legal-table th, .legal-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+      vertical-align: top;
+      color: #b4bac5;
+    }
+    .legal-table th {
+      color: #8a8f98;
+      font-weight: 600;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    @media print {
+      .linear-header, .legal-aside, .linear-footer, .nora-sky-aura, .linear-horizon, .linear-grid-mask { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .legal-section p, .legal-section li, .legal-section h2, .legal-section h3 { color: #111 !important; }
+    }
+  </style>
 </head>
 <body>
-    <!-- Mobile Navigation Drawer Backdrop -->
-    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="toggleMobileMenu()"></div>
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
 
-    <!-- Mobile Navigation Drawer -->
-    <aside class="mobile-drawer" id="mobile-drawer">
-        <div class="mobile-drawer-header">
-            <div class="brand">
-                <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                <span>Nora Studio</span>
-            </div>
-            <button class="mobile-drawer-close" onclick="toggleMobileMenu()" aria-label="Close menu">
-                <i class="fas fa-times"></i>
-            </button>
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Privacy-first engineering &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Setup Assistant</span><span class="linear-dropdown-desc">Download installer &amp; self-host</span></a>
+          </div>
         </div>
-        <nav class="mobile-drawer-nav">
-            <!-- Home Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-home" style="color: var(--blurple); width: 20px;"></i> Home</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/#hero" class="mobile-sublink"><i class="fas fa-sparkles"></i> Overview</a>
-                    <a href="/#features" class="mobile-sublink"><i class="fas fa-layer-group"></i> Features & Architecture</a>
-                    <a href="/#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Commands Explorer</a>
-                    <a href="/#pricing" class="mobile-sublink"><i class="fas fa-crown"></i> Pricing Tiers</a>
-                    <a href="/#faq" class="mobile-sublink"><i class="fas fa-question-circle"></i> FAQ</a>
-                </div>
-            </div>
-
-            <!-- Docs Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-book" style="color: var(--emerald); width: 20px;"></i> Documentation</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/docs" class="mobile-sublink"><i class="fas fa-book-open"></i> Docs Overview</a>
-                    <a href="/docs#quickstart" class="mobile-sublink"><i class="fas fa-rocket"></i> Quickstart Guide</a>
-                    <a href="/docs#topgg" class="mobile-sublink"><i class="fas fa-chart-line"></i> Top.gg Multi-Bot Tracker</a>
-                    <a href="/docs#roblox" class="mobile-sublink"><i class="fas fa-cubes"></i> Roblox Group Sync</a>
-                    <a href="/docs#leveling" class="mobile-sublink"><i class="fas fa-trophy"></i> Leveling & XP</a>
-                    <a href="/docs#safety" class="mobile-sublink"><i class="fas fa-shield-virus"></i> AutoMod Shield</a>
-                    <a href="/docs#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Full Command Catalog</a>
-                </div>
-            </div>
-
-            <!-- Legal Accordion -->
-            <div class="mobile-accordion open">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-shield-alt" style="color: #60a5fa; width: 20px;"></i> Legal & Privacy</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="#terms" class="mobile-sublink" onclick="switchLegalTab('terms')"><i class="fas fa-file-contract"></i> Terms of Service</a>
-                    <a href="#privacy" class="mobile-sublink" onclick="switchLegalTab('privacy')"><i class="fas fa-user-shield"></i> Privacy Policy</a>
-                    <a href="#roblox" class="mobile-sublink" onclick="switchLegalTab('roblox')"><i class="fas fa-lock"></i> Roblox Compliance</a>
-                    <a href="#deletion" class="mobile-sublink" onclick="switchLegalTab('deletion')"><i class="fas fa-trash-alt"></i> Data Deletion</a>
-                </div>
-            </div>
-
-            <a href="/status" class="mobile-nav-link"><i class="fas fa-chart-line" style="color: #10B981;"></i> Live Systems Status</a>
-            <a href="/team" class="mobile-nav-link"><i class="fas fa-users" style="color: #a78bfa;"></i> Meet Team & Staff</a>
-            
-            <!-- Support Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-headset" style="color: var(--rose); width: 20px;"></i> Support</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/support" class="mobile-sublink"><i class="fas fa-life-ring"></i> Support Hub</a>
-                    <a href="/billing-faq" class="mobile-sublink"><i class="fas fa-credit-card"></i> Billing FAQ</a>
-                    <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="mobile-sublink"><i class="fab fa-discord"></i> Official Discord</a>
-                </div>
-            </div>
-        </nav>
-        <div class="mobile-drawer-actions">
-            <a href="/dashboard" class="btn-nav-dashboard"><i class="fas fa-sliders-h"></i> Web Dashboard</a>
-            <a href="/install" class="btn-nav-invite"><i class="fab fa-discord"></i> Add to Discord</a>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
+          </div>
         </div>
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger active">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#nora-services" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Services Scope</span><span class="linear-dropdown-desc">Bot, Studio, NoraAI &amp; Self-Hosting</span></a>
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Privacy Policy</span><span class="linear-dropdown-desc">Data processing &amp; zero-access rules</span></a>
+            <a href="/legal#child-safety" class="linear-dropdown-link"><span class="linear-dropdown-title">Child Safety Policy</span><span class="linear-dropdown-desc">Age rules, COPPA &amp; zero tolerance</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">Usage, Studio Pro &amp; self-hosting terms</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR / CCPA &amp; /mycard</span><span class="linear-dropdown-desc">1-click data inspection &amp; deletion</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal, Privacy &amp; Child Safety</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Setup Assistant</a>
+  </div>
+
+  <div class="legal-layout">
+    <aside class="legal-aside" aria-label="Find in Legal">
+      <div class="legal-find-wrap">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input id="legal-find-input" class="legal-find-input" type="search" placeholder="Find in document..." oninput="filterLegalSections(this.value)" aria-label="Find in Legal">
+        <button type="button" id="legal-find-clear" class="legal-find-clear" onclick="clearLegalFilter()" title="Clear search">&times;</button>
+      </div>
+      <div class="legal-find-meta" id="legal-find-count">9 sections</div>
+
+      <nav id="legal-nav-list">
+        <a href="#nora-services" class="legal-nav-item active" data-sec="nora-services">1. Nora Services</a>
+        <a href="#privacy" class="legal-nav-item" data-sec="privacy">2. Privacy Policy</a>
+        <a href="#data-matrix" class="legal-nav-item" data-sec="data-matrix">3. Data Lifecycle</a>
+        <a href="#child-safety" class="legal-nav-item" data-sec="child-safety">4. Child Safety</a>
+        <a href="#terms" class="legal-nav-item" data-sec="terms">5. Terms of Service</a>
+        <a href="#ai-governance" class="legal-nav-item" data-sec="ai-governance">6. NoraAI &amp; Vision</a>
+        <a href="#roblox" class="legal-nav-item" data-sec="roblox">7. Third-Party Platforms</a>
+        <a href="#compliance" class="legal-nav-item" data-sec="compliance">8. Your Rights &amp; Erasure</a>
+        <a href="#updates" class="legal-nav-item" data-sec="updates">9. Liability &amp; Contact</a>
+      </nav>
+
+      <div class="legal-aside-tools">
+        <button type="button" class="legal-tool-btn" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> Print / Save PDF</button>
+        <a href="/support" class="legal-tool-btn"><i class="fas fa-life-ring" aria-hidden="true"></i> Privacy Support</a>
+      </div>
     </aside>
 
-    <!-- Sticky Header -->
-    <header id="main-header">
-        <div class="container nav-container">
-            <a href="/" class="brand" id="brand-logo">
-                <img src="/nora.png" alt="">
-                <span>Nora Studio</span>
-            </a>
-            
-            <nav class="nav-links">
-                <!-- Home Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/" class="nav-dropdown-trigger">
-                        <i class="fas fa-home"></i> Home <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/#hero" class="dropdown-item">
-                            <i class="fas fa-sparkles"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Overview</span>
-                                <span class="dropdown-desc">Hero, live stats & telemetry</span>
-                            </div>
-                        </a>
-                        <a href="/#features" class="dropdown-item">
-                            <i class="fas fa-layer-group"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Features & Architecture</span>
-                                <span class="dropdown-desc">Group sync, Starboard v3.0 & AutoMod</span>
-                            </div>
-                        </a>
-                        <a href="/#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Commands Explorer</span>
-                                <span class="dropdown-desc">Searchable slash command catalog</span>
-                            </div>
-                        </a>
-                        <a href="/#pricing" class="dropdown-item">
-                            <i class="fas fa-crown"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Pricing Tiers</span>
-                                <span class="dropdown-desc">Server capacity & VIP expansion perks</span>
-                            </div>
-                        </a>
-                        <a href="/#faq" class="dropdown-item">
-                            <i class="fas fa-question-circle"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">FAQ</span>
-                                <span class="dropdown-desc">Frequently asked community questions</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+    <main class="legal-doc" id="legal-main-content">
+      <div class="legal-header-block">
+        <div class="legal-updated">Last modified: November 26, 2026 &bull; Policy Version 2026.11</div>
+        <h1 style="font-size:clamp(1.85rem,3.4vw,2.5rem);letter-spacing:-0.03em;margin:0 0 12px;color:#ffffff;">Privacy Policy, Terms of Service &amp; Child Safety</h1>
+        <p style="font-size:0.95rem;color:#b4bac5;line-height:1.68;margin:0;">
+          These terms and privacy practices explain what information <strong>Nora Studio</strong> (operated by Damien Adams / Vaztinix) processes, why we process it, how you can inspect or erase your records at any time, and the rules that apply when using or self-hosting any Nora Service.
+        </p>
+      </div>
 
-                <!-- Docs Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/docs" class="nav-dropdown-trigger">
-                        <i class="fas fa-book"></i> Docs <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/docs#quickstart" class="dropdown-item">
-                            <i class="fas fa-rocket"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Quickstart Setup</span>
-                                <span class="dropdown-desc">60-second onboarding & setup wizard</span>
-                            </div>
-                        </a>
-                        <a href="/docs#topgg" class="dropdown-item">
-                            <i class="fas fa-chart-line"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Top.gg Tracker & Rewards</span>
-                                <span class="dropdown-desc">Multi-bot vote rewards & webhook pipeline</span>
-                            </div>
-                        </a>
-                        <a href="/docs#roblox" class="dropdown-item">
-                            <i class="fas fa-cubes"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Roblox Group Sync</span>
-                                <span class="dropdown-desc">Bi-directional rank & role mappings</span>
-                            </div>
-                        </a>
-                        <a href="/docs#leveling" class="dropdown-item">
-                            <i class="fas fa-trophy"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Leveling & Progression</span>
-                                <span class="dropdown-desc">Custom rank cards, XP & voice rewards</span>
-                            </div>
-                        </a>
-                        <a href="/docs#safety" class="dropdown-item">
-                            <i class="fas fa-shield-virus"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">AutoMod & Threat Shield</span>
-                                <span class="dropdown-desc">Sub-4ms regex spam & phishing defense</span>
-                            </div>
-                        </a>
-                        <a href="/docs#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Command Reference</span>
-                                <span class="dropdown-desc">Complete parameters & permissions table</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+      <section id="nora-services" class="legal-section">
+        <h2>1. Nora Services</h2>
+        <p>When we refer to <strong>"Nora Services"</strong> in this document, we mean the following software products and online services maintained or distributed by Nora Studio:</p>
+        <p>The <strong>Nora Discord Application</strong> executes slash commands (<code>/</code>) and opt-in prefix commands (<code>n!</code>, <code>n?</code>), providing AutoMod filtering, Anti-Nuke quarantine, Components V2 interfaces, community leveling, seasonal events, ticketing, and user data controls via <code>/mycard</code>.</p>
+        <p><strong>Nora Web Studio</strong> encompasses the server management control panel at <code>/dashboard</code>, cluster telemetry at <code>/status</code>, API documentation at <code>/docs</code>, Team Roster at <code>/team</code>, Support Hub at <code>/support</code>, and administrative diagnostics at <code>/owner</code>.</p>
+        <p><strong>NoraAI 1.0.0 &amp; Vision Copilot</strong> provides natural-language guild configuration, session change audit logs, and optional user-approved screenshot inspection powered either locally or via an operator's configured Google Gemini API credentials.</p>
+        <p><strong>Roblox Verification &amp; Rank Sync</strong> connects verified Discord accounts with Roblox profiles and group roles using Open Cloud credentials stored exclusively with authenticated encryption.</p>
+        <p><strong>Self-Hosting Packages &amp; Nora Setup Assistant</strong> include our downloadable installer bundle (<code>Nora-Setup-Assistant.zip</code>), CLI setup tools, modular npm workspaces (<code>@nora-studio/site</code>, <code>@nora-studio/bot</code>, <code>@nora-studio/full</code>), and Docker files. When you self-host Nora on your own hardware or server, you operate as an independent controller for that instance and remain responsible for lawful configuration and compliance with these safety rules.</p>
+        <p><strong>Studio Pro ($4.99/mo)</strong> expands workspace quotas and AI priority limits without placing core security, moderation, or privacy erasure controls behind a paywall.</p>
+      </section>
 
-                <!-- Legal Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/legal" class="nav-dropdown-trigger active">
-                        <i class="fas fa-shield-alt"></i> Legal <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/legal#terms" class="dropdown-item" onclick="switchLegalTab('terms')">
-                            <i class="fas fa-file-contract"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Terms of Service</span>
-                                <span class="dropdown-desc">Rules, usage guidelines & bot permissions</span>
-                            </div>
-                        </a>
-                        <a href="/legal#privacy" class="dropdown-item" onclick="switchLegalTab('privacy')">
-                            <i class="fas fa-user-shield"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Privacy Policy</span>
-                                <span class="dropdown-desc">Data collection, zero-selling & erasure</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
+      <section id="privacy" class="legal-section">
+        <h2>2. Information We Collect &amp; How We Use It</h2>
+        <h3>Information You Provide</h3>
+        <p>When you sign in to Nora Web Studio via Discord OAuth2, Discord shares your user identifier, display name, avatar hash, and the servers where you hold administrative permissions (using Discord's <code>identify</code> and <code>guilds</code> scopes only). Server administrators may also save guild configuration rules, role mappings, webhook URLs, custom staff card styles, or optional Roblox and Gemini credentials.</p>
+        <p>If you submit a prompt or attach a screenshot inside NoraAI 1.0.0, that prompt or uploaded image is used solely to generate the requested server changes or explain configuration options.</p>
 
-                <a href="/status" class="nav-item-link">
-                    <i class="fas fa-chart-line"></i> Status
-                </a>
-
-                <a href="/team" class="nav-item-link">
-                    <i class="fas fa-users"></i> Team
-                </a>
-
-                <!-- Support Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/support" class="nav-dropdown-trigger">
-                        <i class="fas fa-headset"></i> Support <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/support" class="dropdown-item">
-                            <i class="fas fa-life-ring"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Help Center</span>
-                                <span class="dropdown-desc">Community assistance & contact</span>
-                            </div>
-                        </a>
-                        <a href="/billing-faq" class="dropdown-item">
-                            <i class="fas fa-credit-card"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Billing & Upgrades</span>
-                                <span class="dropdown-desc">Subscription FAQs & payment help</span>
-                            </div>
-                        </a>
-                        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="dropdown-item">
-                            <i class="fab fa-discord"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Discord Community</span>
-                                <span class="dropdown-desc">Join our official server</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="nav-actions">
-                <a href="/dashboard" class="btn-nav-dashboard" id="btn-header-dash"><i class="fas fa-sliders-h"></i> Dashboard</a>
-                <a href="/install" class="btn-nav-invite" id="btn-header-invite"><i class="fab fa-discord"></i> Invite Bot</a>
-                <button class="mobile-menu-btn" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="container legal-wrapper">
-        <div class="legal-hero">
-            <div class="legal-badge"><i class="fas fa-file-contract"></i> Legal & Policies</div>
-            <h1>Terms of Service & Privacy Policy</h1>
-            <p>Please review the terms of service and privacy practices for using Nora Studio and its associated services.</p>
+        <h3>Ephemeral Message Processing</h3>
+        <div class="legal-notice">
+          Nora inspects Discord message content solely in volatile process memory (RAM) for milliseconds to enforce AutoMod rules or execute an explicit prefix command. Ordinary chat transcripts, private messages, and message histories are never written to disk logs, databases, or third-party analytics buckets.
         </div>
 
-        <div class="tabs-container">
-            <button class="tab-btn active" id="tab-btn-terms" onclick="switchLegalTab('terms')"><i class="fas fa-file-contract"></i> Terms of Service</button>
-            <button class="tab-btn" id="tab-btn-privacy" onclick="switchLegalTab('privacy')"><i class="fas fa-user-shield"></i> Privacy Policy</button>
+        <h3>Operational Telemetry &amp; Security</h3>
+        <p>We record aggregate infrastructure health metrics such as WebSocket ping milliseconds, shard availability counts, rate-limit counters, and server startup timestamps so cluster status remains transparent even when the bot gateway is offline. We do not sell personal information, track users across external websites for advertising, or build psychometric profiles from server conversations.</p>
+      </section>
+
+      <section id="data-matrix" class="legal-section">
+        <h2>3. Data Lifecycle, Encryption &amp; Retention</h2>
+        <p>Each record type handled across Nora Services follows strict storage and expiration boundaries:</p>
+        <div style="overflow-x:auto;">
+          <table class="legal-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Where It Lives</th>
+                <th>Security Control</th>
+                <th>Retention &amp; Removal</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Discord Chat &amp; DMs</td>
+                <td>Volatile memory only</td>
+                <td>Never written to database</td>
+                <td>Discarded immediately (&lt; 25 ms)</td>
+              </tr>
+              <tr>
+                <td>Webhooks &amp; Roblox Keys</td>
+                <td>Local SQLite Vault</td>
+                <td>AES-256-GCM encrypted at rest</td>
+                <td>Removed when deleted or bot leaves server</td>
+              </tr>
+              <tr>
+                <td>Guild Policies &amp; Settings</td>
+                <td>Local SQLite Vault</td>
+                <td>Verified Discord Admin session</td>
+                <td>Cleared via dashboard reset or guild removal</td>
+              </tr>
+              <tr>
+                <td>Profiles, XP &amp; Titles</td>
+                <td>Local SQLite Vault</td>
+                <td>Scoped to Discord User ID</td>
+                <td>Immediate 1-click wipe via <code>/mycard</code></td>
+              </tr>
+              <tr>
+                <td>NoraAI Image Uploads</td>
+                <td>Active UI session only</td>
+                <td>Requires confirmation dialog before review</td>
+                <td>Cleared when session ends</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+      </section>
 
-        <div class="legal-card">
-            
-                        <!-- ==========================================
-                 TAB 1: TERMS OF SERVICE
-                 ========================================== -->
-            <div class="legal-tab-pane active" id="pane-terms">
-                <h2>Terms of Service</h2>
-                <div class="legal-meta-bar">
-                    <span><i class="far fa-calendar-alt"></i> Last Updated: November 13, 2026</span>
-                </div>
-                
-                <p>Welcome to <strong>Nora Studio</strong>. These Terms of Service ("Terms") govern your use of the Nora Discord bot, our dashboard at <code>vaztinix.dev</code>, and all associated software, APIs, and community tools engineered by Vaztinix and the Nora Studio Team.</p>
-
-                <p><strong>By adding Nora to your Discord server, logging into the web dashboard, interacting with Nora commands (slash or prefix), or utilizing self-hosted components, you agree to these Terms. If you do not agree, please discontinue use immediately.</strong></p>
-
-                <h3>1. Introduction & Mission</h3>
-                <p>Nora is engineered from the ground up to be the <strong>#1 Privacy-First All-In-One Discord Ecosystem</strong>, protecting and empowering every community she encounters through uncompromising Zero-Access architecture, high-performance moderation, transparent verification, and companion intelligence.</p>
-<p><strong>Expected User Conduct:</strong> By inviting or interacting with Nora, users and server administrators agree to use her features responsibly. Prohibited behaviors include using Nora to distribute harmful malware, coordinate raids or brigading, harass individuals, exploit rate limits, or bypass community safety barriers. Server administrators must ensure that automated actions, logging, and verification methods comply with applicable local laws and Discord community standards.</p>
-
-                <h3>2. Eligibility & Age Requirements</h3>
-                <p>To use Nora and our platform services, you must:</p>
-                <ul>
-                    <li>Be at least <strong>13 years old</strong> (or the minimum legal age required in your jurisdiction to consent to digital data processing), in strict compliance with Discord's Terms of Service and international youth privacy standards.</li>
-                    <li>Possess the necessary server permissions (such as <code>Manage Server</code> or <code>Administrator</code>) when adding, configuring, or granting bot permissions inside a Discord server.</li>
-                    <li>Adhere at all times to Discord's official <a href="https://discord.com/terms" target="_blank" rel="noopener" style="color: var(--blurple);">Terms of Service</a> and <a href="https://discord.com/guidelines" target="_blank" rel="noopener" style="color: var(--blurple);">Community Guidelines</a>.</li>
-                </ul>
-
-                <h3>3. Acceptable Use & Conduct</h3>
-                <p>You agree to use Nora responsibly and not to engage in or facilitate any of the following prohibited behaviors:</p>
-                <ol>
-                    <li>Attempting to probe, attack, flood, exploit, or disrupt Nora's API, database, server clusters, or the Internal Verification Network (IVN).</li>
-                    <li>Deploying Nora in servers whose primary purpose involves distributing malware, phishing links, CSAM, illegal goods, unauthorized financial scams, or organized harassment raids.</li>
-                    <li>Attempting prompt-injection attacks, jailbreaks, or model reverse-engineering aimed at forcing Nora AI into producing hateful, non-consensual sexual, or destructive content.</li>
-                    <li>Impersonating Nora Studio developers, staff, or contributors.</li>
-                    <li>Scraping member rosters, profile cards, or chat streams through automated tools or bot accounts.</li>
-                </ol>
-
-                <div class="notice-box danger">
-                    <i class="fas fa-ban"></i>
-                    <div>
-                        <strong>Zero Tolerance:</strong> Communities or accounts caught engaging in malicious exploits, bot harassment, or severe safety violations will be permanently evicted and blacklisted across Nora Studio clusters without prior notice.
-                    </div>
-                </div>
-
-                <h3>4. Self-Hosting, Cloning & Licensing Rules</h3>
-                <p>Nora is open-source software built for transparency and user sovereignty. When cloning or running a self-hosted instance, you must adhere strictly to these rules:</p>
-                <ul>
-                    <li><strong>Permitted Use:</strong> You are encouraged to self-host Nora for personal communities, development testing, and educational study. You enjoy 100% database custody on your own hardware.</li>
-                    <li><strong>Attribution Integrity (Mandatory):</strong> You <strong>MUST NOT</strong> remove, obscure, or alter developer attributions and copyrights referencing <strong>Vaztinix</strong> (<a href="https://vaztinix.dev" target="_blank" rel="noopener" style="color: var(--cyan);">vaztinix.dev</a>) or the <strong>Nora Studio Team</strong> in code files, command footers, dashboard banners, or bot profile descriptions.</li>
-                    <li><strong>Non-Commercial Restriction:</strong> You may <strong>NOT</strong> charge users subscription fees, sell access, monetize, or offer paid commercial bot hosting using Nora's codebase or brand identity without explicit, written authorization from Vaztinix.</li>
-                    <li><strong>Prohibited Impersonation:</strong> Self-hosted instances must not masquerade as the official verified Nora Bot or mislead users regarding official support, partnerships, or security verifications.</li>
-                </ul>
-
-                <h3>5. AI Intelligence, Quotas & Multimodal Features</h3>
-                <p>Nora incorporates Google Gemini multi-pool multimodal intelligence (including vision, dynamic conversation, starboard commentary, and leveling accolades):</p>
-                <ul>
-                    <li><strong>Volatile In-Memory Execution:</strong> AI prompts and vision attachments are evaluated strictly in volatile RAM. Nora does not store, log, or sell prompt contents, and does not use user messages to train proprietary models.</li>
-                    <li><strong>Fair-Use Quotas & Rate Limits:</strong> AI features operate under token budgets and per-minute server quotas to ensure system longevity and prevent quota exhaustion. Excessive automated querying may temporarily pause AI responses.</li>
-                    <li><strong>Vision Safety:</strong> Multimodal image viewing is filtered through Google Safety Filters. Explicit, abusive, or dangerous image uploads will be rejected.</li>
-                </ul>
-
-                <h3>6. Automated Moderation, Adaptive Velocity Shield & Anti-Nuke Staff Quarantine</h3>
-        <p>To safeguard communities against malicious raids, compromised administrator accounts, or rogue staff, Nora provides automated action rate-limiting (Anti-Nuke Staff Quarantine). When destructive action velocities (mass channel deletions, mass role deletions, mass bans, or mass kicks within a 15-second window) exceed configured thresholds, Nora automatically revokes dangerous administrative roles, assigns a Quarantine role, applies a temporary containment timeout, and alerts the server owner. Server owners and administrators accept and configure these security thresholds at their discretion.</p>
-                <p>Nora provides real-time community protection through heuristic raid shields, content filters, and Adaptive Slowmode:</p>
-                <ul>
-                    <li><strong>Dynamic Slowmode & Velocity Clamping:</strong> When rapid chat velocity or raid floods are detected, Nora may temporarily escalate channel slowmode (e.g. 3s–10s) and decay back to 0s as chat cools down.</li>
-                    <li><strong>Administrator Discretion:</strong> Automated moderation actions (timeouts, kicks, bans, message purges) are tools executed on behalf of server staff. Community owners remain solely responsible for the configuration and enforcement of their server rules.</li>
-                </ul>
-
-                <h3>6b. Activities & Voice (Game Activity Voice Channel Routing)</h3>
-                <p>Nora includes an optional <strong>Activities &amp; Voice</strong> system designed to improve community engagement by bringing members who are playing the same game together into the same voice channels:</p>
-                <ul>
-                    <li><strong>Real-Time Game Routing &amp; Voice Locks:</strong> Server administrators can map specific Discord games (e.g., Valorant, Minecraft, Roblox, Palworld) to designated voice channels via the Web Dashboard. When a member in voice chat launches or switches a game, Nora evaluates their live Discord Rich Presence activity in memory to route them into the matching game voice channel or enforce channel game locks.</li>
-                    <li><strong>Custom Status Supporter Roles:</strong> Server administrators may optionally configure automatic role rewards for members who display a community invite or tag in their Discord Custom Status.</li>
-                    <li><strong>User Opt-Out:</strong> Members may opt out of presence-based routing at any time by disabling activity sharing in their Discord Activity Privacy settings or setting their status to Invisible.</li>
-                </ul>
-
-                <h3>6c. In-Site Security Gatekeeper, Anti-Raid Defense & Composite Device Telemetry</h3>
-                <p>To defend community members with an advanced way to secure servers across all communities against automated raid scripts, spam bots, and malicious ban-evasion networks, Nora provides an <strong>In-Site Security Pass</strong>:</p>
-                <ul>
-                    <li><strong>Mandatory Security Gatekeeping:</strong> Participating communities require new joining accounts to authenticate through the encrypted portal at <code>https://vaztinix.dev/verify/security/:serverSlug</code>. Access is authorized strictly via ephemeral one-time session tickets generated from within the Discord server.</li>
-                    <li><strong>Automated Composite Telemetry:</strong> Upon authorizing verification, the portal evaluates composite hardware, browser, and network routing signatures (including HTML5 canvas buffers, WebGL parameters, audio waveform micro-compression, CPU/RAM tiers, display geometries, system fonts, and network proxy classifications).</li>
-                    <li><strong>Zero-Access & Human Non-Inspection:</strong> Human staff, moderators, and developers do NOT view, access, or inspect your private personal files, browser histories, or raw biometrics. All attributes are processed purely as mathematical hashes and cryptographic checksums in volatile RAM to automatically cross-reference against server disciplinary ban records.</li>
-                    <li><strong>Automated Action on Proxy Tunnels & Ban Evasion:</strong> Connections routed through datacenters, commercial VPNs, Tor nodes, or anonymous proxy tunnels are automatically declined to maintain server integrity. If an account's composite device signature correlates directly to an existing banned user in the Discord guild, the connecting account is automatically and immediately banned for ban evasion. Alternative accounts are strictly barred from receiving verified member status.</li>
-                </ul>
-
-                <h3>7. Roblox Verification & Group Rank Synchronization</h3>
-                <p>Nora facilitates verified Discord-to-Roblox identity mapping:</p>
-                <ul>
-                    <li><strong>Zero Password / Session Custody:</strong> Nora never requests, stores, or accesses Roblox account passwords or <code>.ROBLOSECURITY</code> cookies. Verification utilizes public verification codes or Roblox Open Cloud OAuth.</li>
-                    <li><strong>Public Group Telemetry:</strong> Only publicly accessible Roblox User IDs, usernames, and group rank indexes are read to assign corresponding Discord roles.</li>
-                    <li><strong>Unlinking:</strong> Users may terminate account links at any moment via <code>/verify unlink</code> or the web portal.</li>
-                </ul>
-
-                <h3>8. Subscriptions, Payments & Discord Monetization</h3>
-                <p>Optional premium upgrades ("Nora Studio Plus") are offered exclusively through Discord App Subscriptions:</p>
-                <ul>
-                    <li><strong>Direct Discord Processing:</strong> All transactions, recurring renewals, payment methods, and cancellations are handled directly by Discord. Nora Studio never receives or stores your credit card or financial data.</li>
-                    <li><strong>Management & Refunds:</strong> You can manage or cancel subscriptions inside Discord at <code>User Settings &rarr; Subscriptions</code>. Refunds are governed strictly by <a href="https://support.discord.com/" target="_blank" rel="noopener" style="color: var(--blurple);">Discord's Refund Policy</a>.</li>
-                </ul>
-
-                <h3>8b. Saved Webhooks, Staff-Sponsored Server Premium & Embeds V2</h3>
-                <p>Nora's Web Dashboard includes a unified <strong>Webhook &amp; Embeds V2 Studio</strong> and shared <strong>Saved Webhooks</strong> system for server staff:</p>
-                <ul>
-                    <li><strong>Free vs. Staff-Sponsored Server Premium Slots:</strong> Every server receives up to <strong>3 Free</strong> Saved Webhook preset slots shared across all staff with <code>Manage Server</code> or <code>Administrator</code> permissions. If <strong>at least one active staff member</strong> in the server holds an active Nora Studio Plus (Premium) access tier or official Team/Developer status, the entire server dashboard automatically unlocks <strong>10 Premium Saved Webhook slots</strong> and full server-wide Premium dashboard features for all staff in that server, displaying credit to the sponsoring member(s) at the top of the dashboard.</li>
-                    <li><strong>Automatic Reversion on Departure or Expiry:</strong> If all sponsoring Premium staff members leave the Discord server, lose staff permissions, or allow their Premium subscription to expire, the server dashboard automatically reverts to the Free tier (3 Saved Webhook slots). Existing presets beyond slot 3 remain safely stored but cannot be overwritten or expanded until Premium sponsorship is restored or excess presets are removed.</li>
-                    <li><strong>Embeds V2 (Discord Components V2) &amp; Classic Embeds V1:</strong> By default, all server modules utilize Nora's modern <strong>Embeds V2</strong> container architecture (accented rich containers, media galleries, and structured dividers), with per-module selectors allowing administrators to switch between <code>Embeds V2 (Default)</code> and <code>Classic Embeds V1</code> at any time.</li>
-                </ul>
-
-                <h3>8c. Personal Dashboard Backgrounds & Media Uploads</h3>
-                <p>Users logged into <code>vaztinix.dev/dashboard</code> may customize their personal dashboard experience with a custom background image or animated GIF:</p>
-                <ul>
-                    <li><strong>Per-User Sovereignty &amp; 16:9 Auto-Cropper:</strong> Custom dashboard backgrounds (including static images and looping animated GIFs) are scoped strictly to the individual user's account and automatically framed via Nora's interactive 16:9 widescreen cropper.</li>
-                    <li><strong>Acceptable Media Content:</strong> Uploaded backgrounds and direct media URLs must comply with Discord's Community Guidelines. Uploading NSFW, gore, harassment, or malicious payloads is strictly prohibited and will result in immediate asset purge and account restriction.</li>
-                </ul>
-
-                <h3>8d. Dynamic Sharding & Pre-2,500 Safe Zone Architecture</h3>
-                <p>To guarantee sub-second gateway responsiveness and keep every community inside Discord's safe operational envelope well before the 2,500-server hard limit per shard, Nora operates an autonomous <strong>Dynamic Sharding &amp; Multi-Factor Load Balancer</strong>:</p>
-                <ul>
-                    <li><strong>Pre-2,500 Safe Zone Thresholds:</strong> Nora proactively initiates shard preparation at <strong>1,800 servers</strong> (Soft Split Threshold) and enforces a strict <strong>2,200-server Hard Safe Limit</strong> per shard—never allowing any shard to hit Discord's 2,500-guild wall.</li>
-                    <li><strong>Multi-Factor Separation:</strong> Shard separation and rebalancing are dynamically evaluated across four real-time telemetry vectors: (1) Server count per shard, (2) Shard resource utilization (V8 Heap %, RSS memory ceiling, and CPU load %), (3) Gateway WebSocket ping and Node.js event loop lag (ms), and (4) Total member density &amp; active voice sessions. Live shard health scores and Safe Zone capacities are publicly verifiable at <a href="https://vaztinix.dev/status" target="_blank" rel="noopener" style="color: var(--cyan);">vaztinix.dev/status</a>.</li>
-                </ul>
-
-                <h3>9. Service Availability, Temporary Hiatus & Disclaimers</h3>
-                <p>Nora and all related services are provided on an <strong>"as is"</strong> and <strong>"as available"</strong> basis without warranties of any kind. While we maintain resilient hosting infrastructure, Nora Studio shall not be held liable for server downtime, Discord API interruptions, data loss resulting from server misconfigurations, or actions taken by server moderators.</p>
-
-                <div class="notice-box info" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.28); border-radius: 14px; padding: 18px 22px; margin: 18px 0; display: flex; gap: 16px; align-items: flex-start;">
-                    <i class="fas fa-pause-circle" style="color: var(--blurple); font-size: 1.5rem; margin-top: 2px;"></i>
-                    <div>
-                        <strong style="color: #ffffff; font-size: 1.05rem; display: block; margin-bottom: 6px;">Temporary System Hiatus & Preservation Guarantee</strong>
-                        <p style="margin: 0; color: #d1d5db; font-size: 0.92rem; line-height: 1.65;">
-                            Our systems, bots, and services are <strong>not gone forever</strong>. All Nora operations are temporarily disabled to allow our development team dedicated time to fix core stability issues, conduct complete V3 code rewrites, and launch <strong>Nora Studio Dashboard 5.0.0</strong> alongside our new <strong>Flux UI System</strong> and automated 2-shard high-performance infrastructure. All server settings, user preferences, and Zero-Access security profiles remain securely preserved. Nora will return on <strong>January 5, 2027</strong> with a brand new YouTube Channel, X, and our own dedicated support domain.
-                        </p>
-                    </div>
-                </div>
-
-                <h3>10. Modifications to Terms</h3>
-                <p>We may periodically update these Terms to reflect new features, security protocols, or legal requirements. Material updates will be highlighted in our Discord community and reflected in the "Last Updated" timestamp. Continued use of Nora constitutes agreement to revised terms.</p>
-
-                <h3>11. Contact & Legal Inquiry</h3>
-                <p>For questions, support, or legal correspondence, contact us via official channels:</p>
-                <ul>
-                    <li><strong>Official Support Server:</strong> Join our <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" style="color: var(--blurple);">Discord Community</a></li>
-                    <li><strong>Lead Developer:</strong> Vaztinix (<a href="https://vaztinix.dev" target="_blank" rel="noopener" style="color: var(--cyan);">vaztinix.dev</a>)</li>
-                    <li><strong>Direct Support Email:</strong> <code>vaztinixstudios@gmail.com</code> or <code>vaztinixbitter@gmail.com</code></li>
-                </ul>
-            </div>
-
-            <!-- ==========================================
-                 TAB 2: PRIVACY POLICY
-                 ========================================== -->
-            <div class="legal-tab-pane" id="pane-privacy">
-                <h2>Privacy Policy</h2>
-                <div class="legal-meta-bar">
-                    <span><i class="far fa-calendar-alt"></i> Last Updated: November 3, 2026</span>
-                </div>
-
-                <p>At <strong>Nora Studio</strong>, user privacy is not an afterthought—it is the foundational engineering principle upon which our entire ecosystem is built. This Privacy Policy outlines what minimal data is required to operate, how it is safeguarded, and how you retain 100% sovereign control over your information.</p>
-
-                <div class="notice-box success">
-                    <i class="fas fa-shield-check"></i>
-                    <div>
-                        <strong>The #1 Top Privacy Bot Choice for Discord:</strong> Nora operates under an absolute Zero-Access paradigm. We do not sell, rent, monetize, or harvest user data, nor do we build shadow tracking profiles.
-                    </div>
-                </div>
-
-                <h3 class="emerald-accent">1. Zero-Access RAM Architecture & Volatile Processing</h3>
-                <p>Unlike standard Discord bots that log entire message streams or user activity timelines to persistent disks, Nora processes message text, prefix triggers, live user presence/game activity updates (<code>GUILD_PRESENCES</code>), collaborative counting games, and AutoMod events <strong>strictly within volatile, ephemeral RAM</strong>. Once processed, content and presence states are immediately discarded from memory. Chat messages and user activity histories are never dumped to relational databases or long-term files.</p>
-
-                <h3 class="emerald-accent">2. Data We Collect & Specific Retention Periods</h3>
-        <p><strong>Weekly Rewards & Consumable Inventory:</strong> Nora tracks user vote streaks and unredeemed perk vouchers (e.g., XP boost vouchers, AI prompt tokens, temporary premium passes) tied to your Discord User ID. All inventory items, statuses, and expiration timestamps are 100% visible in the "My Data" viewer and can be permanently deleted at any time using 1-Click Data Erasure.</p>
-                <p>We retain only the bare minimum structured metadata strictly necessary to provide server automation and user progression:</p>
-
-                <div class="legal-table-wrapper">
-                    <table class="legal-table">
-                        <thead>
-                            <tr>
-                                <th>Category</th>
-                                <th>What We Store</th>
-                                <th>Operational Purpose</th>
-                                <th>Retention & Deletion Policy</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td><strong>Server Configurations</strong></td>
-                                <td>Discord Guild ID, Channel IDs, Role IDs, module toggles, welcome templates.</td>
-                                <td>To store your custom server setup (verification channels, logging feeds, autoresponder rules).</td>
-                                <td>Retained while Nora is present in the server. Instantly purged upon <code>/settings data-delete</code> or bot eviction.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Roblox Verification</strong></td>
-                                <td>Discord User ID linked to public Roblox User ID and Username.</td>
-                                <td>To grant verified community roles and synchronize Roblox group rankings.</td>
-                                <td>Retained until the user executes <code>/verify unlink</code> or deletes account data via <code>/mycard</code>.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Leveling & Progression</strong></td>
-                                <td>Discord User ID, Guild ID, XP points, Level counter, card theme preferences.</td>
-                                <td>To compute server rank leaderboards, generate visual rank cards, and grant level roles.</td>
-                                <td>Stored per guild. Can be wiped instantly at any time via the 1-click "Erase Data" button on <code>/mycard</code>.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Moderation Cases</strong></td>
-                                <td>Case ID, Target User ID, Moderator User ID, Infraction Action, Reason, Timestamp.</td>
-                                <td>To provide server moderators with transparent, audit-compliant disciplinary records.</td>
-                                <td>Scoped strictly to the issuing server. Purgeable upon server owner request.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Presence &amp; Game Activity Telemetry (<code>GUILD_PRESENCES</code>)</strong></td>
-                                <td>Live Discord game activity name, custom status text, and online/idle/DND state held momentarily in volatile RAM during gateway events.</td>
-                                <td>To bring players playing the same game together into designated voice channels (<strong>Activities &amp; Voice</strong>), grant custom status supporter roles, and show live status dots on <code>/rank</code> and <code>/mycard</code>.</td>
-                                <td><strong>Purely ephemeral (Zero off-platform storage).</strong> Evaluated in memory only at the moment of the event and immediately discarded; never written to disk or databases. Users can opt out anytime via Discord Activity Privacy settings.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Adaptive Slowmode Telemetry</strong></td>
-                                <td>10-second sliding window message count & anonymous author IDs in RAM.</td>
-                                <td>To compute real-time chat speed and clamp slowmode against flood attacks.</td>
-                                <td><strong>Purely ephemeral.</strong> Pruned every 10 seconds in volatile memory; never written to database.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Saved Webhook Presets &amp; Sponsor Credits</strong></td>
-                                <td>Preset name, embed V1/V2 payload structure, target channel ID, and creator/sponsor Discord User ID &amp; display tag.</td>
-                                <td>To allow authorized server staff to save, load, and share up to 3 Free (or 10 Staff-Sponsored Premium) webhook templates and display sponsor attribution.</td>
-                                <td>Scoped to the guild. Instantly deleted when a staff member deletes the preset or when server data is wiped via <code>/settings data-delete</code>.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Personal Dashboard Background &amp; UI Preferences</strong></td>
-                                <td>User-uploaded 16:9 cropped background image/GIF data URI or URL, dim opacity %, glass blur px, and theme preferences in <code>UserPrefs</code>.</td>
-                                <td>To render your personal custom background across the Nora Studio Web Dashboard.</td>
-                                <td>Scoped strictly to your Discord User ID. Can be cleared in 1 click via the <strong>Reset Default</strong> button in Settings/Profile or wiped via <code>/mycard</code> &rarr; <strong>Erase Data</strong>.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Sticky Messages &amp; Persistent Notices</strong></td>
-                                <td>Target channel ID, configured message text or Components V2 embed structure, repost frequency, and ephemeral <code>lastMessageId</code>.</td>
-                                <td>To automatically delete and repost sticky notices at the bottom of designated channels according to staff rules.</td>
-                                <td>Retained in guild settings only while the sticky message is active. Deleted immediately when removed by staff or purged via <code>/settings data-delete</code>.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Channel Guess the Number Engine</strong></td>
-                                <td>Channel ID, current random target integer (0–100,000), attempts count, and total guild round wins.</td>
-                                <td>To operate real-time channel number guessing games and award leveling XP.</td>
-                                <td>Stored in volatile JSON cache partitioned by guild ID. Zero message text logged; only integer guesses evaluated.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Dynamic Sharding &amp; Cluster Health Telemetry</strong></td>
-                                <td>Aggregate per-shard guild count, member count, V8 heap/RSS memory, CPU %, event loop lag (ms), and WebSocket ping displayed on <code>vaztinix.dev/status</code>.</td>
-                                <td>To proactively split and rebalance shards before 2,200/2,500 servers and publish real-time system health transparency.</td>
-                                <td><strong>Purely aggregate &amp; non-personal.</strong> Computed in real-time memory with zero user identifiers or message contents ever included.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Community Security &amp; Network Integrity</strong></td>
-                                <td>Temporary connecting IP address, reverse proxy/datacenter detection telemetry, and browser user-agent hash collected during in-site web verification sessions.</td>
-                                <td>To protect partnered servers from coordinated automated raids, enforce community safety against ban evasion, detect hostile proxy/datacenter tunnels, and prevent unauthorized multi-accounting.</td>
-                                <td>Processed strictly for real-time authentication and access control. Never shared with third parties or advertisers. Retained in internal security logs for fraud and raid mitigation; permanently removable upon verified identity deletion requests.</td>
-                            </tr>
-                            <tr>
-                                <td><strong>Support Ticket Transcripts</strong></td>
-                                <td>Archived message transcripts of closed support ticket channels.</td>
-                                <td>Saved only if enabled by server staff to allow audit reviews of resolved support inquiries.</td>
-                                <td>Stored with encrypted volume protection and automatically permanently deleted after 30 days.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <h3 class="emerald-accent">3. AI & Multimodal Privacy (Zero-Training Guarantee)</h3>
-                <p>Nora's AI conversational engine is engineered with strict privacy boundaries:</p>
-                <ul>
-                    <li><strong>No Training on User Data:</strong> Neither Nora Studio nor our upstream model providers use user chat prompts, uploaded images, or server discussions to train AI foundation models.</li>
-                    <li><strong>Ephemeral Vision Processing:</strong> Image attachments submitted for AI vision analysis are downscaled in memory using <code>sharp</code>, streamed over secure TLS 1.3 to Google Gemini APIs, and immediately evicted from memory upon response completion.</li>
-                    <li><strong>Configurable Memory:</strong> Users and administrators can disable conversation memory at any time in server settings or dashboard toggles.</li>
-                </ul>
-
-                <h3 class="emerald-accent">3b. Presence &amp; Game Activity Data (<code>GUILD_PRESENCES</code>) &amp; Opt-Out Rights</h3>
-                <p>To help gaming communities connect and improve server engagement, Nora utilizes Discord's <code>GUILD_PRESENCES</code> gateway intent under strict privacy safeguards:</p>
-                <ul>
-                    <li><strong>How Presence Data is Used:</strong> When enabled by a server administrator under <strong>Community &amp; Games &rarr; Activities &amp; Voice</strong>, Nora checks a member's current Discord game activity when they join a voice channel or switch games so players playing the same game are automatically brought together into the corresponding game voice channel. Presence events are also used in memory to assign optional Custom Status supporter roles and render live online/idle/DND indicators on <code>/rank</code> and <code>/mycard</code> profile cards.</li>
-                    <li><strong>Zero Off-Platform Storage:</strong> Nora <strong>never</strong> stores, logs, indexes, or exports user activity data, game play histories, or status timelines outside of Discord or to any persistent database. All checks happen instantaneously in volatile RAM and are immediately discarded.</li>
-                    <li><strong>How Users Can Opt Out:</strong> Users have complete control and can opt out of presence detection at any time by toggling off <em>"Share your detected activities with others"</em> in <strong>Discord User Settings &rarr; Activity Privacy</strong>, setting their Discord status to <strong>Invisible</strong>, or erasing their bot profile data via the 1-click <strong>"Erase Data"</strong> button in <code>/mycard</code>. Server administrators can also disable Activity VC Locks or status role checks at any time from the Web Dashboard.</li>
-                </ul>
-
-                <h3 class="emerald-accent">4. What We NEVER Collect or Store</h3>
-                <p>Nora maintains an ironclad boundary regarding personal and private credentials. We NEVER collect, inspect, or store:</p>
-                <ul>
-                    <li>Discord account passwords, payment card details, or banking information.</li>
-                    <li>Roblox passwords or private session cookies (<code>.ROBLOSECURITY</code>).</li>
-                    <li>Real-world legal names, physical home addresses, phone numbers, or government IDs.</li>
-                    <li>Private Direct Messages (DMs) between users.</li>
-                    <li>Historical user presence logs, game activity timelines, or custom status histories.</li>
-                    <li>Server chat logs outside of closed support ticket archives.</li>
-                </ul>
-
-                <h3 class="emerald-accent">5. Cryptographic Security & The Internal Verification Network (IVN)</h3>
-                <p>Security is enforced through multiple defensive perimeters:</p>
-                <ul>
-                    <li><strong>Encryption in Transit:</strong> All communications between Discord gateways, user browsers, and Nora servers use modern <strong>TLS 1.3</strong> cryptography.</li>
-                    <li><strong>Token & Credential Encryption:</strong> Sensitive integration tokens and webhook URLs are stored using <strong>AES-256-GCM</strong> encryption with unique initialization vectors.</li>
-                    <li><strong>Internal Verification Network (IVN):</strong> Nora enforces cryptographic verification for system commands and administrative diagnostics. No unauthorized user or third-party can probe internal memory or forge developer identity.</li>
-                    <li><strong>Zero Developer Backdoors:</strong> Developers possess zero bypass routes to view private guild messages or access unauthorized community channels.</li>
-                </ul>
-
-                <h3 class="emerald-accent">5b. In-Site Verification Forensics, Device Fingerprinting & Non-Inspection Architecture</h3>
-                <p>Nora's In-Site Security Pass utilizes a specialized, privacy-conscious composite device fingerprinting engine created exclusively to stop automated raid attacks, malicious network flooding, and ban evasion networks:</p>
-                <ul>
-                    <li><strong>Hardware & Driver-Level Attributes:</strong> HTML5 canvas render anti-aliasing variations, WebGL graphics card vendor and renderer strings, WebGL parameter caps and texture limits, AudioContext dynamic compression waveform hashes, logical CPU core count (<code>hardwareConcurrency</code>), system RAM allocation tier (<code>deviceMemory</code>), touchscreen max touch points, connected gamepad peripheral IDs, and microscopic floating-point mathematical calculation variances (<code>Math.sin</code> / <code>Math.cos</code>).</li>
-                    <li><strong>Software & Environment Attributes:</strong> Physical screen resolution, available workspace excluding OS system bars, device display pixel ratio (DPI), system IANA timezone, system language and locale preference arrays, User-Agent client hints (architecture, bitness, platform version), media codecs support matrix (H.264, VP9, AV1, MP3, AAC, Opus), browser extensions DOM footprint, Do Not Track header state, color bit depth, and regional keyboard layout mapping.</li>
-                    <li><strong>Network & Protocol Server-Side Attributes:</strong> Public IP routing address, autonomous system number (ASN) and ISP name, network classification (Residential, Datacenter/VPN, Tor, Mobile Cellular), WebRTC local network interface candidate leak detection, and TLS handshake cipher suite and protocol negotiation.</li>
-                    <li><strong>Biometric & Behavioral Dynamics:</strong> Keystroke dwell time (key hold duration in milliseconds), keystroke flight time (gap between key release and subsequent key press), and pointer trajectory dynamics (velocity, acceleration curves, and micro-tremor pixel-jitter counts).</li>
-                    <li><strong>Zero-Access Human Non-Inspection Guarantee:</strong> <em>We cannot and do not see this information as identifiable personal profiles.</em> Human staff and developers possess zero tools or inspection interfaces to spy on personal user activity, device contents, or keystroke logs. All attributes are processed strictly in volatile memory into automated cryptographic signatures to determine whether two connecting Discord accounts originate from the exact same physical machine.</li>
-                    <li><strong>Storage, Security & Zero Commercialization:</strong> Telemetry logs are stored strictly on Nora's encrypted local host database (<code>database.sqlite</code>) on our private host machine. This data is NEVER committed to public repositories, NEVER uploaded to GitHub, NEVER sold to data brokers, and NEVER shared with advertising third parties.</li>
-                    <li><strong>Data Sovereignty & Erasure:</strong> Verification telemetry records can be permanently and irreversibly destroyed at any time upon user request via <code>/mycard</code> &rarr; <strong>"Erase Data"</strong> or by contacting our data protection office.</li>
-                </ul>
-
-                <h3 class="emerald-accent">6. User Sovereignty & 1-Click Data Erasure</h3>
-                <p>We believe in absolute self-service data sovereignty. You do not need to send emails or wait for manual ticket approvals:</p>
-                <ul>
-                    <li><strong>Instant Member Data Wipe:</strong> Run <code>/mycard</code> or <code>n!mycard</code> in any Discord server, click the red <strong>"Erase Data"</strong> button, and confirm. All your XP, rank records, linked accounts, and user preferences are irreversibly destroyed immediately.</li>
-                    <li><strong>Server Data Erasure:</strong> Server owners can execute <code>/settings data-delete</code> inside their server to wipe all server configs, custom autoresponders, moderation logs, and member progression.</li>
-                    <li><strong>Roblox Disconnect:</strong> Execute <code>/verify unlink</code> or use our web verification portal to sever Roblox account linkages instantly.</li>
-                </ul>
-
-                <h3 class="emerald-accent">7. Children's Privacy (COPPA Compliance)</h3>
-                <p>Nora is designed for general Discord audiences and is strictly not directed at children under 13 years of age. In compliance with COPPA and Discord policies, accounts identified as belonging to individuals under 13 will have all associated records immediately and permanently purged from system memory.</p>
-
-                <h3 class="emerald-accent">8. Contact & Data Protection Office</h3>
-                <p>If you have any questions, privacy concerns, or data requests, contact our dedicated team:</p>
-                <ul>
-                    <li><strong>Discord Support Server:</strong> <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" style="color: var(--blurple);">discord.gg/m9WPYV287q</a></li>
-                    <li><strong>System Architect:</strong> Vaztinix (<a href="https://vaztinix.dev" target="_blank" rel="noopener" style="color: var(--cyan);">vaztinix.dev</a>)</li>
-                    <li><strong>Privacy Inquiries:</strong> <code>vaztinixstudios@gmail.com</code> or <code>vaztinixbitter@gmail.com</code></li>
-                </ul>
-            </div>
-
+      <section id="child-safety" class="legal-section">
+        <h2>4. Child Safety, Age Compliance &amp; Youth Protection</h2>
+        <div class="legal-notice legal-notice-danger">
+          <strong>Zero-Tolerance Child Safety Standard:</strong> Nora Studio enforces an absolute prohibition against Child Sexual Abuse Material (CSAM), Child Sexual Exploitation and Abuse (CSAE), grooming, sextortion, or any abuse or endangerment of minors across all hosted services, Discord servers using Nora, and support spaces.
         </div>
+        <h3>Minimum Age Eligibility</h3>
+        <p>Nora Services are available only to individuals who satisfy the minimum legal age to hold a Discord account in their country or territory—<strong>at least 13 years of age</strong> under U.S. law (COPPA), or between 13 and 16 years old where European Union or regional laws specify a higher digital consent threshold. We do not knowingly collect personal records from children under the applicable minimum age. If a parent or guardian discovers that a minor under the required age has stored profile or link data with Nora, please contact us through <a href="/support" style="color:#38bdf8;">/support</a> for immediate verification and permanent removal.</p>
+        <h3>Youth Safeguards &amp; Mandatory Reporting</h3>
+        <p>Community moderators can enable minimum account-age gates (<code>/agesuspension</code>), phishing link quarantine, and velocity limits to shield younger community members from raid and grooming accounts. Because Nora does not archive private messages, minor communications are never retained on third-party servers. Where credible evidence of CSAM or child exploitation is encountered or reported on hosted infrastructure, Nora Studio immediately terminates access for involved users and communities, preserves evidence only as mandated by law, and reports the incident directly to the <strong>National Center for Missing &amp; Exploited Children (NCMEC)</strong>, Discord Trust &amp; Safety, and law enforcement agencies.</p>
+      </section>
+
+      <section id="terms" class="legal-section">
+        <h2>5. Terms of Service &amp; Acceptable Use</h2>
+        <p>By inviting Nora to a server, signing in at <code>/dashboard</code>, or running the <strong>Nora Setup Assistant</strong>, you confirm that you meet minimum age requirements and hold authority to manage the servers you configure. Keep your Discord session cookies, bot tokens, and Open Cloud keys confidential, and report any suspected compromise promptly through <a href="/support" style="color:#38bdf8;">/support</a>.</p>
+        <p>You may not use Nora Services to violate <a href="https://discord.com/terms" target="_blank" rel="noopener" style="color:#38bdf8;">Discord's Terms of Service</a> or <a href="https://discord.com/guidelines" target="_blank" rel="noopener" style="color:#38bdf8;">Community Guidelines</a>, automate spam or raid attacks, probe private <code>/owner</code> administration endpoints, distribute malicious payloads, or misrepresent an unofficial self-hosted fork as an official Nora Studio service.</p>
+        <h3>Self-Hosting &amp; Hardware Checks</h3>
+        <p>When using our self-hosting software, including the Setup Assistant, you must accept these Terms prior to generating configuration files. To prevent corrupted installs and unstable runtimes, the installer validates free disk storage and device RAM before writing files and refuses installation if hardware minimums are not met.</p>
+        <h3>Studio Pro ($4.99/mo)</h3>
+        <p>Optional Studio Pro sponsorship increases capacity limits as detailed in our <a href="/billing-faq" style="color:#38bdf8;">Studio Pro FAQ</a>. Subscriptions may be canceled before renewal at any time, and refund inquiries for billing errors may be submitted within 7 days via <a href="/support" style="color:#38bdf8;">/support</a>.</p>
+      </section>
+
+      <section id="ai-governance" class="legal-section">
+        <h2>6. NoraAI 1.0.0 &amp; Vision Consent</h2>
+        <p>NoraAI 1.0.0 combines an indexed command engine with optional Gemini cloud reasoning when enabled. Whenever you attach or paste an image or screenshot to demonstrate desired server layouts or settings, the workspace pauses and asks for explicit permission in a modal dialog before reviewing or transmitting the image. All automated guild configuration changes made by NoraAI are recorded in your session audit log, and sensitive account actions—such as signing out—require explicit confirmation.</p>
+      </section>
+
+      <section id="roblox" class="legal-section">
+        <h2>7. Third-Party Platforms</h2>
+        <p>Nora interacts with APIs provided by Discord Inc., Roblox Corporation, and optionally Google Gemini. Each platform operates under its own terms and privacy policies. Nora never requests or processes Roblox account passwords or browser session cookies (<code>.ROBLOSECURITY</code>).</p>
+      </section>
+
+      <section id="compliance" class="legal-section">
+        <h2>8. Your Privacy Rights &amp; Self-Service Erasure</h2>
+        <p>Users across all regions—including residents covered by GDPR, UK GDPR, and CCPA/CPRA—can inspect and delete their data directly without waiting on manual ticket queues. Run <code>/mycard</code> in Discord and choose <strong>Erase Data</strong>, or open <code>/dashboard</code> &rarr; <em>Profile</em> to wipe your profile, XP, equipped titles, and Roblox binding permanently. Removing Nora from a Discord server deletes guild configuration and encrypted webhook secrets.</p>
+      </section>
+
+      <section id="updates" class="legal-section">
+        <h2>9. Warranty Disclaimers, Liability &amp; Contact</h2>
+        <p>Nora Services and downloadable setup packages are provided on an "as is" and "as available" basis to the extent permitted by applicable law. Nothing in these terms limits non-waivable statutory consumer rights. Material changes to these terms or privacy policies will be reflected in the revision date above.</p>
+        <p>For legal notices, Child Safety reports, parent/guardian deletion requests, or privacy questions, contact founder <strong>Damien Adams (Vaztinix)</strong> via the <a href="/support" style="color:#38bdf8;">Support Hub (/support)</a> or our official <a href="https://github.com/Vaztinix/nora-studio" target="_blank" rel="noopener" style="color:#38bdf8;">GitHub repository</a>.</p>
+      </section>
     </main>
+  </div>
 
-    <!-- Unified Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand">
-                        <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                        <span>Nora Studio</span>
-                    </a>
-                    <p>The privacy-first Discord bot for community automation, Roblox verification, moderation, and leveling engagement.</p>
-                </div>
-                <div class="footer-col">
-                    <h5>Navigation</h5>
-                    <ul>
-                        <li><a href="/">Home</a></li>
-                        <li><a href="/docs">Documentation</a></li>
-                        <li><a href="/dashboard">Web Dashboard</a></li>
-                        <li><a href="/status">Systems Status</a></li>
-                        <li><a href="/team">Team & Staff</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Resources & Tools</h5>
-                    <ul>
-                        <li><a href="/verify">Roblox Verification</a></li>
-                        <li><a href="/support">Support Center</a></li>
-                        <li><a href="/docs#topgg">Top.gg Webhooks</a></li>
-                        <li><a href="/AI">Aura AI Architecture</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Legal & Trust</h5>
-                    <ul>
-                        <li><a href="/legal#terms" onclick="switchLegalTab('terms')">Terms of Service</a></li>
-                        <li><a href="/legal#privacy" onclick="switchLegalTab('privacy')">Privacy Policy</a></li>
-                    </ul>
-                </div>
-            </div>
+  <footer class="linear-footer">
+    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+      <span>&copy; 2026 Nora Studio &bull; Legal &amp; Privacy</span>
+      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support Hub</a> &bull; <a href="/docs" style="color:#8a8f98;text-decoration:none;">Documentation</a> &bull; <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
+    </div>
+  </footer>
 
-            <div class="footer-bottom">
-                <div>&copy; 2026 Nora Studio. All rights reserved. Discord app monetization is governed by Discord's Terms of Service.</div>
-                <div style="display: flex; align-items: center; gap: 8px; color: #10B981; font-weight: 700;">
-                    <span style="width: 8px; height: 8px; background: #10B981; border-radius: 50%; box-shadow: 0 0 10px #10B981;"></span>
-                    Legal Compliance Verified
-                </div>
-            </div>
-        </div>
-    </footer>
+<script>
+(function() {
+  const sections = Array.from(document.querySelectorAll('.legal-section'));
+  const navLinks = Array.from(document.querySelectorAll('#legal-nav-list .legal-nav-item'));
+  const countEl = document.getElementById('legal-find-count');
+  const clearBtn = document.getElementById('legal-find-clear');
+  const findInput = document.getElementById('legal-find-input');
 
-    <script>
-        // Tab Switcher Logic
-        function switchLegalTab(tabId) {
-            // Map legacy or shortcut hashes
-            if (tabId === 'roblox' || tabId === 'deletion') {
-                tabId = 'privacy';
-            }
-            if (tabId !== 'terms' && tabId !== 'privacy') {
-                tabId = 'terms';
-            }
+  function setActiveNav(id) {
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('data-sec') === id));
+  }
 
-            // Update Tab Buttons
-            const buttons = document.querySelectorAll('.tab-btn');
-            buttons.forEach(btn => btn.classList.remove('active'));
-            const targetBtn = document.getElementById(`tab-btn-${tabId}`);
-            if (targetBtn) targetBtn.classList.add('active');
+  navLinks.forEach(a => a.addEventListener('click', () => setActiveNav(a.getAttribute('data-sec'))));
 
-            // Update Tab Panes
-            const panes = document.querySelectorAll('.legal-tab-pane');
-            panes.forEach(pane => pane.classList.remove('active'));
-            const targetPane = document.getElementById(`pane-${tabId}`);
-            if (targetPane) targetPane.classList.add('active');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) setActiveNav(entry.target.id);
+      });
+    }, { rootMargin: '-18% 0px -65% 0px', threshold: 0.05 });
+    sections.forEach(sec => observer.observe(sec));
+  }
 
-            // Update URL hash without scrolling
-            if (history.pushState) {
-                history.pushState(null, null, `#${tabId}`);
-            } else {
-                location.hash = `#${tabId}`;
-            }
-        }
+  window.filterLegalSections = function(raw) {
+    const q = (raw || '').trim().toLowerCase();
+    if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
+    let matches = 0;
+    let firstMatch = null;
+    sections.forEach(sec => {
+      const matched = !q || sec.textContent.toLowerCase().includes(q);
+      sec.style.display = matched ? '' : 'none';
+      const nav = document.querySelector(`#legal-nav-list .legal-nav-item[data-sec="${sec.id}"]`);
+      if (nav) nav.classList.toggle('filtered-out', !matched);
+      if (matched) { matches++; if (!firstMatch) firstMatch = sec.id; }
+    });
+    if (countEl) countEl.textContent = q ? `${matches} matching section${matches === 1 ? '' : 's'}` : `${sections.length} sections`;
+    if (firstMatch) setActiveNav(firstMatch);
+  };
 
-        // On Load Hash Handler
-        window.addEventListener('DOMContentLoaded', () => {
-            const hash = window.location.hash.replace('#', '');
-            if (hash === 'privacy' || hash === 'roblox' || hash === 'deletion') {
-                switchLegalTab('privacy');
-            } else {
-                switchLegalTab('terms');
-            }
-        });
-
-        // Mobile Menu Drawer Handler
-        function toggleMobileMenu() {
-            const drawer = document.getElementById('mobile-drawer');
-            const backdrop = document.getElementById('mobile-drawer-backdrop');
-            if (drawer && backdrop) {
-                const isOpen = drawer.classList.contains('open');
-                if (isOpen) {
-                    drawer.classList.remove('open');
-                    backdrop.classList.remove('open');
-                    document.body.style.overflow = '';
-                } else {
-                    drawer.classList.add('open');
-                    backdrop.classList.add('open');
-                    document.body.style.overflow = 'hidden';
-                }
-            }
-        }
-
-        function toggleMobileAccordion(headerElem) {
-            const accordion = headerElem.closest('.mobile-accordion');
-            if (accordion) {
-                accordion.classList.toggle('open');
-            }
-        }
-    </script>
+  window.clearLegalFilter = function() {
+    if (findInput) findInput.value = '';
+    window.filterLegalSections('');
+    if (findInput) findInput.focus();
+  };
+})();
+</script>
 </body>
 </html>

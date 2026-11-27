@@ -1,392 +1,165 @@
-# 🚀 Nora Studio — Production Self-Hosting Guide
+# Nora Studio 5.0 — Complete Beginner Step-by-Step Self-Hosting Manual
 
-This comprehensive guide walks you through installing, configuring, deploying, and maintaining your own self-hosted instance of **Nora Bot** and the **Nora Studio Web Dashboard** with 100% data custody.
-
----
-
-## 📜 Self-Hosting & Cloning Rules (Allowed vs. Prohibited)
-
-Nora Studio is open-source software created by **Vaztinix** and maintained by the **Nora Studio Team**. We welcome developers and community administrators who wish to self-host their own instance for full data custody. However, anyone cloning, forking, or hosting Nora must strictly comply with our community rules:
-
-### ✅ What is ALLOWED:
-- **Private & Personal Hosting**: You may deploy Nora on your own server or machine for your own private Discord communities, friends, or organizations.
-- **100% Data Custody**: You own your database entirely. No telemetry, user chat messages, or server configurations are sent back to our central infrastructure.
-- **Customization & Local Tuning**: You may modify local prefixes, channel mappings, theme colors, and internal parameters to fit your server's needs.
-- **Auditing & Security Research**: You are encouraged to inspect every line of code to verify our Zero-Access RAM architecture and security guarantees.
-- **Contributing Back**: You are warmly invited to submit bug reports, pull requests, and security improvements to the official upstream repository: [github.com/Vaztinix/nora-studio](https://github.com/Vaztinix/nora-studio).
-
-### ❌ What is STRICTLY PROHIBITED:
-- **Removing Developer Attribution**: You **MUST NOT** strip, alter, or obscure credits, author names, or links referencing **Vaztinix** (<@1214048435632603137>, [https://vaztinix.dev](https://vaztinix.dev)) or the **Nora Studio Team** in the source files, UI dashboards, command responses, or documentation.
-- **Commercialization & Reselling**: You may **NOT** charge subscription fees, sell premium access, or offer commercial paid hosting using Nora's codebase, brand name, or artwork without express written permission from Vaztinix.
-- **Impersonating the Official Bot**: Your self-hosted bot must not claim to be the official verified Nora Bot, nor misrepresent that your instance is officially partnered with or endorsed by Nora Studio.
-- **Malicious Forks & Exploitation**: You may not distribute backdoored, spyware-infused, token-stealing, or malicious forks of this codebase.
-- **Violation of Discord Terms**: Self-hosted instances must comply with Discord's Developer Terms of Service and Community Guidelines at all times.
+Maintained by **Damien Adams (`Vaztinix`)** and the **Nora Studio Team**.
+Never hosted a Discord bot or website before? You are in the right place. Follow **either Option A (recommended visual software)** or **Option B (manual terminal steps)** from top to bottom without skipping a step.
 
 ---
 
-## 📋 System Requirements
+## Hardware, Storage & RAM Requirements
 
-| Specification | Minimum Requirement | Recommended Production |
-| :--- | :--- | :--- |
-| **Operating System** | Windows 10/11, Ubuntu 20.04+, Debian 11+, macOS | Ubuntu 22.04 LTS / Debian 12 |
-| **Node.js** | `v18.0.0` or higher (`node -v`) | `v20.x LTS` or higher |
-| **Memory (RAM)** | 1.5 GB free RAM | 4 GB+ RAM |
-| **Disk Space** | 2 GB free disk space | 10 GB+ SSD |
-| **Network** | Outbound HTTPS (port 443) | Static IP or Cloudflare Tunnel |
+Every deployment package validates your computer or VPS before installing. **Nora Setup Assistant** checks your real RAM and free disk space and will refuse installation (`Unable to install due to low Storage / RAM`) if a device falls below the minimum thresholds below:
+
+| Package | What It Runs | Minimum RAM | Recommended RAM | Minimum Free Storage | Recommended Storage |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`@nora-studio/site`** (Web Studio Only) | Control panel, Server Manager, Docs, Legal, Status & Team site (Bot offline) | **1,024 MB (1 GB)** | 2,048 MB (2 GB) | **500 MB** | 1.5 GB |
+| **`@nora-studio/bot`** (Discord Bot Only) | Headless Discord bot gateway, 69 commands, AutoMod & Anti-Nuke | **1,024 MB (1 GB)** | 2,048 MB (2 GB) | **600 MB** | 2.0 GB |
+| **`@nora-studio/full`** (Full Suite) | Discord Bot + Web Studio + NoraAI 1.0.0 + Roblox Sync + SQLite Vault | **2,048 MB (2 GB)** | 4,096 MB (4 GB) | **1,200 MB (1.2 GB)** | 4.0 GB |
+
+> **Important Agreement:** Before provisioning files, you must accept the **Nora Studio Terms of Service, Privacy Policy, and Zero-Tolerance Child Safety Policy** (`/legal`).
 
 ---
 
-## 🛠️ Step 1: Clone the Codebase
+## Option A: Easiest Method — Use the Downloadable **Nora Setup Assistant** (Recommended for Beginners)
 
-Open a terminal or PowerShell and clone the official repository:
+If you do not want to edit config files by hand, let Nora's setup software guide you visually and build everything for you:
+
+1. **Install Node.js (one time only):**
+   - Go to [https://nodejs.org/](https://nodejs.org/) and download the **LTS (Long Term Support)** installer (`20.x` or `22.x`).
+   - Double-click the downloaded file and keep clicking **Next** -> **Install** -> **Finish** (keep default options checked).
+2. **Download Nora Setup Assistant:**
+   - Visit your site's **`/install`** page and click **Download Nora Setup Assistant (`Nora-Setup-Assistant.zip`)**.
+   - Right-click `Nora-Setup-Assistant.zip` -> click **Extract All...** (Windows) or double-click the `.zip` (macOS).
+3. **Launch the Visual Setup Window:**
+   - **Windows:** Double-click **`Start-Nora-Setup-Assistant.bat`**.
+   - **macOS / Linux:** Open Terminal inside the extracted folder and run `bash Start-Nora-Setup-Assistant.sh`.
+   - Your browser will automatically open `http://127.0.0.1:4190`.
+4. **Follow the 5 On-Screen Steps:**
+   - **Step 1:** Pick whether you want **Web Studio Only**, **Discord Bot Only**, or **Full Suite**.
+   - **Step 2:** Click **Browse Folder...** to pick where Nora will save files (for example `Documents\Nora-Studio`). Nora checks your real RAM & free Storage automatically and alerts you if they are too low.
+   - **Step 3:** Check every feature you **WANT** (`NoraAI 1.0.0`, `AutoMod Shield`, `Roblox Sync`, `PM2 Auto-Start`, `Docker Kit`, etc.) and uncheck anything you **DO NOT WANT**.
+   - **Step 4:** Paste your Discord Bot Token, Application Client ID, Client Secret, Owner Discord ID, and optional Gemini/Roblox keys (cryptographic `ENCRYPTION_KEY` & `SESSION_SECRET` are generated automatically!).
+   - **Step 5:** Check the **Terms of Service & Child Safety** agreement box and click **Install & Configure Nora Now**. Nora writes `.env`, `nora.setup.json`, `START_NORA.bat`, `START_NORA.sh`, and `README_FIRST.txt`, and can clone/install/build automatically until you are ready to launch!
+
+---
+
+## Option B: Manual Step-by-Step Guide (From Zero Experience)
+
+### Step 1: Install Required Tools (`Node.js` & `Git`)
+1. **Install Node.js:** Download **Node.js 20 LTS** from [nodejs.org](https://nodejs.org/) and run the installer.
+2. **Install Git:** Download Git from [git-scm.com/downloads](https://git-scm.com/downloads) and click Next through all defaults.
+3. **Verify both work:** Open **Command Prompt** or **PowerShell** (press Windows Key, type `cmd`, press Enter) — or **Terminal** on Mac — and run:
+   ```bash
+   node -v
+   git --version
+   ```
+   If both print version numbers (for example `v20.18.0`), you are ready!
+
+---
+
+### Step 2: Download Nora & Install Packages
+Choose a folder where you want Nora to live (for example your Desktop or Documents), open Terminal inside that folder, and run these 3 lines one by one:
 
 ```bash
 git clone https://github.com/Vaztinix/nora-studio.git
 cd nora-studio
-```
-
----
-
-## 📦 Step 2: Install Node.js Dependencies
-
-Install all dependencies using npm:
-
-```bash
 npm install
 ```
 
-> [!TIP]
-> **Native Modules (Sharp & SQLite3):**
-> Nora utilizes `sharp` for fast image manipulation (generating CAPTCHAs, rank cards, and guild telemetry) and `sqlite3` for local storage. If you are on Linux, ensure build essentials are installed:
-> ```bash
-> # Ubuntu / Debian:
-> sudo apt-get update && sudo apt-get install -y build-essential python3
-> ```
+Wait cleanly until `npm install` finishes downloading packages (usually 20–60 seconds).
+*(Linux Ubuntu/Debian users: if an image package fails to build, run `sudo apt-get update && sudo apt-get install -y build-essential python3` first and then `npm install`.)*
 
 ---
 
-## ⚙️ Step 3: Configure Environment Variables (`.env`)
+### Step 3: Create Your Discord Bot Application (Skip if Running `Site Only`)
+If you want Nora running inside Discord (`@nora-studio/bot` or `@nora-studio/full`), create a free bot in Discord:
 
-1. Generate your `.env` file from the provided template:
-   ```bash
-   cp .env.example .env
-   ```
-
-2. Open `.env` in a text editor (e.g. `nano .env` or VS Code) and configure your variables:
-
-```env
-# ========================================================
-# 🌐 WEB DASHBOARD & API SERVER
-# ========================================================
-PORT=3000
-API_BASE_URL=http://localhost:3000
-
-# ========================================================
-# 🤖 DISCORD BOT CREDENTIALS (REQUIRED)
-# ========================================================
-TOKEN=your_discord_bot_token_here
-CLIENT_ID=your_discord_application_id_here
-CLIENT_SECRET=your_discord_oauth_secret_here
-
-# ========================================================
-# 🧠 GOOGLE GEMINI AI (GEMINI 3.8 FLASH ENGINE)
-# ========================================================
-# Primary Gemini API Key (from https://aistudio.google.com/)
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# Optional: Multi-Key Quota Balancing (Load-balance across projects)
-# Nora automatically rotates keys and manages cooldowns when daily limits hit:
-GEMINI_API_KEY_1=your_first_backup_key
-GEMINI_API_KEY_2=your_second_backup_key
-# Or as comma-separated:
-# GEMINI_API_KEYS=key1,key2,key3
-
-# Optional: OpenAI Fallback (gpt-4o-mini)
-OPENAI_API_KEY=your_openai_api_key_here
-
-# ========================================================
-# 🎮 ROBLOX VERIFICATION (OPTIONAL)
-# ========================================================
-# Required only if you enable Roblox verification & group rank roles:
-ROBLOX_COOKIE=your_roblox_cookie_here
-
-# ========================================================
-# 📊 TOP.GG STATS POSTING (OPTIONAL)
-# ========================================================
-TOPGG_TOKEN=your_topgg_token_here
-```
+1. Open [https://discord.com/developers/applications](https://discord.com/developers/applications) and log in.
+2. Click the blue **New Application** button (top right), name it (e.g. `My Nora Bot`), accept Discord's terms, and click **Create**.
+3. **Copy your Client ID & Client Secret (needed for Dashboard login):**
+   - Click **OAuth2** in the left menu.
+   - Copy the **Client ID** and keep it somewhere safe for Step 4.
+   - Click **Reset Secret** -> **Copy Client Secret** -> keep it private! Never share this with anyone.
+   - Under **Redirects**, click **Add Redirect**, paste **`http://localhost:3000/dashboard`**, and click **Save Changes** at the bottom!
+4. **Copy your Bot Token & Turn On All 3 Privileged Intents:**
+   - Click **Bot** in the left menu.
+   - Scroll down to **Privileged Gateway Intents** and switch **ON** all three toggles:
+     - **Presence Intent**
+     - **Server Members Intent**
+     - **Message Content Intent**
+   - Click **Save Changes**.
+   - Scroll up and click **Reset Token** -> **Yes, do it!** -> **Copy**. Paste it nowhere public!
+5. **Invite the Bot to Your Test Discord Server:**
+   - Click **OAuth2** -> **URL Generator** in the left menu.
+   - Tick **`bot`** and **`applications.commands`**.
+   - Under Bot Permissions below, tick **Administrator** (or specific moderation/manage roles permissions).
+   - Copy the generated URL at the very bottom, open it in a browser tab, select your Discord server, and authorize!
 
 ---
 
-## 🔑 Step 4: Configure the Discord Developer Portal
-
-For Nora's AutoMod, Anti-Raid, Leveling, and Chat features to function, you must enable Discord Gateway Intents:
-
-1. Go to the [Discord Developer Portal](https://discord.com/developers/applications).
-2. Select your Application (or create a new one).
-3. Navigate to the **Bot** tab on the left sidebar.
-4. Under **Privileged Gateway Intents**, turn **ON** all three switches:
-   - ✅ **Presence Intent** (`GUILD_PRESENCES`)
-   - ✅ **Server Members Intent** (`GUILD_MEMBERS`)
-   - ✅ **Message Content Intent** (`MESSAGE_CONTENT`)
-5. Click **Save Changes**.
-
-### 🔗 Invite Nora to Your Server
-Generate an invite link by navigating to **OAuth2** -> **URL Generator**:
-- **Scopes**: `bot`, `applications.commands`
-- **Permissions**: Administrator (or standard permission integer `1102464543799`)
-- Invite URL format:
-  ```
-  https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&permissions=1102464543799&scope=bot+applications.commands
-  ```
-
----
-
-## 🏗️ Step 5: Build Web Dashboard Assets
-
-Nora includes a standalone, high-performance web dashboard. Compile the front-end distribution files by running:
+### Step 4: Configure Nora (Setup Assistant CLI or Browser GUI)
+Still inside your `nora-studio` folder in Terminal, launch either the visual GUI or terminal wizard:
 
 ```bash
+# Option 1: Launch Visual Browser Setup Assistant (http://127.0.0.1:4190)
+node tools/nora-setup-assistant.js
+
+# Option 2: Interactive Terminal Setup Wizard
+npm run setup
+
+# Option 3: Instant Site-Only Preset (Non-interactive)
+node scripts/setup-assistant.js --mode=site --target-dir=. --port=3000 --accept-tos
+```
+
+This checks your device's RAM & free Storage, writes `.env` + `nora.setup.json` + `START_NORA.bat` / `START_NORA.sh`, and generates private cryptographic `ENCRYPTION_KEY` & `SESSION_SECRET` tokens.
+
+---
+
+### Step 5: Index NoraAI & Build the Website
+Run these two quick commands so Nora's local AI brain and minified production site are ready:
+
+```bash
+npm run train
 npm run build
 ```
 
-This command runs Nora's **Build Safety Filter** (`scripts/safety_filter.js`), ensuring zero API keys, webhooks, or tokens are leaked into the `/dist` directory.
-
 ---
 
-## 🚀 Step 6: Initial Launch & Verification
-
-Start Nora to initialize the local SQLite database (`database.sqlite`) and register slash commands:
+### Step 6: Start Nora!
+Pick the command matching the mode you chose (or just double-click **`START_NORA.bat`** created inside your folder!):
 
 ```bash
-npm start
+# Web Studio Only (Dashboard + Docs + Status at http://localhost:3000 — Discord Bot stays offline)
+npm run web
+
+# Discord Bot Core Only (Connects bot to Discord — no website)
+npm run bot
+
+# Full Integrated Suite (Both Discord Bot + Web Dashboard together)
+npm run full
 ```
 
-Upon successful startup, the console will output:
-```text
-[System] Web Dashboard listening on port 3000
-[Database] SQLite database connection established with WAL mode.
-[System] Ready! Initializing Nora Mainframe as YourBot#1234
-[Invite Tracker] Always-on invite tracker initialized.
-```
+Now open your web browser and visit:
+- **Home Page:** `http://localhost:3000/`
+- **Dashboard & Server Manager:** `http://localhost:3000/dashboard`
+- **Live / Offline Cluster Status:** `http://localhost:3000/status`
+- **Owner Console:** `http://localhost:3000/owner`
 
-Open `http://localhost:3000` in your browser to verify the Web Dashboard is live!
-
----
-
-## 🔁 Step 7: 24/7 Production Deployment
-
-### Option A: PM2 Process Manager (Recommended for Linux/VPS)
-
-**PM2** keeps Nora online continuously, automatically restarting the bot if the server reboots or encounters an error.
-
+#### Optional: Run with Docker Compose
 ```bash
-# 1. Install PM2 globally
-sudo npm install -g pm2
-
-# 2. Start Nora under PM2 with 4GB memory allocation
-pm2 start src/index.js --name "nora-bot" --node-args="--max-old-space-size=4096"
-
-# 3. Save process configuration and enable startup on system boot
-pm2 save
-pm2 startup
-```
-
-#### Essential PM2 Commands:
-- View live logs: `pm2 logs nora-bot`
-- Check status: `pm2 status`
-- Restart Nora: `pm2 restart nora-bot`
-- Stop Nora: `pm2 stop nora-bot`
-
----
-
-### Option B: Systemd Service (Linux Production)
-
-Create a system service at `/etc/systemd/system/nora.service`:
-
-```ini
-[Unit]
-Description=Nora Studio Discord Bot & Dashboard
-After=network.target
-
-[Service]
-Type=simple
-User=your_linux_username
-WorkingDirectory=/home/your_linux_username/nora-studio
-ExecStart=/usr/bin/node --max-old-space-size=4096 src/index.js
-Restart=always
-RestartSec=10
-StandardOutput=syslog
-StandardError=syslog
-SyslogIdentifier=nora-bot
-Environment=NODE_ENV=production
-
-[Install]
-WantedBy=multi-user.target
-```
-
-Enable and start the service:
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable nora
-sudo systemctl start nora
-sudo systemctl status nora
+docker compose --profile site up -d   # Web Studio Only
+docker compose --profile bot up -d    # Bot Only
+docker compose --profile full up -d   # Full Suite
 ```
 
 ---
 
-### Option C: Docker Containerization
+## Step 7: Common Beginner Problems & Instant Fixes
 
-If you prefer containerized deployments, create a `Dockerfile`:
-
-```dockerfile
-FROM node:20-bookworm-slim
-
-WORKDIR /app
-
-# Install native compilation tools
-RUN apt-get update && apt-get install -y python3 build-essential git && rm -rf /var/lib/apt/lists/*
-
-COPY package*.json ./
-RUN npm ci --omit=dev
-
-COPY . .
-RUN npm run build
-
-EXPOSE 3000
-
-CMD ["node", "--max-old-space-size=4096", "src/index.js"]
-```
-
-Build and run with persistent storage for your SQLite database:
-```bash
-# Build Docker image
-docker build -t nora-studio .
-
-# Run container with database volume
-docker run -d \
-  --name nora-studio \
-  --restart unless-stopped \
-  -p 3000:3000 \
-  -v nora_data:/app/src/database \
-  --env-file .env \
-  nora-studio
-```
-
----
-
-## 🌐 Step 8: Expose Web Dashboard with SSL (Cloudflare Tunnel)
-
-To access your Web Dashboard securely over HTTPS without opening inbound firewall ports, use **Cloudflare Tunnel** (the exact method used by `vaztinix.dev`):
-
-1. Install `cloudflared`:
-   - **Ubuntu/Debian**:
-     ```bash
-     curl -L --output cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
-     sudo dpkg -i cloudflared.deb
-     ```
-   - **Windows**: Download the binary from Cloudflare Releases.
-
-2. Authenticate and create a tunnel:
-   ```bash
-   cloudflared tunnel login
-   cloudflared tunnel create nora-tunnel
-   ```
-
-3. Route traffic to your local dashboard:
-   ```bash
-   cloudflared tunnel route dns nora-tunnel nora.yourdomain.com
-   ```
-
-4. Create configuration file `~/.cloudflared/config.yml`:
-   ```yaml
-   tunnel: YOUR_TUNNEL_UUID
-   credentials-file: /home/username/.cloudflared/YOUR_TUNNEL_UUID.json
-
-   ingress:
-     - hostname: nora.yourdomain.com
-       service: http://localhost:3000
-     - service: http_status:404
-   ```
-
-5. Run tunnel as a system service:
-   ```bash
-   sudo cloudflared service install
-   sudo systemctl start cloudflared
-   ```
-
-Your dashboard is now accessible at `https://nora.yourdomain.com` with free, automated SSL encryption!
-
----
-
-## 🧹 Step 9: Maintenance & Updates
-
-### Updating Nora to the Latest Version
-Pull new code while preserving your local database and settings:
-
-```bash
-# 1. Stop the current process
-npm run shutdown
-
-# 2. Pull updates from origin
-git pull origin main
-
-# 3. Update dependencies & re-bundle dashboard
-npm install
-npm run build
-
-# 4. Restart Nora
-npm start
-# (Or 'pm2 restart nora-bot' if using PM2)
-```
-
-### Clean Graceful Shutdown
-To cleanly terminate Nora and all associated tunnel processes:
-```bash
-npm run shutdown
-```
-
-### Database Backup
-Your entire guild configuration, leveling XP, AFK state, and custom settings live in:
-- `src/database/database.sqlite` (or `database.sqlite`)
-
-To back up your data:
-```bash
-cp src/database/database.sqlite "Nora Backups/backup_$(date +%F).sqlite"
-```
-
----
-
-## ❓ Troubleshooting & FAQs
-
-### 5. Anti-Nuke Staff Quarantine & Permission Hierarchy
-For Wick-style Staff Quarantine to function properly, **Nora's role must be positioned above moderator and administrator roles** in Discord Server Settings -> Roles. If a rogue moderator exceeds destructive action limits (mass channel/role deletions, mass kicks/bans), Nora requires higher hierarchy to strip permissions, assign the quarantine role, and apply the 1-hour containment timeout.
-
-### 6. Privileged Intents & Presence Routing
-Ensure all three privileged gateway intents are enabled in the Discord Developer Portal:
-1. **Server Members Intent** (required for verification and quarantine)
-2. **Message Content Intent** (required for prefix commands `n!` and chat defense)
-3. **Presence Intent** (required for Activity VC Locks and game-based voice routing)
-
-### 1. Bot doesn't respond to chat messages or `n!` prefix commands
-- **Cause:** `MESSAGE_CONTENT` intent is disabled.
-- **Fix:** Go to [Discord Developer Portal](https://discord.com/developers/applications) -> Your Bot -> **Bot** tab -> Check **Message Content Intent** -> Save.
-
-### 2. Google Gemini returns `404 Not Found`
-- **Cause:** Deprecated model names (e.g. `gemini-2.5-flash` or `gemini-1.5-flash`).
-- **Fix:** Nora is updated for **Gemini 3.8 Flash** (`gemini-3.8-flash`). Ensure your `.env` contains a valid key from [Google AI Studio](https://aistudio.google.com/).
-
-### 3. Port 3000 is already in use
-- **Fix:** Change `PORT=3000` in your `.env` to another port (e.g. `PORT=3005`) and update `API_BASE_URL=http://localhost:3005`.
-
-### 4. Slash commands don't show up in Discord
-- **Explanation:** When Nora restarts, `ready.js` syncs commands globally. Discord's client cache may take up to 60 seconds to propagate globally. Restart your Discord client (`Ctrl + R`) to force a fresh UI sync.
-
----
-
-<div align="center">
-
-**Nora Studio** • *Privacy-First Discord Engineering*  
-[Website](https://vaztinix.dev) • [Discord Support](https://discord.gg/m9WPYV287q) • [GitHub](https://github.com/Vaztinix/nora-studio)
-
-</div>
+| Problem | Why It Happened | Exact Fix |
+| :--- | :--- | :--- |
+| **`Unable to install due to low Storage / RAM`** | Device or target drive lacks minimum required RAM or free disk space. | Free disk space on your target drive, or choose `Web Studio Only` (`500 MB` disk / `1 GB` RAM min). |
+| **`TOKEN is invalid` or Bot won't come online** | Extra spaces in `.env` or you copied `Client Secret` instead of `Bot Token`. | Open Developer Portal -> **Bot** -> **Reset Token** and paste the long token as `TOKEN=...` with no quotes or spaces. |
+| **`Disallowed intents`** | One of the 3 Privileged Gateway Intents was left OFF. | Turn ON **Presence**, **Server Members**, and **Message Content** intents under **Bot** in Discord Developer Portal. |
+| **Discord login says `Invalid OAuth2 redirect_uri`** | Discord Redirect URL doesn't match the site URL. | Under **OAuth2 -> Redirects**, make sure `http://localhost:3000/dashboard` matches your `.env` `PORT`. |
+| **`EADDRINUSE: port 3000 already in use`** | Another terminal or app is already using port 3000. | Change `PORT=3001` in `.env` (or close the existing Node terminal) and update your OAuth redirect URL. |
+| **Need help from humans?** | Configuration or security question | Visit **`/support`** on the website or ask in our official Discord server. |

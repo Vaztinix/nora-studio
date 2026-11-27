@@ -60,6 +60,51 @@ function getEventLoopLagMs() {
 // Rebalance & telemetry state
 const rebalanceHistory = [];
 let lastRebalanceEvaluation = Date.now();
+let lastRecommendedShardCount = 1;
+
+function recordRebalanceEvent(type, reason, fromShards, toShards, metrics = {}) {
+    const entry = {
+        id: `sh-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: String(type || 'EVALUATION'),
+        reason: String(reason || 'Dynamic capacity check'),
+        fromShards: Number(fromShards) || 1,
+        toShards: Number(toShards) || 1,
+        metrics,
+        timestamp: new Date().toISOString()
+    };
+    rebalanceHistory.unshift(entry);
+    if (rebalanceHistory.length > 25) rebalanceHistory.length = 25;
+    return entry;
+}
+
+function getRebalanceHistory() {
+    return rebalanceHistory.slice(0, 25);
+}
+
+/**
+ * Simulates pre-2500 guild sharding topology for any target guild count.
+ */
+function simulateShardPlan(simulatedGuilds = 0, avgMembersPerGuild = 125, memoryUsagePct = 42, eventLoopLagMs = 1.5) {
+    const gCount = Math.max(0, Math.floor(Number(simulatedGuilds) || 0));
+    const mCount = Math.max(gCount, gCount * Math.max(1, Math.floor(Number(avgMembersPerGuild) || 125)));
+    const recommendedShards = calculateRecommendedShardCount(gCount, mCount, memoryUsagePct, eventLoopLagMs);
+    const avgGuildsPerShard = recommendedShards > 0 ? Math.ceil(gCount / recommendedShards) : 0;
+    const headroomBeforeSafeLimit = Math.max(0, (recommendedShards * SHARD_LIMITS.SAFE_GUILD_LIMIT) - gCount);
+    const headroomBeforeDiscordCap = Math.max(0, (recommendedShards * SHARD_LIMITS.DISCORD_HARD_LIMIT) - gCount);
+
+    return {
+        simulatedGuilds: gCount,
+        simulatedMembers: mCount,
+        recommendedShards,
+        avgGuildsPerShard,
+        softThresholdPerShard: SHARD_LIMITS.SOFT_GUILD_THRESHOLD,
+        safeLimitPerShard: SHARD_LIMITS.SAFE_GUILD_LIMIT,
+        discordHardLimit: SHARD_LIMITS.DISCORD_HARD_LIMIT,
+        inSafeZone: avgGuildsPerShard < SHARD_LIMITS.SAFE_GUILD_LIMIT,
+        headroomBeforeSafeLimit,
+        headroomBeforeDiscordCap
+    };
+}
 
 /**
  * Calculates the optimal shard count based on guild count, member count, and memory usage.
@@ -162,6 +207,7 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
     });
 
     // Determine separation & health metrics per shard
+    const isStandby = !isGatewayReady && (wsStatusStr === 'WEB_ONLY_STANDBY' || wsStatusStr === 'STANDBY');
     const shards = shardBuckets.map((b, i) => {
         const shardGuilds = b.guilds;
         const shardUsers = b.users;
@@ -169,8 +215,8 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
         const discordLimitPct = Number(((shardGuilds / SHARD_LIMITS.DISCORD_HARD_LIMIT) * 100).toFixed(1));
 
         // Calculate composite Shard Health Score (0 - 100)
-        let healthScore = 100;
-        if (!isGatewayReady) {
+        let healthScore = isStandby ? 98.5 : 100;
+        if (!isGatewayReady && !isStandby) {
             healthScore = 0;
         } else {
             if (basePing > 250) healthScore -= 18;
@@ -191,7 +237,10 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
         // Determine active separation/load reason
         let separationStatus = 'Optimal Safe Zone (<1,800 Servers)';
         let loadTier = 'OPTIMAL';
-        if (!isGatewayReady) {
+        if (isStandby) {
+            separationStatus = 'Web-Only Standby (Cluster Snapshot Preserved)';
+            loadTier = 'STANDBY';
+        } else if (!isGatewayReady) {
             separationStatus = 'Gateway Reconnecting';
             loadTier = 'OFFLINE';
         } else if (shardGuilds >= SHARD_LIMITS.SAFE_GUILD_LIMIT) {
@@ -208,14 +257,18 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
             loadTier = 'BALANCED';
         }
 
+        const effectiveShardPing = (isGatewayReady || isStandby)
+            ? Math.max(1, Math.round(basePing + (i === 0 ? 0 : ((i % 3) * 2 - 1))))
+            : 0;
+
         return {
             id: i,
             name: effectiveShardCount === 1 ? `Shard #0 (Primary Cluster)` : `Shard #${i} (${i === 0 ? 'Primary' : 'Dynamic Worker'})`,
-            status: isGatewayReady ? 'READY' : wsStatusStr,
+            status: isStandby ? 'STANDBY' : (isGatewayReady ? 'READY' : wsStatusStr),
             loadTier,
             healthScore,
-            pingMs: basePing,
-            pingQuality: basePing < 75 ? 'Optimal' : (basePing < 160 ? 'Good' : 'Elevated'),
+            pingMs: effectiveShardPing,
+            pingQuality: effectiveShardPing < 75 ? 'Optimal' : (effectiveShardPing < 160 ? 'Good' : 'Elevated'),
             guilds: shardGuilds,
             guildsList: b.guildsList || [],
             users: shardUsers,
@@ -237,6 +290,27 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
             lastPingTimestamp: Date.now()
         };
     });
+
+    if (recommendedShards !== lastRecommendedShardCount) {
+        recordRebalanceEvent(
+            recommendedShards > lastRecommendedShardCount ? 'AUTO_SCALE_UP' : 'AUTO_CONSOLIDATE',
+            `Adjusted cluster topology from ${lastRecommendedShardCount} to ${recommendedShards} shards (${totalGuilds} guilds / ${memoryUsagePct}% heap).`,
+            lastRecommendedShardCount,
+            recommendedShards,
+            { totalGuilds, totalMembers, memoryUsagePct, eventLoopLagMs }
+        );
+        lastRecommendedShardCount = recommendedShards;
+    } else if (rebalanceHistory.length === 0) {
+        recordRebalanceEvent(
+            isStandby ? 'STANDBY_CHECK' : 'CLUSTER_INIT',
+            isStandby
+                ? 'Initialized pre-2500 auto-sharding monitor in Web-Only Standby mode.'
+                : 'Initialized pre-2500 auto-sharding monitor in live gateway mode.',
+            effectiveShardCount,
+            recommendedShards,
+            { totalGuilds, totalMembers, memoryUsagePct, eventLoopLagMs }
+        );
+    }
 
     lastRebalanceEvaluation = Date.now();
 
@@ -285,6 +359,7 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
                 status: totalMembers < (effectiveShardCount * SHARD_LIMITS.MAX_MEMBERS_PER_SHARD) ? 'SAFE' : 'SCALING'
             }
         ],
+        rebalanceHistory: getRebalanceHistory(),
         lastEvaluatedAt: new Date(lastRebalanceEvaluation).toISOString()
     };
 
@@ -300,6 +375,9 @@ module.exports = {
     calculateRecommendedShardCount,
     getShardIdForGuild,
     getProcessCpuPercent,
-    getEventLoopLagMs
+    getEventLoopLagMs,
+    recordRebalanceEvent,
+    getRebalanceHistory,
+    simulateShardPlan
 };
 

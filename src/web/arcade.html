@@ -5,6 +5,7 @@
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Nora Overdrive: Cyber Assault • Official Nora Arcade</title>
+  <meta name="author" content="Damien Adams (Vaztinix)">
     <link rel="icon" type="image/png" href="/nora.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -790,12 +791,12 @@
         }
         .rarity-rare .card-rarity-pill {
             background: rgba(56, 189, 248, 0.2);
-            color: #38bdf8;
+            color: #f7f8f8;
             border: 1px solid rgba(56, 189, 248, 0.5);
         }
         .rarity-rare .card-icon-wrap {
             background: rgba(56, 189, 248, 0.18);
-            color: #38bdf8;
+            color: #f7f8f8;
             border-color: rgba(56, 189, 248, 0.4);
         }
 
@@ -928,6 +929,38 @@
 </style>
     <script src="https://cdn.jsdelivr.net/npm/@discord/embedded-app-sdk@1.0.0/output/index.min.js"></script>
     <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+
+  <link rel="stylesheet" href="/flux-ui.css">
+  <script src="/flux-ui.js" defer></script>
+  <style id="nora-linear-page-override">
+    :root {
+      --bg-base: #08090a !important;
+      --bg-dark: #08090a !important;
+      --bg-surface: #0f1014 !important;
+      --bg-surface-elevated: #15171d !important;
+      --card-bg: #0f1014 !important;
+      --card-border: rgba(255, 255, 255, 0.08) !important;
+      --border-subtle: rgba(255, 255, 255, 0.08) !important;
+      --border-hover: rgba(255, 255, 255, 0.16) !important;
+      --primary: #5e6ad2 !important;
+      --blurple: #5e6ad2 !important;
+      --text-main: #f7f8f8 !important;
+      --text-muted: #8a8f98 !important;
+    }
+    body {
+      background-color: #08090a !important;
+      background-image: none !important;
+      font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      color: #f7f8f8 !important;
+    }
+    .nora-glare-backdrop, .nora-ambient-glare-container, .ambient-blob { display: none !important; }
+    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card {
+      background: #0f1014 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    }
+  </style>
 </head>
 <body>
     <div id="game-container">
@@ -988,8 +1021,8 @@
                 <span id="hud-combo" class="hud-value" style="color: var(--magenta);">x1.0</span>
             </div>
             <div class="hud-stat-box" id="hud-shield-box" style="display: none;">
-                <span class="hud-label" style="color: #60a5fa;"><i class="fas fa-shield-alt" style="margin-right: 4px;"></i> SHIELD</span>
-                <span id="hud-shield" class="hud-value" style="color: #60a5fa;">x1</span>
+                <span class="hud-label" style="color: #f7f8f8;"><i class="fas fa-shield-alt" style="margin-right: 4px;"></i> SHIELD</span>
+                <span id="hud-shield" class="hud-value" style="color: #f7f8f8;">x1</span>
             </div>
         </div>
 
@@ -1051,7 +1084,7 @@
                 <!-- Manual Discord Username field for instant high score linking if not logged into dashboard -->
                 <div id="guest-discord-wrap" style="width: 100%; display: none;">
                     <div style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 4px; text-align: left;">
-                        <i class="fab fa-discord" style="color: #5865F2;"></i> Link High Score to Discord Tag:
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Link High Score to Discord Tag:
                     </div>
                     <input type="text" id="custom-discord-name" placeholder="e.g. @lunarzlynz or Demi" 
                         style="width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(56,189,248,0.35); border-radius: 8px; padding: 7px 12px; color: #fff; font-size: 0.8rem; box-sizing: border-box; text-align: left; font-family: 'Inter', sans-serif;">
@@ -1728,7 +1761,7 @@
             const statusEl = document.getElementById('pilot-status-display');
             if (statusEl) {
                 const oauthUrl = `https://discord.com/oauth2/authorize?client_id=1375943730951098549&response_type=token&scope=identify&redirect_uri=${encodeURIComponent(window.location.origin + window.location.pathname)}`;
-                statusEl.innerHTML = `<a href="${oauthUrl}" style="color: var(--cyan); text-decoration: underline; font-weight: 700;"><i class="fab fa-discord"></i> Connect Discord</a> or enter tag below:`;
+                statusEl.innerHTML = `<a href="${oauthUrl}" style="color: var(--cyan); text-decoration: underline; font-weight: 700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Connect Discord</a> or enter tag below:`;
             }
             const guestWrap = document.getElementById('guest-discord-wrap');
             if (guestWrap) guestWrap.style.display = 'block';
@@ -3613,12 +3646,12 @@
             const statsBar = document.getElementById('inv-stats-bar');
             statsBar.innerHTML = `
                 <div class="inv-stat-badge"><i class="fas fa-heart" style="color: #ef4444;"></i> HP: <strong>${Math.round(player.hp)}/${player.maxHp}</strong></div>
-                <div class="inv-stat-badge"><i class="fas fa-shield-alt" style="color: #38bdf8;"></i> Shields: <strong>${player.shield}/${player.maxShield}</strong></div>
+                <div class="inv-stat-badge"><i class="fas fa-shield-alt" style="color: #f7f8f8;"></i> Shields: <strong>${player.shield}/${player.maxShield}</strong></div>
                 <div class="inv-stat-badge"><i class="fas fa-crosshairs" style="color: #f59e0b;"></i> Weapon: <strong>Lv. ${player.weaponLevel}</strong></div>
                 <div class="inv-stat-badge"><i class="fas fa-tachometer-alt" style="color: #10b981;"></i> Speed: <strong>${(player.speed * (player.speedMultiplier || 1)).toFixed(1)}</strong></div>
                 <div class="inv-stat-badge"><i class="fas fa-bullseye" style="color: #ec4899;"></i> Crit: <strong>${Math.round(player.critChance * 100)}%</strong></div>
                 <div class="inv-stat-badge"><i class="fas fa-magnet" style="color: #a78bfa;"></i> Magnet: <strong>${player.magnetRadius}px</strong></div>
-                <div class="inv-stat-badge"><i class="fas fa-satellite" style="color: #38bdf8;"></i> Drones: <strong>${player.orbitDrones}</strong></div>
+                <div class="inv-stat-badge"><i class="fas fa-satellite" style="color: #f7f8f8;"></i> Drones: <strong>${player.orbitDrones}</strong></div>
                 <div class="inv-stat-badge"><i class="fas fa-dove" style="color: #fbbf24;"></i> Revives: <strong>${player.reviveCharges || 0}</strong></div>
             `;
 

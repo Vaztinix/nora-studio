@@ -25,7 +25,7 @@ router.get('/', async (req, res) => {
                 const { getDiscordUser } = require('../middleware/auth');
                 const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
                 if (user && user.id) userId = user.id;
-            } catch (_) {}
+            } catch (_) { }
         }
         const { Op } = require('sequelize');
 
@@ -40,85 +40,36 @@ router.get('/', async (req, res) => {
             limit: 50
         }).catch(() => []);
 
-        // Deduplicate notifications by title, content, and type
+        // Deduplicate notifications by title, content, and type, strip legacy trial alerts, and attach grouping metadata
         const seen = new Set();
-        let notifications = rawNotifications.filter(n => {
-            const key = `${n.title}|${n.content}|${n.type}`;
-            if (seen.has(key)) return false;
+        const classifyNotificationGroup = (item) => {
+            const t = String(item.type || '').toLowerCase();
+            const txt = `${item.title || ''} ${item.content || ''}`.toLowerCase();
+            if (txt.includes('noraai') || txt.includes('copilot') || t === 'ai') return { groupKey: 'ai', groupLabel: 'NoraAI & Automation' };
+            if (t === 'security' || txt.includes('security') || txt.includes('anti-nuke') || txt.includes('audit') || txt.includes('warning')) return { groupKey: 'security', groupLabel: 'Security & Moderation' };
+            if (t === 'billing' || txt.includes('studio pro') || txt.includes('premium') || txt.includes('vote')) return { groupKey: 'billing', groupLabel: 'Membership & Rewards' };
+            if (t === 'reminder' || txt.includes('reminder')) return { groupKey: 'reminders', groupLabel: 'Scheduled Reminders' };
+            return { groupKey: 'system', groupLabel: 'Platform & Releases' };
+        };
+
+        const notifications = [];
+        const groupCounts = {};
+        for (const n of rawNotifications) {
+            const plain = typeof n.toJSON === 'function' ? n.toJSON() : { ...n };
+            if (/7[- ]?day free trial|free premium trial|active trial/i.test(`${plain.title || ''} ${plain.content || ''}`)) {
+                continue;
+            }
+            const key = `${plain.title}|${plain.content}|${plain.type}`;
+            if (seen.has(key)) continue;
             seen.add(key);
-            return true;
-        });
-
-        // Dynamic 7-Day Free Trial Notification Injection
-        if (userId && userId !== 'anonymous' && userId !== 'global') {
-            try {
-                const UserPrefs = require('../../database/models/UserPrefs');
-                const [prefs] = await UserPrefs.findOrCreate({ where: { userId } }).catch(() => [null]);
-                if (prefs) {
-                    const isTrialActive = Boolean(prefs.freeTrialExpiresAt && new Date(prefs.freeTrialExpiresAt).getTime() > Date.now());
-                    const hasEnded = Boolean(prefs.freeTrialClaimed && !isTrialActive);
-
-                    if (!prefs.freeTrialClaimed) {
-                        notifications.unshift({
-                            id: 'trial_offer_' + userId,
-                            userId: userId,
-                            title: '🌟 7-Day Free Premium Trial Available!',
-                            content: "Claim 1 full week of Nora Premium for free! Explore every single one of Nora's exclusive features—custom rank cards, faster AI speeds, extended slowmodes, custom embed color builders, and unlimited server management without having to spend a single dollar.",
-                            type: 'special',
-                            isSpecial: true,
-                            isTrial: true,
-                            trialClaimed: false,
-                            trialActive: false,
-                            cannotDismiss: false,
-                            actionButton: {
-                                label: 'Claim 7-Day Free Trial',
-                                action: 'claimFreeTrial'
-                            },
-                            createdAt: new Date().toISOString()
-                        });
-                    } else if (isTrialActive) {
-                        const daysRemaining = Math.max(1, Math.ceil((new Date(prefs.freeTrialExpiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
-                        const hoursRemaining = Math.max(1, Math.ceil((new Date(prefs.freeTrialExpiresAt).getTime() - Date.now()) / (1000 * 60 * 60)));
-                        const timeLabel = daysRemaining > 1 ? `${daysRemaining} days remaining` : `${hoursRemaining} hours remaining`;
-
-                        notifications.unshift({
-                            id: 'trial_active_' + userId,
-                            userId: userId,
-                            title: '✨ Active 7-Day Free Premium Trial',
-                            content: `Your 1-week free Nora Premium trial is currently active! Explore every premium perk without spending a single dollar. Active until ${new Date(prefs.freeTrialExpiresAt).toLocaleDateString()} (${timeLabel}).`,
-                            type: 'special',
-                            isSpecial: true,
-                            isTrial: true,
-                            trialClaimed: true,
-                            trialActive: true,
-                            cannotDismiss: true, // CANNOT be dismissed until the period has ended
-                            trialExpiresAt: prefs.freeTrialExpiresAt,
-                            actionButton: {
-                                label: 'Explore Premium Perks',
-                                action: 'openPerks'
-                            },
-                            createdAt: prefs.freeTrialExpiresAt
-                        });
-                    } else if (hasEnded) {
-                        notifications.unshift({
-                            id: 'trial_ended_' + userId,
-                            userId: userId,
-                            title: '⏳ 7-Day Free Premium Trial Concluded',
-                            content: "Your 1-week free trial has completed. We hope you enjoyed testing all of Nora's premium features without spending a single dollar! You can upgrade anytime to continue enjoying premium perks.",
-                            type: 'info',
-                            isSpecial: false,
-                            isTrial: true,
-                            trialClaimed: true,
-                            trialActive: false,
-                            cannotDismiss: false,
-                            createdAt: prefs.freeTrialExpiresAt
-                        });
-                    }
-                }
-            } catch (_) {}
+            const grp = classifyNotificationGroup(plain);
+            plain.groupKey = grp.groupKey;
+            plain.groupLabel = grp.groupLabel;
+            groupCounts[grp.groupKey] = (groupCounts[grp.groupKey] || 0) + 1;
+            notifications.push(plain);
         }
 
-        res.json({ notifications });
+        res.json({ notifications, groupCounts });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -136,14 +87,14 @@ router.post('/read', async (req, res) => {
                 const { getDiscordUser } = require('../middleware/auth');
                 const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
                 if (user && user.id) userId = user.id;
-            } catch (_) {}
+            } catch (_) { }
         }
 
         const { id, all } = req.body || {};
         const { Op } = require('sequelize');
 
         if (id) {
-            await Notification.update({ read: true }, { where: { id } }).catch(() => {});
+            await Notification.update({ read: true }, { where: { id } }).catch(() => { });
         } else if (all) {
             await Notification.update({ read: true }, {
                 where: {
@@ -152,7 +103,7 @@ router.post('/read', async (req, res) => {
                         { userId: 'global' }
                     ]
                 }
-            }).catch(() => {});
+            }).catch(() => { });
         }
 
         res.json({ status: 'ok', message: 'Notifications marked as read.' });
@@ -173,27 +124,19 @@ router.post('/clear', async (req, res) => {
                 const { getDiscordUser } = require('../middleware/auth');
                 const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
                 if (user && user.id) userId = user.id;
-            } catch (_) {}
+            } catch (_) { }
         }
 
         const { id, all } = req.body || {};
         const { Op } = require('sequelize');
 
         if (id) {
-            // Guard active trial notification from dismissal
-            if (String(id).startsWith('trial_active_')) {
-                const UserPrefs = require('../../database/models/UserPrefs');
-                const prefs = await UserPrefs.findOne({ where: { userId } }).catch(() => null);
-                if (prefs && prefs.freeTrialExpiresAt && new Date(prefs.freeTrialExpiresAt).getTime() > Date.now()) {
-                    return res.status(400).json({ error: 'The 7-day free trial notification cannot be dismissed until the trial period has ended.' });
-                }
-            }
             await Notification.destroy({
                 where: {
                     id,
                     cannotDismiss: { [Op.ne]: true }
                 }
-            }).catch(() => {});
+            }).catch(() => { });
         } else if (all) {
             await Notification.destroy({
                 where: {
@@ -203,7 +146,7 @@ router.post('/clear', async (req, res) => {
                     ],
                     cannotDismiss: { [Op.ne]: true }
                 }
-            }).catch(() => {});
+            }).catch(() => { });
         }
 
         res.json({ status: 'ok', message: 'Notifications cleared.' });
@@ -213,75 +156,13 @@ router.post('/clear', async (req, res) => {
 });
 
 /**
- * POST Claim One-Time 7-Day Free Premium Trial
+ * Legacy endpoint retired cleanly (Zero trial promotions)
  */
-router.post('/claim-free-trial', async (req, res) => {
-    try {
-        let userId = req.body?.userId || req.query.userId || req.headers['x-user-id'];
-        const authHeader = req.headers.authorization;
-        if (authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (user && user.id) userId = user.id;
-            } catch (_) {}
-        }
-
-        if (!userId || userId === 'anonymous' || userId === 'guest') {
-            return res.status(401).json({ error: 'Please log in with Discord to claim your 7-day free trial.' });
-        }
-
-        const UserPrefs = require('../../database/models/UserPrefs');
-        const [prefs] = await UserPrefs.findOrCreate({ where: { userId } });
-
-        if (prefs.freeTrialClaimed) {
-            const isStillActive = Boolean(prefs.freeTrialExpiresAt && new Date(prefs.freeTrialExpiresAt).getTime() > Date.now());
-            if (isStillActive) {
-                return res.json({
-                    success: true,
-                    alreadyActive: true,
-                    message: 'Your 7-day free trial is already active!',
-                    expiresAt: prefs.freeTrialExpiresAt
-                });
-            }
-            return res.status(400).json({
-                error: 'You have already used your one-time 7-day free Nora Premium trial.'
-            });
-        }
-
-        const trialDurationMs = 7 * 24 * 60 * 60 * 1000; // 7 days (1 week)
-        const currentPaidTime = prefs.paidExpiresAt ? new Date(prefs.paidExpiresAt).getTime() : 0;
-        const baseTime = currentPaidTime > Date.now() ? currentPaidTime : Date.now();
-        const expiresAt = new Date(baseTime + trialDurationMs);
-
-        await prefs.update({
-            freeTrialClaimed: true,
-            freeTrialExpiresAt: expiresAt,
-            paidExpiresAt: expiresAt
-        });
-
-        // Add persistent non-dismissible notification for the active trial period
-        await Notification.create({
-            userId,
-            title: '✨ Active 7-Day Free Premium Trial',
-            content: `Your 1-week free Nora Premium trial has been successfully activated until ${expiresAt.toLocaleDateString()}! You now have full access to all Nora Premium perks without spending a single dollar.`,
-            type: 'special',
-            isSpecial: true,
-            isTrial: true,
-            cannotDismiss: true,
-            read: false
-        }).catch(() => {});
-
-        res.json({
-            success: true,
-            message: 'Nora Premium has been activated for 7 days! Enjoy all features without spending a single dollar.',
-            expiresAt,
-            freeTrialClaimed: true
-        });
-    } catch (err) {
-        console.error('[Claim Free Trial Error]:', err);
-        res.status(500).json({ error: err.message });
-    }
+router.post('/claim-free-trial', (req, res) => {
+    return res.status(410).json({
+        deprecated: true,
+        message: 'Studio Pro sponsorship is active without trial enrollment. See /billing for full details.'
+    });
 });
 
 /**
@@ -313,12 +194,12 @@ router.post('/test-push', async (req, res) => {
                 const { getDiscordUser } = require('../middleware/auth');
                 const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
                 if (user && user.id) userId = user.id;
-            } catch (_) {}
+            } catch (_) { }
         }
 
         const { endpoint, subscription } = req.body || {};
         const PushSubscription = require('../../database/models/PushSubscription');
-        
+
         let subRecord = null;
         if (subscription && subscription.endpoint && subscription.keys) {
             subRecord = await pushManager.saveSubscription(userId || 'anonymous', subscription);
@@ -380,8 +261,8 @@ router.get('/reminders', async (req, res) => {
  */
 router.post('/reminders', async (req, res) => {
     try {
-        const { userId, message, triggerTime, delayMinutes } = req.body || {};
-        
+        const { userId, message, triggerTime, delayMinutes, delayValue, delayUnit } = req.body || {};
+
         // Strict user validation: Reminders MUST belong to a specific Discord user
         if (!userId || userId === 'anonymous' || !/^\d{17,20}$/.test(String(userId).trim())) {
             return res.status(401).json({ error: 'You must be logged in with Discord to schedule personal reminders.' });
@@ -391,12 +272,22 @@ router.post('/reminders', async (req, res) => {
             return res.status(400).json({ error: 'Reminder message content required.' });
         }
 
-        let computedTime = triggerTime;
+        let computedTime = Number(triggerTime) || 0;
+        if (!computedTime && delayValue != null && delayUnit) {
+            const val = Number(delayValue);
+            const mult = delayUnit === 'days' ? 86400000 : (delayUnit === 'hours' ? 3600000 : 60000);
+            if (Number.isFinite(val) && val > 0) {
+                computedTime = Date.now() + Math.min(365 * 86400000, Math.round(val * mult));
+            }
+        }
         if (!computedTime && delayMinutes) {
-            computedTime = Date.now() + (parseInt(delayMinutes, 10) * 60 * 1000);
+            const mins = Number(delayMinutes);
+            if (Number.isFinite(mins) && mins > 0) {
+                computedTime = Date.now() + Math.min(365 * 86400000, Math.round(mins * 60 * 1000));
+            }
         }
         if (!computedTime || computedTime <= Date.now()) {
-            return res.status(400).json({ error: 'Valid future trigger time required.' });
+            return res.status(400).json({ error: 'Valid future trigger time or positive custom delay required.' });
         }
 
         const reminder = await Reminder.create({
@@ -419,7 +310,7 @@ router.post('/reminders', async (req, res) => {
 router.delete('/reminders/:id', async (req, res) => {
     try {
         const id = req.params.id;
-        await Reminder.destroy({ where: { id } }).catch(() => {});
+        await Reminder.destroy({ where: { id } }).catch(() => { });
         res.json({ status: 'ok', message: 'Reminder deleted.' });
     } catch (err) {
         res.status(500).json({ error: err.message });

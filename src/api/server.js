@@ -5,9 +5,19 @@ const settingsRouter = require('./routes/settings');
 
 const app = express();
 
-// Set up strict CORS allowing only the GitHub Pages dashboard
+// Set up CORS allowing official Nora Studio origins and localhost development
+const ALLOWED_ORIGINS = [
+    'https://vaztinix.dev',
+    'https://vaztinix.github.io',
+    'http://localhost:3000',
+    'http://127.0.0.1:3000'
+];
+
 const corsOptions = {
-    origin: 'https://vaztinix.github.io',
+    origin: (origin, cb) => {
+        if (!origin || ALLOWED_ORIGINS.includes(origin)) return cb(null, true);
+        return cb(new Error('Origin not allowed by Nora API CORS policy.'));
+    },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -23,7 +33,23 @@ app.use('/api/guilds/:guildId/settings', settingsRouter);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', message: 'Nora API is running.' });
+    res.json({
+        status: 'ok',
+        version: '5.0.0',
+        architecture: 'Zero-Access Flux Engine',
+        creator: 'Damien Adams (Vaztinix)',
+        message: 'Nora API is running.'
+    });
+});
+
+// Structured Error Handler
+app.use((err, req, res, next) => {
+    const status = err.status || 500;
+    console.error(`[API Error ${status}]`, err.message);
+    res.status(status).json({
+        error: status >= 500 ? 'Internal Nora API error.' : err.message,
+        status
+    });
 });
 
 // Function to start the API Server

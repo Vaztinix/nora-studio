@@ -1,0 +1,10 @@
+{
+  "name": "@nora-studio/site",
+  "version": "5.0.0-rc.1",
+  "description": "Standalone Web Dashboard, Status Telemetry & Documentation Site for Nora 5.0 (Bot Gateway Offline)",
+  "main": "index.js",
+  "bin": {
+    "nora-site": "index.js"
+  },
+  "license": "ISC"
+}

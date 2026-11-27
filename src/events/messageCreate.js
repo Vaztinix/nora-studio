@@ -28,6 +28,15 @@ module.exports = {
             return;
         }
 
+        const testerAccessGuard = require('../utils/testerAccessGuard');
+        if (message.guild && !testerAccessGuard.isAllowedGuild(message.guild, client)) {
+            if (testerAccessGuard.isAllowedTester(message.author?.id) && testerAccessGuard.isPrefixCommandMessage(message, client)) {
+                const prefixCommandHandler = require('../utils/prefixCommandHandler');
+                await prefixCommandHandler.handlePrefixCommand(message, client);
+            }
+            return;
+        }
+
         // 🧠 Ambient Channel History Recording for Nora AI (Staff Privacy Protected)
         try {
             const conversationHub = require('../utils/conversationHub');

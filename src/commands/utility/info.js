@@ -66,7 +66,7 @@ module.exports = {
 
         const linkRow = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
-                .setLabel('Nora Website')
+                .setLabel('Nora 5.0 Website')
                 .setURL('https://vaztinix.dev')
                 .setStyle(ButtonStyle.Link),
             new ButtonBuilder()
@@ -74,12 +74,12 @@ module.exports = {
                 .setURL(`https://discord.com/oauth2/authorize?client_id=${interaction.client.user?.id || '1375943730951098549'}&permissions=1102464543799&integration_type=0&scope=bot+applications.commands`)
                 .setStyle(ButtonStyle.Link),
             new ButtonBuilder()
-                .setLabel('Support')
-                .setURL('https://discord.gg/m9WPYV287q')
+                .setLabel('Support Center')
+                .setURL('https://vaztinix.dev/support')
                 .setStyle(ButtonStyle.Link),
             new ButtonBuilder()
-                .setLabel('Discord Store')
-                .setURL('https://discord.com/application-directory/1375943730951098549/store/1490857354609168534')
+                .setLabel('YouTube @Vaztinix')
+                .setURL('https://www.youtube.com/@Vaztinix')
                 .setStyle(ButtonStyle.Link)
         );
 
@@ -95,35 +95,35 @@ module.exports = {
         <svg width="920" height="460" viewBox="0 0 920 460" xmlns="http://www.w3.org/2000/svg" text-rendering="geometricPrecision" shape-rendering="geometricPrecision">
             <defs>
                 <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#0a0d14" />
-                    <stop offset="50%" stop-color="#0e121d" />
-                    <stop offset="100%" stop-color="#080a10" />
+                    <stop offset="0%" stop-color="#08090a" />
+                    <stop offset="100%" stop-color="#0f1014" />
                 </linearGradient>
 
                 <linearGradient id="panelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="rgba(255,255,255,0.035)" />
-                    <stop offset="100%" stop-color="rgba(255,255,255,0.01)" />
+                    <stop offset="0%" stop-color="rgba(255,255,255,0.03)" />
+                    <stop offset="100%" stop-color="rgba(255,255,255,0.015)" />
                 </linearGradient>
 
                 <linearGradient id="memBarGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#10b981" />
-                    <stop offset="100%" stop-color="#34d399" />
+                    <stop offset="0%" stop-color="#4cb782" />
+                    <stop offset="100%" stop-color="#38bdf8" />
                 </linearGradient>
 
                 <linearGradient id="circleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="${statusColor}" />
+                    <stop offset="0%" stop-color="#5e6ad2" />
                     <stop offset="100%" stop-color="#38bdf8" />
                 </linearGradient>
             </defs>
 
             <!-- Base Canvas -->
-            <rect width="920" height="460" rx="20" fill="url(#cardBg)" />
-            <rect x="1" y="1" width="918" height="458" rx="19" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" />
+            <rect width="920" height="460" rx="16" fill="url(#cardBg)" />
+            <rect x="1" y="1" width="918" height="458" rx="15" fill="none" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1.2" />
 
             <!-- Top Header -->
-            <text x="36" y="54" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="20" font-weight="700" fill="#f8fafc" letter-spacing="-0.2">Nora Status</text>
-            <rect x="160" y="37" width="62" height="22" rx="6" fill="rgba(88, 101, 242, 0.12)" stroke="rgba(88, 101, 242, 0.3)" stroke-width="1" />
-            <text x="191" y="52" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="600" fill="#818cf8" text-anchor="middle">v1.0.0</text>
+            <text x="36" y="54" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="20" font-weight="600" fill="#f7f8f8" letter-spacing="-0.2">Nora Status</text>
+            <rect x="160" y="37" width="66" height="22" rx="6" fill="rgba(94, 106, 210, 0.16)" stroke="rgba(94, 106, 210, 0.45)" stroke-width="1" />
+            <text x="193" y="52" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="600" fill="#818cf8" text-anchor="middle">v5.0.0</text>
+            <text x="884" y="52" font-family="Segoe UI, Inter, sans-serif" font-size="11" font-weight="500" fill="#8a8f98" text-anchor="end">Zero-Access Architecture &bull; Damien Adams</text>
 
             <!-- Left Column: Circular System Status Gauge -->
             <g transform="translate(36, 84)">
@@ -214,37 +214,35 @@ module.exports = {
                 components: [linkRow]
             });
         } catch (err) {
-            console.warn('[Info Command] Image generation error, fallback embed used:', err.message);
+            console.warn('[Info Command] Image generation error, Components V2 fallback used:', err.message);
+            const { sendEmbedResponse } = require('../../utils/embeds');
             const { isPremium, getBenefits } = require('../../utils/premiumManager');
             const premium = isPremium(interaction);
             const benefits = getBenefits(premium);
 
             const statusEmbed = new EmbedBuilder()
                 .setAuthor({ 
-                    name: 'Nora Core System Status', 
-                    iconURL: interaction.client.user.displayAvatarURL() 
+                    name: 'Nora 5.0 Core System Status', 
+                    iconURL: interaction.client.user?.displayAvatarURL() || undefined
                 })
                 .setTitle(`System Status: ${statusText.toUpperCase()}`)
                 .setColor(statusKeyColor(statusColor, premium))
                 .setDescription(
                     `Nora Core is synchronized and ${statusText.toLowerCase()}.\n` +
-                    `Tier: \`${benefits.tierName}\` (${benefits.tierPrice})`
+                    `Tier: \`${benefits.tierName}\` (${benefits.tierPrice}) • Engineered by Damien Adams (Vaztinix)`
                 )
                 .addFields(
                     { name: 'Gateway Latency', value: `\`${ping}ms\` (Shard 0 / ${shardCount})`, inline: true },
-                    { name: 'Server Reach', value: `\`${totalServers}\` Servers • \`${totalMembers.toLocaleString()}\` Unique Members`, inline: true },
+                    { name: 'Server Reach', value: `\`${totalServers}\` Servers • \`${totalMembers.toLocaleString()}\` Members`, inline: true },
                     { name: 'Uptime', value: `\`${uptimeStr}\` (${statusText})`, inline: true },
                     { name: 'Memory', value: `\`${heapUsedMB} MB\` / \`${heapTotalMB} MB\` (${memPercent}%)`, inline: true },
                     { name: 'Runtime', value: `Node.js \`${process.version}\` • Discord.js \`v${require('discord.js').version}\``, inline: true },
-                    { name: 'Infrastructure', value: 'Nora Studio • vaztinix.dev', inline: true }
+                    { name: 'Infrastructure', value: 'Nora Studio • vaztinix.dev/support', inline: true }
                 )
-                .setFooter({ text: 'Nora Assistant • Status & Diagnostics' })
+                .setFooter({ text: 'Nora 5.0 • Status & Diagnostics' })
                 .setTimestamp();
 
-            return await interaction.editReply({
-                embeds: [statusEmbed],
-                components: [linkRow]
-            });
+            return await sendEmbedResponse(interaction, statusEmbed, { components: [linkRow] });
         }
     },
 };

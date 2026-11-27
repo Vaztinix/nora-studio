@@ -36,8 +36,8 @@ member_cache.json
 commands_summary.json
 learningData.json
 
-# Scratch / test scripts
-test*.js
+# Scratch / test scripts (root only — do not ignore src/utils/testerAccessGuard.js)
+/test*.js
 adjustLevels.js
 checkDb.js
 checkToggles.js
@@ -81,8 +81,11 @@ src/api/routes/roku.js
 .vapid_keys.json
 *.vapid_keys*.json
 
-
-
+# Runtime state files (never commit user/guild/tester data)
+src/database/ai_logs/
+src/database/status_snapshot.json
+src/database/tester_notes.json
+src/database/user_titles.json
 
 *.cmd
 *.exe

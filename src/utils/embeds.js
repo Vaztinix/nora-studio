@@ -1,13 +1,13 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 const COLORS = {
-    DEFAULT: 0x6366f1, // Indigo / Modern Nora Blue
-    SUCCESS: 0x10b981, // Emerald Green
-    ERROR: 0xef4444,   // Crimson Red
-    WARNING: 0xf59e0b, // Amber Gold
-    INFO: 0x3b82f6,    // Radiant Blue
-    PURPLE: 0x8b5cf6,  // Royal Violet
-    DARK: 0x0f172a     // Midnight Slate
+    DEFAULT: 0x5E6AD2, // Linear Electric Iris
+    SUCCESS: 0x4CB782, // Sage Operational Green
+    ERROR: 0xEB5757,   // Alert Coral Red
+    WARNING: 0xF2C94C, // Status Warm Amber
+    INFO: 0x38BDF8,    // Nora Ice Sky
+    PURPLE: 0x7C86FF,  // Neural Accent Iris
+    DARK: 0x08090A     // Obsidian Void Matte
 };
 
 module.exports = {
@@ -43,7 +43,7 @@ module.exports = {
         if (options.title) embed.setTitle(options.title);
         if (options.description) embed.setDescription(options.description);
         
-        const footerText = options.footerText ? `Nora • ${options.footerText}` : 'Nora Assistant • Ultra Tier';
+        const footerText = options.footerText ? `Nora 5.0 • ${options.footerText}` : 'Nora 5.0 • Engineered by Damien Adams';
         embed.setFooter({ 
             text: footerText,
             iconURL: clientUser?.displayAvatarURL({ dynamic: true }) || undefined
@@ -56,51 +56,24 @@ module.exports = {
         return embed;
     },
 
-    // Send Embed Response with automatic Components V2 or classic V1 fallback
+    // Send response exclusively via Discord Components V2 Containers (Zero legacy V1 default)
     sendEmbedResponse: async function(interaction, embed, { ephemeral = false, components = [], files = [] } = {}) {
-        let useV2 = true;
         try {
-            if (interaction.guildId) {
-                const settingsCache = require('./settingsCache');
-                const settings = await settingsCache.get(interaction.guildId).catch(() => null);
-                if (settings && settings.embedsVersion === 'v1') {
-                    useV2 = false;
-                }
-            }
-        } catch (e) {
-            useV2 = true;
-        }
+            const v2Payload = module.exports.buildEmbedV2Container(embed, components);
+            const payload = {
+                components: v2Payload.components,
+                flags: v2Payload.flags,
+                files
+            };
+            if (ephemeral) payload.ephemeral = true;
 
-        if (useV2) {
-            try {
-                const v2Payload = module.exports.buildEmbedV2Container(embed, components);
-                const payload = {
-                    components: v2Payload.components,
-                    flags: v2Payload.flags,
-                    files
-                };
-                if (ephemeral) payload.ephemeral = true;
-
-                if (interaction.replied || interaction.deferred) {
-                    return await interaction.editReply(payload);
-                } else {
-                    return await interaction.reply(payload);
-                }
-            } catch (err) {
-                // Graceful fallback to V1 if V2 payload encounters API rejection
-            }
-        }
-
-        const v1Payload = { embeds: [embed], components, files };
-        if (ephemeral) v1Payload.ephemeral = true;
-        try {
             if (interaction.replied || interaction.deferred) {
-                return await interaction.editReply(v1Payload).catch(() => {});
+                return await interaction.editReply(payload);
             } else {
-                return await interaction.reply(v1Payload).catch(() => {});
+                return await interaction.reply(payload);
             }
-        } catch (e) {
-            console.error('[Embed Trace] Failed to send embed response:', e);
+        } catch (err) {
+            console.error('[Components V2 Dispatch Error]:', err?.message || err);
         }
     },
 
@@ -193,7 +166,7 @@ module.exports = {
 
         const headerMarkdown = headerLines.join('\n') || '​';
         const thumbUrl = data.thumbnail?.url || (typeof data.thumbnail === 'string' ? data.thumbnail : null);
-        const isHttpThumb = thumbUrl && /^https?:\/\//i.test(thumbUrl);
+        const isHttpThumb = thumbUrl && /^(https?:\/\/|attachment:\/\/)/i.test(thumbUrl);
 
         if (isHttpThumb) {
             innerComponents.push({
@@ -232,7 +205,7 @@ module.exports = {
 
         // 4. Banner Image (MediaGallery type: 12)
         const imgUrl = data.image?.url || (typeof data.image === 'string' ? data.image : null);
-        if (imgUrl && /^https?:\/\//i.test(imgUrl)) {
+        if (imgUrl && /^(https?:\/\/|attachment:\/\/)/i.test(imgUrl)) {
             innerComponents.push({
                 type: 12, // MediaGallery
                 items: [{ media: { url: imgUrl } }]

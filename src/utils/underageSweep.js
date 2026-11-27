@@ -283,6 +283,11 @@ async function runUnderageSweep(client) {
             return { totalFound: 0, totalKicked: 0, error: 'Guild not found' };
         }
 
+        const testerAccessGuard = require('./testerAccessGuard');
+        if (!testerAccessGuard.isAllowedGuild(guild, client)) {
+            return { totalFound: 0, totalKicked: 0, skipped: 'community_lock' };
+        }
+
         console.log(`[Underage Sweep] [GUILD TARGETED] Target server "${guild.name}" (${guild.id}) located. Fetching roles & members...`);
 
         // Fetch roles
@@ -482,6 +487,9 @@ async function syncPastUnderageKicks(client) {
 
         let lastId = null;
         let keepFetching = true;
+        if (logChannel?.guild && !require('./testerAccessGuard').isAllowedGuild(logChannel.guild, client)) {
+            return;
+        }
         const allEvents = [];
 
         while (keepFetching) {

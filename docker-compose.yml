@@ -1,0 +1,42 @@
+services:
+  nora-site:
+    image: node:22-alpine
+    profiles: ["site"]
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    environment:
+      WEB_ONLY: "true"
+      DISCORD_BOT_DISABLED: "true"
+      NO_TUNNEL: "true"
+    command: ["node", "packages/nora-site/index.js"]
+    restart: unless-stopped
+
+  nora-bot:
+    image: node:22-alpine
+    profiles: ["bot"]
+    working_dir: /app
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    environment:
+      BOT_ONLY: "true"
+      WEB_DISABLED: "true"
+    command: ["node", "packages/nora-bot/index.js"]
+    restart: unless-stopped
+
+  nora-full:
+    image: node:22-alpine
+    profiles: ["full"]
+    working_dir: /app
+    volumes:
+      - .:/app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    command: ["node", "packages/nora-full/index.js"]
+    restart: unless-stopped

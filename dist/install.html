@@ -1,260 +1,412 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Nora to Discord | Nora Studio</title>
-    <meta name="description" content="Authorize Nora for your Discord server. Automated Roblox Group Sync, dynamic Starboard v3.0, collaborative Math Counting, and native AutoMod.">
-    <link rel="icon" type="image/png" href="/nora.png">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-    <style>
-        :root {
-            --bg: #0B0C12;
-            --card-bg: rgba(16, 17, 26, 0.85);
-            --blurple: #5865F2;
-            --blurple-hover: #4752C4;
-            --text: #F2F3F5;
-            --muted: #949BA4;
-            --border: rgba(255, 255, 255, 0.08);
-            --success: #23A55A;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: var(--bg);
-            background-image: 
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 101, 242, 0.18) 0%, transparent 65%),
-                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px;
-            background-attachment: fixed;
-            color: var(--text);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-        }
-
-        .invite-card {
-            text-align: center;
-            padding: 48px 36px;
-            background: var(--card-bg);
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid var(--border);
-            border-radius: 24px;
-            max-width: 520px;
-            width: 100%;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(88, 101, 242, 0.15);
-            animation: floatUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-            position: relative;
-            overflow: hidden;
-        }
-
-        @keyframes floatUp {
-            from { transform: translateY(30px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
-        }
-
-        .avatar-wrap {
-            position: relative;
-            display: inline-block;
-            margin: 0 auto 24px auto;
-        }
-
-        .avatar-glow {
-            position: absolute;
-            inset: -8px;
-            background: var(--blurple);
-            filter: blur(20px);
-            opacity: 0.4;
-            border-radius: 50%;
-            z-index: 0;
-        }
-
-        .bot-avatar {
-            position: relative;
-            z-index: 1;
-            width: 96px;
-            height: 96px;
-            border-radius: 24px;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
-            display: block;
-        }
-
-        h1 {
-            font-size: 2rem;
-            margin: 0 0 10px;
-            font-weight: 800;
-            color: #ffffff;
-            letter-spacing: -0.5px;
-        }
-
-        .desc {
-            color: var(--muted);
-            margin: 0 0 24px;
-            line-height: 1.6;
-            font-size: 0.95rem;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-bottom: 28px;
-            text-align: left;
-        }
-
-        .feat-item {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            border-radius: 12px;
-            padding: 10px 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #E0E2E7;
-        }
-
-        .feat-item i {
-            color: var(--blurple);
-            font-size: 0.95rem;
-        }
-
-        .btn-authorize {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            width: 100%;
-            padding: 16px 28px;
-            background: linear-gradient(180deg, #5865F2 0%, #4752C4 100%);
-            color: #ffffff;
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 1rem;
-            border-radius: 14px;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            cursor: pointer;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 16px rgba(88, 101, 242, 0.25);
-        }
-
-        .btn-authorize:hover {
-            background: linear-gradient(180deg, #6470f5 0%, #4e59cf 100%);
-            border-color: rgba(255, 255, 255, 0.25);
-            transform: translateY(-2px);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 24px rgba(88, 101, 242, 0.45);
-        }
-
-        .bottom-links {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 20px;
-            margin-top: 24px;
-        }
-
-        .bottom-link {
-            color: var(--muted);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 600;
-            transition: color 0.2s;
-        }
-
-        .bottom-link:hover {
-            color: #ffffff;
-        }
-
-        .success-box {
-            display: none;
-            margin-top: 20px;
-            padding: 16px;
-            background: rgba(35, 165, 90, 0.12);
-            border: 1px solid var(--success);
-            border-radius: 12px;
-            color: var(--success);
-            font-weight: 700;
-            font-size: 0.9rem;
-        }
-
-        @media (max-width: 600px) {
-            body { padding: 14px; }
-            .invite-card { padding: 32px 18px; border-radius: 20px; }
-            h1 { font-size: 1.65rem; }
-            .desc { font-size: 0.9rem; }
-            .features-grid { grid-template-columns: 1fr; gap: 8px; }
-            .btn-authorize { padding: 14px 20px; font-size: 0.95rem; }
-            .bottom-links { flex-wrap: wrap; gap: 12px; }
-        }
-    </style>
-    <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Install &amp; Self-Host — Nora 5.0</title>
+  <meta name="description" content="Download Nora Setup Assistant for Windows, macOS, and Linux, check hardware specs, customize installed modules, and self-host Nora Studio step by step.">
+  <meta name="author" content="Damien Adams (Vaztinix)">
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <style>
+    .inst-wrap { flex:1; max-width:1020px; width:100%; margin:0 auto; padding:56px 24px 92px; position:relative; z-index:2; box-sizing:border-box; }
+    .inst-top { border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 28px; margin-bottom: 32px; }
+    .inst-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:20px; }
+    .sub-link { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:7px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); color:#d1d5db; text-decoration:none; font-size:0.79rem; font-weight:500; transition:border-color 0.15s ease, color 0.15s ease; }
+    .sub-link:hover { border-color:rgba(56,189,248,0.45); color:#fff; }
+    .pkg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; margin: 18px 0 26px; }
+    .split-choice-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin: 22px 0 36px; }
+    .choice-panel {
+      background: linear-gradient(180deg, rgba(16, 19, 27, 0.94), rgba(11, 13, 18, 0.98));
+      border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .choice-panel:hover { border-color: rgba(56,189,248,0.42); box-shadow: 0 12px 34px -18px rgba(56,189,248,0.28); }
+    .choice-kicker { font-family: var(--nora-font-mono); font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: #7dd3fc; }
+    .section-divider { display: flex; align-items: center; gap: 14px; margin: 10px 0 24px; color: #717682; font-size: 0.76rem; font-family: var(--nora-font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+    .section-divider::before, .section-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+    .pkg-card {
+      background: #0d0f14; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 18px;
+      cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pkg-card:hover { border-color: rgba(255,255,255,0.18); }
+    .pkg-card.active { border-color: rgba(56,189,248,0.65); background: #11151d; }
+    .pkg-title { font-size: 0.94rem; font-weight: 600; color: #ffffff; display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .pkg-desc { font-size: 0.81rem; color: #8a8f98; line-height: 1.5; margin-bottom: 10px; }
+    .pkg-specs { font-family: var(--nora-font-mono); font-size: 0.72rem; color: #94a3b8; }
+    .setup-box { background: #0d0f14; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+    .code-pre { background: #07080a; border: 1px solid rgba(255,255,255,0.09); border-radius: 8px; padding: 14px 16px; font-family: var(--nora-font-mono); font-size: 0.78rem; color: #d1d5db; overflow-x: auto; line-height: 1.62; }
+    .hw-status-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:10px; margin:14px 0; }
+    .hw-stat-card { background:#090b0f; border:1px solid rgba(255,255,255,0.08); border-radius:9px; padding:12px 14px; }
+    .hw-stat-card.ok { border-color: rgba(76, 183, 130, 0.35); }
+    .hw-stat-card.fail { border-color: rgba(235, 87, 87, 0.65); background: rgba(235, 87, 87, 0.06); }
+    .mod-check-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:8px; margin:12px 0; }
+    .mod-check-item { display:flex; align-items:flex-start; gap:8px; background:#090b0f; border:1px solid rgba(255,255,255,0.07); border-radius:8px; padding:9px 11px; font-size:0.8rem; cursor:pointer; }
+    .guide-list { display: grid; gap: 0; border-top: 1px solid rgba(255,255,255,0.08); }
+    .guide-row { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    .guide-num { font-family: var(--nora-font-mono); font-size: 0.8rem; color: #38bdf8; padding-top: 2px; }
+  </style>
 </head>
-<body>
-    <div class="invite-card">
-        <div class="avatar-wrap">
-            <div class="avatar-glow"></div>
-            <img src="/nora.png" alt="Nora Studio" class="bot-avatar" onerror="this.onerror=null; this.src='/favicon.ico';">
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
+
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger active">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Privacy-first engineering &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Setup Assistant</span><span class="linear-dropdown-desc">Download installer &amp; self-host</span></a>
+          </div>
         </div>
-
-        <h1>Add Nora to Server</h1>
-        <p class="desc">
-            Empower your Discord community with automated <strong>Roblox Group Sync</strong>, dynamic <strong>Starboard v3.0</strong>, <strong>Math Counting</strong>, and native <strong>AutoMod</strong> defense.
-        </p>
-
-        <div class="features-grid">
-            <div class="feat-item"><i class="fas fa-cubes-stacked"></i> Roblox Rank Sync</div>
-            <div class="feat-item"><i class="fas fa-star"></i> Starboard v3.0</div>
-            <div class="feat-item"><i class="fas fa-calculator"></i> Math Counting</div>
-            <div class="feat-item"><i class="fas fa-shield-virus"></i> Native AutoMod</div>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
+          </div>
         </div>
-
-        <a href="#" id="invite-link" class="btn-authorize">
-            <i class="fab fa-discord" style="font-size: 1.25rem;"></i>
-            <span>Authorize & Add Nora</span>
-        </a>
-
-        <div id="success-msg" class="success-box">
-            <i class="fas fa-circle-check"></i> Authorization Successful! Redirecting to Dashboard...
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+          </div>
         </div>
-
-        <div class="bottom-links">
-            <a href="/" class="bottom-link"><i class="fas fa-home"></i> Home</a>
-            <a href="/docs" class="bottom-link"><i class="fas fa-book"></i> Docs</a>
-            <a href="/dashboard" class="bottom-link"><i class="fas fa-sliders-h"></i> Dashboard</a>
-            <a href="/team" class="bottom-link"><i class="fas fa-users"></i> Team</a>
-            <a href="/status" class="bottom-link"><i class="fas fa-chart-line"></i> Status</a>
-            <a href="/support" class="bottom-link"><i class="fas fa-headset"></i> Support</a>
-            <a href="/legal" class="bottom-link"><i class="fas fa-shield-alt"></i> Legal</a>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
         </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#nora-services" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Services Scope</span><span class="linear-dropdown-desc">Bot, Studio, NoraAI &amp; Self-Hosting</span></a>
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Privacy Policy</span><span class="linear-dropdown-desc">Data processing &amp; zero-access rules</span></a>
+            <a href="/legal#child-safety" class="linear-dropdown-link"><span class="linear-dropdown-title">Child Safety Policy</span><span class="linear-dropdown-desc">Age rules, COPPA &amp; zero tolerance</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">Usage, Studio Pro &amp; self-hosting terms</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR / CCPA &amp; /mycard</span><span class="linear-dropdown-desc">1-click data inspection &amp; deletion</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal, Privacy &amp; Child Safety</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Setup Assistant</a>
+  </div>
+
+  <main class="inst-wrap">
+    <div class="inst-top">
+      <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color:#7dd3fc;margin-bottom:8px;">Nora Studio 5.0 &bull; Discord Deployment &amp; Self-Hosting</div>
+      <h1 style="font-size:clamp(1.9rem,3.6vw,2.65rem);letter-spacing:-0.03em;margin:0 0 10px;color:#ffffff;">Deploy Nora to Discord or self-host locally.</h1>
+      <p style="font-size:0.96rem;color:#9ca3af;max-width:66ch;line-height:1.62;margin:0;">
+        Add hosted Nora to your Discord community in seconds, or scroll down to configure and self-host your own instance with the one-click <strong>Nora Setup Assistant</strong>.
+      </p>
     </div>
 
-    <script>
-        const CLIENT_ID = "1375943730951098549";
-        const REDIRECT_URI = encodeURIComponent(window.location.origin + window.location.pathname);
-        const inviteURL = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&permissions=1102464543799&integration_type=0&scope=identify+guilds+bot+email+applications.commands&redirect_uri=${REDIRECT_URI}`;
-        
-        document.getElementById('invite-link').href = inviteURL;
+    <!-- SECTION 1: ADD TO DISCORD SERVER (NO HOSTING NEEDED) -->
+    <section aria-labelledby="add-discord-heading">
+      <div class="split-choice-grid">
+        <div class="choice-panel" style="border-color:rgba(88,101,242,0.38);">
+          <div>
+            <div class="choice-kicker" style="color:#a5b4fc;"><i class="fab fa-discord" aria-hidden="true"></i> Option 1 &bull; Cloud Hosted Bot</div>
+            <h2 id="add-discord-heading" style="margin:6px 0 8px;font-size:1.22rem;color:#ffffff;">Add Nora to Your Discord Server</h2>
+            <p style="margin:0;font-size:0.86rem;color:#9ca3af;line-height:1.58;">
+              Zero downloads, zero servers to maintain. Authorize Nora directly via Discord OAuth2 to unlock all 69 slash &amp; prefix commands, Components V2 embeds, Anti-Nuke protection, Roblox Sync, and the online Server Manager.
+            </p>
+            <ul style="margin:12px 0 0 16px;padding:0;color:#cbd5e1;font-size:0.8rem;line-height:1.65;">
+              <li>Instant slash commands (<code>/setup</code>, <code>/ban</code>, <code>/verify</code>, <code>/mycard</code>)</li>
+              <li>Configure every setting inside <a href="/dashboard" style="color:#7dd3fc;">nora /dashboard</a></li>
+              <li>Automatic updates &amp; managed 24/7 gateway uptime</li>
+            </ul>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <a href="https://discord.com/oauth2/authorize?client_id=1375943730951098549&amp;permissions=1102464543799&amp;scope=bot%20applications.commands" target="_blank" rel="noopener" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font-size:0.85rem;text-decoration:none;">
+              <i class="fab fa-discord" aria-hidden="true"></i> Invite Nora to Discord Server
+            </a>
+            <a href="/dashboard" class="sub-link"><i class="fas fa-sliders-h" aria-hidden="true"></i> Open Web Dashboard</a>
+          </div>
+        </div>
 
-        const urlParams = new URLSearchParams(window.location.search);
-        if (urlParams.has('guild_id')) {
-            document.getElementById('invite-link').style.display = 'none';
-            document.getElementById('success-msg').style.display = 'block';
-            setTimeout(() => {
-                window.location.href = '/dashboard';
-            }, 2500);
-        }
-    </script>
+        <div class="choice-panel" style="border-color:rgba(56,189,248,0.38);">
+          <div>
+            <div class="choice-kicker"><i class="fas fa-microchip" aria-hidden="true"></i> Option 2 &bull; Dedicated Self-Hosting</div>
+            <h2 style="margin:6px 0 8px;font-size:1.22rem;color:#ffffff;">Nora Setup Assistant 5.0</h2>
+            <p style="margin:0;font-size:0.86rem;color:#9ca3af;line-height:1.58;">
+              Run Nora privately on Windows, macOS, or Linux VPS hardware. Extract and run the desktop installer once — it automatically pulls the repository, installs dependencies, compiles builds, writes encrypted secrets, and opens your live Studio.
+            </p>
+            <div class="inst-actions" style="margin-top:14px;">
+              <a href="/api/download/setup-assistant?platform=zip" id="btn-download-assistant-zip" download="Nora-Setup-Assistant.zip" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font-size:0.85rem;text-decoration:none;">
+                <i class="fas fa-download" aria-hidden="true"></i> Download Nora-Setup-Assistant.zip
+              </a>
+            </div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <a href="/api/download/setup-assistant?platform=bat" download="Start-Nora-Setup-Assistant.bat" class="sub-link"><i class="fab fa-windows" aria-hidden="true"></i> Windows .bat</a>
+            <a href="/api/download/setup-assistant?platform=sh" download="Start-Nora-Setup-Assistant.sh" class="sub-link"><i class="fab fa-linux" aria-hidden="true"></i> macOS / Linux .sh</a>
+            <a href="/api/download/setup-assistant?platform=js" download="nora-setup-assistant.js" class="sub-link"><i class="fab fa-node-js" aria-hidden="true"></i> Script (.js)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider">Self-Hosting Configuration &amp; Package Builder</div>
+
+    <!-- PACKAGE SELECTION -->
+    <section>
+      <h2 style="font-size:1.12rem;color:#ffffff;margin:0 0 6px;">Choose your self-hosted runtime package</h2>
+      <p style="font-size:0.85rem;color:#8a8f98;margin:0;">Run only the Discord gateway, only the Web Dashboard, or both together in one process.</p>
+      <div class="pkg-grid" id="pkg-grid">
+        <div class="pkg-card" onclick="selectPkg('site', this)">
+          <div class="pkg-title"><span>Web Studio Only</span><span class="docs-badge">@nora-studio/site</span></div>
+          <div class="pkg-desc">Web dashboard, docs, legal center, and status views with the Discord bot disabled.</div>
+          <div class="pkg-specs">Lightweight: 500 MB disk, 1 GB RAM recommended</div>
+        </div>
+        <div class="pkg-card" onclick="selectPkg('bot', this)">
+          <div class="pkg-title"><span>Discord Bot Only</span><span class="docs-badge">@nora-studio/bot</span></div>
+          <div class="pkg-desc">Headless Discord gateway running all 69 commands, AutoMod, and leveling.</div>
+          <div class="pkg-specs">Balanced: 600 MB disk, 1–2 GB RAM recommended</div>
+        </div>
+        <div class="pkg-card active" onclick="selectPkg('full', this)">
+          <div class="pkg-title"><span>Full Suite</span><span class="docs-badge">@nora-studio/full</span></div>
+          <div class="pkg-desc">Combined Discord bot, web workstation, NoraAI 1.0.0, and Roblox sync.</div>
+          <div class="pkg-specs">Complete: 1.2 GB disk, 2–4 GB RAM recommended</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENVIRONMENT INSPECTOR & CLI COMMAND BUILDER -->
+    <section class="setup-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h3 style="margin:0 0 4px;font-size:1.04rem;color:#ffffff;">Workspace &amp; Module Command Builder</h3>
+          <p style="margin:0;font-size:0.82rem;color:#8a8f98;">Select your installation path, choose included subsystems, and generate a ready-to-run setup command.</p>
+        </div>
+        <span id="pkg-active-pill" class="docs-badge" style="color:#fff;">@nora-studio/full</span>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+        <label style="flex:1;min-width:240px;">
+          <span style="display:block;font-size:0.74rem;color:#8a8f98;margin-bottom:4px;">Target Installation Folder</span>
+          <input type="text" id="inst-target-dir" value="C:\Users\You\Documents\Nora-Studio" oninput="refreshPreflight(); renderSetupCmds();" style="width:100%;box-sizing:border-box;background:#08090a;border:1px solid rgba(255,255,255,0.12);border-radius:8px;color:#fff;padding:8px 11px;font-size:0.82rem;">
+        </label>
+      </div>
+
+      <div class="hw-status-grid">
+        <div class="hw-stat-card" id="inst-ram-card">
+          <div style="font-size:0.72rem;color:#8a8f98;">Host Memory Profile</div>
+          <div id="inst-ram-text" style="font-size:0.98rem;font-weight:600;color:#fff;margin:3px 0;">Inspecting...</div>
+          <div id="inst-ram-req" style="font-size:0.73rem;color:#7dd3fc;">Recommended: --</div>
+        </div>
+        <div class="hw-stat-card" id="inst-disk-card">
+          <div style="font-size:0.72rem;color:#8a8f98;">Drive Capacity at Target</div>
+          <div id="inst-disk-text" style="font-size:0.98rem;font-weight:600;color:#fff;margin:3px 0;">Inspecting...</div>
+          <div id="inst-disk-req" style="font-size:0.73rem;color:#7dd3fc;">Recommended: --</div>
+        </div>
+        <div class="hw-stat-card">
+          <div style="font-size:0.72rem;color:#8a8f98;">Automatic Prerequisites</div>
+          <div style="font-size:0.8rem;color:#cbd5e1;margin-top:4px;line-height:1.45;">Requires Node.js v20+ LTS (<a href="https://nodejs.org/" target="_blank" rel="noopener" style="color:#38bdf8;">nodejs.org</a>). Git optional (HTTPS ZIP fallback built in).</div>
+        </div>
+      </div>
+
+      <div id="inst-hw-blocker" style="display:none;padding:11px 14px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.45);color:#fde68a;font-size:0.83rem;line-height:1.5;margin-bottom:12px;"></div>
+
+      <div class="mod-check-grid">
+        <label class="mod-check-item"><input type="checkbox" id="chk-web" checked onchange="renderSetupCmds()"> <span><strong>Web Dashboard</strong><br><span style="color:#8a8f98;">Server Manager UI</span></span></label>
+        <label class="mod-check-item"><input type="checkbox" id="chk-bot" checked onchange="renderSetupCmds()"> <span><strong>Discord Bot Core</strong><br><span style="color:#8a8f98;">69 Commands &amp; AutoMod</span></span></label>
+        <label class="mod-check-item"><input type="checkbox" id="chk-ai" checked onchange="renderSetupCmds()"> <span><strong>NoraAI 1.0.0</strong><br><span style="color:#8a8f98;">Guild AI &amp; Image Prompts</span></span></label>
+        <label class="mod-check-item"><input type="checkbox" id="chk-roblox" checked onchange="renderSetupCmds()"> <span><strong>Roblox Sync</strong><br><span style="color:#8a8f98;">/verify &amp; Group Ranks</span></span></label>
+        <label class="mod-check-item"><input type="checkbox" id="chk-christmas" checked onchange="renderSetupCmds()"> <span><strong>Seasonal Events</strong><br><span style="color:#8a8f98;">Christmas Events &amp; Titles</span></span></label>
+      </div>
+
+      <label style="display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);font-size:0.81rem;color:#d1d5db;cursor:pointer;margin:10px 0 14px;">
+        <input type="checkbox" id="chk-tos" onchange="renderSetupCmds()">
+        <span>Accept the <a href="/legal#terms" style="color:#38bdf8;">Terms of Service</a>, <a href="/legal#privacy" style="color:#38bdf8;">Privacy Policy</a>, and <a href="/legal#child-safety" style="color:#38bdf8;">Child Safety Policy</a> (adds <code>--accept-tos</code>).</span>
+      </label>
+
+      <pre id="setup-cmd-output" class="code-pre"></pre>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+        <button type="button" class="linear-btn linear-btn-primary" onclick="copySetupCmds()" style="font-size:0.82rem;padding:8px 14px;">Copy Setup Commands</button>
+        <a href="/api/download/setup-assistant?platform=zip" download="Nora-Setup-Assistant.zip" class="linear-btn linear-btn-ghost" style="font-size:0.82rem;padding:8px 14px;text-decoration:none;">Download Setup Assistant ZIP</a>
+        <a href="/docs#self-hosting" class="linear-btn linear-btn-ghost" style="font-size:0.82rem;padding:8px 14px;text-decoration:none;">Read Full Self-Hosting Manual</a>
+      </div>
+    </section>
+
+    <!-- STEP BY STEP -->
+    <section style="margin-top:32px;">
+      <h2 style="font-size:1.12rem;color:#ffffff;margin:0 0 14px;">Step-by-step zero-error installation guide</h2>
+      <div class="guide-list">
+        <div class="guide-row">
+          <div class="guide-num">01</div>
+          <div>
+            <strong style="color:#fff;font-size:0.92rem;">Download Nora-Setup-Assistant.zip &amp; extract it anywhere</strong>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:#9ca3af;line-height:1.58;">Right-click the downloaded ZIP archive and select <strong>Extract All</strong>. On Windows, double-click <code>Start-Nora-Setup-Assistant.bat</code> — if Node.js is not installed yet, the launcher helps install Node.js 20 LTS automatically.</p>
+          </div>
+        </div>
+        <div class="guide-row">
+          <div class="guide-num">02</div>
+          <div>
+            <strong style="color:#fff;font-size:0.92rem;">Choose your Discord Bot &amp; Web Studio preferences in the Wizard</strong>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:#9ca3af;line-height:1.58;">Select Full Suite, Discord Bot Only, or Web Studio Only, pick any folder on your computer, toggle optional modules (NoraAI, Roblox Sync, Seasonal Events, PM2/Docker), and enter your Discord Application credentials.</p>
+          </div>
+        </div>
+        <div class="guide-row">
+          <div class="guide-num">03</div>
+          <div>
+            <strong style="color:#fff;font-size:0.92rem;">Create Discord Bot credentials (Bot / Full mode only)</strong>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:#9ca3af;line-height:1.58;">In the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="color:#38bdf8;">Discord Developer Portal</a>, create an application, turn on Presence, Server Members, and Message Content Intents under <strong>Bot</strong>, reset/copy your Token, and add <code>http://localhost:3000/dashboard</code> under <strong>OAuth2 Redirects</strong>.</p>
+          </div>
+        </div>
+        <div class="guide-row">
+          <div class="guide-num">04</div>
+          <div>
+            <strong style="color:#fff;font-size:0.92rem;">Click Install &amp; let Setup Assistant finish automatically</strong>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:#9ca3af;line-height:1.58;">Accept the terms, leave automated installation enabled, and click <strong>Install &amp; Configure Nora</strong>. It downloads the source (with HTTPS ZIP fallback if Git isn't installed), installs dependencies, indexes NoraAI, builds <code>dist/</code>, starts Nora, and opens <code>/dashboard</code> in your browser.</p>
+          </div>
+        </div>
+        <div class="guide-row">
+          <div class="guide-num">05</div>
+          <div>
+            <strong style="color:#fff;font-size:0.92rem;">Re-open Nora anytime with one click</strong>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:#9ca3af;line-height:1.58;">Double-click <code>START_NORA.bat</code> (Windows) or <code>./START_NORA.sh</code> (macOS/Linux) inside your chosen install folder to launch Nora Studio immediately.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="linear-footer">
+    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+      <span>&copy; 2026 Nora Studios</span>
+      <span><a href="/docs#self-hosting" style="color:#8a8f98;text-decoration:none;">Self-Hosting Manual</a> &bull; <a href="/support" style="color:#8a8f98;text-decoration:none;">Support Hub</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Privacy &amp; Child Safety</a></span>
+    </div>
+  </footer>
+
+<script>
+let activePkg = 'full';
+
+function selectPkg(mode, card) {
+  activePkg = mode;
+  document.querySelectorAll('.pkg-card').forEach(c => c.classList.remove('active'));
+  if (card) card.classList.add('active');
+  document.getElementById('chk-web').checked = mode !== 'bot';
+  document.getElementById('chk-bot').checked = mode !== 'site';
+  const labels = { site: '@nora-studio/site', bot: '@nora-studio/bot', full: '@nora-studio/full' };
+  document.getElementById('pkg-active-pill').textContent = labels[mode] || '@nora-studio/full';
+  refreshPreflight();
+  renderSetupCmds();
+}
+
+async function refreshPreflight() {
+  const targetDir = document.getElementById('inst-target-dir')?.value || '';
+  try {
+    const res = await fetch('/api/install/preflight?mode=' + encodeURIComponent(activePkg) + '&targetDir=' + encodeURIComponent(targetDir));
+    const hw = await res.json();
+    const ramCard = document.getElementById('inst-ram-card');
+    const diskCard = document.getElementById('inst-disk-card');
+    const blocker = document.getElementById('inst-hw-blocker');
+    if (ramCard && hw.spec) {
+      ramCard.className = 'hw-stat-card ' + (hw.ramOk ? 'ok' : 'fail');
+      document.getElementById('inst-ram-text').textContent = hw.totalRamMB + ' MB detected';
+      document.getElementById('inst-ram-req').textContent = 'Recommended: ' + hw.spec.recRamMB + ' MB';
+    }
+    if (diskCard && hw.spec) {
+      diskCard.className = 'hw-stat-card ' + (hw.diskOk ? 'ok' : 'fail');
+      document.getElementById('inst-disk-text').textContent = hw.freeDiskMB != null ? (hw.freeDiskMB + ' MB free') : 'Drive ready';
+      document.getElementById('inst-disk-req').textContent = 'Recommended: ' + hw.spec.recDiskMB + ' MB';
+    }
+    if (blocker) {
+      if (hw.canInstall === false) {
+        blocker.style.display = 'block';
+        blocker.innerHTML = '<strong>Device note:</strong> ' + String(hw.notice || '').replace(/</g, '&lt;');
+      } else {
+        blocker.style.display = 'none';
+      }
+    }
+  } catch (_) {}
+}
+
+function renderSetupCmds() {
+  const dir = (document.getElementById('inst-target-dir')?.value || '.').replace(/"/g, '');
+  const tosFlag = document.getElementById('chk-tos')?.checked ? ' --accept-tos' : ' # Add --accept-tos after reviewing /legal';
+  const startCmd = activePkg === 'site' ? 'npm run web' : (activePkg === 'bot' ? 'npm run bot' : 'npm run full');
+  const modList = [
+    document.getElementById('chk-web')?.checked ? 'Web' : null,
+    document.getElementById('chk-bot')?.checked ? 'Bot' : null,
+    document.getElementById('chk-ai')?.checked ? 'NoraAI' : null,
+    document.getElementById('chk-roblox')?.checked ? 'Roblox' : null,
+    document.getElementById('chk-christmas')?.checked ? 'Events' : null
+  ].filter(Boolean).join(', ') || 'None';
+
+  const langCode = (localStorage.getItem('nora_language') || (navigator.language || 'en').slice(0, 2) || 'en').toLowerCase();
+  const langFlag = langCode && langCode !== 'en' ? (' --lang=' + langCode) : '';
+  document.getElementById('setup-cmd-output').textContent = [
+    '# Modules: ' + modList + ' | Language: ' + langCode.toUpperCase(),
+    'git clone https://github.com/Vaztinix/nora-studio.git "' + dir + '"',
+    'cd "' + dir + '"',
+    'npm install',
+    'node tools/nora-setup-assistant.js --cli --mode=' + activePkg + ' --target-dir="' + dir + '"' + langFlag + tosFlag,
+    'npm run train && npm run build && ' + startCmd
+  ].join('\n');
+}
+
+function copySetupCmds() {
+  const txt = document.getElementById('setup-cmd-output').textContent;
+  navigator.clipboard?.writeText(txt).then(() => window.noraToast && window.noraToast('Setup commands copied to clipboard', 'success'));
+}
+
+renderSetupCmds();
+refreshPreflight();
+</script>
 </body>
 </html>

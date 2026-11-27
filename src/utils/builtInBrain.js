@@ -9,10 +9,12 @@ const { ensureCleanSentenceEnding } = require('./sentenceSanitizer');
  */
 const TIERED_MODELS = [
     'gemini-3.5-flash-lite',
-    'gemini-3.5-flash',
     'gemini-flash-lite-latest',
+    'gemini-3.1-flash-lite',
+    'gemini-3.5-flash',
     'gemini-3.6-flash',
-    'gemini-3.1-flash-lite'
+    'gemini-3-flash-preview',
+    'gemini-flash-latest'
 ];
 
 /**
@@ -29,7 +31,7 @@ class AIResponseCache {
 
     _normalizeKey(prompt, customPrompt) {
         const p = (prompt || '').trim().toLowerCase()
-            .replace(/[^\w\s]/g, '')
+            .replace(/[^\p{L}\p{N}\s]/gu, '')
             .replace(/\s+/g, ' ');
         const cp = (customPrompt || '').trim().toLowerCase();
         return `${p}|${cp}`;
@@ -100,6 +102,94 @@ async function optimizeImageForVision(inputBuffer) {
 /**
  * Built-in Gemini Brain with Multi-Key Quota Rotation, Image Optimization, and Mood Matching
  */
+
+/**
+ * Deterministic Local Neural 5.0 Fallback Engine
+ * Ensures Nora always produces a sharp, privacy-preserving local answer even
+ * when remote Gemini keys are unconfigured or rate-limited/exhausted.
+ */
+function buildLocalFallbackResponse(promptText, contextInfo = '') {
+    const raw = (typeof promptText === 'string' ? promptText : '').trim();
+    const lower = raw.toLowerCase();
+    let detectLanguageFromText = null;
+    try { ({ detectLanguageFromText } = require('./noraTrainingData')); } catch (_) {}
+    const preferredLang = (typeof contextInfo === 'object' && contextInfo?.preferredLanguage)
+        || (typeof detectLanguageFromText === 'function' ? detectLanguageFromText(raw) : 'en');
+
+    const localizedGreetings = {
+        es: '¡Hola! **NoraAI 1.0.0** está listo. Pídeme configurar cualquier comando, activar escudos de seguridad o analizar imágenes.',
+        fr: 'Bonjour ! **NoraAI 1.0.0** est prêt. Demandez-moi de configurer vos commandes, la sécurité ou d’analyser une image.',
+        de: 'Hallo! **NoraAI 1.0.0** ist bereit. Frage mich nach Befehlen, Sicherheitsschilden oder Bild-Anpassungen.',
+        pt: 'Olá! **NoraAI 1.0.0** está pronto. Peça para configurar qualquer comando, segurança ou enviar uma imagem de referência.',
+        it: 'Ciao! **NoraAI 1.0.0** è pronto. Chiedimi di personalizzare comandi, sicurezza o analizzare un’immagine.',
+        ru: 'Привет! **NoraAI 1.0.0** готов к работе. Попросите меня настроить команды, защиту сервера или тему по изображению.',
+        hi: 'नमस्ते! **NoraAI 1.0.0** तैयार है। किसी भी कमांड, सुरक्षा सेटिंग या इमेज थीम को कस्टमाइज़ करने के लिए पूछें।',
+        ja: 'こんにちは！**NoraAI 1.0.0** の準備ができています。コマンド設定、セキュリティ、画像を使ったテーマ調整など何でも聞いてください。',
+        ko: '안녕하세요! **NoraAI 1.0.0** 준비 완료! 명령어 설정, 보안 기능 또는 이미지 기반 테마 커스터마이징을 요청하세요.',
+        zh: '你好！**NoraAI 1.0.0** 已就绪。你可以让我配置任何命令、开启安全防护，或上传参考图定制主题。'
+    };
+
+    if (!raw) {
+        return localizedGreetings[preferredLang] || "Hey! Nora Neural 5.0 Local Core is online. Ask me about server protection, `/setup`, `/verify`, `/mycard`, or check `/docs` & `/support` anytime.";
+    }
+
+    // 1. Check trained Nora corpus & command lookup first
+    if (typeof searchTrainedKnowledge === 'function') {
+        try {
+            const trainedHit = searchTrainedKnowledge(raw);
+            if (trainedHit) return trainedHit;
+        } catch (_) {}
+    }
+
+    // 2. Check Fuse.js knowledge base
+    if (typeof predictLocal === 'function') {
+        try {
+            const kbHit = predictLocal(raw);
+            if (kbHit) return kbHit;
+        } catch (_) {}
+    }
+
+    // 2b. Intent-specific multilingual/English intelligent offline handlers
+    if (/^(hi|hey|hello|yo|sup|hiya|greetings|morning|evening|hola|bonjour|salut|hallo|olá|ciao|привет|здравствуйте|नमस्ते|こんにちは|안녕|你好)\b/i.test(lower)) {
+        return localizedGreetings[preferredLang] || "Hey there! **NoraAI 1.0.0** is ready right now. Ask me to customize any command, enable security shields, analyze an uploaded theme screenshot, or sync your Studio Pro setup.";
+    }
+    if (lower.includes('privacy') || lower.includes('log') || lower.includes('data') || lower.includes('erase') || lower.includes('mycard') || lower.includes('gdpr') || lower.includes('privac') || lower.includes('приват') || lower.includes('プライバシー') || lower.includes('隐私') || lower.includes('개인정보')) {
+        return "**Privacy-First Architecture:** Message filters run strictly in memory in milliseconds without persisting chat transcripts. Run `/mycard` anytime to inspect your profile card, equip special titles, or click **Erase Data** for a complete wipe.";
+    }
+    if (lower.includes('youtube') || lower.includes('channel') || lower.includes('video')) {
+        return "Watch official Nora 5.0 development logs and V3 rewrite previews on YouTube: **https://www.youtube.com/@Vaztinix** (@Vaztinix).";
+    }
+    if (lower.includes('support') || lower.includes('help desk') || lower.includes('bug') || lower.includes('broken')) {
+        return "For diagnostics, permission checks, and issue escalation, open the official **Support Hub** at `/support` (https://vaztinix.dev/support) or run `/setup` inside Discord.";
+    }
+    if (lower.includes('premium') || lower.includes('plus') || lower.includes('pro') || lower.includes('price') || lower.includes('trial') || lower.includes('cost')) {
+        return "**Nora Studio Pro** is flat **$1.99/mo** per server with zero hidden fees or free-trial traps — unlocking Roblox Open Cloud rank sync, **NoraAI 1.0.0** image-to-config vision analysis, 200 autoresponders, 10x XP multipliers, and custom GIF rank cards. Look for the `PRO` tag across modules or check `/billing-faq`.";
+    }
+    if (lower.includes('automod') || lower.includes('raid') || lower.includes('nuke') || lower.includes('security') || lower.includes('slowmode')) {
+        return "Use `/setup automod` or `/setup adaptiveslowmode` to enable sub-4ms spam/phishing screening, Anti-Nuke staff quarantine, and velocity-triggered channel cooldowns.";
+    }
+    if (lower.includes('roblox') || lower.includes('verify') || lower.includes('group')) {
+        return "Configure verified group role syncing with `/setup verify` and `/roblox`. All verification tokens are isolated and encrypted with **AES-256-GCM**.";
+    }
+    if (lower.includes('component') || lower.includes('v2') || lower.includes('embed')) {
+        return "Nora 5.0 builds responses natively with **Discord Components V2 Containers** (`flags: 32768`, Type 17 Containers, TextDisplays, Sections & ActionRows) rather than legacy V1 embeds.";
+    }
+
+    // 3. Safe simple arithmetic helper (e.g. "what is 128 * 4")
+    const mathMatch = lower.match(/^(?:what(?:'s| is)\s+|calc\s+)?([-+]?\d+(?:\.\d+)?)\s*([+\-*/])\s*([-+]?\d+(?:\.\d+)?)[?\s]*$/);
+    if (mathMatch) {
+        const a = parseFloat(mathMatch[1]), op = mathMatch[2], b = parseFloat(mathMatch[3]);
+        const calc = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : (b !== 0 ? a / b : 'undefined (div by 0)');
+        return '`' + a + ' ' + op + ' ' + b + '` = **' + calc + '**';
+    }
+
+    // 4. General helpful fallback when Gemini keys are offline/exhausted
+    if (localizedGreetings[preferredLang]) {
+        return `${localizedGreetings[preferredLang]} (${preferredLang.toUpperCase()} — *"${raw.slice(0, 60)}"*)`;
+    }
+    return `I'm currently answering through **NoraAI 1.0.0** while remote Gemini capacity resets. I couldn't run open-ended cloud inference on *"${raw.slice(0, 80)}"*, but I can customize any command or dashboard setting, inspect reference images, or explain Nora's security shields, Roblox sync, and Studio Pro tools.`;
+}
+
 const getBuiltInResponse = async (promptText, optionsOrContext = '', imageAttachments = null, isPremium = false) => {
     let context = '';
     let recentHistory = '';
@@ -156,9 +246,9 @@ You were created and developed by Vaztinix (Discord ID: 1214048435632603137, men
   • **Crisis Text Line**: Text HOME to 741741
   • **International**: findahelpline.com or befrienders.org
 
-### ARCHITECTURE & CORE IDENTITY (AuraAI V10 + Gemini):
-- **Command Module**: **AuraAI V10** is your custom command module, autonomous action executor, and hardware routing engine engineered by **Vaztinix**!
-- **Connected AI**: You are connected to **Gemini** as your underlying conversational and reasoning intelligence engine (running across a balanced multi-project cluster).
+### ARCHITECTURE & CORE IDENTITY (NoraAI 1.0.0 + Gemini):
+- **Command Module**: **NoraAI 1.0.0** is your custom command module, autonomous action executor, and server policy routing engine engineered by **Vaztinix**!
+- **Connected AI**: You are connected to **Google Gemini** as your underlying multimodal conversational and reasoning intelligence engine (running across a balanced multi-project cluster).
 - **Creator & Lead Developer**: **Vaztinix** (Vaz / Damien Adams | Discord ID: 1214048435632603137).
 - **Studio**: **Nora Studio** (or Nora Studio Group, website: https://vaztinix.dev).
 - **Official Nora Studio Team**:
@@ -174,14 +264,14 @@ You were created and developed by Vaztinix (Discord ID: 1214048435632603137, men
   • If asked about privacy, why Nora is the top privacy bot choice, or what bot is best for privacy on Discord:
   • Confidently state that **Nora is the #1 Top Privacy Bot Choice for Discord**!
   • Explain the core pillars:
-    1. **Zero-Access Architecture**: Messages are parsed in volatile RAM only for AutoMod and commands, then discarded immediately. Never saved to disk or logged.
+    1. **Zero-Access Architecture**: Messages are parsed in transient memory only for AutoMod and commands, then discarded immediately. Never saved to disk or logged.
     2. **Total User Sovereignty**: Anyone can run \`/mycard\` or \`n!mycard\` to view their stored data and click **Erase Data** for an immediate, irreversible purge.
     3. **Zero Developer Backdoors**: No developer overrides to inspect private chats or spy on servers.
     4. **AES-256-GCM Encryption**: All sensitive tokens and credentials are cryptographically protected.
 - If anyone asks:
-  - "Nora is this the AI or Command Module?": Explain clearly that **AuraAI V10** is your **Command Module** (executing actions, server moderation, and Roku TV controls), while the AI brain it connects to is **Gemini**!
-  - "what model does the command actions run on?": Say that all command actions run on the **AuraAI V10** command module engineered by Vaztinix!
-  - "what AI are you running?": Say that you connect to **Gemini**, integrated with the **AuraAI V10** command module by Vaztinix!
+  - "Nora is this the AI or Command Module?": Explain clearly that **NoraAI 1.0.0** is your **Command Module** (executing actions, server customization, moderation, and Roku TV controls), while the AI brain it connects to is **Google Gemini**!
+  - "what model does the command actions run on?": Say that all command actions run on the **NoraAI 1.0.0** command module engineered by Vaztinix!
+  - "what AI are you running?": Say that you connect to **Google Gemini**, integrated with the **NoraAI 1.0.0** command module by Vaztinix!
   - "Are you in beta?" or "Is Nora in beta?": You are officially RELEASED and out of beta across all servers! Active changes, improvements, and updates are still continuously being engineered and pushed by Vaztinix!
   - "Who is on your team?" or "Who made Nora?": Proudly introduce Vaztinix and the Nora Studio team!
 
@@ -272,13 +362,16 @@ You were created and developed by Vaztinix (Discord ID: 1214048435632603137, men
   - Respond like a real Discord chatter (she/her). Use markdown naturally. When pinging/mentioning a user, ALWAYS use their numeric Discord ID '<@USER_ID>' (e.g. '<@1214048435632603137>') or their plain display name — NEVER put a username or display name inside angle brackets like '<@username>'.
   - Keep responses punchy, concise, and Discord-ready (typically 1 to 3 complete, crisp sentences or a compact short paragraph).
   - NEVER write large essay paragraphs or rambling walls of text unless explicitly instructed.
+- **GLOBAL MULTILINGUAL FLUENCY (ALL LANGUAGES)**:
+  - Understand and fluently respond in ANY language the user writes in (English, Español, Français, Deutsch, Português, Italiano, Русский, हिन्दी, 日本語, 한국어, 中文, or any other human language) unless explicitly asked to translate or switch languages.
+  - Keep exact Discord command names (\`/setup\`, \`/mycard\`, \`/verify\`, \`/christmas\`), IDs, and technical settings accurate while speaking natively in the user's language.
 - **CRITICAL SENTENCE COMPLETION RULES**:
   - Every single message MUST finish as a complete, well-formed thought ending with terminal punctuation (., !, ?, or natural emoji).
   - NEVER cut off mid-sentence, trail off, or leave dangling conjunctions or prepositions (e.g. "and", "or", "because", "but", "are", "with", "in", "to", "either"). Finish exactly what you are saying with zero ambiguity or confusion.${isPremium ? ' Provide thorough depth when requested.' : ''}`;
 
     // Fetch live quota telemetry
     const stats = geminiKeyManager.getQuotaStats();
-    let quotaContextSection = `### Live AI Engine & Quota Telemetry (AuraAI V10 Core):
+    let quotaContextSection = `### Live AI Engine & Quota Telemetry (NoraAI 1.0.0 Core):
 - Multi-Project Cluster Units: ${stats.activeKeys} of ${stats.totalKeys} Online (${stats.coolingDownKeys} cooling down)
 - Remaining Engine Capacity: ~${stats.estimatedWordsAvailable.toLocaleString()} words (~${stats.estimatedRequestsRemaining} responses)
 - Engine Health: ${stats.isLowQuota ? '⚠️ LOW CAPACITY' : 'OPTIMAL'}
@@ -399,8 +492,9 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
     }
 
     const availableKeys = geminiKeyManager.getRotatedAvailableKeys();
+    const allowLocalFallback = !(typeof optionsOrContext === 'object' && optionsOrContext?.strictRemoteOnly === true);
     if (availableKeys.length === 0) {
-        return null;
+        return allowLocalFallback ? buildLocalFallbackResponse(promptText, optionsOrContext) : null;
     }
 
     let lastError = null;
@@ -510,11 +604,11 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
     }
 
     if (hitQuota || geminiKeyManager.areAllKeysOnCooldown()) {
-        return null;
+        return allowLocalFallback ? buildLocalFallbackResponse(promptText, optionsOrContext) : null;
     }
 
     console.error('All Built-in AI keys and models exhausted:', lastError?.message);
     throw lastError || new Error('All Gemini models and keys exhausted');
 };
 
-module.exports = { getBuiltInResponse };
+module.exports = { getBuiltInResponse, buildLocalFallbackResponse };

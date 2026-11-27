@@ -345,6 +345,21 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions) 
         fetchReply: async () => repliedMessage
     };
 
+    const localizeOutgoing = (p) => {
+        try {
+            const I18n = require('./i18n');
+            const activeLang = interaction.noraLang || 'en';
+            if (!activeLang || activeLang === 'en') return p;
+            return I18n.localizePayload(p, activeLang);
+        } catch (_) {
+            return p;
+        }
+    };
+    for (const method of ['reply', 'editReply', 'followUp']) {
+        const origFn = interaction[method];
+        interaction[method] = async (payload) => origFn(localizeOutgoing(payload));
+    }
+
     return interaction;
 }
 
@@ -542,6 +557,11 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
  */
 async function handlePrefixCommand(message, client) {
     if (!message || !message.content || !message.guild) return false;
+
+    const testerAccessGuard = require('./testerAccessGuard');
+    if (!testerAccessGuard.canExecuteCommandInContext(message.guild, message.author?.id, client)) {
+        return false;
+    }
 
     const content = message.content.trim();
     const botMentionPrefix = new RegExp(`^<@!?${client.user?.id}>\\s*`, 'i');
@@ -837,8 +857,21 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
         return true;
     }
 
+    // Resolve user/guild language cleanly before executing prefix command
+    let activeLang = 'en';
+    try {
+        const I18n = require('./i18n');
+        const UserPrefs = require('../database/models/UserPrefs');
+        const [userPrefs, guildSettings] = await Promise.all([
+            message.author?.id ? UserPrefs.findByPk(message.author.id).catch(() => null) : null,
+            message.guild?.id ? settingsCache.get(message.guild.id).catch(() => null) : null
+        ]);
+        activeLang = I18n.getLanguage(guildSettings, userPrefs, { locale: message.guild?.preferredLocale }) || 'en';
+    } catch (_) {}
+
     // Create mock interaction
     const mockInteraction = createMockInteraction(message, commandName, chosenSubcommand, parsedOptions);
+    mockInteraction.noraLang = activeLang;
 
     try {
         console.log(`[Prefix Command] ${message.author.tag} executed ${prefix}${commandName} in #${message.channel.name}`);
@@ -847,10 +880,12 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
     } catch (err) {
         console.error(`[Prefix Command Error] Failed executing ${commandName}:`, err);
         if (!mockInteraction.replied && !mockInteraction.deferred) {
-            await message.reply({
+            const I18n = require('./i18n');
+            const errPayload = I18n.localizePayload({
                 content: `⚠️ An error occurred while executing **${prefix}${commandName}**: ${err.message || 'Unknown error'}`,
                 allowedMentions: { repliedUser: false }
-            }).catch(() => {});
+            }, activeLang);
+            await message.reply(errPayload).catch(() => {});
         }
         return true;
     }

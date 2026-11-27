@@ -1,0 +1,26 @@
+name: Feature Proposal
+description: Propose a new command, moderation policy, or dashboard workflow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Community Use Case
+      description: What operational or moderation workflow does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed Architecture
+      description: Should this execute via Discord Components V2, the Dashboard, or both?
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Zero-Access Privacy Alignment
+      options:
+        - label: Compatible with volatile RAM message inspection (zero disk message logging)
+          required: true

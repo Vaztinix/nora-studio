@@ -4808,11 +4808,94 @@ router.post('/ai-test', async (req, res) => {
             prompt: prompt.trim(),
             response: responseText,
             latencyMs,
-            model: model || 'Gemini 3.5 Flash / Fast Aura'
+            model: model || 'NoraAI 1.0.0 + Google Gemini'
         });
     } catch (err) {
         console.error('[API AI-Test Error]:', err);
         return res.status(500).json({ error: err.message || 'Failed to generate AI response.' });
+    }
+});
+
+/**
+ * POST /api/guilds/:guildId/ai-copilot
+ * NoraAI 1.0.0 Multimodal Server Config & Command Planner (with approved Vision image review)
+ */
+router.post('/ai-copilot', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const { prompt, guildName, currentSettings, pendingIntent, images, approveImageReview, preferredLanguage } = req.body || {};
+        const cleanPrompt = String(prompt || '').trim();
+        const imgList = Array.isArray(images) ? images.slice(0, 3) : [];
+        const { detectLanguageFromText } = require('../../utils/noraTrainingData');
+        const detectedLang = preferredLanguage || detectLanguageFromText(cleanPrompt);
+
+        if (!cleanPrompt && imgList.length === 0) {
+            return res.status(400).json({ error: 'A prompt or approved reference image is required.' });
+        }
+        if (imgList.length > 0 && approveImageReview !== true) {
+            return res.status(403).json({
+                error: 'Image review permission confirmation is required before analyzing uploaded images.',
+                requiresImagePermission: true
+            });
+        }
+
+        const imageMap = new Map();
+        imgList.forEach((img, idx) => {
+            try {
+                const rawUrl = String(img?.dataUrl || '');
+                const b64Match = rawUrl.match(/^data:image\/[a-zA-Z0-9+.-]+;base64,(.+)$/);
+                if (b64Match) {
+                    imageMap.set(`ref_${idx}`, {
+                        buffer: Buffer.from(b64Match[1], 'base64'),
+                        name: String(img.name || `reference_${idx + 1}.png`)
+                    });
+                }
+            } catch (_) {}
+        });
+
+        const paletteHints = imgList
+            .map((img, i) => img?.palette ? `Image ${i + 1} (${img.name || 'upload'}): dominant=${img.palette.primary || '#5e6ad2'}, accent=${img.palette.accent || '#38bdf8'}` : '')
+            .filter(Boolean)
+            .join('; ');
+
+        const { getBuiltInResponse } = require('../../utils/builtInBrain');
+        const user = req.user || {};
+        const t0 = Date.now();
+
+        const plannerDirective = [
+            `You are NoraAI 1.0.0 inside the Nora Studio Server Manager for guild "${guildName || guildId}".`,
+            `Language Requirement: User language detected/selected is "${detectedLang}". Understand any language natively and write your response fluently in "${detectedLang}" (preserving exact slash commands like /setup, /mycard, /verify, /christmas).`,
+            `You can modify any setting box, text field, toggle, emoji, or card image across Setup, Analytics, Safety, Welcomer, Leveling, Tickets, Starboard, Verification, and Webhooks.`,
+            `If the user request lacks required details (e.g., missing text, missing emoji, or missing target card for an image), ask one clear concise follow-up question.`,
+            pendingIntent ? `Pending clarification context: ${JSON.stringify(pendingIntent).slice(0, 300)}` : '',
+            paletteHints ? `Extracted visual reference palette: ${paletteHints}.` : '',
+            currentSettings ? `Active server snapshot keys: ${Object.keys(currentSettings).slice(0, 32).join(', ')}.` : ''
+        ].filter(Boolean).join('\n');
+
+        const aiReply = await getBuiltInResponse(
+            cleanPrompt || 'Analyze my uploaded reference image and recommend server branding & module customizations.',
+            {
+                authorName: user.username || 'Server Admin',
+                isPremium: true,
+                preferredLanguage: detectedLang,
+                customSystemPrompt: plannerDirective,
+                imageAttachments: imageMap.size > 0 ? imageMap : null
+            },
+            imageMap.size > 0 ? imageMap : null,
+            true
+        );
+
+        return res.json({
+            success: true,
+            engine: 'NoraAI 1.0.0 • Gemini Multimodal',
+            guildId,
+            imagesReviewed: imageMap.size,
+            reply: aiReply,
+            latencyMs: Date.now() - t0
+        });
+    } catch (err) {
+        console.error('[API AI-Copilot Error]:', err);
+        return res.status(500).json({ error: err.message || 'NoraAI 1.0.0 request failed.' });
     }
 });
 
@@ -4821,6 +4904,104 @@ router.post('/ai-test', async (req, res) => {
  * GET /api/guilds/:guildId/starboard
  * Retrieve aggregated Starboard statistics, Top Starred Members leaderboard, Hall of Fame, and recent Starboard posts.
  */
+/**
+ * Per-Server AI Change Log Storage Helpers (strictly scoped by sanitized guildId)
+ */
+const _aiFs = require('fs');
+const _aiPath = require('path');
+const AI_LOGS_DIR = _aiPath.join(__dirname, '../../database/ai_logs');
+function getGuildAiLogPath(guildId) {
+    const safeId = String(guildId || 'default').replace(/[^a-zA-Z0-9_-]/g, '');
+    return _aiPath.join(AI_LOGS_DIR, `${safeId || 'default'}.json`);
+}
+function readGuildAiLogs(guildId) {
+    try {
+        const fp = getGuildAiLogPath(guildId);
+        if (_aiFs.existsSync(fp)) {
+            const parsed = JSON.parse(_aiFs.readFileSync(fp, 'utf8'));
+            return Array.isArray(parsed) ? parsed : [];
+        }
+    } catch (_) {}
+    return [];
+}
+function writeGuildAiLogs(guildId, list) {
+    try {
+        if (!_aiFs.existsSync(AI_LOGS_DIR)) _aiFs.mkdirSync(AI_LOGS_DIR, { recursive: true });
+        _aiFs.writeFileSync(getGuildAiLogPath(guildId), JSON.stringify(list.slice(0, 250), null, 2), 'utf8');
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
+
+/**
+ * GET /api/guilds/:guildId/ai-logs
+ * Return per-server AI change log history
+ */
+router.get('/ai-logs', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const logs = readGuildAiLogs(guildId);
+        return res.json({ status: 'ok', guildId, count: logs.length, logs });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+/**
+ * POST /api/guilds/:guildId/ai-logs
+ * Append or revert an entry in this guild's AI audit trail
+ */
+router.post('/ai-logs', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const body = req.body || {};
+        const logs = readGuildAiLogs(guildId);
+
+        if (body.action === 'revert' && body.id) {
+            const target = logs.find(item => item.id === body.id);
+            if (target) {
+                target.status = 'reverted';
+                target.revertedAt = new Date().toISOString();
+                writeGuildAiLogs(guildId, logs);
+            }
+            return res.json({ status: 'ok', guildId, logs });
+        }
+
+        const entry = {
+            id: body.id || ('ai_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+            guildId,
+            prompt: String(body.prompt || '').slice(0, 500),
+            summary: String(body.summary || 'Updated configuration').slice(0, 300),
+            contexts: Array.isArray(body.contexts) ? body.contexts.slice(0, 12) : [],
+            changes: Array.isArray(body.changes) ? body.changes.slice(0, 80) : [],
+            durationMs: Number(body.durationMs) || 0,
+            actor: String(body.actor || req.user?.username || 'Workspace Admin').slice(0, 80),
+            status: body.status === 'reverted' ? 'reverted' : 'applied',
+            timestamp: body.timestamp || new Date().toISOString()
+        };
+
+        logs.unshift(entry);
+        writeGuildAiLogs(guildId, logs);
+        return res.json({ status: 'ok', entry, count: logs.length });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+});
+
+/**
+ * DELETE /api/guilds/:guildId/ai-logs
+ */
+router.delete('/ai-logs', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        writeGuildAiLogs(guildId, []);
+        return res.json({ status: 'ok', guildId, cleared: true });
+    } catch (err) {
+        return res.status(500).json({ error: err.message });
+    }
+});
+
 router.get('/starboard', async (req, res) => {
     try {
         const { guildId } = req.params;

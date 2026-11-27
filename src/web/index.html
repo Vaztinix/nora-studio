@@ -1,2347 +1,1368 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script>
-        if (window.location.hostname === 'discordsays.com' || window.location.hostname.endsWith('.discordsays.com') || (window.location.search && window.location.search.includes('frame_id='))) {
-            window.location.replace('/arcade.html' + window.location.search + window.location.hash);
-        } else if (window.location.hash && window.location.hash.includes('access_token=')) {
-            window.location.replace('/dashboard' + window.location.hash);
-        }
-    </script>
-    <title>Nora Studio | Privacy-First, All-in-One Discord Automation Bot</title>
-    <meta name="description"
-        content="Nora Studio is the ultimate privacy-first Discord bot for community operations. Features real-time Roblox group rank sync, Starboard v3.0, sandboxed math counting game, 4-way verification, native AutoMod threat shield, and full web telemetry.">
-    <link rel="icon" type="image/png" href="/nora.png">
-
-    <!-- Modern Typography & Icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="/nora-sentinel.js?v=2.2" defer></script>
-
-    <style>
-        :root {
-            --bg-base: #07080C;
-            --bg-surface: rgba(16, 17, 26, 0.75);
-            --bg-surface-elevated: rgba(22, 24, 36, 0.88);
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(255, 255, 255, 0.18);
-            --border-glow: rgba(88, 101, 242, 0.4);
-
-            --text-main: #F3F4F6;
-            --text-muted: #9CA3AF;
-            --text-dim: #6B7280;
-
-            --blurple: #5865F2;
-            --blurple-hover: #4752C4;
-            --blurple-glow: rgba(88, 101, 242, 0.35);
-
-            --purple: #8B5CF6;
-            --cyan: #06B6D4;
-            --emerald: #10B981;
-            --amber: #F59E0B;
-            --rose: #F43F5E;
-
-            --discord-bg: #313338;
-            --discord-dark: #2B2D31;
-            --discord-input: #383A40;
-
-            --radius-sm: 8px;
-            --radius-md: 14px;
-            --radius-lg: 22px;
-            --radius-full: 9999px;
-
-            --transition-smooth: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        /* ⚡ ULTRA-LOW RESOURCE ENGINE (Minimization & Low-Spec Mode) */
-        body.tab-minimized *,
-        body.tab-minimized *::before,
-        body.tab-minimized *::after {
-            animation-play-state: paused !important;
-            transition: none !important;
-        }
-
-        body.low-resource-mode * {
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
-            box-shadow: none !important;
-            text-shadow: none !important;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #03050a;
-            color: var(--text-main);
-            min-height: 100vh;
-            overflow-x: hidden;
-            display: flex;
-            flex-direction: column;
-            background-image:
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 101, 242, 0.16) 0%, transparent 65%),
-                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px;
-            background-attachment: fixed;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* ===== CONTAINER ===== */
-        .container {
-            max-width: 1240px !important;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            padding-left: 24px !important;
-            padding-right: 24px !important;
-            width: 100% !important;
-            box-sizing: border-box !important;
-            position: relative;
-            z-index: 1;
-        }
-
-        /* ===== GLASSMORPHISM UTILITY ===== */
-        .glass-panel {
-            background: var(--bg-surface);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-            transition: var(--transition-smooth);
-        }
-
-        .glass-panel:hover {
-            border-color: var(--border-hover);
-        }
-
-        /* ===== STICKY HEADER ===== */
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            background: rgba(7, 8, 14, 0.96);
-            border-bottom: 1px solid var(--border-subtle);
-            transition: var(--transition-smooth);
-        }
-
-        section[id],
-        div[id].section-target {
-            scroll-margin-top: 80px;
-        }
-
-        .nav-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 72px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 800;
-            font-size: 1.25rem;
-            color: #FFFFFF;
-            text-decoration: none;
-            letter-spacing: -0.02em;
-        }
-
-        .brand img {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            box-shadow: 0 0 16px rgba(88, 101, 242, 0.35);
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            list-style: none;
-        }
-
-        .nav-item-link,
-        .nav-dropdown-trigger {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .nav-item-link:hover,
-        .nav-dropdown-trigger:hover,
-        .nav-item-link.active,
-        .nav-dropdown-trigger.active {
-            color: #FFFFFF;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .nav-dropdown-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-
-        .nav-arrow {
-            font-size: 0.72rem;
-            transition: transform 0.25s ease, color 0.25s ease;
-            opacity: 0.7;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-arrow {
-            transform: rotate(180deg);
-            opacity: 1;
-            color: var(--blurple);
-        }
-
-        .nav-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 50%;
-            transform: translateX(-50%) translateY(10px);
-            min-width: 300px;
-            background: rgba(14, 16, 26, 0.96);
-            backdrop-filter: blur(25px) saturate(200%);
-            -webkit-backdrop-filter: blur(25px) saturate(200%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            padding: 8px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(88, 101, 242, 0.15);
-            opacity: 0;
-            pointer-events: none;
-            visibility: hidden;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 1050;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-dropdown-menu,
-        .nav-dropdown-wrapper:focus-within .nav-dropdown-menu {
-            opacity: 1;
-            pointer-events: auto;
-            visibility: visible;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            text-decoration: none;
-            color: #E2E8F0;
-            transition: all 0.2s ease;
-        }
-
-        .dropdown-item:hover {
-            background: rgba(88, 101, 242, 0.12);
-            transform: translateX(3px);
-        }
-
-        .dropdown-item i {
-            width: 20px;
-            text-align: center;
-            font-size: 1rem;
-            color: #818CF8;
-            flex-shrink: 0;
-        }
-
-        .dropdown-item-text {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-
-        .dropdown-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #FFFFFF;
-        }
-
-        .dropdown-desc {
-            font-size: 0.76rem;
-            color: #94A3B8;
-            line-height: 1.3;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .btn-nav-dashboard {
-            background: var(--bg-surface-elevated);
-            border: 1px solid var(--border-subtle);
-            color: #FFFFFF;
-            padding: 9px 20px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-nav-dashboard:hover {
-            border-color: var(--border-hover);
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-1px);
-        }
-
-        .btn-nav-invite {
-            background: linear-gradient(180deg, #5865F2 0%, #4752C4 100%);
-            color: #FFFFFF;
-            padding: 9px 22px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.88rem;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(88, 101, 242, 0.25);
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-nav-invite:hover {
-            background: linear-gradient(180deg, #6470f5 0%, #4e59cf 100%);
-            border-color: rgba(255, 255, 255, 0.25);
-            transform: translateY(-1px);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 20px rgba(88, 101, 242, 0.4);
-        }
-
-        /* ===== HERO SECTION ===== */
-        .hero-section {
-            padding: 90px 0 60px 0;
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            position: relative;
-        }
-
-        .hero-content {
-            max-width: 860px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 24px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .hero-announcement-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(88, 101, 242, 0.12);
-            border: 1px solid rgba(88, 101, 242, 0.28);
-            padding: 6px 18px;
-            border-radius: var(--radius-full);
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #D2D8FC;
-            width: fit-content;
-        }
-
-        .hero-announcement-pill i {
-            color: #5865F2;
-            font-size: 0.95rem;
-        }
-
-        .hero-heading {
-            font-size: clamp(2.8rem, 5.5vw, 4.4rem);
-            font-weight: 800;
-            line-height: 1.12;
-            letter-spacing: -0.035em;
-            color: #FFFFFF;
-        }
-
-        .hero-highlight {
-            color: #5865F2;
-            background: linear-gradient(135deg, #7983F5 0%, #5865F2 100%);
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: inline-block;
-        }
-
-        .hero-description {
-            font-size: 1.18rem;
-            line-height: 1.65;
-            color: var(--text-muted);
-            max-width: 680px;
-            margin: 0 auto;
-        }
-
-        .hero-description strong {
-            color: var(--text-main);
-        }
-
-        .hero-cta-group {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        .btn-cta-primary {
-            background: linear-gradient(180deg, #5865F2 0%, #4752C4 100%) !important;
-            color: #FFFFFF !important;
-            padding: 12px 30px !important;
-            border-radius: 9999px !important;
-            font-weight: 600 !important;
-            font-size: 0.96rem !important;
-            border: 1px solid rgba(255, 255, 255, 0.15) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 16px rgba(88, 101, 242, 0.3) !important;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-        }
-
-        .btn-cta-primary:hover {
-            background: linear-gradient(180deg, #6470f5 0%, #4e59cf 100%) !important;
-            border-color: rgba(255, 255, 255, 0.25) !important;
-            transform: translateY(-2px);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(88, 101, 242, 0.45) !important;
-            color: #FFFFFF !important;
-        }
-
-        .btn-cta-secondary {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            color: #FFFFFF;
-            padding: 14px 30px;
-            border-radius: var(--radius-full);
-            font-weight: 600;
-            font-size: 1.05rem;
-            text-decoration: none;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-
-        .btn-cta-secondary:hover {
-            background: rgba(255, 255, 255, 0.08);
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
-        }
-
-        /* ===== HERO STATS BAR ===== */
-        .hero-stats-bar {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 16px;
-            width: 100%;
-            max-width: 820px;
-            margin-top: 40px;
-            padding: 22px 28px;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-lg);
-            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-        }
-
-        .stat-item {
-            text-align: center;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .stat-value {
-            font-size: 1.75rem;
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.02em;
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-dim);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        /* ===== BENTO GRID FEATURES SECTION ===== */
-        .features-section {
-            padding: 100px 0;
-            position: relative;
-        }
-
-        .section-header {
-            text-align: center;
-            max-width: 760px;
-            margin: 0 auto 60px auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .section-tag {
-            font-size: 0.82rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #818CF8;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .section-title {
-            font-size: clamp(2rem, 3.4vw, 3rem);
-            font-weight: 800;
-            letter-spacing: -0.03em;
-            line-height: 1.15;
-            color: #FFFFFF;
-        }
-
-        .section-subtitle {
-            font-size: 1.05rem;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-
-        .bento-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 24px;
-        }
-
-        .bento-card {
-            padding: 34px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .bento-card.col-span-2 {
-            grid-column: span 2;
-        }
-
-        .bento-card.col-span-3 {
-            grid-column: span 3;
-        }
-
-        .bento-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            margin-bottom: 24px;
-        }
-
-        .bento-icon.blurple {
-            background: rgba(88, 101, 242, 0.15);
-            color: #818CF8;
-        }
-
-        .bento-icon.emerald {
-            background: rgba(16, 185, 129, 0.15);
-            color: #10B981;
-        }
-
-        .bento-icon.amber {
-            background: rgba(245, 158, 11, 0.15);
-            color: #F59E0B;
-        }
-
-        .bento-icon.cyan {
-            background: rgba(6, 182, 212, 0.15);
-            color: #06B6D4;
-        }
-
-        .bento-icon.purple {
-            background: rgba(139, 92, 246, 0.15);
-            color: #A78BFA;
-        }
-
-        .bento-icon.rose {
-            background: rgba(244, 63, 94, 0.15);
-            color: #FB7185;
-        }
-
-        .bento-icon.pink {
-            background: rgba(255, 51, 102, 0.15);
-            color: #FF3366;
-        }
-
-        .bento-body h3 {
-            font-size: 1.35rem;
-            font-weight: 700;
-            color: #FFFFFF;
-            margin-bottom: 12px;
-            letter-spacing: -0.01em;
-        }
-
-        .bento-body p {
-            color: var(--text-muted);
-            font-size: 0.94rem;
-            line-height: 1.6;
-        }
-
-        .bento-badge-row {
-            display: flex;
-            gap: 8px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .bento-chip {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 4px 10px;
-            border-radius: var(--radius-sm);
-            font-size: 0.75rem;
-            font-weight: 600;
-            color: var(--text-main);
-        }
-
-        /* ===== COMMAND EXPLORER SECTION ===== */
-        .commands-section {
-            padding: 90px 0;
-            border-top: 1px solid var(--border-subtle);
-        }
-
-        .command-filter-bar {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            margin-bottom: 36px;
-            flex-wrap: wrap;
-        }
-
-        .filter-btn {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            padding: 8px 20px;
-            border-radius: var(--radius-full);
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-        }
-
-        .filter-btn:hover {
-            color: #FFFFFF;
-            border-color: var(--border-hover);
-        }
-
-        .filter-btn.active {
-            background: var(--blurple);
-            color: #FFFFFF;
-            border-color: var(--blurple);
-            box-shadow: 0 4px 15px var(--blurple-glow);
-        }
-
-        .command-card-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 20px;
-        }
-
-        .command-item-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 22px;
-            transition: var(--transition-smooth);
-            cursor: pointer;
-        }
-
-        .command-item-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-3px);
-            background: var(--bg-surface-elevated);
-        }
-
-        .command-name {
-            font-family: monospace;
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: #818CF8;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .command-desc {
-            font-size: 0.88rem;
-            color: var(--text-muted);
-            line-height: 1.5;
-        }
-
-        /* ===== PRICING COMPARISON TABLE ===== */
-        .pricing-section {
-            padding: 100px 0;
-            border-top: 1px solid var(--border-subtle);
-        }
-
-        .pricing-cards-container {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 30px;
-            max-width: 900px;
-            margin: 0 auto 60px auto;
-        }
-
-        .pricing-tier-card {
-            padding: 40px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            position: relative;
-        }
-
-        .pricing-tier-card.featured {
-            border-color: rgba(139, 92, 246, 0.4);
-            box-shadow: 0 0 50px rgba(139, 92, 246, 0.2);
-        }
-
-        .featured-badge {
-            position: absolute;
-            top: -14px;
-            right: 28px;
-            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
-            color: #FFFFFF;
-            font-size: 0.72rem;
-            font-weight: 800;
-            padding: 4px 14px;
-            border-radius: var(--radius-full);
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-        }
-
-        .tier-name {
-            font-size: 1.5rem;
-            font-weight: 800;
-            color: #FFFFFF;
-            margin-bottom: 8px;
-        }
-
-        .tier-price {
-            font-size: 2.5rem;
-            font-weight: 800;
-            color: #FFFFFF;
-            margin: 16px 0;
-        }
-
-        .tier-price span {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-dim);
-        }
-
-        .tier-features-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            margin: 24px 0 32px 0;
-        }
-
-        .tier-features-list li {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.94rem;
-            color: var(--text-muted);
-        }
-
-        .tier-features-list li i {
-            color: #10B981;
-            font-size: 0.9rem;
-        }
-
-        /* ===== FAQ ACCORDION SECTION ===== */
-        .faq-section {
-            padding: 90px 0;
-            border-top: 1px solid var(--border-subtle);
-        }
-
-        .faq-container {
-            max-width: 800px;
-            margin: 0 auto;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .faq-item {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            overflow: hidden;
-            transition: var(--transition-smooth);
-        }
-
-        .faq-question {
-            padding: 20px 26px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-weight: 700;
-            font-size: 1.05rem;
-            color: #FFFFFF;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .faq-question i {
-            transition: var(--transition-smooth);
-            color: var(--text-dim);
-        }
-
-        .faq-item.active .faq-question i {
-            transform: rotate(180deg);
-            color: var(--blurple);
-        }
-
-        .faq-answer {
-            padding: 0 26px 22px 26px;
-            color: var(--text-muted);
-            font-size: 0.94rem;
-            line-height: 1.6;
-            display: none;
-        }
-
-        .faq-item.active .faq-answer {
-            display: block;
-        }
-
-        /* ===== CTA BANNER ===== */
-        .cta-banner-section {
-            padding: 60px 0 100px 0;
-        }
-
-        .cta-box {
-            padding: 60px 40px;
-            text-align: center;
-            background: linear-gradient(135deg, rgba(88, 101, 242, 0.15) 0%, rgba(139, 92, 246, 0.1) 100%);
-            border: 1px solid rgba(88, 101, 242, 0.3);
-            border-radius: var(--radius-lg);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .cta-box h2 {
-            font-size: clamp(2rem, 3.5vw, 2.8rem);
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.03em;
-            margin-bottom: 16px;
-        }
-
-        .cta-box p {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 600px;
-            margin: 0 auto 30px auto;
-        }
-
-        /* ===== FOOTER ===== */
-        footer {
-            border-top: 1px solid var(--border-subtle);
-            background: rgba(5, 6, 9, 0.9);
-            padding: 70px 0 35px 0;
-        }
-
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr repeat(3, 1fr);
-            gap: 50px;
-            margin-bottom: 50px;
-        }
-
-        .footer-brand {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .footer-brand p {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.6;
-            max-width: 340px;
-        }
-
-        .footer-col h5 {
-            color: #FFFFFF;
-            font-size: 0.95rem;
-            font-weight: 700;
-            margin-bottom: 20px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .footer-col ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-        }
-
-        .footer-col ul a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.9rem;
-            transition: var(--transition-smooth);
-        }
-
-        .footer-col ul a:hover {
-            color: #FFFFFF;
-            padding-left: 4px;
-        }
-
-        .footer-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 30px;
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-dim);
-            font-size: 0.85rem;
-            flex-wrap: wrap;
-            gap: 16px;
-        }
-
-        /* ===== MOBILE & RESPONSIVE UPGRADES ===== */
-        .mobile-menu-btn {
-            display: none;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #ffffff;
-            width: 42px;
-            height: 42px;
-            border-radius: 10px;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-        }
-
-        .mobile-menu-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            border-color: var(--border-hover);
-        }
-
-        .mobile-drawer {
-            position: fixed;
-            top: 0;
-            right: -340px;
-            width: 320px;
-            max-width: 88vw;
-            height: 100vh;
-            background: rgba(10, 12, 20, 0.98);
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-            border-left: 1px solid var(--border-subtle);
-            z-index: 10000;
-            padding: 22px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            box-shadow: -15px 0 50px rgba(0, 0, 0, 0.8);
-            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-
-        .mobile-drawer.open {
-            right: 0;
-        }
-
-        .mobile-drawer-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            z-index: 9999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-
-        .mobile-drawer-backdrop.open {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .mobile-drawer-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-
-        .mobile-drawer-close {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #fff;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-
-        .mobile-drawer-nav {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .mobile-nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: all 0.2s ease;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid transparent;
-        }
-
-        .mobile-nav-link:hover,
-        .mobile-nav-link.active {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .mobile-accordion {
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            overflow: hidden;
-            transition: all 0.2s ease;
-        }
-
-        .mobile-accordion-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 14px;
-            color: var(--text-main);
-            font-weight: 700;
-            font-size: 0.92rem;
-            cursor: pointer;
-            user-select: none;
-        }
-
-        .mobile-accordion-header div {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .mobile-accordion-header .acc-arrow {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            transition: transform 0.25s ease;
-        }
-
-        .mobile-accordion.open .mobile-accordion-header .acc-arrow {
-            transform: rotate(180deg);
-            color: var(--blurple);
-        }
-
-        .mobile-accordion-body {
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-            padding: 4px 12px 10px 36px;
-        }
-
-        .mobile-accordion.open .mobile-accordion-body {
-            display: flex;
-        }
-
-        .mobile-sublink {
-            padding: 7px 10px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .mobile-sublink:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .mobile-drawer-actions {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-subtle);
-        }
-
-        .mobile-drawer-actions a {
-            width: 100%;
-            text-align: center;
-            justify-content: center;
-            padding: 12px 20px;
-            border-radius: 999px;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
-        @media (min-width: 769px) {
-            .mobile-drawer,
-            .mobile-drawer-backdrop,
-            .mobile-menu-btn {
-                display: none !important;
-            }
-        }
-
-        /* ===== RESPONSIVE MEDIA QUERIES ===== */
-        @media (max-width: 992px) {
-            .hero-section {
-                padding: 50px 0 40px 0;
-            }
-
-            .hero-heading {
-                font-size: 2.25rem !important;
-                line-height: 1.2 !important;
-            }
-
-            .bento-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .bento-card.col-span-2 {
-                grid-column: span 2;
-            }
-
-            .pricing-cards-container {
-                grid-template-columns: 1fr;
-            }
-
-            .footer-grid {
-                grid-template-columns: 1fr 1fr;
-                gap: 30px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none !important;
-            }
-
-            .mobile-menu-btn {
-                display: flex !important;
-            }
-
-            .btn-nav-invite {
-                display: none !important;
-            }
-
-            .btn-nav-dashboard {
-                padding: 7px 14px !important;
-                font-size: 0.82rem !important;
-            }
-
-            .hero-section {
-                padding: 36px 0 30px 0;
-            }
-
-            .hero-heading {
-                font-size: 1.85rem !important;
-                letter-spacing: -0.02em !important;
-            }
-
-            .hero-description {
-                font-size: 0.95rem !important;
-                line-height: 1.55 !important;
-            }
-
-            .hero-cta-group {
-                flex-direction: column;
-                width: 100%;
-                gap: 12px;
-            }
-
-            .hero-cta-group a {
-                width: 100%;
-                justify-content: center;
-                min-height: 48px;
-                box-sizing: border-box;
-            }
-
-            .hero-stats-bar {
-                grid-template-columns: repeat(2, 1fr) !important;
-                gap: 12px !important;
-                width: 100% !important;
-                box-sizing: border-box !important;
-                padding: 16px 12px !important;
-            }
-
-            .stat-value {
-                font-size: 1.4rem !important;
-            }
-
-            .stat-label {
-                font-size: 0.75rem !important;
-            }
-
-            .bento-grid {
-                grid-template-columns: 1fr !important;
-            }
-
-            .bento-card.col-span-2 {
-                grid-column: span 1 !important;
-            }
-
-            .bento-card {
-                padding: 22px 18px !important;
-            }
-
-            .command-explorer-container {
-                padding: 18px 14px !important;
-            }
-
-            .command-filter-bar {
-                overflow-x: auto !important;
-                -webkit-overflow-scrolling: touch !important;
-                flex-wrap: nowrap !important;
-                padding-bottom: 8px !important;
-            }
-
-            .filter-btn {
-                flex-shrink: 0 !important;
-                white-space: nowrap !important;
-            }
-
-            .command-grid {
-                grid-template-columns: 1fr !important;
-            }
-
-            .footer-grid {
-                grid-template-columns: 1fr !important;
-                gap: 24px !important;
-            }
-
-            .footer-bottom {
-                flex-direction: column;
-                text-align: center;
-                gap: 10px;
-            }
-        }
-    </style>
-    <!-- Structured Data for Search & AI Engines -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Nora Studio",
-      "alternateName": "Nora Bot",
-      "operatingSystem": "Discord, Web",
-      "applicationCategory": "SecurityApplication, EntertainmentApplication, UtilitiesApplication",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "USD"
-      },
-      "description": "The #1 Privacy-First All-In-One Discord Ecosystem engineered by Vaztinix and Nora Studio to protect every community that she encounters with Zero-Access Architecture.",
-      "url": "https://vaztinix.dev",
-      "image": "https://vaztinix.dev/nora.png",
-      "author": {
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nora 5.0 — Purpose-Built Privacy Discord Infrastructure</title>
+  <meta name="description" content="Nora is the #1 privacy-first, all-in-one Discord bot engineered by Damien Adams (Vaztinix). Built with Zero-Access RAM processing, Discord Components V2, sub-4ms threat defense, and 69 dual-routed commands.">
+  <meta name="keywords" content="Damien Adams, Damien Adams Nora, Damien Adams Discord bot, Vaztinix, Nora Bot, Nora Studio, privacy Discord bot, Zero-Access Discord bot, Components V2 Discord bot, AutoMod anti-nuke, Roblox Discord sync">
+  <meta name="author" content="Damien Adams (Vaztinix)">
+  <meta name="theme-color" content="#08090a">
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="manifest" href="/manifest.json">
+
+  <meta property="og:title" content="Nora 5.0 — Privacy-First Discord Infrastructure by Damien Adams">
+  <meta property="og:description" content="Zero-Access RAM message processing, Discord Components V2, Anti-Nuke Quarantine, Roblox Open Cloud Sync, and Neural Copilot. Engineered by Damien Adams (Vaztinix).">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/nora.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
         "@type": "Person",
-        "name": "Vaztinix",
-        "url": "https://vaztinix.dev"
+        "@id": "https://vaztinix.dev/team#damien-adams",
+        "name": "Damien Adams",
+        "alternateName": ["Vaztinix", "Vaz", "Demi"],
+        "url": "https://vaztinix.dev/team",
+        "sameAs": [
+          "https://www.youtube.com/@Vaztinix",
+          "https://github.com/Vaztinix"
+        ],
+        "jobTitle": "Founder & Lead Systems Architect",
+        "worksFor": { "@id": "https://vaztinix.dev/#organization" }
       },
-      "creator": {
+      {
         "@type": "Organization",
+        "@id": "https://vaztinix.dev/#organization",
         "name": "Nora Studio",
         "url": "https://vaztinix.dev",
-        "member": [
-          { "@type": "Person", "name": "Vaztinix", "jobTitle": "Founder & System Architect" },
-          { "@type": "Person", "name": "strwberry", "jobTitle": "Co-Owner & Administrator" },
-          { "@type": "Person", "name": "TheCasualEnderman", "jobTitle": "Lead Contributor & Developer" },
-          { "@type": "Person", "name": "solorads", "jobTitle": "Team Member & Staff" },
-          { "@type": "Person", "name": "discounted_chaos", "jobTitle": "Team Member & Staff" },
-          { "@type": "Person", "name": "Mr. Void", "jobTitle": "Partner" },
-          { "@type": "Person", "name": "boris10106", "jobTitle": "Team Member & Contributor" },
-          { "@type": "Person", "name": "yunex0", "jobTitle": "Team Member & Contributor" }
-        ]
+        "founder": { "@id": "https://vaztinix.dev/team#damien-adams" }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Nora Bot (Nora Studio 5.0)",
+        "applicationCategory": "CommunicationApplication",
+        "operatingSystem": "Discord / Web",
+        "author": { "@id": "https://vaztinix.dev/team#damien-adams" },
+        "description": "Privacy-first all-in-one Discord bot with Zero-Access RAM processing, sub-4ms AutoMod, Components V2, Roblox Open Cloud verification, and local Neural Copilot."
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+  <script src="/nora-sentinel.js?v=5.0" defer></script>
+
+  <style>
+    /* Home Page Layout & Linear Showcase Styles */
+    .nora-main {
+      position: relative;
+      z-index: 2;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Section */
+    .hero-block {
+      padding: 84px 0 48px;
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--nora-border);
+      color: var(--nora-text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      text-decoration: none;
+      margin-bottom: 24px;
+      transition: all 0.2s var(--nora-ease);
+    }
+
+    .hero-pill:hover {
+      border-color: var(--nora-border-strong);
+      color: var(--nora-text);
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .hero-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--nora-sky);
+      box-shadow: 0 0 8px var(--nora-sky);
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5.4vw, 4.15rem);
+      font-weight: 600;
+      line-height: 1.06;
+      letter-spacing: -0.04em;
+      color: var(--nora-text);
+      margin: 0 0 20px 0;
+    }
+
+    .hero-title span.subtle {
+      color: var(--nora-text-secondary);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 1.8vw, 1.16rem);
+      color: var(--nora-text-secondary);
+      line-height: 1.55;
+      max-width: 640px;
+      margin: 0 auto 30px;
+      font-weight: 400;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .hero-meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--nora-text-tertiary);
+    }
+
+    /* ===== LINEAR INTERACTIVE PRODUCT WINDOW (Hero Visual Example) ===== */
+    .product-frame-wrap {
+      margin: 34px auto 80px;
+      position: relative;
+      perspective: 1400px;
+    }
+
+    .product-frame-glow {
+      position: absolute;
+      inset: -1px;
+      border-radius: 17px;
+      background: linear-gradient(180deg, rgba(94, 106, 210, 0.35), rgba(56, 189, 248, 0.14) 30%, rgba(255, 255, 255, 0.04) 70%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .product-frame {
+      position: relative;
+      z-index: 1;
+      background: #0b0c10;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+
+    /* App Window Top Bar + Visual Switcher Tabs */
+    .product-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      background: #0e1015;
+      border-bottom: 1px solid var(--nora-border);
+      flex-wrap: wrap;
+    }
+
+    .window-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .window-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .product-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .product-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--nora-text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .product-tab-btn:hover {
+      color: var(--nora-text);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .product-tab-btn.active {
+      background: rgba(94, 106, 210, 0.16);
+      border-color: rgba(94, 106, 210, 0.38);
+      color: #ffffff;
+    }
+
+    /* Product Workspace Split (Mirrors Linear App Screenshot) */
+    .product-workspace {
+      display: grid;
+      grid-template-columns: 220px 1fr 310px;
+      min-height: 460px;
+      text-align: left;
+    }
+
+    @media (max-width: 980px) {
+      .product-workspace {
+        grid-template-columns: 1fr;
+      }
+      .product-sidebar-mock, .product-copilot-mock {
+        border-right: none !important;
+        border-left: none !important;
+        border-top: 1px solid var(--nora-border);
       }
     }
-    </script>
 
-    <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+    .product-sidebar-mock {
+      background: #0a0b0e;
+      border-right: 1px solid var(--nora-border);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mock-ws-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--nora-text);
+    }
+
+    .mock-rail-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--nora-text-tertiary);
+      padding: 10px 8px 4px;
+      letter-spacing: 0.03em;
+    }
+
+    .mock-rail-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      color: var(--nora-text-secondary);
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .mock-rail-item:hover, .mock-rail-item.active {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--nora-text);
+    }
+
+    .product-stage-mock {
+      padding: 22px 26px;
+      background: #0f1014;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mock-breadcrumb {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--nora-text-secondary);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--nora-border);
+    }
+
+    .mock-timeline-card {
+      background: #14161c;
+      border: 1px solid var(--nora-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 0.84rem;
+    }
+
+    .mock-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 500;
+      border: 1px solid var(--nora-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--nora-text-secondary);
+    }
+
+    /* Floating Neural 5.0 Panel Mirroring Linear Opus 5.5 */
+    .product-copilot-mock {
+      background: #111319;
+      border-left: 1px solid var(--nora-border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .copilot-mock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .copilot-mock-bubble {
+      background: #1b1d26;
+      border: 1px solid var(--nora-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--nora-text);
+    }
+
+    .copilot-diff-box {
+      background: #0b0c10;
+      border: 1px solid var(--nora-border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+    }
+
+    /* Section Headings */
+    .section-head {
+      margin: 96px 0 36px;
+      max-width: 680px;
+    }
+
+    .section-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--nora-sky);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3.4vw, 2.55rem);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      color: var(--nora-text);
+      margin: 0 0 12px 0;
+    }
+
+    .section-desc {
+      font-size: 0.98rem;
+      color: var(--nora-text-secondary);
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    /* Privacy Manifesto Grid */
+    .privacy-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--nora-border);
+      border: 1px solid var(--nora-border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    @media (max-width: 900px) {
+      .privacy-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .privacy-grid { grid-template-columns: 1fr; }
+    }
+
+    .privacy-cell {
+      background: var(--nora-surface);
+      padding: 24px;
+      transition: background 0.2s ease;
+    }
+
+    .privacy-cell:hover {
+      background: var(--nora-surface-2);
+    }
+
+    /* Bento Showcase */
+    .bento-showcase {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+    .span-12 { grid-column: span 12; }
+
+    @media (max-width: 900px) {
+      .span-7, .span-5, .span-6, .span-4 { grid-column: span 12; }
+    }
+
+    .bento-card {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .bento-visual {
+      background: #090a0d;
+      border: 1px solid var(--nora-border);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 0.82rem;
+    }
+
+    /* Command Explorer */
+    .cmd-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cmd-search-input {
+      background: var(--nora-surface);
+      border: 1px solid var(--nora-border);
+      color: var(--nora-text);
+      padding: 9px 14px 9px 36px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      width: 300px;
+      max-width: 100%;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .cmd-search-input:focus {
+      border-color: var(--nora-iris);
+    }
+
+    .cmd-filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cmd-filter-pill {
+      background: transparent;
+      border: 1px solid var(--nora-border);
+      color: var(--nora-text-secondary);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cmd-filter-pill.active,
+    .cmd-filter-pill:hover {
+      background: rgba(94, 106, 210, 0.16);
+      border-color: rgba(94, 106, 210, 0.45);
+      color: #ffffff;
+    }
+
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+    }
+
+    .cmd-row-card {
+      background: var(--nora-surface);
+      border: 1px solid var(--nora-border);
+      border-radius: 10px;
+      padding: 14px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .cmd-row-card:hover {
+      border-color: var(--nora-border-strong);
+      background: var(--nora-surface-2);
+    }
+
+    /* Founder Damien Adams Spotlight */
+    .founder-card {
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .founder-card { grid-template-columns: 1fr; }
+    }
+
+    /* Stats Strip */
+    .telemetry-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin: 24px 0 0;
+    }
+
+    @media (max-width: 720px) {
+      .telemetry-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .telemetry-tile {
+      background: var(--nora-surface);
+      border: 1px solid var(--nora-border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+  </style>
 </head>
-
 <body>
-    <!-- Mobile Navigation Drawer Backdrop -->
-    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="toggleMobileMenu()"></div>
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
 
-    <!-- Mobile Navigation Drawer -->
-    <aside class="mobile-drawer" id="mobile-drawer">
-        <div class="mobile-drawer-header">
-            <div class="brand">
-                <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                <span>Nora Studio</span>
-            </div>
-            <button class="mobile-drawer-close" onclick="toggleMobileMenu()" aria-label="Close menu">
-                <i class="fas fa-times"></i>
-            </button>
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger active">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Zero-Access architecture &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+          </div>
         </div>
-        <nav class="mobile-drawer-nav">
-            <!-- Home Accordion -->
-            <div class="mobile-accordion open">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-home" style="color: var(--blurple); width: 20px;"></i> Home</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/#hero" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-sparkles"></i>
-                        Overview</a>
-                    <a href="/#features" class="mobile-sublink" onclick="toggleMobileMenu()"><i
-                            class="fas fa-layer-group"></i> Features & Architecture</a>
-                    <a href="/#commands" class="mobile-sublink" onclick="toggleMobileMenu()"><i
-                            class="fas fa-terminal"></i> Commands Explorer</a>
-                    <a href="/#pricing" class="mobile-sublink" onclick="toggleMobileMenu()"><i class="fas fa-crown"></i>
-                        Pricing Tiers</a>
-                    <a href="/#faq" class="mobile-sublink" onclick="toggleMobileMenu()"><i
-                            class="fas fa-question-circle"></i> FAQ</a>
-                </div>
-            </div>
-
-            <!-- Docs Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-book" style="color: var(--emerald); width: 20px;"></i> Documentation</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/docs" class="mobile-sublink"><i class="fas fa-book-open"></i> Docs Overview</a>
-                    <a href="/docs#quickstart" class="mobile-sublink"><i class="fas fa-rocket"></i> Quickstart Guide</a>
-                    <a href="/docs#topgg" class="mobile-sublink"><i class="fas fa-chart-line"></i> Top.gg Multi-Bot
-                        Tracker</a>
-                    <a href="/docs#roblox" class="mobile-sublink"><i class="fas fa-cubes"></i> Roblox Group Sync</a>
-                    <a href="/docs#leveling" class="mobile-sublink"><i class="fas fa-trophy"></i> Leveling & XP</a>
-                    <a href="/docs#safety" class="mobile-sublink"><i class="fas fa-shield-virus"></i> AutoMod Shield</a>
-                    <a href="/docs#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Full Command
-                        Catalog</a>
-                </div>
-            </div>
-
-            <!-- Legal Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-shield-alt" style="color: #60a5fa; width: 20px;"></i> Legal & Privacy</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/legal" class="mobile-sublink"><i class="fas fa-file-contract"></i> Legal Center</a>
-                    <a href="/legal#terms" class="mobile-sublink"><i class="fas fa-file-alt"></i> Terms of Service</a>
-                    <a href="/legal#privacy" class="mobile-sublink"><i class="fas fa-user-shield"></i> Privacy
-                        Policy</a>
-                    <a href="/legal#roblox" class="mobile-sublink"><i class="fas fa-lock"></i> Roblox Compliance</a>
-                    <a href="/legal#deletion" class="mobile-sublink"><i class="fas fa-trash-alt"></i> Data Deletion</a>
-                </div>
-            </div>
-            <a href="/status" class="mobile-nav-link"><i class="fas fa-chart-line" style="color: #10B981;"></i> Live
-                Systems Status</a>
-            <a href="/team" class="mobile-nav-link"><i class="fas fa-users" style="color: #a78bfa;"></i> Meet Team &
-                Staff</a>
-
-            <!-- Support Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-headset" style="color: var(--rose); width: 20px;"></i> Support</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/support" class="mobile-sublink"><i class="fas fa-life-ring"></i> Support Hub</a>
-                    <a href="/billing-faq" class="mobile-sublink"><i class="fas fa-credit-card"></i> Billing FAQ</a>
-                    <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="mobile-sublink"><i
-                            class="fab fa-discord"></i> Official Discord</a>
-                </div>
-            </div>
-        </nav>
-        <div class="mobile-drawer-actions">
-            <a href="/dashboard" class="btn-nav-dashboard"><i class="fas fa-sliders-h"></i> Web Dashboard</a>
-            <a href="/install" class="btn-nav-invite"><i class="fab fa-discord"></i> Add to Discord</a>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
+          </div>
         </div>
-    </aside>
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $1.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Portal</span><span class="linear-dropdown-desc">Authorized hiatus bypass &amp; stage</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">Privacy-first transient processing</span></a>
+            <a href="/legal#data-matrix" class="linear-dropdown-link"><span class="linear-dropdown-title">Data Lifecycle Matrix</span><span class="linear-dropdown-desc">What is never stored vs encrypted</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">V3 relaunch &amp; usage rules</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR &amp; Disclosures</span><span class="linear-dropdown-desc">1-click /mycard purge &amp; reporting</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/tester" class="linear-nav-link">Tester Portal</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
+  </div>
 
-    <!-- Sticky Header -->
-    <header id="main-header">
-        <div class="container nav-container">
-            <a href="/" class="brand" id="brand-logo">
-                <img src="/nora.png" alt="">
+  
+  
+
+  <!-- Unified Linear Top Navigation -->
+<main class="nora-main">
+    <!-- Hero Block -->
+    <section class="hero-block" data-reveal>
+      <a href="/docs" class="hero-pill">
+        <span class="hero-pill-dot"></span>
+        <span>Nora 5.0 Flux Engine &bull; Built for Speed &amp; Zero-Access</span>
+        <i class="fas fa-arrow-right" style="font-size:0.7rem;color:#62666d;"></i>
+      </a>
+
+      <h1 class="hero-title">
+        Nora is a purpose-built system for <span class="subtle">private Discord communities</span>
+      </h1>
+
+      <p class="hero-sub">
+        Zero-Access RAM processing, native Discord Components V2, sub-4ms anti-nuke triage, Roblox Open Cloud sync, and a transparent automation suite &mdash; engineered by <strong>Nora Studios</strong>.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="/dashboard" class="linear-btn linear-btn-primary">
+          <span>Open Server Manager</span>
+          <i class="fas fa-arrow-right" style="font-size:0.75rem;"></i>
+        </a>
+        <a href="/install" class="linear-btn linear-btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+          <span>Add Bot to Server</span>
+        </a>
+        <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-btn linear-btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          <span>@Vaztinix</span>
+        </a>
+      </div>
+
+      <div class="hero-meta-strip">
+        <span><span class="linear-kbd">⌘K</span> Command Palette</span>
+        <span>•</span>
+        <span>Zero Disk Message Storage</span>
+        <span>•</span>
+        <span>69 Slash &amp; Prefix Commands</span>
+        <span>•</span>
+        <span>Components V2 Exclusive</span>
+      </div>
+    </section>
+
+    <!-- Linear Interactive Workspace Preview (Visual First Look) -->
+    <section id="preview" class="product-frame-wrap" data-reveal data-reveal-delay="80">
+      <div class="product-frame-glow"></div>
+      <div class="product-frame">
+        <div class="product-topbar">
+          <div class="window-dots" aria-hidden="true">
+            <span class="window-dot"></span>
+            <span class="window-dot"></span>
+            <span class="window-dot"></span>
+            <span style="margin-left:10px;font-family:var(--nora-font-mono);font-size:0.72rem;color:#62666d;">Nora Studio 5.0 &bull; Workspace Preview</span>
+          </div>
+          <div class="product-tabs" role="tablist">
+            <button type="button" class="product-tab-btn active" onclick="switchPreviewTab('pulse', this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Pulse &amp; Triage</button>
+            <button type="button" class="product-tab-btn" onclick="switchPreviewTab('v2', this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg> Components V2</button>
+            <button type="button" class="product-tab-btn" onclick="switchPreviewTab('security', this)"><i class="fas fa-shield-halved"></i> Anti-Nuke &amp; Audit</button>
+            <button type="button" class="product-tab-btn" onclick="switchPreviewTab('roblox', this)"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.164 0L0 18.836 18.836 24 24 5.164 5.164 0zm8.613 14.377l-4.154-1.154 1.154-4.154 4.154 1.154-1.154 4.154z"/></svg> Roblox Sync</button>
+          </div>
+        </div>
+
+        <div class="product-workspace">
+          <!-- Left Linear Workspace Rail -->
+          <aside class="product-sidebar-mock" aria-label="Preview Sidebar">
+            <div class="mock-ws-header">
+              <span style="display:flex;align-items:center;gap:8px;">
+                <img src="/nora.png" alt="" style="width:18px;height:18px;border-radius:4px;">
                 <span>Nora Studio</span>
+              </span>
+              <span class="linear-kbd">⌘K</span>
+            </div>
+            <div class="mock-rail-item active" onclick="switchPreviewTab('pulse', document.querySelectorAll('.product-tab-btn')[0])">
+              <span><i class="fas fa-bolt" style="width:16px;color: #f7f8f8;"></i> Pulse Overview</span>
+              <span class="linear-kbd">4</span>
+            </div>
+            <div class="mock-rail-item" onclick="switchPreviewTab('v2', document.querySelectorAll('.product-tab-btn')[1])">
+              <span><i class="fas fa-inbox" style="width:16px;color:#8a8f98;"></i> Components V2</span>
+            </div>
+            <div class="mock-rail-item" onclick="switchPreviewTab('security', document.querySelectorAll('.product-tab-btn')[2])">
+              <span><i class="fas fa-shield-virus" style="width:16px;color:#4cb782;"></i> Threat Shield</span>
+            </div>
+            <div class="mock-rail-item" onclick="switchPreviewTab('roblox', document.querySelectorAll('.product-tab-btn')[3])">
+              <span><i class="fas fa-sync" style="width:16px;color:#5e6ad2;"></i> Roblox Sync</span>
+            </div>
+
+            <div class="mock-rail-label">Workspace Policies</div>
+            <div class="mock-rail-item"><span><i class="fas fa-gauge-high" style="width:16px;color:#f2c94c;"></i> Velocity Slowmode</span></div>
+            <div class="mock-rail-item"><span><i class="fas fa-star" style="width:16px;color:#f2c94c;"></i> Starboard V3</span></div>
+            <div class="mock-rail-item"><span><i class="fas fa-trophy" style="width:16px;color:#8a8f98;"></i> Leveling Studio</span></div>
+            <div class="mock-rail-item"><span><i class="fas fa-ticket-alt" style="width:16px;color:#8a8f98;"></i> Support Desk</span></div>
+          </aside>
+
+          <!-- Center Stage (Interactive Preview Panels) -->
+          <div class="product-stage-mock" id="preview-stage-content">
+            <!-- Rendered by switchPreviewTab JS -->
+          </div>
+
+          <!-- Right Floating Linear Neural Copilot Card (Mirroring Screenshot Opus 5.5) -->
+          <div class="product-copilot-mock">
+            <div>
+              <div class="copilot-mock-head" style="margin-bottom:14px;">
+                <span style="display:flex;align-items:center;gap:8px;">
+                  <span style="width:8px;height:8px;border-radius:50%;background:#5e6ad2;"></span>
+                  <span>Nora <span style="color:#62666d;font-weight:400;">Neural 5.0</span></span>
+                </span>
+                <span class="mock-tag" style="color:#4cb782;border-color:rgba(76,183,130,0.3);">100% LOCAL</span>
+              </div>
+
+              <div class="copilot-mock-bubble" style="margin-bottom:10px;">
+                Disable legacy V1 embeds, lock chat slowmode to 10s, and protect #mod-logs
+              </div>
+
+              <div style="font-size:0.74rem;color:#62666d;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <span><i class="fas fa-circle-check" style="color:#4cb782;"></i> POL-502 added to context</span>
+                <span style="font-family:var(--nora-font-mono);">4ms</span>
+              </div>
+
+              <div style="font-size:0.8rem;color:#cbd5e1;line-height:1.5;margin-bottom:12px;">
+                Switched guild messaging pipeline to <strong>Components V2 Container</strong> mode and armed 10s adaptive surge cooldown. Zero packets left localhost.
+              </div>
+
+              <div class="copilot-diff-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                  <span style="color:#f7f8f8;font-weight:500;">Updated 3 policies</span>
+                  <span><span style="color:#4cb782;">+3</span> <span style="color:#eb5757;">-1</span></span>
+                </div>
+                <div style="font-family:var(--nora-font-mono);font-size:0.72rem;color:#8a8f98;">
+                  + embedsVersion: "v2"<br>
+                  + adaptiveSlowmode: 10s<br>
+                  - legacyWebhookMode
+                </div>
+              </div>
+            </div>
+
+            <a href="/dashboard" style="display:flex;align-items:center;justify-content:space-between;background:#08090a;border:1px solid var(--nora-border);border-radius:8px;padding:8px 12px;color:#8a8f98;font-size:0.78rem;text-decoration:none;transition:border-color 0.15s ease;">
+              <span>Try Neural Copilot inside Dashboard...</span>
+              <span style="width:22px;height:22px;border-radius:50%;background:#5e6ad2;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:0.7rem;">↑</span>
             </a>
-
-            <nav class="nav-links">
-                <!-- Home Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/" class="nav-dropdown-trigger active">
-                        <i class="fas fa-home"></i> Home <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/#hero" class="dropdown-item">
-                            <i class="fas fa-sparkles"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Overview</span>
-                                <span class="dropdown-desc">Hero, live stats & telemetry</span>
-                            </div>
-                        </a>
-                        <a href="/#features" class="dropdown-item">
-                            <i class="fas fa-layer-group"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Features & Architecture</span>
-                                <span class="dropdown-desc">Group sync, Starboard v3.0 & AutoMod</span>
-                            </div>
-                        </a>
-                        <a href="/#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Commands Explorer</span>
-                                <span class="dropdown-desc">Searchable slash command catalog</span>
-                            </div>
-                        </a>
-                        <a href="/kite/showcase" class="dropdown-item">
-                            <i class="fas fa-cubes"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Kite Showcase Hub</span>
-                                <span class="dropdown-desc">Community bot automations & visual flows</span>
-                            </div>
-                        </a>
-                        <a href="/#pricing" class="dropdown-item">
-                            <i class="fas fa-crown"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Pricing Tiers</span>
-                                <span class="dropdown-desc">Server capacity & VIP expansion perks</span>
-                            </div>
-                        </a>
-                        <a href="/#faq" class="dropdown-item">
-                            <i class="fas fa-question-circle"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">FAQ</span>
-                                <span class="dropdown-desc">Frequently asked community questions</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Docs Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/docs" class="nav-dropdown-trigger">
-                        <i class="fas fa-book"></i> Docs <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/docs#quickstart" class="dropdown-item">
-                            <i class="fas fa-rocket"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Quickstart Setup</span>
-                                <span class="dropdown-desc">60-second onboarding & setup wizard</span>
-                            </div>
-                        </a>
-                        <a href="/docs#topgg" class="dropdown-item">
-                            <i class="fas fa-chart-line"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Top.gg Tracker & Rewards</span>
-                                <span class="dropdown-desc">Multi-bot vote rewards & webhook pipeline</span>
-                            </div>
-                        </a>
-                        <a href="/docs#roblox" class="dropdown-item">
-                            <i class="fas fa-cubes"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Roblox Group Sync</span>
-                                <span class="dropdown-desc">Bi-directional rank & role mappings</span>
-                            </div>
-                        </a>
-                        <a href="/docs#leveling" class="dropdown-item">
-                            <i class="fas fa-trophy"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Leveling & Progression</span>
-                                <span class="dropdown-desc">Custom rank cards, XP & voice rewards</span>
-                            </div>
-                        </a>
-                        <a href="/docs#safety" class="dropdown-item">
-                            <i class="fas fa-shield-virus"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">AutoMod & Threat Shield</span>
-                                <span class="dropdown-desc">Sub-4ms regex spam & phishing defense</span>
-                            </div>
-                        </a>
-                        <a href="/docs#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Command Reference</span>
-                                <span class="dropdown-desc">Complete parameters & permissions table</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Legal Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/legal" class="nav-dropdown-trigger">
-                        <i class="fas fa-shield-alt"></i> Legal <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/legal#terms" class="dropdown-item">
-                            <i class="fas fa-file-contract"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Terms of Service</span>
-                                <span class="dropdown-desc">Rules, warranties & acceptable usage</span>
-                            </div>
-                        </a>
-                        <a href="/legal#privacy" class="dropdown-item">
-                            <i class="fas fa-user-shield"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Privacy Policy</span>
-                                <span class="dropdown-desc">Data collection, GDPR & COPPA compliance</span>
-                            </div>
-                        </a>
-                        <a href="/legal#roblox" class="dropdown-item">
-                            <i class="fas fa-lock"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Security & Encryption</span>
-                                <span class="dropdown-desc">AES-256 session token safeguards</span>
-                            </div>
-                        </a>
-                        <a href="/legal#deletion" class="dropdown-item">
-                            <i class="fas fa-trash-alt"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Data Deletion Protocol</span>
-                                <span class="dropdown-desc">Right to erasure & automated purging</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <a href="/status" class="nav-item-link">
-                    <i class="fas fa-chart-line"></i> Status
-                </a>
-
-                <a href="/team" class="nav-item-link">
-                    <i class="fas fa-users"></i> Team
-                </a>
-
-                <!-- Support Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/support" class="nav-dropdown-trigger">
-                        <i class="fas fa-headset"></i> Support <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/support" class="dropdown-item">
-                            <i class="fas fa-life-ring"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Help Center</span>
-                                <span class="dropdown-desc">Community assistance & contact</span>
-                            </div>
-                        </a>
-                        <a href="/billing-faq" class="dropdown-item">
-                            <i class="fas fa-credit-card"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Billing & Upgrades</span>
-                                <span class="dropdown-desc">Subscription FAQs & payment help</span>
-                            </div>
-                        </a>
-                        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="dropdown-item">
-                            <i class="fab fa-discord"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Discord Community</span>
-                                <span class="dropdown-desc">Join our official server</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="nav-actions">
-                <a href="/dashboard" class="btn-nav-dashboard" id="btn-header-dash">Dashboard</a>
-                <a href="/install" class="btn-nav-invite" id="btn-header-invite"><i class="fab fa-discord"></i>
-                    Invite</a>
-                <button class="mobile-menu-btn" id="mobile-menu-toggle" onclick="toggleMobileMenu()"
-                    aria-label="Toggle navigation menu">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
+          </div>
         </div>
-    </header>
+      </div>
 
-    <main>
-        <!-- Hero Section -->
-        <section class="hero-section" id="hero">
-            <div class="container">
-                <div class="hero-content">
-                    <a href="https://github.com/Vaztinix/nora-studio/releases/tag/v4.5.0" target="_blank" rel="noopener"
-                        class="hero-announcement-pill" id="hero-announcement"
-                        style="text-decoration: none; cursor: pointer;">
-                        <span class="badge"
-                            style="background: rgba(99, 102, 241, 0.25); color: #818cf8; padding: 2px 8px; border-radius: 9999px; font-weight: 700; font-size: 0.72rem; margin-right: 6px; border: 1px solid rgba(99, 102, 241, 0.4);">v4.5.0
-                            RELEASE</span>
-                        <span>Discord Components V2, In-Site Gatekeeper & Data Sovereignty</span>
-                        <i class="fas fa-arrow-right" style="margin-left: 6px; font-size: 0.7rem; opacity: 0.7;"></i>
-                    </a>
-
-                    <h1 class="hero-heading">
-                        The Complete Discord Bot for <span class="hero-highlight">Your Server</span>
-                    </h1>
-
-                    <p class="hero-description">
-                        The <strong>#1 Privacy-First All-In-One Discord Bot</strong>, engineered by
-                        <strong>Vaztinix</strong> and the <strong>Nora Studio Team</strong> to protect every community
-                        that she encounters. Built upon an uncompromising <strong>Zero-Access RAM Architecture</strong>,
-                        next-gen <strong>Gemini AI</strong> multi-key cluster, real-time <strong>Adaptive
-                            Slowmode</strong> raid defense, instant <strong>Roblox Group Sync</strong>, and the unified
-                        obsidian <strong>Web Dashboard</strong>.
-                    </p>
-
-                    <div class="hero-cta-group">
-                        <a href="/install" class="btn-cta-primary" id="btn-hero-invite">
-                            <i class="fab fa-discord"></i> Add to Discord
-                        </a>
-                        <a href="/dashboard" class="btn-cta-secondary" id="btn-hero-dashboard">
-                            <i class="fas fa-sliders-h"></i> Web Dashboard
-                        </a>
-                    </div>
-
-                    <div class="hero-stats-bar">
-                        <div class="stat-item">
-                            <span class="stat-value" id="stat-servers">105+</span>
-                            <span class="stat-label">Active Servers</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-value" id="stat-members">14,412+</span>
-                            <span class="stat-label">Total Members</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-value" id="stat-commands">69</span>
-                            <span class="stat-label">Commands</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-value" id="stat-ping">38ms</span>
-                            <span class="stat-label">Gateway Ping</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Bento Grid Feature Showcase -->
-        <section class="features-section" id="features">
-            <div class="container">
-                <div class="section-header">
-                    <span class="section-tag"><i class="fas fa-layer-group"></i> Features</span>
-                    <h2 class="section-title">Everything Your Community Needs</h2>
-                    <p class="section-subtitle">Keep members active, reward highlights, secure joins, and protect chat
-                        with an all-in-one Discord bot.</p>
-                </div>
-
-                <div class="bento-grid">
-                    <!-- Feature 1: Aura Neural Tri-AI Engine -->
-                    <div class="glass-panel bento-card col-span-2">
-                        <div>
-                            <div class="bento-icon blurple"><i class="fas fa-brain"></i></div>
-                            <div class="bento-body">
-                                <h3>Aura Neural Tri-AI Engine</h3>
-                                <p>Intelligent routing dynamically directing between <strong>Gemini 1.5 Flash</strong>,
-                                    <strong>GPT-4o Mini</strong>, and local <strong>Qwen 1.8B</strong>. Tailor community
-                                    responses with custom server persona prompts, backed by isolated 30-day
-                                    cross-channel conversation memory.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">Gemini 1.5 Flash</span>
-                            <span class="bento-chip">GPT-4o Mini</span>
-                            <span class="bento-chip">Local Qwen 1.8B</span>
-                            <span class="bento-chip">30-Day Memory</span>
-                        </div>
-                    </div>
-
-                    <!-- Feature 2: Sub-4ms AutoMod Threat Defense -->
-                    <div class="glass-panel bento-card">
-                        <div>
-                            <div class="bento-icon rose"><i class="fas fa-shield-halved"></i></div>
-                            <div class="bento-body">
-                                <h3>Sub-4ms AutoMod Threat Defense</h3>
-                                <p>Near-zero latency heuristic threat defense with real-time neural phishing link
-                                    scanning, adaptive raid velocity dampening, and zero-leak server-scoped SQLite
-                                    architecture.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">&lt; 3.84ms Mitigation</span>
-                            <span class="bento-chip">Phishing Quarantine</span>
-                            <span class="bento-chip">Zero-Leak SQLite</span>
-                        </div>
-                    </div>
-
-                    <!-- Feature 3: Roblox Group Rank Sync -->
-                    <div class="glass-panel bento-card">
-                        <div>
-                            <div class="bento-icon blurple"><i class="fas fa-cubes-stacked"></i></div>
-                            <div class="bento-body">
-                                <h3>Instant Roblox Group Rank Sync</h3>
-                                <p>Instant Bi-Directional Roblox Group Rank Sync. Connect multiple Roblox groups via
-                                    Open Cloud API keys, automate rank-to-role binding, and verify community members
-                                    seamlessly.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">Open Cloud API</span>
-                            <span class="bento-chip">Sub-100ms Sync</span>
-                            <span class="bento-chip">Multi-Group Bindings</span>
-                        </div>
-                    </div>
-
-                    <!-- Feature 4: Unified /configure Control Hub -->
-                    <div class="glass-panel bento-card">
-                        <div>
-                            <div class="bento-icon cyan"><i class="fas fa-sliders-h"></i></div>
-                            <div class="bento-body">
-                                <h3>Unified /configure Control Hub</h3>
-                                <p>Replaces dozens of cluttered slash commands with a single, elegant
-                                    <code>/configure</code> control hub featuring nested modal popups, live diagnostic
-                                    previews, and instant toggle switches.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">Modal Dialogs</span>
-                            <span class="bento-chip">Clean Interface</span>
-                            <span class="bento-chip">Zero Command Clutter</span>
-                        </div>
-                    </div>
-
-                    <!-- Feature 5: Module Hub & IDTK Studio -->
-                    <div class="glass-panel bento-card">
-                        <div>
-                            <div class="bento-icon purple"><i class="fas fa-laptop-code"></i></div>
-                            <div class="bento-body">
-                                <h3>Server Module Hub & IDTK Studio</h3>
-                                <p>Build and sandbox custom JS modules safely in IDTK Studio (Internal Developer
-                                    Toolkit). Submissions undergo automated AST validation by the <strong>Gemini AI
-                                        Safety Scanner</strong>.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">IDTK JavaScript</span>
-                            <span class="bento-chip">Gemini AST Scanner</span>
-                            <span class="bento-chip">Module Hub</span>
-                        </div>
-                    </div>
-
-                    <!-- Feature 6: Starboard v3.0 & Hall of Fame -->
-                    <div class="glass-panel bento-card">
-                        <div>
-                            <div class="bento-icon amber"><i class="fas fa-star"></i></div>
-                            <div class="bento-body">
-                                <h3>Starboard & Hall of Fame</h3>
-                                <p>Dynamic star tiers (⭐ Bronze ➔ 🌟 Gold ➔ ✨ Radiant ➔ 💫 Supernova ➔ 🌠 Mythic) with
-                                    persistent SQLite tracking, reply context quotes, and author XP rewards.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">Dynamic Tiers</span>
-                            <span class="bento-chip">Author XP</span>
-                            <span class="bento-chip">Hall of Fame</span>
-                        </div>
-                    </div>
-
-                    <!-- Feature 7: Support Tickets & 4-Way Verification -->
-                    <div class="glass-panel bento-card col-span-2">
-                        <div>
-                            <div class="bento-icon emerald"><i class="fas fa-user-shield"></i></div>
-                            <div class="bento-body">
-                                <h3>Support Tickets & 4-Way Verification Gatekeeper</h3>
-                                <p>Deploy 1-click private ticket panels with questionnaire modals and searchable HTML
-                                    transcripts. Combined with 4 selectable verification engines: 1-Click Button, Image
-                                    CAPTCHA, Reaction confirmation, and Roblox account binding.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">HTML Transcripts</span>
-                            <span class="bento-chip">Staff Claims</span>
-                            <span class="bento-chip">1-Click Button</span>
-                            <span class="bento-chip">Image CAPTCHA</span>
-                            <span class="bento-chip">Auto-Role Sync</span>
-                        </div>
-                    </div>
-
-                    <!-- Feature 8: Activities & Voice Game Routing -->
-                    <div class="glass-panel bento-card col-span-2">
-                        <div>
-                            <div class="bento-icon blurple"><i class="fas fa-gamepad"></i></div>
-                            <div class="bento-body">
-                                <h3>Activities & Voice (Game VC Locks & Routing)</h3>
-                                <p>Boost server engagement by automatically bringing members who are playing the same
-                                    game (Valorant, Minecraft, Roblox, Palworld, and 45+ presets) into the same
-                                    designated voice channel via real-time Discord Rich Presence detection, alongside
-                                    Custom Status supporter roles.</p>
-                            </div>
-                        </div>
-                        <div class="bento-badge-row">
-                            <span class="bento-chip">Game VC Routing</span>
-                            <span class="bento-chip">45+ Game Presets</span>
-                            <span class="bento-chip">Custom Status Roles</span>
-                            <span class="bento-chip">RAM-Only Privacy</span>
-                        </div>
-                    </div>
-                    <div>
-                        <div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Command Explorer Section -->
-        <section class="commands-section" id="commands">
-            <div class="container">
-                <div class="section-header">
-                    <span class="section-tag"><i class="fas fa-terminal"></i> Commands</span>
-                    <h2 class="section-title">59 Ready-to-Use Discord Commands</h2>
-                    <p class="section-subtitle">Full support for Discord Slash (<code>/</code>) and classic Prefix
-                        (<code>n!</code>) commands with instant autocomplete.</p>
-                </div>
-
-                <div class="command-filter-bar">
-                    <button class="filter-btn active" onclick="filterCommands('all', this)">All Commands</button>
-                    <button class="filter-btn" onclick="filterCommands('games', this)">Games & Fun</button>
-                    <button class="filter-btn" onclick="filterCommands('moderation', this)">Moderation</button>
-                    <button class="filter-btn" onclick="filterCommands('setup', this)">Server Setup</button>
-                    <button class="filter-btn" onclick="filterCommands('utility', this)">Utilities & Tickets</button>
-                </div>
-
-                <div class="command-card-grid" id="command-grid">
-                    <!-- Command Cards populated via JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- Pricing Section -->
-        <section class="pricing-section" id="pricing">
-            <div class="container">
-                <div class="section-header">
-                    <span class="section-tag"><i class="fas fa-tag"></i> Plans & Pricing</span>
-                    <h2 class="section-title">Free Forever. Upgrade for Power.</h2>
-                    <p class="section-subtitle">All core moderation, verification, and engagement features are 100% free
-                        forever. Upgrade to Plus for extra capacity.</p>
-                </div>
-
-                <div class="pricing-cards-container">
-                    <!-- Free Plan -->
-                    <div class="glass-panel pricing-tier-card">
-                        <div>
-                            <span class="tier-name">Nora Standard</span>
-                            <p style="color: var(--text-muted); font-size: 0.92rem;">Essential automations, safety, and
-                                engagement for growing communities.</p>
-                            <div class="tier-price">$0 <span>/ forever</span></div>
-
-                            <ul class="tier-features-list">
-                                <li><i class="fas fa-check"></i> Standard Verification (1-Click & Reaction)</li>
-                                <li><i class="fas fa-check"></i> Counting Game with Math Expression Parser</li>
-                                <li><i class="fas fa-check"></i> Starboard System with Dynamic Tiers</li>
-                                <li><i class="fas fa-check"></i> Native AutoMod Keyword Threat Shield</li>
-                                <li><i class="fas fa-check"></i> Support Ticket Desk with HTML Transcripts</li>
-                                <li><i class="fas fa-check"></i> Full Web Dashboard Access</li>
-                            </ul>
-                        </div>
-                        <a href="/install" class="btn-cta-secondary"
-                            style="width: 100%; justify-content: center;">Invite Free</a>
-                    </div>
-
-                    <!-- Plus Plan -->
-                    <div class="glass-panel pricing-tier-card featured">
-                        <span class="featured-badge">Studio Plus</span>
-                        <div>
-                            <span class="tier-name">Nora Plus</span>
-                            <p style="color: var(--text-muted); font-size: 0.92rem;">Unlimited power, instant Roblox
-                                rank sync, and custom branding.</p>
-                            <div class="tier-price">$1.99 <span>/ month</span></div>
-
-                            <ul class="tier-features-list">
-                                <li><i class="fas fa-check"></i> <strong>Real-Time Roblox Group Rank Sync</strong></li>
-                                <li><i class="fas fa-check"></i> <strong>200 Custom Autoresponder Slots</strong> (40x
-                                    capacity)</li>
-                                <li><i class="fas fa-check"></i> <strong>Custom GIF Rank Cards & HEX Colors</strong>
-                                </li>
-                                <li><i class="fas fa-check"></i> <strong>10x Voice & Chat XP Multipliers</strong></li>
-                                <li><i class="fas fa-check"></i> <strong>Multi-Channel Audit Log Routing</strong></li>
-                                <li><i class="fas fa-check"></i> <strong>Dedicated Priority VIP Gateway Route</strong>
-                                </li>
-                            </ul>
-                        </div>
-                        <a href="/dashboard" class="btn-cta-primary"
-                            style="width: 100%; justify-content: center; display: inline-flex; align-items: center; gap: 8px;">
-                            <i class="fas fa-bolt"></i> Upgrade to Plus
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- FAQ Section -->
-        <section class="faq-section" id="faq">
-            <div class="container">
-                <div class="section-header">
-                    <span class="section-tag"><i class="fas fa-circle-question"></i> Help & Inquiries</span>
-                    <h2 class="section-title">Frequently Asked Questions</h2>
-                </div>
-
-                <div class="faq-container">
-                    <div class="faq-item active" onclick="toggleFaq(this)">
-                        <div class="faq-question">
-                            <span>How does Nora's Roblox Group Verification work?</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </div>
-                        <div class="faq-answer">
-                            Members link their Roblox account using Nora's secure profile check (putting a unique phrase
-                            in their Roblox profile description). Once verified, Nora automatically syncs their server
-                            roles to their Roblox group ranks with zero delay.
-                        </div>
-                    </div>
-
-                    <div class="faq-item" onclick="toggleFaq(this)">
-                        <div class="faq-question">
-                            <span>Is Nora truly privacy-first?</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </div>
-                        <div class="faq-answer">
-                            Yes. Nora operates on a strict zero-telemetry architecture. We never store message contents,
-                            track user conversations, or sell data. All database records are strictly isolated per guild
-                            and encrypted.
-                        </div>
-                    </div>
-
-                    <div class="faq-item" onclick="toggleFaq(this)">
-                        <div class="faq-question">
-                            <span>How do I configure the new Starboard and Counting channels?</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </div>
-                        <div class="faq-answer">
-                            You can easily set them up in Discord using <code>/starboard channel &lt;#channel&gt;</code>
-                            and <code>/counting channel &lt;#channel&gt;</code>, or open the visual web dashboard at <a
-                                href="/dashboard" style="color: #818CF8;">vaztinix.dev/dashboard</a> under the Games
-                            tab!
-                        </div>
-                    </div>
-
-                    <div class="faq-item" onclick="toggleFaq(this)">
-                        <div class="faq-question">
-                            <span>Can I customize the trigger emojis and math rules?</span>
-                            <i class="fas fa-chevron-down"></i>
-                        </div>
-                        <div class="faq-answer">
-                            Yes! Starboard supports custom server emojis, configurable thresholds (1-100), and self-star
-                            protection. The Counting game automatically evaluates math expressions such as
-                            <code>10*2+5</code>, <code>50/2</code>, and <code>2^4</code> safely.
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA Banner -->
-        <section class="cta-banner-section">
-            <div class="container">
-                <div class="glass-panel cta-box text-center">
-                    <h2>Ready to Transform Your Discord Server?</h2>
-                    <p>Add Nora Studio in less than 60 seconds. Zero setup required to start protecting and entertaining
-                        your community.</p>
-                    <div class="hero-cta-group" style="justify-content: center;">
-                        <a href="/install" class="btn-cta-primary"><i class="fab fa-discord"></i> Invite Nora Now</a>
-                        <a href="/dashboard" class="btn-cta-secondary">Open Control Center</a>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand">
-                        <img src="/nora.png" alt="">
-                        <span>Nora Studio</span>
-                    </a>
-                    <p>The ultimate privacy-first community operations suite for Discord servers. Robust automations,
-                        real-time sync, and security.</p>
-                </div>
-                <div class="footer-col">
-                    <h5>Navigation</h5>
-                    <ul>
-                        <li><a href="/dashboard">Dashboard</a></li>
-                        <li><a href="/install">Invite Bot</a></li>
-                        <li><a href="/status">Network Status</a></li>
-                        <li><a href="/team">Team & Credits</a></li>
-                        <li><a href="/kite/showcase">Kite Showcase</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Resources</h5>
-                    <ul>
-                        <li><a href="https://github.com/Vaztinix/nora-studio/releases" target="_blank"
-                                rel="noopener">GitHub Releases (v4.5.0)</a></li>
-                        <li><a href="/docs">Documentation</a></li>
-                        <li><a href="/docs#verification">Roblox Verification</a></li>
-                        <li><a href="/docs#starboard">Starboard Engine</a></li>
-                        <li><a href="/docs#counting">Counting Game</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Support & Legal</h5>
-                    <ul>
-                        <li><a href="https://discord.gg/m9WPYV287q" target="_blank">Discord Support</a></li>
-                        <li><a href="/legal">Privacy Policy</a></li>
-                        <li><a href="/legal#terms">Terms of Service</a></li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="footer-bottom">
-                <span>&copy; 2026 Nora Studio. Built for empowering communities.</span>
-                <a href="/status" class="live-status-pill" id="landing-status-pill"
-                    style="text-decoration: none; color: inherit;">
-                    <span class="live-dot" id="landing-status-dot"></span>
-                    <span id="landing-status-text">Online</span>
-                </a>
-            </div>
+      <!-- Live Telemetry Strip -->
+      <div class="telemetry-bar">
+        <div class="telemetry-tile">
+          <div style="font-size:0.72rem;color:#62666d;margin-bottom:4px;">ARCHITECTURE</div>
+          <div style="font-size:1.1rem;font-weight:600;">Zero-Access RAM</div>
+          <div style="font-size:0.75rem;color:#4cb782;">Zero Disk Chat Storage</div>
         </div>
-    </footer>
+        <div class="telemetry-tile">
+          <div style="font-size:0.72rem;color:#62666d;margin-bottom:4px;">AUTOMOD LATENCY</div>
+          <div style="font-size:1.1rem;font-weight:600;" id="stat-ping">3.8 ms</div>
+          <div style="font-size:0.75rem;color: #f7f8f8;">Sub-4ms Volatile Inspection</div>
+        </div>
+        <div class="telemetry-tile">
+          <div style="font-size:0.72rem;color:#62666d;margin-bottom:4px;">COMMAND MATRIX</div>
+          <div style="font-size:1.1rem;font-weight:600;" id="stat-commands">69 Commands</div>
+          <div style="font-size:0.75rem;color:#8a8f98;">Slash (/) + Prefix (n!) Parity</div>
+        </div>
+        <div class="telemetry-tile">
+          <div style="font-size:0.72rem;color:#62666d;margin-bottom:4px;">REACH &amp; STATUS</div>
+          <div style="font-size:1.1rem;font-weight:600;" id="stat-servers">90+ Servers</div>
+          <div style="font-size:0.75rem;color:#f2c94c;" id="stat-status-label">V3 Rewrite Active</div>
+        </div>
+      </div>
+    </section>
 
-    <!-- Interactive Simulator & Telemetry Logic -->
-    <script>
-        // 30-Minute Cached Static Telemetry (Static presentation, updated every 30 minutes, visible even when API is down)
-        (async function fetch30mTelemetry() {
-            const CACHE_KEY = 'nora_telemetry_30m_cache_v2';
-            const THIRTY_MIN_MS = 30 * 60 * 1000;
-            const now = Date.now();
+    <!-- Privacy Manifesto -->
+    <section data-reveal>
+      <div class="section-head">
+        <div class="section-eyebrow"><i class="fas fa-lock"></i> Zero-Access Charter</div>
+        <h2 class="section-title">Built as the #1 privacy choice for Discord.</h2>
+        <p class="section-desc">
+          Mainstream bots log every chat message, fingerprint browsers, and sell guild behavioral analytics. Damien Adams engineered Nora to verify safety mathematically in volatile RAM and drop it immediately.
+        </p>
+      </div>
 
-            function applyTelemetryData(data) {
-                if (!data) return;
-                const statServers = document.getElementById('stat-servers');
-                const statMembers = document.getElementById('stat-members');
-                const statCommands = document.getElementById('stat-commands');
-                const statPing = document.getElementById('stat-ping');
-                const heroAnnouncement = document.getElementById('hero-announcement');
-                const headerBadge = document.getElementById('header-server-count');
-                const statusTextEl = document.getElementById('landing-status-text');
-                const statusDotEl = document.getElementById('landing-status-dot');
+      <div class="privacy-grid">
+        <div class="privacy-cell">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" style="margin-bottom:12px;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+          <h3 style="font-size:0.96rem;font-weight:600;margin:0 0 6px 0;">Volatile RAM Filtering</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.5;">Messages for AutoMod, prefixes, and counting games exist in memory for under 4ms and are never written to disk.</p>
+        </div>
+        <div class="privacy-cell">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="1.7" style="margin-bottom:12px;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+          <h3 style="font-size:0.96rem;font-weight:600;margin:0 0 6px 0;">AES-256-GCM Sealed</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.5;">Webhook credentials and OAuth tokens are encrypted at rest with zero developer inspection routes.</p>
+        </div>
+        <div class="privacy-cell">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4cb782" stroke-width="1.7" style="margin-bottom:12px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <h3 style="font-size:0.96rem;font-weight:600;margin:0 0 6px 0;">1-Click /mycard Purge</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.5;">Members inspect every byte of XP or AFK state via <code style="color: #f7f8f8;">/mycard</code> and erase everything globally anytime.</p>
+        </div>
+        <div class="privacy-cell">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2c94c" stroke-width="1.7" style="margin-bottom:12px;"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <h3 style="font-size:0.96rem;font-weight:600;margin:0 0 6px 0;">Local Neural Engine</h3>
+          <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.5;">NoraAI 1.0.0 (connected with Google Gemini) customizes every module, command, and visual theme with live step tracking.</p>
+        </div>
+      </div>
+    </section>
 
-                if (data.serverCount) {
-                    const countFormatted = Number(data.serverCount).toLocaleString();
-                    if (statServers) statServers.innerText = `${countFormatted}+`;
-                    // Keep release badge visible on hero pill
-                    if (headerBadge) headerBadge.innerText = `${countFormatted} Servers Online`;
-                }
-                if (data.memberCount) {
-                    const safeMembers = Number(data.memberCount) >= 100 ? Number(data.memberCount) : 8118;
-                    const membersFormatted = safeMembers.toLocaleString();
-                    if (statMembers) statMembers.innerText = `${membersFormatted}+`;
-                }
-                if (data.commandCount && statCommands) {
-                    statCommands.innerText = `${data.commandCount}`;
-                }
-                if (data.ping && statPing) {
-                    statPing.innerText = `${data.ping}ms`;
-                }
-                if (statusTextEl && data.statusText) {
-                    statusTextEl.innerText = data.statusText;
-                }
-                if (statusDotEl && data.systemStatus) {
-                    if (data.systemStatus === 'degraded') {
-                        statusDotEl.style.background = '#f59e0b';
-                        statusDotEl.style.boxShadow = '0 0 8px rgba(245, 158, 11, 0.6)';
-                    } else if (data.systemStatus === 'outage' || data.systemStatus === 'offline') {
-                        statusDotEl.style.background = '#ef4444';
-                        statusDotEl.style.boxShadow = '0 0 8px rgba(239, 68, 68, 0.6)';
-                    } else if (data.systemStatus === 'maintenance') {
-                        statusDotEl.style.background = '#8b5cf6';
-                        statusDotEl.style.boxShadow = '0 0 8px rgba(139, 92, 246, 0.6)';
-                    } else {
-                        statusDotEl.style.background = '#10b981';
-                        statusDotEl.style.boxShadow = '0 0 8px rgba(16, 185, 129, 0.6)';
-                    }
-                }
-            }
+    <!-- Visual Feature Bento Showcase -->
+    <section data-reveal>
+      <div class="section-head">
+        <div class="section-eyebrow"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.164 0L0 18.836 18.836 24 24 5.164 5.164 0zm8.613 14.377l-4.154-1.154 1.154-4.154 4.154 1.154-1.154 4.154z"/></svg> Modular Ecosystem</div>
+        <h2 class="section-title">Every modern capability, rebuilt cleanly.</h2>
+        <p class="section-desc">Designed to outperform legacy bots across moderation, Discord Components V2 UX, Roblox Open Cloud integration, and interactive entertainment.</p>
+      </div>
 
-            // 1. Check local storage cache first (sticks to static 30m cache, zero layout shift)
-            let cacheValid = false;
-            try {
-                const cachedRaw = localStorage.getItem(CACHE_KEY);
-                if (cachedRaw) {
-                    const cachedObj = JSON.parse(cachedRaw);
-                    if (cachedObj && cachedObj.timestamp && (now - cachedObj.timestamp < THIRTY_MIN_MS)) {
-                        applyTelemetryData(cachedObj.data);
-                        cacheValid = true;
-                    }
-                }
-            } catch (e) { }
-
-            // 2. If 30-minute cache expired or absent, fetch fresh snapshot
-            if (!cacheValid) {
-                let freshData = null;
-                // Try live API first
-                try {
-                    const res = await fetch('/api/status/public', { signal: AbortSignal.timeout(3500) });
-                    if (res.ok) {
-                        freshData = await res.json();
-                    }
-                } catch (e) { }
-
-                // If API is down or restarting, try static snapshot file
-                if (!freshData) {
-                    try {
-                        const res = await fetch('/telemetry.json', { signal: AbortSignal.timeout(2500) });
-                        if (res.ok) {
-                            freshData = await res.json();
-                        }
-                    } catch (e) { }
-                }
-
-                if (freshData) {
-                    applyTelemetryData(freshData);
-                    try {
-                        localStorage.setItem(CACHE_KEY, JSON.stringify({
-                            timestamp: now,
-                            data: {
-                                serverCount: freshData.serverCount || 90,
-                                memberCount: freshData.memberCount || 9672,
-                                commandCount: freshData.commandCount || 63,
-                                ping: freshData.ping || 38,
-                                statusText: freshData.statusText || 'Online',
-                                systemStatus: freshData.systemStatus || 'online'
-                            }
-                        }));
-                    } catch (e) { }
-                }
-            }
-
-            // Schedule recurring 30-minute refresh
-            setInterval(fetch30mTelemetry, THIRTY_MIN_MS);
-
-            // Live Status Pill Sync (always reflects real-time status matching status.html)
-            async function syncLandingStatusPill() {
-                const statusTextEl = document.getElementById('landing-status-text');
-                const statusDotEl = document.getElementById('landing-status-dot');
-                if (!statusTextEl || !statusDotEl) return;
-
-                const endpoints = [
-                    'https://api.vaztinix.dev/api/status/public',
-                    '/api/status/public'
-                ];
-
-                for (const ep of endpoints) {
-                    try {
-                        const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), 3000);
-                        const res = await fetch(ep, { cache: 'no-store', signal: controller.signal });
-                        clearTimeout(timeoutId);
-                        if (res.ok) {
-                            const cType = res.headers.get('content-type') || '';
-                            if (!cType.includes('application/json')) continue;
-                            const data = await res.json();
-                            const st = String(data.systemStatus || 'online').toLowerCase();
-                            statusTextEl.innerText = data.statusText || (st === 'offline' || st === 'outage' ? 'Offline' : 'Online');
-                            if (st === 'degraded' || st === 'upstream_issue') {
-                                statusDotEl.style.background = '#f59e0b';
-                                statusDotEl.style.boxShadow = '0 0 8px rgba(245, 158, 11, 0.6)';
-                            } else if (st === 'outage' || st === 'offline') {
-                                statusDotEl.style.background = '#ef4444';
-                                statusDotEl.style.boxShadow = '0 0 8px rgba(239, 68, 68, 0.6)';
-                            } else if (st === 'maintenance') {
-                                statusDotEl.style.background = '#8b5cf6';
-                                statusDotEl.style.boxShadow = '0 0 8px rgba(139, 92, 246, 0.6)';
-                            } else {
-                                statusDotEl.style.background = '#10b981';
-                                statusDotEl.style.boxShadow = '0 0 8px rgba(16, 185, 129, 0.6)';
-                            }
-                            return;
-                        }
-                    } catch (e) { }
-                }
-
-                statusTextEl.innerText = 'Offline';
-                statusDotEl.style.background = '#ef4444';
-                statusDotEl.style.boxShadow = '0 0 8px rgba(239, 68, 68, 0.6)';
-            }
-
-            syncLandingStatusPill();
-            setInterval(() => {
-                if (!document.hidden) syncLandingStatusPill();
-            }, 15000);
-        })();
-
-        // FAQ Toggle
-        function toggleFaq(item) {
-            item.classList.toggle('active');
-        }
-
-        // Command Explorer Data & Filter
-        const commandList = [
-            { name: '/counting stats', category: 'games', desc: 'View live server count, streak record, and contributor stats.' },
-            { name: '/counting leaderboard', category: 'games', desc: 'Display the top 10 counting contributors in the server.' },
-            { name: '/starboard stats', category: 'games', desc: 'View starboard channel, required stars, and server records.' },
-            { name: '/starboard halloffame', category: 'games', desc: 'Showcase the top 5 highest starred messages of all time.' },
-            { name: '/starboard random', category: 'games', desc: 'Display a random highlighted message from the starboard history.' },
-            { name: '/verify check', category: 'utility', desc: 'Verify your Roblox account description and claim roles.' },
-            { name: '/roblox profile', category: 'utility', desc: 'Inspect a Roblox user avatar, badges, and group ranks.' },
-            { name: '/afk [status]', category: 'utility', desc: 'Set an AFK status with optional link/GIF preview and mention alerts.' },
-            { name: '/setup dashboard', category: 'setup', desc: 'Open the visual server management dashboard directly in Discord.' },
-            { name: '/setup games', category: 'setup', desc: 'Configure Starboard, Counting, and One Word Story channels.' },
-            { name: '/warn add', category: 'moderation', desc: 'Issue a formal rule warning to an offending member.' },
-            { name: '/timeout', category: 'moderation', desc: 'Temporarily mute/timeout a member with reason logging.' },
-            { name: '/ticket', category: 'utility', desc: 'Open a private staff ticket with automated transcripts.' },
-            { name: '/rank [@user]', category: 'games', desc: 'View level progress, total XP, and custom rank card.' },
-            { name: '/mycard', category: 'utility', desc: 'Display your interactive profile card with bio and linked badges.' },
-            { name: '/purge [amount]', category: 'moderation', desc: 'Bulk delete up to 100 recent messages in the current channel.' }
-        ];
-
-        function copyCommand(cmd, el) {
-            navigator.clipboard.writeText(cmd).catch(() => { });
-            const badge = el.querySelector('.copy-indicator');
-            if (badge) {
-                const oldContent = badge.innerHTML;
-                badge.innerHTML = '<span style="color: #23A55A; font-size: 0.75rem; font-weight: 700;"><i class="fas fa-check"></i> Copied!</span>';
-                setTimeout(() => { badge.innerHTML = oldContent; }, 1800);
-            }
-        }
-
-        function renderCommands(filter = 'all') {
-            const grid = document.getElementById('command-grid');
-            if (!grid) return;
-            const filtered = filter === 'all' ? commandList : commandList.filter(c => c.category === filter);
-            grid.innerHTML = filtered.map(c => `
-                <div class="command-item-card" onclick="copyCommand('${c.name}', this)" title="Click to copy command">
-                    <div class="command-name">
-                        <span>${c.name}</span>
-                        <span class="copy-indicator"><i class="fas fa-copy" style="font-size: 0.8rem; opacity: 0.4;"></i></span>
-                    </div>
-                    <div class="command-desc">${c.desc}</div>
+      <div class="bento-showcase">
+        <!-- Card 1: Components V2 Visual Example -->
+        <article class="linear-card span-7 bento-card" data-reveal>
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+              <span class="mock-tag" style="color:#5e6ad2;border-color:rgba(94,106,210,0.4);">Components V2 Standard</span>
+              <span style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#62666d;">flags: 32768</span>
+            </div>
+            <h3 style="font-size:1.2rem;font-weight:600;margin:0 0 6px 0;">Native Discord Containers, Zero Legacy Embeds</h3>
+            <p style="font-size:0.86rem;color:#8a8f98;margin:0;">Nora compiles responses directly into structured Discord Type 17 Containers with inline Sections, Thumbnails, and interactive ActionRows.</p>
+          </div>
+          <div class="bento-visual">
+            <div style="border-left:3px solid #5e6ad2;background:#13151c;padding:12px 14px;border-radius:0 8px 8px 0;">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+                <div>
+                  <div style="font-weight:600;color:#fff;margin-bottom:4px;">🛡️ Threat Quarantine Triggered</div>
+                  <div style="color:#8a8f98;font-size:0.8rem;">Intercepted suspicious bulk role deletions inside 15s window. Administrator permissions stripped safely.</div>
                 </div>
-            `).join('');
-        }
+                <img src="/nora.png" alt="Nora V2 Thumbnail" style="width:40px;height:40px;border-radius:8px;border:1px solid var(--nora-border);">
+              </div>
+              <div style="display:flex;gap:8px;margin-top:12px;">
+                <span style="background:#5e6ad2;color:#fff;padding:4px 10px;border-radius:5px;font-size:0.74rem;font-weight:500;">Review Audit Case</span>
+                <span style="background:rgba(255,255,255,0.06);color:#cbd5e1;padding:4px 10px;border-radius:5px;font-size:0.74rem;">Unlock Staff</span>
+              </div>
+            </div>
+          </div>
+        </article>
 
-        function filterCommands(category, btn) {
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderCommands(category);
-        }
+        <!-- Card 2: Adaptive Slowmode Surge Chart -->
+        <article class="linear-card span-5 bento-card" data-reveal data-reveal-delay="60">
+          <div>
+            <span class="mock-tag" style="color:#4cb782;border-color:rgba(76,183,130,0.35);margin-bottom:10px;">Velocity Engine</span>
+            <h3 style="font-size:1.2rem;font-weight:600;margin:0 0 6px 0;">Adaptive Slowmode &amp; Raid Clamping</h3>
+            <p style="font-size:0.86rem;color:#8a8f98;margin:0;">Detects sudden chat floods in real time, clamps slowmode smoothly (3s–10s), and decays automatically when calm.</p>
+          </div>
+          <div class="bento-visual">
+            <div style="display:flex;justify-content:space-between;font-size:0.74rem;color:#8a8f98;margin-bottom:8px;">
+              <span>#general velocity</span>
+              <span style="color:#4cb782;">Stable &bull; 0s cooldown</span>
+            </div>
+            <svg viewBox="0 0 320 76" width="100%" height="76" style="display:block;">
+              <path d="M0 60 L35 58 L65 55 L95 18 L125 22 L155 48 L195 56 L245 59 L320 60" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="95" cy="18" r="4" fill="#eb5757"/>
+              <text x="104" y="21" fill="#eb5757" font-size="10" font-family="monospace">CLAMPED 10s</text>
+            </svg>
+          </div>
+        </article>
 
-        // Mobile Drawer Menu Toggle
-        function toggleMobileMenu() {
-            const drawer = document.getElementById('mobile-drawer');
-            const backdrop = document.getElementById('mobile-drawer-backdrop');
-            if (drawer && backdrop) {
-                const isOpen = drawer.classList.contains('open');
-                if (isOpen) {
-                    drawer.classList.remove('open');
-                    backdrop.classList.remove('open');
-                    document.body.style.overflow = '';
-                } else {
-                    drawer.classList.add('open');
-                    backdrop.classList.add('open');
-                    document.body.style.overflow = 'hidden';
-                }
-            }
-        }
+        <!-- Card 3: Roblox Open Cloud -->
+        <article class="linear-card span-4 bento-card" data-reveal>
+          <div>
+            <span class="mock-tag" style="margin-bottom:10px;">Identity Sync</span>
+            <h3 style="font-size:1.05rem;font-weight:600;margin:0 0 6px 0;">Roblox Group Rank Sync</h3>
+            <p style="font-size:0.84rem;color:#8a8f98;margin:0;">Bind Discord roles to exact Roblox group ranks with instant <code style="color: #f7f8f8;">/verify</code> OAuth linking.</p>
+          </div>
+          <div class="bento-visual" style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;justify-content:space-between;"><span>Rank 254 (Developer)</span><span style="color:#4cb782;">→ @Core Staff</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Rank 150 (Booster)</span><span style="color: #f7f8f8;">→ @Supporter</span></div>
+          </div>
+        </article>
 
-        function toggleMobileAccordion(headerEl) {
-            const acc = headerEl.closest('.mobile-accordion');
-            if (acc) {
-                acc.classList.toggle('open');
-            }
-        }
+        <!-- Card 4: Leveling & Rank Card Studio -->
+        <article class="linear-card span-4 bento-card" data-reveal data-reveal-delay="60">
+          <div>
+            <span class="mock-tag" style="margin-bottom:10px;">Progression Studio</span>
+            <h3 style="font-size:1.05rem;font-weight:600;margin:0 0 6px 0;">Custom SVG Rank Cards &amp; XP</h3>
+            <p style="font-size:0.84rem;color:#8a8f98;margin:0;">Voice &amp; chat progression with custom rank cards, role stacking, and milestone unlocks.</p>
+          </div>
+          <div class="bento-visual">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span style="font-weight:600;">Vaztinix</span>
+              <span style="font-family:var(--nora-font-mono);color:#5e6ad2;">LVL 42</span>
+            </div>
+            <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;">
+              <div style="width:74%;height:100%;background:#5e6ad2;border-radius:999px;"></div>
+            </div>
+          </div>
+        </article>
 
-        // Initialize Command Grid
-        renderCommands('all');
+        <!-- Card 5: Overdrive Arcade & Community Games -->
+        <article class="linear-card span-4 bento-card" data-reveal data-reveal-delay="120">
+          <div>
+            <span class="mock-tag" style="margin-bottom:10px;">Community &amp; Activity</span>
+            <h3 style="font-size:1.05rem;font-weight:600;margin:0 0 6px 0;">Overdrive Roguelite &amp; Games</h3>
+            <p style="font-size:0.84rem;color:#8a8f98;margin:0;">Built-in Discord Activity arcade with 110+ upgrades alongside Counting math, WordBomb, and Starboard V3.</p>
+          </div>
+          <div class="bento-visual" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="mock-tag">/arcade</span>
+            <span class="mock-tag">/counting</span>
+            <span class="mock-tag">/wordbomb</span>
+            <span class="mock-tag">/starboard</span>
+          </div>
+        </article>
+      </div>
+    </section>
 
-        // ⚡ Ultra-Low Resource Engine for Landing Page
-        (function () {
-            const isLowEnd = /CrOS|Chromebook|Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-                || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)
-                || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-            if (isLowEnd) document.body.classList.add('low-resource-mode');
-            document.addEventListener('visibilitychange', () => {
-                if (document.hidden) document.body.classList.add('tab-minimized');
-                else document.body.classList.remove('tab-minimized');
-            });
-        })();
-    </script>
+    <!-- Searchable 69-Command Explorer -->
+    <section id="commands" data-reveal>
+      <div class="section-head">
+        <div class="section-eyebrow"><i class="fas fa-terminal"></i> Dual-Routed Engine</div>
+        <h2 class="section-title">69 Commands with Slash &amp; Prefix Parity.</h2>
+        <p class="section-desc">Execute natively via <code style="color: #f7f8f8;">/command</code> or lightweight prefix triggers (<code style="color: #f7f8f8;">n!</code>, <code style="color: #f7f8f8;">n?</code>, or <code style="color: #f7f8f8;">@Nora</code>).</p>
+      </div>
+
+      <div class="cmd-controls">
+        <div style="position:relative;">
+          <i class="fas fa-search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#62666d;font-size:0.8rem;"></i>
+          <input type="text" id="cmd-filter-input" class="cmd-search-input" placeholder="Search all commands..." oninput="renderHomeCommands()">
+        </div>
+        <div class="cmd-filter-pills">
+          <button type="button" class="cmd-filter-pill active" onclick="setCmdCat('all', this)">All (69)</button>
+          <button type="button" class="cmd-filter-pill" onclick="setCmdCat('moderation', this)">Moderation</button>
+          <button type="button" class="cmd-filter-pill" onclick="setCmdCat('setup', this)">Setup</button>
+          <button type="button" class="cmd-filter-pill" onclick="setCmdCat('utility', this)">Utility &amp; AI</button>
+          <button type="button" class="cmd-filter-pill" onclick="setCmdCat('leveling', this)">Leveling</button>
+          <button type="button" class="cmd-filter-pill" onclick="setCmdCat('fun', this)">Games</button>
+        </div>
+      </div>
+
+      <div id="home-cmd-grid" class="cmd-grid"></div>
+      <div style="margin-top:16px;text-align:center;">
+        <a href="/docs" class="linear-btn linear-btn-ghost">Browse Full Documentation &amp; API Schemas →</a>
+      </div>
+    </section>
+
+    <!-- Studio Pro Tiers (Direct Discord Storefront Sponsor) -->
+    <section id="tiers" data-reveal>
+      <div class="section-head">
+        <div class="section-eyebrow"><i class="fas fa-gem"></i> Transparent Access</div>
+        <h2 class="section-title">Generous for everyone. Built to sustain uptime.</h2>
+        <p class="section-desc">Zero trials, zero dark-pattern renewals. Standard gives communities full protection; Studio Pro powers enthusiasts and multi-server networks.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;">
+        <div class="linear-card" style="padding:28px;">
+          <div style="font-size:0.84rem;color:#8a8f98;margin-bottom:6px;">Standard Tier</div>
+          <div style="font-size:2rem;font-weight:600;margin-bottom:14px;">$0 <span style="font-size:0.86rem;color:#62666d;font-weight:400;">/ forever</span></div>
+          <ul style="list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:9px;font-size:0.86rem;color:#cbd5e1;">
+            <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Full AutoMod Threat Shield &amp; Anti-Nuke</li>
+            <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Adaptive Slowmode &amp; Verification Suite</li>
+            <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Roblox Linking, Starboard V3, Tickets &amp; Games</li>
+            <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>5 Custom Autoresponders &amp; 2x XP Ceiling</li>
+          </ul>
+          <a href="/install" class="linear-btn linear-btn-ghost" style="width:100%;">Add Nora Free</a>
+        </div>
+
+        <div class="linear-card" style="padding:28px;border-color:rgba(94,106,210,0.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:0.84rem;color: #f7f8f8;font-weight:600;">Studio Pro</span>
+            <span class="mock-tag" style="color: #f7f8f8;border-color:rgba(56,189,248,0.4);">Sponsor Tier</span>
+          </div>
+          <div style="font-size:2rem;font-weight:600;margin-bottom:14px;">$1.99 <span style="font-size:0.86rem;color:#62666d;font-weight:400;">/ month</span></div>
+          <ul style="list-style:none;padding:0;margin:0 0 22px;display:flex;flex-direction:column;gap:9px;font-size:0.86rem;color:#cbd5e1;">
+            <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>200 Autoresponders &amp; Regex Pattern Rules</li>
+            <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>Animated GIF Rank Cards &amp; Custom HEX Palettes</li>
+            <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>Up to 25 Role Rewards &amp; 10x Server XP Multipliers</li>
+            <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>20 Dedicated Split Audit Channels &amp; Priority Shards</li>
+          </ul>
+          <a href="/billing" class="linear-btn linear-btn-iris" style="width:100%;">Explore Studio Pro Details</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Damien Adams (Founder) Spotlight -->
+    <section style="margin-top:84px;margin-bottom:84px;" data-reveal>
+      <div class="linear-card founder-card">
+        <div>
+          <div class="section-eyebrow"><i class="fas fa-user-astronaut"></i> Founder &amp; Lead Architect</div>
+          <h2 style="font-size:1.75rem;font-weight:600;letter-spacing:-0.03em;margin:0 0 10px 0;">Crafted by Independent Engineers.</h2>
+          <p style="font-size:0.92rem;color:#8a8f98;line-height:1.65;margin:0 0 18px 0;">
+            Known across communities as <strong>Damien Adams</strong>, <strong>Demi</strong>, or <strong>Vaztinix</strong>, I started Nora Studio to prove a full-featured all-in-one Discord bot does not need invasive analytics or chat logging to feel fast, modern, and joyful.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/team" class="linear-btn linear-btn-primary">Meet the Team</a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-btn linear-btn-ghost">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube @Vaztinix
+            </a>
+            <a href="/support" class="linear-btn linear-btn-ghost">Visit Support Hub</a>
+          </div>
+        </div>
+        <div class="bento-visual" style="background:#0a0b0f;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--nora-border);">
+            <img src="/nora.png" alt="Damien Adams / Nora" style="width:42px;height:42px;border-radius:10px;border:1px solid var(--nora-border);">
+            <div>
+              <div style="font-weight:600;color:#fff;">Damien Adams</div>
+              <div style="font-size:0.76rem;color: #f7f8f8;font-family:var(--nora-font-mono);">@Vaztinix &bull; Founder &amp; Architect</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:0.78rem;">
+            <div><span style="color:#62666d;display:block;">Focus</span>Zero-Access Privacy</div>
+            <div><span style="color:#62666d;display:block;">Relaunch</span>January 5, 2027</div>
+            <div><span style="color:#62666d;display:block;">YouTube</span>@Vaztinix</div>
+            <div><span style="color:#62666d;display:block;">Support</span>On-Site /support</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Unified Linear Footer -->
+  <footer class="linear-footer">
+    <div class="linear-footer-inner">
+      <div>
+        <a href="/" class="linear-brand" style="margin-bottom:12px;">
+          <img src="/nora.png" alt="Nora">
+          <span>Nora Studio</span>
+        </a>
+        <p style="font-size:0.82rem;color:#62666d;max-width:280px;line-height:1.55;">
+          Privacy-first Discord infrastructure created by <strong style="color:#8a8f98;">Vaztinix</strong>. Built for speed, transparency, and Zero-Access security.
+        </p>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Product</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/dashboard">Server Manager</a></li>
+          <li><a href="/docs">Documentation</a></li>
+          <li><a href="/verify">Roblox Verify</a></li>
+          <li><a href="/arcade">Overdrive Arcade</a></li>
+        </ul>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Infrastructure</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/status">Live Status</a></li>
+          <li><a href="/ai">Neural Architecture</a></li>
+          <li><a href="/billing">Studio Pro FAQ</a></li>
+          <li><a href="/install">Add to Discord</a></li>
+        </ul>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Studio &amp; Creator</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/team">Team</a></li>
+          <li><a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener">YouTube (@Vaztinix)</a></li>
+          <li><a href="https://github.com/Vaztinix/nora-studio" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener">Discord Server</a></li>
+        </ul>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Support &amp; Legal</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/support">Support Center</a></li>
+          <li><a href="/legal">Privacy &amp; Zero-Access</a></li>
+          <li><a href="/legal#terms">Terms of Service</a></li>
+          <li><a href="/tester">Tester Portal</a></li>
+          <li><a href="/tester-application">Tester Program</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="linear-footer-bottom">
+      <span>© 2026 Nora Studio &bull; By Vaztinix &amp; Contributors</span>
+      <span>Click the Nora icon 5× for founder diagnostics &bull; <span class="linear-kbd">⌘K</span> Command Palette</span>
+    </div>
+  </footer>
+
+  <!-- Secret Easter Egg Modal (5x Logo Click) -->
+  <div id="nora-secret-vault-modal" style="display:none;position:fixed;inset:0;z-index:999999;background:rgba(4,5,8,0.84);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:20px;" onclick="if(event.target===this)this.style.display='none'">
+    <div class="linear-card" style="max-width:460px;width:100%;padding:28px;border-color:rgba(94,106,210,0.45);">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+        <span class="mock-tag" style="color: #f7f8f8;border-color:rgba(56,189,248,0.4);">DIAGNOSTIC EASTER EGG</span>
+        <button type="button" onclick="document.getElementById('nora-secret-vault-modal').style.display='none'" style="background:none;border:none;color:#8a8f98;cursor:pointer;font-size:1.1rem;">✕</button>
+      </div>
+      <h3 style="margin:0 0 8px 0;font-size:1.25rem;font-weight:600;">Nora Studio Vault</h3>
+      <p style="font-size:0.86rem;color:#8a8f98;line-height:1.55;margin:0 0 18px 0;">
+        You discovered the 5-click architectural diagnostic vault. Nora 5.0 is running cleanly under Zero-Access mode — no tracking cookies, zero chat disk writes, maximum caffeine.
+      </p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;text-align:center;">
+        <div class="bento-visual"><strong style="display:block;color: #f7f8f8;">0 Bytes</strong><span style="font-size:0.7rem;color:#62666d;">Chat Logged</span></div>
+        <div class="bento-visual"><strong style="display:block;color:#4cb782;">69</strong><span style="font-size:0.7rem;color:#62666d;">Commands</span></div>
+        <div class="bento-visual"><strong style="display:block;color:#5e6ad2;">v5.0</strong><span style="font-size:0.7rem;color:#62666d;">Linear Flux</span></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;">
+        <button type="button" onclick="document.getElementById('nora-secret-vault-modal').style.display='none'" class="linear-btn linear-btn-primary">Close Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Switchable Hero Workspace Preview
+    const PREVIEW_SCENES = {
+      pulse: `
+        <div class="mock-breadcrumb">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:10px;height:10px;border-radius:50%;border:2px solid #f2c94c;"></span>
+            <strong style="color:#f7f8f8;">NORA-502</strong>
+            <span>Ultra-Fast Threat &amp; Guild Sync</span>
+          </div>
+          <span class="mock-tag">1 / 69 &nbsp; ↑ ↓</span>
+        </div>
+        <div>
+          <h2 style="font-size:1.25rem;font-weight:600;margin:0 0 6px 0;">Ultra-Fast Guild Configuration Sync</h2>
+          <p style="font-size:0.85rem;color:#8a8f98;margin:0;">Inspecting guild telemetry cleanly in RAM before <code style="background:rgba(255,255,255,0.06);padding:2px 6px;border-radius:4px;color:#cbd5e1;">guild_settings</code> sync without blocking startup.</p>
+        </div>
+        <div style="font-size:0.78rem;font-weight:600;color:#8a8f98;margin-top:4px;">Live Activity</div>
+        <div class="mock-timeline-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+            <span style="font-weight:500;"><i class="fas fa-bolt" style="color: #f7f8f8;margin-right:6px;"></i>AutoMod Engine mitigated phishing link in #general</span>
+            <span style="font-size:0.72rem;color:#62666d;">2s ago</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <span class="mock-tag" style="color:#4cb782;">Sub-4ms</span>
+            <span class="mock-tag" style="color: #f7f8f8;">Zero-Access</span>
+          </div>
+        </div>
+        <div class="mock-timeline-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-weight:500;"><strong>Vaztinix</strong> deployed Components V2 Container Pipeline</span>
+            <span style="font-size:0.72rem;color:#62666d;">Just now</span>
+          </div>
+          <div style="color:#8a8f98;font-size:0.8rem;">Moved from Legacy Embeds V1 to Native Containers V2 across all 69 commands.</div>
+        </div>
+      `,
+      v2: `
+        <div class="mock-breadcrumb">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#5e6ad2;"></span>
+            <strong style="color:#f7f8f8;">V2-CONTAINER</strong>
+            <span>Discord Components V2 Serializer</span>
+          </div>
+          <span class="mock-tag" style="color:#5e6ad2;">flags: 32768</span>
+        </div>
+        <h2 style="font-size:1.2rem;font-weight:600;margin:0;">Native Discord Type 17 Rendering</h2>
+        <div class="mock-timeline-card" style="border-left:3px solid #5e6ad2;">
+          <div style="display:flex;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-weight:600;color:#fff;margin-bottom:4px;">## Nora Command Manual</div>
+              <div style="color:#8a8f98;font-size:0.82rem;">Every command card renders via Type 9 Section + Type 11 Thumbnail + Type 14 Divider inside Discord.</div>
+            </div>
+            <img src="/nora.png" alt="Nora" style="width:44px;height:44px;border-radius:8px;">
+          </div>
+          <div style="height:1px;background:var(--nora-border);margin:12px 0;"></div>
+          <div style="display:flex;gap:8px;">
+            <span class="linear-btn linear-btn-iris" style="min-height:28px;padding:4px 10px;font-size:0.74rem;">Configure Guild</span>
+            <span class="linear-btn linear-btn-ghost" style="min-height:28px;padding:4px 10px;font-size:0.74rem;">/mycard Purge</span>
+          </div>
+        </div>
+      `,
+      security: `
+        <div class="mock-breadcrumb">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#eb5757;"></span>
+            <strong style="color:#f7f8f8;">ANTI-NUKE</strong>
+            <span>Staff Quarantine &amp; Threat Guard</span>
+          </div>
+          <span class="mock-tag" style="color:#4cb782;">Armed</span>
+        </div>
+        <h2 style="font-size:1.2rem;font-weight:600;margin:0;">Automated Rogue-Staff Interception</h2>
+        <div class="mock-timeline-card">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <span style="color:#eb5757;font-weight:600;"><i class="fas fa-shield-virus"></i> Destructive Velocity Alert</span>
+            <span style="font-family:var(--nora-font-mono);font-size:0.72rem;color:#62666d;">15s window</span>
+          </div>
+          <p style="margin:0 0 10px 0;color:#8a8f98;">Detects mass channel/role deletion or bulk bans, immediately strips Admin permissions, quarantines actor, and DMs the server owner.</p>
+          <div style="display:flex;gap:6px;"><span class="mock-tag">Permission Strip</span><span class="mock-tag">Owner DM Dispatch</span><span class="mock-tag">Audit Log</span></div>
+        </div>
+      `,
+      roblox: `
+        <div class="mock-breadcrumb">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="width:10px;height:10px;border-radius:50%;background:#38bdf8;"></span>
+            <strong style="color:#f7f8f8;">ROBLOX-SYNC</strong>
+            <span>Open Cloud Group Rank Mapper</span>
+          </div>
+          <span class="mock-tag" style="color: #f7f8f8;">OAuth2 Verified</span>
+        </div>
+        <h2 style="font-size:1.2rem;font-weight:600;margin:0;">Real-Time Rank-to-Role Synchronization</h2>
+        <div class="mock-timeline-card" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span><strong>Group ID:</strong> 34910824 &bull; Nora Studio</span>
+            <span style="color:#4cb782;">Synchronized</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#0b0c10;border-radius:6px;">
+            <span>Rank 255 &bull; Founder</span>
+            <span style="color:#5e6ad2;">→ @Vaztinix / Founder</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:8px 10px;background:#0b0c10;border-radius:6px;">
+            <span>Rank 100 &bull; Moderator</span>
+            <span style="color: #f7f8f8;">→ @Community Staff</span>
+          </div>
+        </div>
+      `
+    };
+
+    window.switchPreviewTab = function (key, btn) {
+      document.querySelectorAll('.product-tab-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const stage = document.getElementById('preview-stage-content');
+      if (stage && PREVIEW_SCENES[key]) {
+        stage.style.opacity = '0.3';
+        setTimeout(() => {
+          stage.innerHTML = PREVIEW_SCENES[key];
+          stage.style.opacity = '1';
+          stage.style.transition = 'opacity 0.2s ease';
+        }, 80);
+      }
+    };
+    switchPreviewTab('pulse', document.querySelector('.product-tab-btn'));
+
+    // 2. Live Command Explorer (Grounded in Nora's actual commands)
+    const NORA_COMMANDS = [
+      { name: 'setup', cat: 'setup', desc: 'Interactive Components V2 server control panel for all modules.' },
+      { name: 'verify', cat: 'setup', desc: 'Configure CAPTCHA, 1-click button, reactions, or Roblox linking.' },
+      { name: 'activities', cat: 'setup', desc: 'Manage dynamic activity & gaming voice channel routing.' },
+      { name: 'ban', cat: 'moderation', desc: 'Permanently ban a user with forensic case creation.' },
+      { name: 'tempban', cat: 'moderation', desc: 'Temporarily ban a user with automatic expiration scheduler.' },
+      { name: 'kick', cat: 'moderation', desc: 'Remove a disruptive member from the server with audit log.' },
+      { name: 'mute', cat: 'moderation', desc: 'Apply Discord communication timeout with duration parser.' },
+      { name: 'warn', cat: 'moderation', desc: 'Issue tracked warnings with list & clear subcommands.' },
+      { name: 'purge', cat: 'moderation', desc: 'High-speed message cleanup with user & bot filtering.' },
+      { name: 'adaptiveslowmode', cat: 'moderation', desc: 'Configure velocity surge detection and dynamic slowmode.' },
+      { name: 'agesuspension', cat: 'moderation', desc: 'Enforce minimum account age policy with appeal relay.' },
+      { name: 'autoresponder', cat: 'moderation', desc: 'Create keyword & regex auto-reply rules cleanly.' },
+      { name: 'reactionrole', cat: 'moderation', desc: 'Build multi-role interactive button & reaction panels.' },
+      { name: 'sticky', cat: 'moderation', desc: 'Pin self-refreshing notice containers to active channels.' },
+      { name: 'bulkrole', cat: 'moderation', desc: 'Assign or strip roles across filtered member groups safely.' },
+      { name: 'case', cat: 'moderation', desc: 'Inspect, update reason, or close numbered moderation cases.' },
+      { name: 'lock', cat: 'moderation', desc: 'Emergency channel lockdown halting @everyone send perms.' },
+      { name: 'youtube', cat: 'moderation', desc: 'Subscribe Discord channels to YouTube uploads (@Vaztinix).' },
+      { name: 'rank', cat: 'leveling', desc: 'Render crisp custom SVG/PNG server rank progress card.' },
+      { name: 'leaderboard', cat: 'leveling', desc: 'Browse top active text and voice XP members cleanly.' },
+      { name: 'arcade', cat: 'fun', desc: 'Launch Nora Overdrive Roguelite Discord Activity.' },
+      { name: 'counting', cat: 'fun', desc: 'Sequential counting game with full expression math engine.' },
+      { name: 'onewordstory', cat: 'fun', desc: 'Collaborative one-word-at-a-time story generator.' },
+      { name: 'starboard', cat: 'fun', desc: 'Manage starboard highlights, thresholds, and ignored channels.' },
+      { name: 'wordbomb', cat: 'fun', desc: 'High-speed syllable reflex party game with timer.' },
+      { name: 'trivia', cat: 'fun', desc: 'Interactive category quizzes awarding server XP.' },
+      { name: 'rps', cat: 'fun', desc: 'Rock, Paper, Scissors duels with optional XP wagers.' },
+      { name: 'guess', cat: 'fun', desc: 'Number guessing challenge with randomized seeds.' },
+      { name: 'mycard', cat: 'utility', desc: 'Inspect all stored user state & trigger 1-click data purge.' },
+      { name: 'ask', cat: 'utility', desc: 'Query Nora conversational AI with ephemeral RAM privacy.' },
+      { name: 'info', cat: 'utility', desc: 'Render visual PNG system telemetry, ping & uptime gauge.' },
+      { name: 'help', cat: 'utility', desc: 'Interactive manual with full syntax and alias resolution.' },
+      { name: 'roblox', cat: 'utility', desc: 'Link Roblox profile and sync clan group rank roles.' },
+      { name: 'ticket', cat: 'utility', desc: 'Launch private staff support ticket panel cleanly.' },
+      { name: 'afk', cat: 'utility', desc: 'Set availability status with auto-prefix and mention alert.' },
+      { name: 'giveaway', cat: 'utility', desc: 'Run provably fair timed giveaways with bonus entries.' },
+      { name: 'poll-create', cat: 'utility', desc: 'Create structured voting polls with live tally updates.' },
+      { name: 'translate', cat: 'utility', desc: 'Fast multi-language translation inside Discord.' },
+      { name: 'voice-ai', cat: 'utility', desc: 'Real-time voice channel assistant powered by Edge TTS.' },
+      { name: 'vote', cat: 'utility', desc: 'Claim 7-day Top.gg vote streak XP & AI prompt rewards.' }
+    ];
+
+    let activeCmdCat = 'all';
+    window.setCmdCat = function (cat, btn) {
+      activeCmdCat = cat;
+      document.querySelectorAll('.cmd-filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderHomeCommands();
+    };
+
+    window.renderHomeCommands = function () {
+      const grid = document.getElementById('home-cmd-grid');
+      if (!grid) return;
+      const q = (document.getElementById('cmd-filter-input')?.value || '').trim().toLowerCase();
+      const filtered = NORA_COMMANDS.filter(c => {
+        const matchCat = activeCmdCat === 'all' || c.cat === activeCmdCat;
+        const matchQuery = !q || c.name.includes(q) || c.desc.toLowerCase().includes(q);
+        return matchCat && matchQuery;
+      });
+      if (!filtered.length) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:32px;color:#62666d;">No commands matched your filter. Try clearing the search box.</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map(c => `
+        <div class="cmd-row-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <code style="font-family:var(--nora-font-mono);color: #f7f8f8;font-size:0.86rem;font-weight:600;">/${c.name}</code>
+            <span class="mock-tag" style="text-transform:capitalize;">${c.cat}</span>
+          </div>
+          <div style="font-size:0.8rem;color:#8a8f98;line-height:1.45;margin-bottom:8px;">${c.desc}</div>
+          <div style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#62666d;">Prefix: n!${c.name}</div>
+        </div>
+      `).join('');
+    };
+    renderHomeCommands();
+
+    // 3. Safe Telemetry Hydration (works cleanly in WEB_ONLY localhost mode without console errors)
+    fetch('/telemetry.json')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => {
+        if (!data) return;
+        const sEl = document.getElementById('stat-servers');
+        const cEl = document.getElementById('stat-commands');
+        if (sEl && data.serverCount) sEl.textContent = data.serverCount + '+ Servers';
+        if (cEl && data.commandCount) cEl.textContent = '69 Commands';
+      })
+      .catch(() => {});
+  </script>
 </body>
-
 </html>

@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
-    <title>Nora Studio Team & Staff — Official Developers, Owners & Contributors</title>
-    <meta name="description" content="Meet the official team members of Nora Studio: Vaz (vaztinix), strwberry (strawberry_angel0000), TheCasualEnderman (charlieisme), solorads, discounted_chaos, Mr. Void (thevoid_8095), boris10106, and yunex0.">
+    <title>Team Roster — Nora 5.0 | Nora Studio</title>
+  <meta name="author" content="Damien Adams (Vaztinix)">
+    <meta name="description" content="Meet Damien Adams (Demi / Vaztinix), Founder of Nora Bot & Nora Studio, alongside the official team: strwberry (strawberry_angel0000), TheCasualEnderman (charlieisme), solorads, discounted_chaos, Mr. Void (thevoid_8095), boris10106, and yunex0.">
     <link rel="icon" type="image/png" href="/nora.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -745,7 +749,7 @@
         }
         .role-pill.admin {
             background: rgba(139, 92, 246, 0.15);
-            color: #A78BFA;
+            color: #e2e8f0;
             border-color: rgba(139, 92, 246, 0.35);
         }
         .role-pill.app {
@@ -755,7 +759,7 @@
         }
         .role-pill.partner {
             background: rgba(56, 189, 248, 0.15);
-            color: #38BDF8;
+            color: #f7f8f8;
             border-color: rgba(56, 189, 248, 0.35);
         }
 
@@ -794,18 +798,52 @@
 
         .member-bio {
             color: var(--text-muted);
-            font-size: 0.92rem;
+            font-size: 0.87rem;
             line-height: 1.5;
-            margin: 10px 0 16px 0;
-            flex-grow: 1;
+            margin: 8px 0 12px 0;
+            flex: 1 1 auto;
             word-break: break-word;
-            display: -webkit-box;
-            -webkit-line-clamp: 4;
-            line-clamp: 4;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-height: 6.2em;
+            display: block;
+            overflow-y: auto;
+            overflow-x: hidden;
+            max-height: 96px;
+            min-height: 54px;
+            padding-right: 6px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255,255,255,0.22) transparent;
+        }
+        .member-bio::-webkit-scrollbar { width: 5px; }
+        .member-bio::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 99px; }
+        .detected-logo-mask {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            background-color: currentColor;
+            -webkit-mask-size: contain;
+            mask-size: contain;
+            -webkit-mask-repeat: no-repeat;
+            mask-repeat: no-repeat;
+            -webkit-mask-position: center;
+            mask-position: center;
+            flex-shrink: 0;
+            vertical-align: -1px;
+        }
+        .social-btn {
+            color: var(--card-text-color, #e2e8f0);
+        }
+        .social-btn i, .social-btn svg {
+            color: currentColor !important;
+        }
+        .team-userid-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--nora-font-mono, monospace);
+            font-size: 0.69rem;
+            color: var(--card-text-color, #8a8f98);
+            opacity: 0.78;
+            margin-bottom: 6px;
+            cursor: pointer;
         }
 
         .link-input-row {
@@ -874,11 +912,11 @@
             border-radius: 0 6px 6px 0;
         }
         .member-bio a {
-            color: #60a5fa;
+            color: #f7f8f8;
             text-decoration: underline;
         }
         .member-bio a:hover {
-            color: #93c5fd;
+            color: #e2e8f0;
         }
         .member-bio code {
             background: rgba(255, 255, 255, 0.1);
@@ -1283,296 +1321,278 @@
         }
     </style>
     <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+
+    <!-- 🌌 GOOGLE MATERIAL 3 UNIFIED THEME ENGINE -->
+    
+
+
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <style id="nora-linear-page-override">
+    :root {
+      --bg-base: #08090a !important;
+      --bg-dark: #08090a !important;
+      --bg-surface: #0f1014 !important;
+      --bg-surface-elevated: #15171d !important;
+      --card-bg: #0f1014 !important;
+      --card-border: rgba(255, 255, 255, 0.08) !important;
+      --border-subtle: rgba(255, 255, 255, 0.08) !important;
+      --border-hover: rgba(255, 255, 255, 0.16) !important;
+      --primary: #5e6ad2 !important;
+      --blurple: #5e6ad2 !important;
+      --text-main: #f7f8f8 !important;
+      --text-muted: #8a8f98 !important;
+    }
+    body {
+      background-color: #08090a !important;
+      background-image: none !important;
+      font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      color: #f7f8f8 !important;
+    }
+    .nora-glare-backdrop, .nora-ambient-glare-container, .ambient-blob { display: none !important; }
+    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card {
+      background: #0f1014 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    }
+  </style>
+<style id="nora-staff-linear-polish">
+  .team-grid { gap: 18px !important; align-items: stretch; }
+  .team-card {
+    --card-accent: rgba(56, 189, 248, 0.35);
+    --card-glow-color: rgba(56, 189, 248, 0.28);
+    --card-glow-border: rgba(56, 189, 248, 0.55);
+    background: #0d0f14 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 14px !important;
+    padding: 22px !important;
+    height: 418px !important;
+    min-height: 418px !important;
+    max-height: 418px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.22,1,0.36,1), box-shadow 0.22s ease, background 0.18s ease !important;
+    position: relative;
+    overflow: hidden;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 14px rgba(56, 189, 248, 0.08) !important;
+  }
+  .team-card.founder-featured {
+    border-color: rgba(56, 189, 248, 0.28) !important;
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.05) 0%, #0d0f14 55%) !important;
+  }
+  .team-card:hover {
+    border-color: var(--card-glow-border, rgba(56, 189, 248, 0.6)) !important;
+    transform: translateY(-2px);
+    background: #10131a !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 32px var(--card-glow-color, rgba(56, 189, 248, 0.34)), 0 0 12px var(--card-glow-color, rgba(56, 189, 248, 0.24)) !important;
+  }
+  .team-card.glow-always {
+    border-color: var(--card-glow-border, rgba(56, 189, 248, 0.6)) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 34px var(--card-glow-color, rgba(56, 189, 248, 0.4)), 0 0 14px var(--card-glow-color, rgba(56, 189, 248, 0.28)) !important;
+  }
+  .team-card.glow-strong:hover, .team-card.glow-always:hover {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 22px 54px rgba(0, 0, 0, 0.7), 0 0 46px var(--card-glow-color, rgba(56, 189, 248, 0.52)), 0 0 18px var(--card-glow-color, rgba(56, 189, 248, 0.36)) !important;
+  }
+  .team-card.frame-neon {
+    border-width: 1.5px !important;
+    border-color: var(--card-glow-border, rgba(56, 189, 248, 0.65)) !important;
+  }
+  .team-card.frame-aurora::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-glow-border, #38bdf8), transparent);
+    z-index: 4;
+  }
+  .team-card.frame-mono {
+    border-color: rgba(255, 255, 255, 0.22) !important;
+  }
+  .team-card.font-mono-tech { font-family: var(--nora-font-mono, monospace) !important; }
+  .team-card .member-handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--nora-font-mono, monospace);
+    font-size: 0.75rem;
+    color: #8a8f98;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-top: 4px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .team-card .member-handle:hover {
+    color: #f7f8f8;
+    border-color: rgba(56, 189, 248, 0.35);
+    background: rgba(56, 189, 248, 0.08);
+  }
+  .team-card .role-pill {
+    font-size: 0.68rem !important;
+    letter-spacing: 0.04em !important;
+    padding: 3px 9px !important;
+    border-radius: 6px !important;
+  }
+  .team-card .avatar-wrapper, .team-card .avatar-wrap {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+  }
+  .team-card .member-avatar, .team-card .avatar-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #15171d;
+    transition: border-radius 0.18s ease, clip-path 0.18s ease;
+  }
+  .team-card .member-avatar[data-avatar-shape="circle"], .team-card .avatar-img[data-avatar-shape="circle"] { border-radius: 50%; clip-path: none; }
+  .team-card .member-avatar[data-avatar-shape="squircle"], .team-card .avatar-img[data-avatar-shape="squircle"] { border-radius: 14px; clip-path: none; }
+  .team-card .member-avatar[data-avatar-shape="sharp"], .team-card .avatar-img[data-avatar-shape="sharp"] { border-radius: 4px; clip-path: none; }
+  .team-card .member-avatar[data-avatar-shape="pill"], .team-card .avatar-img[data-avatar-shape="pill"] { border-radius: 22px; clip-path: none; }
+  .team-card .member-avatar[data-avatar-shape="hexagon"], .team-card .avatar-img[data-avatar-shape="hexagon"] { border-radius: 0; clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%); }
+  .team-card .member-bio {
+    color: #9ba3b0 !important;
+    font-size: 0.84rem !important;
+    line-height: 1.54 !important;
+    margin-top: 8px;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    overflow-y: auto !important;
+    max-height: 96px !important;
+    flex: 1 1 auto !important;
+    padding-right: 6px;
+  }
+  .team-clock-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--nora-font-mono, monospace);
+    font-size: 0.72rem;
+    color: #7dd3fc;
+    margin-left: 10px;
+  }
+  .team-card.preset-graphite { background: #14161c !important; border-color: rgba(255,255,255,0.14) !important; }
+  .team-card.preset-iris { background: linear-gradient(180deg, rgba(56,189,248,0.09) 0%, #0d0f14 55%) !important; border-color: rgba(56,189,248,0.34) !important; }
+  .team-card.preset-emerald { background: linear-gradient(180deg, rgba(76,183,130,0.09) 0%, #0d0f14 55%) !important; border-color: rgba(76,183,130,0.34) !important; }
+  .team-card.preset-monochrome { background: #08090a !important; border-color: rgba(255,255,255,0.24) !important; }
+  .team-tagline-pill { font-size:0.74rem; color:#e2e8f0; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); padding:3px 9px; border-radius:6px; display:inline-block; margin-top:6px; }
+  .team-skills-row { display:flex; flex-wrap:wrap; gap:5px; margin:8px 0 6px; }
+  .team-skill-tag { font-family:var(--nora-font-mono,monospace); font-size:0.68rem; color:#f7f8f8; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); padding:2px 7px; border-radius:5px; }
+</style>
 </head>
 <body>
-    <!-- Mobile Navigation Drawer Backdrop -->
-    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="toggleMobileMenu()"></div>
-
-    <!-- Mobile Navigation Drawer -->
-    <aside class="mobile-drawer" id="mobile-drawer">
-        <div class="mobile-drawer-header">
-            <div class="brand">
-                <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                <span>Nora Studio</span>
-            </div>
-            <button class="mobile-drawer-close" onclick="toggleMobileMenu()" aria-label="Close menu">
-                <i class="fas fa-times"></i>
-            </button>
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Zero-Access architecture &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+          </div>
         </div>
-        <nav class="mobile-drawer-nav">
-            <!-- Home Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-home" style="color: var(--blurple); width: 20px;"></i> Home</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/#hero" class="mobile-sublink"><i class="fas fa-sparkles"></i> Overview</a>
-                    <a href="/#features" class="mobile-sublink"><i class="fas fa-layer-group"></i> Features & Architecture</a>
-                    <a href="/#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Commands Explorer</a>
-                    <a href="/#pricing" class="mobile-sublink"><i class="fas fa-crown"></i> Pricing Tiers</a>
-                    <a href="/#faq" class="mobile-sublink"><i class="fas fa-question-circle"></i> FAQ</a>
-                </div>
-            </div>
-
-            <!-- Docs Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-book" style="color: var(--emerald); width: 20px;"></i> Documentation</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/docs" class="mobile-sublink"><i class="fas fa-book-open"></i> Docs Overview</a>
-                    <a href="/docs#quickstart" class="mobile-sublink"><i class="fas fa-rocket"></i> Quickstart Guide</a>
-                    <a href="/docs#topgg" class="mobile-sublink"><i class="fas fa-chart-line"></i> Top.gg Multi-Bot Tracker</a>
-                    <a href="/docs#roblox" class="mobile-sublink"><i class="fas fa-cubes"></i> Roblox Group Sync</a>
-                    <a href="/docs#leveling" class="mobile-sublink"><i class="fas fa-trophy"></i> Leveling & XP</a>
-                    <a href="/docs#safety" class="mobile-sublink"><i class="fas fa-shield-virus"></i> AutoMod Shield</a>
-                    <a href="/docs#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Full Command Catalog</a>
-                </div>
-            </div>
-
-            <!-- Legal Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-shield-alt" style="color: #60a5fa; width: 20px;"></i> Legal & Privacy</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/legal" class="mobile-sublink"><i class="fas fa-file-contract"></i> Legal Center</a>
-                    <a href="/legal#terms" class="mobile-sublink"><i class="fas fa-file-alt"></i> Terms of Service</a>
-                    <a href="/legal#privacy" class="mobile-sublink"><i class="fas fa-user-shield"></i> Privacy Policy</a>
-                    <a href="/legal#roblox" class="mobile-sublink"><i class="fas fa-lock"></i> Roblox Compliance</a>
-                    <a href="/legal#deletion" class="mobile-sublink"><i class="fas fa-trash-alt"></i> Data Deletion</a>
-                </div>
-            </div>
-
-            <a href="/status" class="mobile-nav-link"><i class="fas fa-chart-line" style="color: #10B981;"></i> Live Systems Status</a>
-            <a href="/team" class="mobile-nav-link active"><i class="fas fa-users" style="color: #a78bfa;"></i> Meet Team & Staff</a>
-            
-            <!-- Support Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-headset" style="color: var(--rose); width: 20px;"></i> Support</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/support" class="mobile-sublink"><i class="fas fa-life-ring"></i> Support Hub</a>
-                    <a href="/billing-faq" class="mobile-sublink"><i class="fas fa-credit-card"></i> Billing FAQ</a>
-                    <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="mobile-sublink"><i class="fab fa-discord"></i> Official Discord</a>
-                </div>
-            </div>
-        </nav>
-        <div class="mobile-drawer-actions">
-            <a href="/dashboard" class="btn-nav-dashboard"><i class="fas fa-sliders-h"></i> Web Dashboard</a>
-            <a href="/install" class="btn-nav-invite"><i class="fab fa-discord"></i> Add to Discord</a>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
+          </div>
         </div>
-    </aside>
-
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger active">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">Privacy-first transient processing</span></a>
+            <a href="/legal#data-matrix" class="linear-dropdown-link"><span class="linear-dropdown-title">Data Lifecycle Matrix</span><span class="linear-dropdown-desc">What is never stored vs encrypted</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">V3 relaunch &amp; usage rules</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR &amp; Disclosures</span><span class="linear-dropdown-desc">1-click /mycard purge &amp; reporting</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
+  </div>
+  
+  
     <!-- Sticky Header -->
-    <header id="main-header">
-        <div class="container nav-container">
-            <a href="/" class="brand" id="brand-logo">
-                <img src="/nora.png" alt="">
-                <span>Nora Studio</span>
-            </a>
-            
-            <nav class="nav-links">
-                <!-- Home Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/" class="nav-dropdown-trigger">
-                        <i class="fas fa-home"></i> Home <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/#hero" class="dropdown-item">
-                            <i class="fas fa-sparkles"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Overview</span>
-                                <span class="dropdown-desc">Hero, live stats & telemetry</span>
-                            </div>
-                        </a>
-                        <a href="/#features" class="dropdown-item">
-                            <i class="fas fa-layer-group"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Features & Architecture</span>
-                                <span class="dropdown-desc">Group sync, Starboard v3.0 & AutoMod</span>
-                            </div>
-                        </a>
-                        <a href="/#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Commands Explorer</span>
-                                <span class="dropdown-desc">Searchable slash command catalog</span>
-                            </div>
-                        </a>
-                        <a href="/#pricing" class="dropdown-item">
-                            <i class="fas fa-crown"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Pricing Tiers</span>
-                                <span class="dropdown-desc">Server capacity & VIP expansion perks</span>
-                            </div>
-                        </a>
-                        <a href="/#faq" class="dropdown-item">
-                            <i class="fas fa-question-circle"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">FAQ</span>
-                                <span class="dropdown-desc">Frequently asked community questions</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Docs Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/docs" class="nav-dropdown-trigger">
-                        <i class="fas fa-book"></i> Docs <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/docs#quickstart" class="dropdown-item">
-                            <i class="fas fa-rocket"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Quickstart Setup</span>
-                                <span class="dropdown-desc">60-second onboarding & setup wizard</span>
-                            </div>
-                        </a>
-                        <a href="/docs#topgg" class="dropdown-item">
-                            <i class="fas fa-chart-line"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Top.gg Tracker & Rewards</span>
-                                <span class="dropdown-desc">Multi-bot vote rewards & webhook pipeline</span>
-                            </div>
-                        </a>
-                        <a href="/docs#roblox" class="dropdown-item">
-                            <i class="fas fa-cubes"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Roblox Group Sync</span>
-                                <span class="dropdown-desc">Bi-directional rank & role mappings</span>
-                            </div>
-                        </a>
-                        <a href="/docs#leveling" class="dropdown-item">
-                            <i class="fas fa-trophy"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Leveling & Progression</span>
-                                <span class="dropdown-desc">Custom rank cards, XP & voice rewards</span>
-                            </div>
-                        </a>
-                        <a href="/docs#safety" class="dropdown-item">
-                            <i class="fas fa-shield-virus"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">AutoMod & Threat Shield</span>
-                                <span class="dropdown-desc">Sub-4ms regex spam & phishing defense</span>
-                            </div>
-                        </a>
-                        <a href="/docs#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Command Reference</span>
-                                <span class="dropdown-desc">Complete parameters & permissions table</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Legal Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/legal" class="nav-dropdown-trigger">
-                        <i class="fas fa-shield-alt"></i> Legal <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/legal#terms" class="dropdown-item">
-                            <i class="fas fa-file-contract"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Terms of Service</span>
-                                <span class="dropdown-desc">Rules, warranties & acceptable usage</span>
-                            </div>
-                        </a>
-                        <a href="/legal#privacy" class="dropdown-item">
-                            <i class="fas fa-user-shield"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Privacy Policy</span>
-                                <span class="dropdown-desc">Data collection, GDPR & COPPA compliance</span>
-                            </div>
-                        </a>
-                        <a href="/legal#roblox" class="dropdown-item">
-                            <i class="fas fa-lock"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Security & Encryption</span>
-                                <span class="dropdown-desc">AES-256 session token safeguards</span>
-                            </div>
-                        </a>
-                        <a href="/legal#deletion" class="dropdown-item">
-                            <i class="fas fa-trash-alt"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Data Deletion Protocol</span>
-                                <span class="dropdown-desc">Right to erasure & automated purging</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <a href="/status" class="nav-item-link">
-                    <i class="fas fa-chart-line"></i> Status
-                </a>
-
-                <a href="/team" class="nav-item-link active">
-                    <i class="fas fa-users"></i> Team
-                </a>
-
-                <!-- Support Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/support" class="nav-dropdown-trigger">
-                        <i class="fas fa-headset"></i> Support <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/support" class="dropdown-item">
-                            <i class="fas fa-life-ring"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Help Center</span>
-                                <span class="dropdown-desc">Community assistance & contact</span>
-                            </div>
-                        </a>
-                        <a href="/billing-faq" class="dropdown-item">
-                            <i class="fas fa-credit-card"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Billing & Upgrades</span>
-                                <span class="dropdown-desc">Subscription FAQs & payment help</span>
-                            </div>
-                        </a>
-                        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="dropdown-item">
-                            <i class="fab fa-discord"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Discord Community</span>
-                                <span class="dropdown-desc">Join our official server</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="nav-actions">
-                <a href="/dashboard" class="btn-nav-dashboard" id="btn-header-dash">Dashboard</a>
-                <a href="/install" class="btn-nav-invite" id="btn-header-invite"><i class="fab fa-discord"></i> Invite</a>
-                <button class="mobile-menu-btn" id="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
-        </div>
-    </header>
-
-    <main class="container team-wrapper">
+<main class="container team-wrapper">
         <div class="team-hero">
             <div class="team-badge"><i class="fas fa-users"></i> Official Staff Directory</div>
-            <h1>Meet the Nora Studio Team</h1>
+            <h1>Meet The Nora Studio Team</h1>
             <p>Nora is crafted, maintained, and secured by an active team of developers, server owners, administrators, and contributors committed to high-performance Discord automation.</p>
             <div class="staff-action-bar">
                 <button id="btn-toggle-editor" class="staff-pill-btn primary" style="display: none;" onclick="toggleCardEditor()">
                     <i class="fas fa-id-card"></i> Manage Your Team Card
                 </button>
                 <button id="btn-staff-logout" class="staff-pill-btn" style="display: none;" onclick="logoutStaff(event)">
-                    <i class="fas fa-sign-out-alt"></i> Switch Account
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
                 </button>
                 <a id="btn-staff-login" href="#" onclick="loginWithDiscord(event)" class="staff-pill-btn" style="display: none;">
-                    <i class="fab fa-discord"></i> Staff Card Login
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Staff Card Login
                 </a>
             </div>
         </div>
@@ -1581,7 +1601,7 @@
         <div id="team-manage-container" class="team-manage-box" style="display: none;">
             <div class="team-manage-header">
                 <div class="team-manage-title">
-                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(124, 58, 237, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #a78bfa;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(124, 58, 237, 0.2); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: #e2e8f0;">
                         <i class="fas fa-user-gear"></i>
                     </div>
                     <div>
@@ -1591,8 +1611,8 @@
                 </div>
                 <div style="display: flex; align-items: center; gap: 10px;">
                     <span id="editor-status-badge" class="team-manage-badge">Verified Staff</span>
-                    <button type="button" onclick="logoutStaff(event)" class="staff-pill-btn" style="padding: 4px 10px; font-size: 0.75rem; background: rgba(255,255,255,0.06);" title="Switch or log out of this account">
-                        <i class="fas fa-sign-out-alt"></i> Switch Account
+                    <button type="button" onclick="logoutStaff(event)" class="staff-pill-btn" style="padding: 4px 10px; font-size: 0.75rem; background: rgba(255,255,255,0.06);" title="Sign out of this account">
+                        <i class="fas fa-sign-out-alt"></i> Sign Out
                     </button>
                     <button type="button" onclick="toggleCardEditor()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 4px 8px;" title="Close editor">
                         <i class="fas fa-times"></i>
@@ -1615,30 +1635,129 @@
             <div class="editor-grid">
                 <!-- Form controls -->
                 <form id="team-card-form" class="editor-form" onsubmit="saveTeamCard(event)">
+                    <!-- Full Discord Profile Import Bar -->
+                    <div style="background: rgba(88, 101, 242, 0.08); border: 1px solid rgba(88, 101, 242, 0.28); border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                        <div>
+                            <div style="font-size: 0.88rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 7px;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+                                Import Entire Discord Profile
+                            </div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 2px;">Pulls live animated GIFs, banner, profile colors, avatar, username, display name &amp; user_id while staying 100% overridable below.</div>
+                        </div>
+                        <button type="button" id="btn-import-discord-profile" class="staff-pill-btn primary" onclick="importFullDiscordProfile()" style="padding: 8px 14px; font-size: 0.8rem; border-radius: 8px; white-space: nowrap;">
+                            <i class="fas fa-cloud-download-alt"></i> Import Full Profile
+                        </button>
+                    </div>
+
                     <div class="form-row-2">
                         <div class="form-group">
                             <label class="form-label" for="edit-display-name">
-                                <span>Display Name</span>
-                                <span class="form-hint">Shown on your card</span>
+                                <span>Display Name (Overridable)</span>
+                                <span class="form-hint">Imported or custom</span>
                             </label>
-                            <input type="text" id="edit-display-name" class="form-input" placeholder="e.g. Demi, Lunar" maxlength="60" oninput="updateLivePreview()">
+                            <input type="text" id="edit-display-name" class="form-input" placeholder="e.g. Damien Adams" maxlength="60" oninput="updateLivePreview()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-username">
+                                <span>Username Handle (Overridable)</span>
+                                <span class="form-hint">@handle without @</span>
+                            </label>
+                            <input type="text" id="edit-username" class="form-input" placeholder="e.g. vaztinix" maxlength="40" oninput="updateLivePreview()">
+                        </div>
+                    </div>
+
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-user-id">
+                                <span>Discord User ID (Overridable)</span>
+                                <span class="form-hint">user_id badge on card</span>
+                            </label>
+                            <input type="text" id="edit-user-id" class="form-input" placeholder="1214048435632603137" maxlength="24" oninput="updateLivePreview()">
                         </div>
                         <div class="form-group">
                             <label class="form-label" for="edit-avatar-url">
-                                <span>Profile Picture (Avatar)</span>
+                                <span>Profile Picture / GIF (Overridable)</span>
                                 <span class="form-hint">Device upload or URL</span>
                             </label>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-                                <input type="text" id="edit-avatar-url" class="form-input" placeholder="https://... or choose image" oninput="updateLivePreview()" style="flex: 1; min-width: 170px;">
-                                <label class="staff-pill-btn" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; margin: 0; flex-shrink: 0; background: rgba(88, 101, 242, 0.15); border: 1px solid rgba(88, 101, 242, 0.35); color: #c7d2fe; border-radius: 8px;">
+                                <input type="text" id="edit-avatar-url" class="form-input" placeholder="https://... (.gif, .png) or choose image" oninput="updateLivePreview()" style="flex: 1; min-width: 150px;">
+                                <label class="staff-pill-btn" style="cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; margin: 0; flex-shrink: 0; background: rgba(88, 101, 242, 0.15); border: 1px solid rgba(88, 101, 242, 0.35); color: #ffffff; border-radius: 8px;">
                                     <i class="fas fa-upload"></i> Upload
-                                    <input type="file" id="upload-avatar-file" accept="image/*" style="display: none;" onchange="handleDeviceImageUpload(event, 'avatar')">
+                                    <input type="file" id="upload-avatar-file" accept="image/*,.gif" style="display: none;" onchange="handleDeviceImageUpload(event, 'avatar')">
                                 </label>
-                                <button type="button" class="staff-pill-btn" onclick="useDiscordAvatar()" title="Use live Discord avatar" style="padding: 8px 10px; flex-shrink: 0; border-radius: 8px;">
-                                    <i class="fab fa-discord"></i> Reset
+                                <button type="button" class="staff-pill-btn" onclick="useDiscordAvatar()" title="Reset to live Discord avatar/GIF" style="padding: 8px 10px; flex-shrink: 0; border-radius: 8px;">
+                                    <i class="fas fa-rotate-left"></i>
                                 </button>
                             </div>
                             <div id="avatar-file-name" style="font-size: 0.72rem; color: #34d399; margin-top: 4px; display: none;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Extended Custom Studio Options (Role, Tagline, Preset, Avatar Shape, Frame, Glow Intensity, Font, Skills) -->
+                    <div class="form-group" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 14px; padding: 14px;">
+                        <label class="form-label" style="margin-bottom: 10px;">
+                            <span><i class="fas fa-wand-magic-sparkles" style="color: #38bdf8;"></i> Studio Card Styling &amp; Layout</span>
+                            <span class="form-hint">Customize frame, glow strength, avatar shape, tagline &amp; skill tags</span>
+                        </label>
+                        <div class="form-row-2" style="margin-bottom: 10px;">
+                            <div>
+                                <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-custom-role">Role Badge Text</label>
+                                <input type="text" id="edit-custom-role" class="form-input" placeholder="e.g. Founder &amp; Lead Dev" maxlength="32" oninput="updateLivePreview()">
+                            </div>
+                            <div>
+                                <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-tagline">Tagline Pill</label>
+                                <input type="text" id="edit-tagline" class="form-input" placeholder="e.g. Zero-Access Architect" maxlength="48" oninput="updateLivePreview()">
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-bottom:10px;">
+                            <div>
+                                <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-card-preset">Card Theme Preset</label>
+                                <select id="edit-card-preset" class="form-input" onchange="updateLivePreview()">
+                                    <option value="obsidian">Obsidian</option>
+                                    <option value="graphite">Graphite</option>
+                                    <option value="iris">Sky Blue Aura</option>
+                                    <option value="emerald">Emerald</option>
+                                    <option value="monochrome">Monochrome</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-card-frame">Card Border Frame</label>
+                                <select id="edit-card-frame" class="form-input" onchange="updateLivePreview()">
+                                    <option value="default">Standard Glass</option>
+                                    <option value="neon">Glow Border</option>
+                                    <option value="aurora">Top Hairline Strip</option>
+                                    <option value="mono">Crisp Monochrome</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-glow-intensity">Glow Intensity</label>
+                                <select id="edit-glow-intensity" class="form-input" onchange="updateLivePreview()">
+                                    <option value="subtle">Hover Glow</option>
+                                    <option value="strong">Strong Hover Glow</option>
+                                    <option value="always">Always Glowing</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-avatar-shape">Avatar Shape</label>
+                                <select id="edit-avatar-shape" class="form-input" onchange="updateLivePreview()">
+                                    <option value="squircle">Squircle</option>
+                                    <option value="circle">Circle</option>
+                                    <option value="sharp">Sharp Square</option>
+                                    <option value="pill">Soft Pill</option>
+                                    <option value="hexagon">Hexagon</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-card-font">Typography Style</label>
+                                <select id="edit-card-font" class="form-input" onchange="updateLivePreview()">
+                                    <option value="sans">Inter Clean</option>
+                                    <option value="mono-tech">Mono Terminal</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label style="font-size:0.74rem;color:var(--text-muted);display:block;margin-bottom:4px;" for="edit-skills">Skills / Tags (Comma separated, up to 5)</label>
+                            <input type="text" id="edit-skills" class="form-input" placeholder="e.g. Node.js, Security, Components V2, AI" oninput="updateLivePreview()">
                         </div>
                     </div>
 
@@ -1680,7 +1799,7 @@
                             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
                                 <!-- Color 1 Box -->
                                 <div style="background: rgba(10, 12, 20, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px;">
-                                    <label style="font-size: 0.75rem; font-weight: 700; color: #c7d2fe; display: block; margin-bottom: 6px;">Color 1 (Start)</label>
+                                    <label style="font-size: 0.75rem; font-weight: 700; color: #ffffff; display: block; margin-bottom: 6px;">Color 1 (Start)</label>
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <input type="color" id="gradient-color-1" value="#7c3aed" oninput="syncGradientColor(1, this.value)" style="width: 40px; height: 38px; border: none; border-radius: 8px; cursor: pointer; background: transparent; padding: 0;">
                                         <input type="text" id="gradient-hex-1" value="#7c3aed" maxlength="9" oninput="syncGradientHex(1, this.value)" class="form-input" style="font-family: monospace; font-size: 0.82rem; padding: 6px 10px; flex: 1;">
@@ -1688,7 +1807,7 @@
                                 </div>
                                 <!-- Color 2 Box -->
                                 <div style="background: rgba(10, 12, 20, 0.7); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 10px;">
-                                    <label style="font-size: 0.75rem; font-weight: 700; color: #c7d2fe; display: block; margin-bottom: 6px;">Color 2 (End)</label>
+                                    <label style="font-size: 0.75rem; font-weight: 700; color: #ffffff; display: block; margin-bottom: 6px;">Color 2 (End)</label>
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <input type="color" id="gradient-color-2" value="#2563eb" oninput="syncGradientColor(2, this.value)" style="width: 40px; height: 38px; border: none; border-radius: 8px; cursor: pointer; background: transparent; padding: 0;">
                                         <input type="text" id="gradient-hex-2" value="#2563eb" maxlength="9" oninput="syncGradientHex(2, this.value)" class="form-input" style="font-family: monospace; font-size: 0.82rem; padding: 6px 10px; flex: 1;">
@@ -1715,6 +1834,8 @@
                             <div>
                                 <label style="font-size: 0.72rem; font-weight: 600; color: var(--text-dim); display: block; margin-bottom: 6px;">Popular Color Presets</label>
                                 <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                                    <button type="button" class="preset-pill-btn" onclick="setGradientPreset('#38bdf8', '#2563eb')" style="background: linear-gradient(135deg, #38bdf8, #2563eb);">Sky Aurora</button>
+                                    <button type="button" class="preset-pill-btn" onclick="setGradientPreset('#2dd4bf', '#0ea5e9')" style="background: linear-gradient(135deg, #2dd4bf, #0ea5e9);">Electric Mint</button>
                                     <button type="button" class="preset-pill-btn" onclick="setGradientPreset('#7c3aed', '#2563eb')" style="background: linear-gradient(135deg, #7c3aed, #2563eb);">Cyber Violet</button>
                                     <button type="button" class="preset-pill-btn" onclick="setGradientPreset('#ec4899', '#8b5cf6')" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">Neon Rose</button>
                                     <button type="button" class="preset-pill-btn" onclick="setGradientPreset('#06b6d4', '#3b82f6')" style="background: linear-gradient(135deg, #06b6d4, #3b82f6);">Ocean Cyan</button>
@@ -1757,7 +1878,7 @@
                             <!-- Glow Outlier Setting -->
                             <div style="background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 10px; padding: 12px;">
                                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                                    <span style="font-size: 0.8rem; font-weight: 700; color: #E0E7FF;"><i class="fas fa-sun" style="margin-right: 5px; color: #38bdf8;"></i> Hover Glow Outlier</span>
+                                    <span style="font-size: 0.8rem; font-weight: 700; color: #E0E7FF;"><i class="fas fa-sun" style="margin-right: 5px; color: #f7f8f8;"></i> Hover Glow Outlier</span>
                                     <button type="button" class="staff-pill-btn" style="padding: 2px 8px; font-size: 0.68rem;" onclick="resetGlowColor()">Reset</button>
                                 </div>
                                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
@@ -1779,12 +1900,12 @@
                     <div class="form-group">
                         <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px;">
                             <label class="form-label" for="edit-bio" style="margin-bottom: 0;">
-                                <span>Description / Bio</span>
+                                <span>Description / Bio (Scrollable inside fixed card)</span>
                             </label>
-                            <span id="bio-char-counter" style="font-size: 0.78rem; font-weight: 700; color: #94a3b8;">0 / 200 (Max 4 lines)</span>
+                            <span id="bio-char-counter" style="font-size: 0.78rem; font-weight: 700; color: #94a3b8;">0 / 420 (Max 6 lines)</span>
                         </div>
-                        <div class="form-hint" id="bio-hint" style="margin-bottom: 6px;">Supports Discord Markdown: **bold**, *italic*, __underline__, ~~strike~~, &gt; quote, `code`, ||spoiler|| (Max 200 characters &amp; 4 lines)</div>
-                        <textarea id="edit-bio" class="form-textarea" placeholder="Tell the community about yourself, your role, or what you work on..." maxlength="200" rows="3" oninput="handleBioInput(this)"></textarea>
+                        <div class="form-hint" id="bio-hint" style="margin-bottom: 6px;">Supports Discord Markdown (**bold**, *italic*, __underline__, ~~strike~~, &gt; quote, `code`, ||spoiler||). Up to 6 lines / 420 chars — visitors scroll inside the bio area to read lines below.</div>
+                        <textarea id="edit-bio" class="form-textarea" placeholder="Tell the community about yourself, your role, or what you work on..." maxlength="420" rows="4" oninput="handleBioInput(this)"></textarea>
                     </div>
 
                     <div class="form-group">
@@ -1795,8 +1916,8 @@
 
                         <!-- Discord Profile Auto-linked -->
                         <div style="margin-bottom: 10px; padding: 10px 14px; background: rgba(88, 101, 242, 0.08); border: 1px solid rgba(88, 101, 242, 0.2); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-                            <div style="font-size: 0.8rem; color: #c7d2fe; display: flex; align-items: center; gap: 8px;">
-                                <i class="fab fa-discord" style="color: #5865F2; font-size: 1rem;"></i>
+                            <div style="font-size: 0.8rem; color: #ffffff; display: flex; align-items: center; gap: 8px;">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
                                 <span>Discord Profile: <strong style="color: #fff;">Auto-linked to your account</strong></span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px;">
@@ -1841,10 +1962,10 @@
                             </label>
                         </div>
 
-                        <!-- 3 Custom Links each independently hideable with Universal Link Detection -->
+                        <!-- Up to 2 Custom Links with Title & Uniform-Color Logo Detection -->
                         <div style="margin-top: 14px; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.1);">
                             <span style="font-size: 0.8rem; font-weight: 700; color: #cbd5e1; display: block; margin-bottom: 6px;">
-                                <i class="fas fa-globe" style="color: #38bdf8;"></i> Custom Links (Up to 3, Auto-Detected &amp; Independently Hideable)
+                                <i class="fas fa-globe" style="color: #f7f8f8;"></i> Custom Links (Up to 2, Auto Title &amp; Color-Matched Logo Detection)
                             </span>
 
                             <!-- Custom Link 1 -->
@@ -1859,23 +1980,13 @@
 
                             <!-- Custom Link 2 -->
                             <div class="link-input-row">
-                                <input type="url" id="link-other2" class="form-input" placeholder="Custom Link 2 (Instagram, Patreon, Steam, Blog...)" oninput="handleCustomLinkInput(2); updateLivePreview()">
+                                <input type="url" id="link-other2" class="form-input" placeholder="Custom Link 2 (Instagram, Patreon, Steam, Carrd...)" oninput="handleCustomLinkInput(2); updateLivePreview()">
                                 <label class="link-hide-toggle" title="Hide Custom Link 2 from card">
                                     <input type="checkbox" id="hide-link-other2" onchange="updateLivePreview()">
                                     <span><i class="fas fa-eye-slash"></i> Hide</span>
                                 </label>
                             </div>
                             <div id="link-detected-preview-2" class="custom-link-preview-pill" style="display: none;"></div>
-
-                            <!-- Custom Link 3 -->
-                            <div class="link-input-row">
-                                <input type="url" id="link-other3" class="form-input" placeholder="Custom Link 3 (Beacons, Carrd, SoundCloud, Shop...)" oninput="handleCustomLinkInput(3); updateLivePreview()">
-                                <label class="link-hide-toggle" title="Hide Custom Link 3 from card">
-                                    <input type="checkbox" id="hide-link-other3" onchange="updateLivePreview()">
-                                    <span><i class="fas fa-eye-slash"></i> Hide</span>
-                                </label>
-                            </div>
-                            <div id="link-detected-preview-3" class="custom-link-preview-pill" style="display: none;"></div>
                         </div>
                     </div>
 
@@ -1883,7 +1994,7 @@
                     <div class="toggle-group">
                         <label class="toggle-item">
                             <div class="toggle-info">
-                                <span class="toggle-title"><i class="fab fa-discord" style="color: #5865F2;"></i> Show Discord Profile Link</span>
+                                <span class="toggle-title"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Show Discord Profile Link</span>
                                 <span class="toggle-sub">Automatically shows a direct link button to your Discord profile on your card</span>
                             </div>
                             <div class="switch-wrap">
@@ -1894,7 +2005,29 @@
 
                         <label class="toggle-item">
                             <div class="toggle-info">
-                                <span class="toggle-title"><i class="fas fa-shield-alt" style="color: #a78bfa;"></i> Hide Role Badge</span>
+                                <span class="toggle-title"><i class="fas fa-medal" style="color: #e2e8f0;"></i> Hide Discord Badges</span>
+                                <span class="toggle-sub">Hides your public Discord profile badges (Developer, HypeSquad, Bug Hunter)</span>
+                            </div>
+                            <div class="switch-wrap">
+                                <input type="checkbox" id="toggle-hide-badges" onchange="updateLivePreview()">
+                                <span class="switch-slider"></span>
+                            </div>
+                        </label>
+
+                        <label class="toggle-item">
+                            <div class="toggle-info">
+                                <span class="toggle-title"><i class="fas fa-fingerprint" style="color: #e2e8f0;"></i> Hide User ID</span>
+                                <span class="toggle-sub">Hides your numeric user_id badge from your card</span>
+                            </div>
+                            <div class="switch-wrap">
+                                <input type="checkbox" id="toggle-hide-userid" onchange="updateLivePreview()">
+                                <span class="switch-slider"></span>
+                            </div>
+                        </label>
+
+                        <label class="toggle-item">
+                            <div class="toggle-info">
+                                <span class="toggle-title"><i class="fas fa-shield-alt" style="color: #e2e8f0;"></i> Hide Role Badge</span>
                                 <span class="toggle-sub">Hides your role pill (e.g. Administrator, Co-Owner) from your card</span>
                             </div>
                             <div class="switch-wrap">
@@ -1905,7 +2038,7 @@
 
                         <label class="toggle-item">
                             <div class="toggle-info">
-                                <span class="toggle-title"><i class="fas fa-calendar-alt" style="color: #38bdf8;"></i> Hide Join Date</span>
+                                <span class="toggle-title"><i class="fas fa-calendar-alt" style="color: #f7f8f8;"></i> Hide Join Date</span>
                                 <span class="toggle-sub">Hides when you joined or established your account</span>
                             </div>
                             <div class="switch-wrap">
@@ -1940,7 +2073,7 @@
                 <!-- Live Preview Column -->
                 <div class="card-preview-container">
                     <div class="card-preview-header">
-                        <span><i class="fas fa-eye" style="color: #a78bfa;"></i> Live Card Preview</span>
+                        <span><i class="fas fa-eye" style="color: #e2e8f0;"></i> Live Card Preview</span>
                         <span id="preview-hidden-tag" style="display: none; color: #f87171; font-size: 0.75rem; font-weight: 800;">[HIDDEN FROM PUBLIC]</span>
                     </div>
                     <div id="preview-card-wrap">
@@ -1952,25 +2085,25 @@
 
         <div class="team-grid" id="team-cards-grid">
             <!-- Demi / Lunar -->
-            <article class="team-card" data-user="1214048435632603137" id="lunarzlynz">
-                <div class="card-top">
-                    <div class="avatar-wrap">
-                        <img class="avatar-img" src="/nora.png" alt="" onerror="this.onerror=null; this.src='/nora.png';">
-                        <span class="status-dot offline" data-status-label="Offline" role="status" aria-label="Offline" tabindex="0"></span>
+            <article class="team-card founder-featured" data-user="1214048435632603137" id="vaztinix">
+                <div class="member-header">
+                    <div class="avatar-wrapper">
+                        <img class="member-avatar" src="/nora.png" alt="Damien Adams">
+                        <div class="status-dot" title="Status"></div>
                     </div>
-                    <div class="card-header-info">
-                        <span class="role-pill lead">Founder & Lead Dev</span>
-                        <h2 class="member-name">Demi</h2>
-                        <span class="member-handle">@lunarzlynz</span>
+                    <div class="member-identity">
+                        <span class="role-pill lead">Founder &amp; Lead Architect</span>
+                        <h2 class="member-name">Damien Adams</h2>
+                        <span class="member-handle">@vaztinix</span>
                     </div>
                 </div>
                 <div class="discord-badges"></div>
-                <div class="member-bio">Hey, I’m Lunar! I love the outdoors and learning new things!! I am also a very friendly person so say hi, I don't bite... <em>usually</em>. :D<br><br>The world is a loving place so respect it.</div>
+                <div class="member-bio">Founder &amp; Lead Developer of Nora Bot &amp; Nora Studio. Building Zero-Access Discord security systems, Components V2 workflows, and ultra-clean web experiences.</div>
                 <span class="member-join-date">Joined: Mar 2024</span>
                 <div class="social-links">
-                    <a href="https://github.com/Vaztinix" target="_blank" class="social-btn"><i class="fab fa-github"></i> GitHub</a>
-                    <a href="https://www.youtube.com/@Vaztinix" target="_blank" class="social-btn"><i class="fab fa-youtube"></i> YouTube</a>
-                    <a href="https://www.twitch.tv/vaztinix" target="_blank" class="social-btn"><i class="fab fa-twitch"></i> Twitch</a>
+                    <a href="https://github.com/Vaztinix" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg> GitHub</a>
+                    <a href="https://www.youtube.com/@Vaztinix" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube</a>
+                    <a href="https://www.twitch.tv/vaztinix" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg> Twitch</a>
                     <a href="https://www.roblox.com/users/4751178852/profile" target="_blank" class="social-btn"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="vertical-align: -1px; margin-right: 5px; display: inline-block;"><path d="M18.926 23.998L0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.417-1.414 5.281 5.281 1.417z"/></svg> Roblox</a>
                     <a href="https://vaztinix.dev" target="_blank" class="social-btn"><i class="fas fa-globe"></i> Link</a>
                 </div>
@@ -1995,7 +2128,7 @@
                 <div class="social-links">
                     <a href="https://strawberryangel0000.straw.page/" target="_blank" class="social-btn"><i class="fas fa-link"></i> Strawpage</a>
                     <a href="https://1angel1.straw.page/" target="_blank" class="social-btn"><i class="fas fa-link"></i> 1angel1</a>
-                    <a href="https://discord.com/users/1366229304257544213" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/1366229304257544213" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
 
@@ -2016,7 +2149,7 @@
                 <p class="member-bio">Secondary account of strawberry_angel0000.</p>
                 <span class="member-join-date">Joined: May 2025</span>
                 <div class="social-links">
-                    <a href="https://discord.com/users/1377095101116973187" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/1377095101116973187" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
 
@@ -2037,7 +2170,7 @@
                 <p class="member-bio">Friendly administrator keeping the community secure and reviewing new features.</p>
                 <span class="member-join-date">Joined: Nov 2021</span>
                 <div class="social-links">
-                    <a href="https://discord.com/users/914530504718561351" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/914530504718561351" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
 
@@ -2058,7 +2191,7 @@
                 <p class="member-bio">The core application driving automation, Roblox rank synchronization, and community protection.</p>
                 <span class="member-join-date">Online 24/7 across clusters</span>
                 <div class="social-links">
-                    <a href="/install" class="social-btn"><i class="fab fa-discord"></i> Add to Discord</a>
+                    <a href="/install" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Add to Discord</a>
                     <a href="/docs" class="social-btn"><i class="fas fa-book"></i> Docs</a>
                 </div>
             </article>
@@ -2081,7 +2214,7 @@
                 <span class="member-join-date">Joined: Feb 2022</span>
                 <div class="social-links">
                     <a href="https://www.roblox.com/users/2987228682/profile" target="_blank" class="social-btn"><svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" style="vertical-align: -1px; margin-right: 5px; display: inline-block;"><path d="M18.926 23.998L0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.417-1.414 5.281 5.281 1.417z"/></svg> Roblox Profile</a>
-                    <a href="https://discord.com/users/941084096673755188" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/941084096673755188" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
 
@@ -2102,7 +2235,7 @@
                 <p class="member-bio">"The dumbass" • Community administrator.</p>
                 <span class="member-join-date">Joined: Nov 2024</span>
                 <div class="social-links">
-                    <a href="https://discord.com/users/1301949827701149697" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/1301949827701149697" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
 
@@ -2123,7 +2256,7 @@
                 <p class="member-bio">Official Partner of Nora Studio.</p>
                 <span class="member-join-date">Joined: Jan 2022</span>
                 <div class="social-links">
-                    <a href="https://discord.com/users/930089787052916797" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/930089787052916797" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
 
@@ -2144,7 +2277,7 @@
                 <p class="member-bio">The cameras are on my big toe now.</p>
                 <span class="member-join-date">Joined: Jun 2025</span>
                 <div class="social-links">
-                    <a href="https://discord.com/users/1387499169870254230" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/1387499169870254230" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
 
@@ -2166,61 +2299,69 @@
                 <span class="member-join-date">Joined: Jul 2023</span>
                 <div class="social-links">
                     <a href="https://hackerone.com/yunex0?type=user" target="_blank" class="social-btn"><i class="fas fa-shield-alt"></i> HackerOne</a>
-                    <a href="https://discord.com/users/1127254357059047546" target="_blank" class="social-btn"><i class="fab fa-discord"></i> Discord</a>
+                    <a href="https://discord.com/users/1127254357059047546" target="_blank" class="social-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Discord</a>
                 </div>
             </article>
         </div>
     </main>
 
     <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand">
-                        <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                        <span>Nora Studio</span>
-                    </a>
-                    <p>The ultimate privacy-first community operations suite for Discord servers. Robust automations, real-time sync, and security.</p>
-                </div>
-                <div class="footer-col">
-                    <h5>Navigation</h5>
-                    <ul>
-                        <li><a href="/dashboard">Dashboard</a></li>
-                        <li><a href="/install">Invite Bot</a></li>
-                        <li><a href="/status">Network Status</a></li>
-                        <li><a href="/team">Team & Credits</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Resources</h5>
-                    <ul>
-                        <li><a href="/docs">Documentation</a></li>
-                        <li><a href="/docs#roblox">Roblox Group Sync</a></li>
-                        <li><a href="/docs#topgg">Top.gg Tracker</a></li>
-                        <li><a href="/docs#games">Starboard Engine</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h5>Support & Legal</h5>
-                    <ul>
-                        <li><a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener">Discord Support</a></li>
-                        <li><a href="/legal#privacy">Privacy Policy</a></li>
-                        <li><a href="/legal#terms">Terms of Service</a></li>
-                        <li><a href="/billing-faq">Billing FAQ</a></li>
-                    </ul>
-                </div>
-            </div>
+    
+    
+  <footer class="linear-footer">
+    <div class="linear-footer-inner">
+      <div>
+        <a href="/" class="linear-brand" style="margin-bottom:12px;">
+          <img src="/nora.png" alt="Nora">
+          <span>Nora Studio</span>
+        </a>
+        <p style="font-size:0.82rem;color:#62666d;max-width:280px;line-height:1.55;">
+          Privacy-first Discord infrastructure engineered for speed. Zero-Access RAM inspection &amp; high-precision automation.
+        </p>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Product</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/dashboard">Server Manager</a></li>
+          <li><a href="/docs">Documentation</a></li>
+          <li><a href="/verify">Roblox Verify</a></li>
+          <li><a href="/arcade">Overdrive Arcade</a></li>
+        </ul>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Infrastructure</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/status">Live Status</a></li>
+          <li><a href="/ai">Neural Architecture</a></li>
+          <li><a href="/billing">Studio Pro FAQ</a></li>
+          <li><a href="/install">Add to Discord</a></li>
+        </ul>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Studio &amp; Creator</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/team">Team</a></li>
+          <li><a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener">YouTube (@Vaztinix)</a></li>
+          <li><a href="https://github.com/Vaztinix/nora-studio" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener">Discord Server</a></li>
+        </ul>
+      </div>
+      <div class="linear-footer-col">
+        <h5>Support &amp; Legal</h5>
+        <ul class="linear-footer-links">
+          <li><a href="/support">Support Center</a></li>
+          <li><a href="/legal">Privacy &amp; Zero-Access</a></li>
+          <li><a href="/legal#terms">Terms of Service</a></li>
+          <li><a href="/tester-application">Tester Program</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="linear-footer-bottom">
+      <span>© 2026 Nora Studio &bull; Crafted in Zero-Access Obsidian</span>
+      <span>Press <span class="linear-kbd">⌘K</span> for Command Palette</span>
+    </div>
+  </footer>
 
-            <div class="footer-bottom">
-                <span>&copy; 2026 Nora Studio. Built for empowering communities.</span>
-                <span style="display: inline-flex; align-items: center; gap: 8px; color: #10B981; font-weight: 700;">
-                    <span style="width: 8px; height: 8px; background: #10B981; border-radius: 50%; box-shadow: 0 0 10px #10B981;"></span>
-                    All Systems Operational
-                </span>
-            </div>
-        </div>
-    </footer>
 
     <script>
         let currentStaffUser = null;
@@ -2269,16 +2410,21 @@
             window.location.href = `https://discord.com/oauth2/authorize?client_id=${clientId}&response_type=token&redirect_uri=${redirectUri}&scope=identify&prompt=consent`;
         }
 
-        function logoutStaff(event) {
+        async function logoutStaff(event) {
             if (event) event.preventDefault();
-            sessionStorage.removeItem('discord_token');
-            localStorage.removeItem('discord_token');
-            localStorage.removeItem('discord_token_val');
-            localStorage.removeItem('nora_discord_token');
-            localStorage.removeItem('token');
-            const clientId = '1375943730951098549';
-            const redirectUri = encodeURIComponent(window.location.origin + '/team');
-            window.location.href = `https://discord.com/oauth2/authorize?client_id=${clientId}&response_type=token&redirect_uri=${redirectUri}&scope=identify&prompt=consent`;
+            const activeTok = getStoredDiscordToken();
+            try { sessionStorage.clear(); } catch (_) {}
+            ['discord_token', 'discord_token_val', 'discord_token_time', 'nora_discord_token', 'nora_auth_token', 'nora_session_expires_at', 'token'].forEach(k => {
+                try { localStorage.removeItem(k); } catch (_) {}
+                try { sessionStorage.removeItem(k); } catch (_) {}
+            });
+            if (activeTok) {
+                await fetch(getApiBaseUrl() + '/api/auth/logout', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${activeTok}` }
+                }).catch(() => {});
+            }
+            window.location.href = '/team';
         }
 
         function toggleMobileMenu() {
@@ -2397,27 +2543,48 @@
             if (!el) return;
             let val = el.value || '';
             const lines = val.split(/\r?\n/);
-            if (lines.length > 4) {
-                val = lines.slice(0, 4).join('\n');
+            if (lines.length > 6) {
+                val = lines.slice(0, 6).join('\n');
                 el.value = val;
             }
-            if (val.length > 200) {
-                val = val.slice(0, 200);
+            if (val.length > 420) {
+                val = val.slice(0, 420);
                 el.value = val;
             }
             const counter = document.getElementById('bio-char-counter');
             if (counter) {
                 const lineCount = val ? val.split(/\r?\n/).length : 0;
-                counter.textContent = `${val.length} / 200 (${lineCount}/4 lines)`;
-                if (val.length >= 200 || lineCount >= 4) {
+                counter.textContent = `${val.length} / 420 (${lineCount}/6 lines)`;
+                if (val.length >= 420 || lineCount >= 6) {
                     counter.style.color = '#f87171';
-                } else if (val.length >= 170) {
+                } else if (val.length >= 340 || lineCount >= 5) {
                     counter.style.color = '#fbbf24';
                 } else {
                     counter.style.color = '#94a3b8';
                 }
             }
             updateLivePreview();
+        }
+
+        function buildUniformLogoElement(meta) {
+            if (!meta) return null;
+            if (meta.logoUrl && !meta.preferFontIcon) {
+                const wrap = document.createElement('span');
+                wrap.className = 'detected-logo-mask';
+                wrap.style.webkitMaskImage = `url("${meta.logoUrl}")`;
+                wrap.style.maskImage = `url("${meta.logoUrl}")`;
+                return wrap;
+            }
+            if (meta.icon && meta.icon.includes('<svg')) {
+                const tpl = document.createElement('span');
+                tpl.style.cssText = 'display:inline-flex;align-items:center;color:currentColor;';
+                tpl.innerHTML = meta.icon;
+                return tpl.firstElementChild || tpl;
+            }
+            const ic = document.createElement('i');
+            const mCls = (meta.icon || '').match(/class="([^"]+)"/);
+            ic.className = mCls ? mCls[1] : (meta.iconClass || 'fas fa-globe');
+            return ic;
         }
 
         function handleCustomLinkInput(idx) {
@@ -2436,18 +2603,17 @@
                     labelSpan.style.color = '#94a3b8';
                     labelSpan.style.fontWeight = '600';
                     const icon1 = document.createElement('i');
-                    icon1.className = 'fas fa-globe';
+                    icon1.className = 'fas fa-wand-magic-sparkles';
                     labelSpan.appendChild(icon1);
-                    labelSpan.appendChild(document.createTextNode(' Detected: '));
-                    
+                    labelSpan.appendChild(document.createTextNode(' Detected Title & Logo: '));
+
                     const btnSpan = document.createElement('span');
                     btnSpan.className = 'social-btn';
-                    btnSpan.style.cssText = 'padding: 2px 10px; font-size: 0.74rem; pointer-events: none;';
-                    const icon2 = document.createElement('i');
-                    icon2.className = meta.iconClass || 'fas fa-globe';
-                    btnSpan.appendChild(icon2);
-                    btnSpan.appendChild(document.createTextNode(' ' + meta.title));
-                    
+                    btnSpan.style.cssText = 'padding: 2px 10px; font-size: 0.74rem; pointer-events: none; display: inline-flex; align-items: center; gap: 6px;';
+                    const logoEl = buildUniformLogoElement(meta);
+                    if (logoEl) btnSpan.appendChild(logoEl);
+                    btnSpan.appendChild(document.createTextNode(meta.title));
+
                     pillEl.appendChild(labelSpan);
                     pillEl.appendChild(btnSpan);
                 } else {
@@ -2544,8 +2710,8 @@
             if (!container) return;
             container.textContent = '';
             if (!text || typeof text !== 'string') return;
-            const raw = text.slice(0, 200);
-            const lines = raw.split(/\r?\n/).slice(0, 4);
+            const raw = text.slice(0, 420);
+            const lines = raw.split(/\r?\n/).slice(0, 6);
 
             let currentQuote = null;
             lines.forEach((line, idx) => {
@@ -2926,7 +3092,7 @@
             if (hostname === 'youtube.com' || hostname.endsWith('.youtube.com') || hostname === 'youtu.be') {
                 return {
                     title: 'YouTube',
-                    icon: '<i class="fab fa-youtube"></i>',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>',
                     url: safeUrl
                 };
             }
@@ -2944,7 +3110,7 @@
             if (hostname === 'twitch.tv' || hostname.endsWith('.twitch.tv')) {
                 return {
                     title: 'Twitch',
-                    icon: '<i class="fab fa-twitch"></i>',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg>',
                     url: safeUrl
                 };
             }
@@ -2953,7 +3119,7 @@
             if (hostname === 'discord.com' || hostname.endsWith('.discord.com') || hostname === 'discord.gg' || hostname === 'discordapp.com') {
                 return {
                     title: 'Discord',
-                    icon: '<i class="fab fa-discord"></i>',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
                     url: safeUrl
                 };
             }
@@ -2971,7 +3137,7 @@
             if (hostname === 'github.com' || hostname.endsWith('.github.com') || hostname === 'github.io' || hostname.endsWith('.github.io')) {
                 return {
                     title: 'GitHub',
-                    icon: '<i class="fab fa-github"></i>',
+                    icon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>',
                     url: safeUrl
                 };
             }
@@ -3423,6 +3589,7 @@
             return {
                 title: formattedTitle,
                 icon: iconHtml,
+                logoUrl: `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostname)}&sz=32`,
                 url: safeUrl
             };
         }
@@ -3444,7 +3611,7 @@
                 return false;
             };
 
-            const addBtn = (rawUrl, iconClass, label, isSvg) => {
+            const addBtn = (rawUrl, iconClass, label, isSvg, metaOverride) => {
                 const safeUrl = sanitizeUrl(rawUrl);
                 if (safeUrl && (safeUrl.startsWith('http://') || safeUrl.startsWith('https://'))) {
                     const normKey = safeUrl.replace(/\/+$/, '').toLowerCase();
@@ -3470,6 +3637,12 @@
                         path.setAttribute('d', 'M18.926 23.998L0 18.892 5.075.002 24 5.108ZM15.348 10.09l-5.282-1.417-1.414 5.281 5.281 1.417z');
                         svg.appendChild(path);
                         a.appendChild(svg);
+                    } else if (metaOverride && typeof buildUniformLogoElement === 'function') {
+                        const logoNode = buildUniformLogoElement(metaOverride);
+                        if (logoNode) {
+                            logoNode.style.marginRight = '5px';
+                            a.appendChild(logoNode);
+                        }
                     } else {
                         const icon = document.createElement('i');
                         icon.className = iconClass || 'fas fa-globe';
@@ -3489,29 +3662,31 @@
             if (links.pronouns && !isHidden('pronouns')) addBtn(links.pronouns, 'fas fa-link', 'pronouns.cc');
             if (links.hackerone && !isHidden('hackerone')) addBtn(links.hackerone, 'fas fa-shield-alt', 'HackerOne');
 
+            let customCount = 0;
             const handleCustomUrl = (rawVal, hideKey) => {
-                if (!rawVal) return;
+                if (!rawVal || customCount >= 2) return;
                 if (hideKey && isHidden(hideKey)) return;
                 const items = Array.isArray(rawVal) ? rawVal : String(rawVal).split(/[\n,]+/);
                 items.forEach(item => {
+                    if (customCount >= 2) return;
                     const trimmed = item.trim();
                     if (!trimmed) return;
                     const meta = detectLinkInfo(trimmed);
                     if (meta && meta.url) {
-                        addBtn(meta.url, meta.iconClass || 'fas fa-globe', meta.title);
+                        customCount++;
+                        addBtn(meta.url, meta.iconClass || 'fas fa-globe', meta.title, false, meta);
                     }
                 });
             };
 
             if (links.other) handleCustomUrl(links.other, 'other');
             if (links.other2) handleCustomUrl(links.other2, 'other2');
-            if (links.other3) handleCustomUrl(links.other3, 'other3');
             if (links.custom) handleCustomUrl(links.custom, 'custom');
             if (links.website && links.website !== links.other) handleCustomUrl(links.website, 'website');
             if (links.portfolio && links.portfolio !== links.other) handleCustomUrl(links.portfolio, 'portfolio');
             if (Array.isArray(links.customLinks)) {
-                links.customLinks.forEach((item, idx) => {
-                    const hKey = idx === 0 ? 'other' : `other${idx + 1}`;
+                links.customLinks.slice(0, 2).forEach((item, idx) => {
+                    const hKey = idx === 0 ? 'other' : 'other2';
                     handleCustomUrl(item, hKey);
                 });
             }
@@ -3535,31 +3710,127 @@
             return '';
         }
 
+        let currentDiscordProfileSnapshot = null;
+
+        async function importFullDiscordProfile() {
+            const btn = document.getElementById('btn-import-discord-profile');
+            const msg = document.getElementById('save-status-msg');
+            const token = getStoredDiscordToken();
+            if (!token) {
+                alert('Please sign in with Staff Card Login first.');
+                return;
+            }
+            const targetId = currentTargetCardId || currentStaffCard?.id || currentStaffUser?.id;
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Importing Discord Profile...'; }
+            if (msg) { msg.style.color = '#94a3b8'; msg.textContent = 'Syncing live profile details from Discord...'; }
+            try {
+                const res = await fetch(`${getApiBaseUrl()}/api/team/my-card?targetCardId=${encodeURIComponent(targetId || '')}&refreshDiscord=1&_t=${Date.now()}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || `Request failed (HTTP ${res.status})`);
+                let dp = data.discordProfile || null;
+
+                // Fallback to /api/user/me or direct Discord API if self-importing without cached bot profile
+                if ((!dp || (!dp.bannerUrl && !dp.avatarUrl)) && (!targetId || String(targetId) === String(data.user?.id))) {
+                    const meRes = await fetch(`${getApiBaseUrl()}/api/user/me?_t=${Date.now()}`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    }).catch(() => null);
+                    if (meRes && meRes.ok) {
+                        const meData = await meRes.json().catch(() => ({}));
+                        if (meData && meData.id) {
+                            const avUrl = meData.avatar && String(meData.avatar).startsWith('http')
+                                ? meData.avatar
+                                : (meData.avatar ? `https://cdn.discordapp.com/avatars/${meData.id}/${meData.avatar}.${String(meData.avatar).startsWith('a_') ? 'gif' : 'png'}?size=512` : '');
+                            const banUrl = meData.banner
+                                ? `https://cdn.discordapp.com/banners/${meData.id}/${meData.banner}.${String(meData.banner).startsWith('a_') ? 'gif' : 'png'}?size=1024`
+                                : null;
+                            const accHex = meData.banner_color || (typeof meData.accent_color === 'number' ? '#' + meData.accent_color.toString(16).padStart(6, '0') : null);
+                            dp = {
+                                id: dp?.id || meData.id,
+                                username: dp?.username || meData.username,
+                                displayName: dp?.displayName || meData.global_name || meData.username,
+                                avatarUrl: dp?.avatarUrl || avUrl,
+                                bannerUrl: dp?.bannerUrl || banUrl,
+                                accentColor: dp?.accentColor || accHex || '#38bdf8',
+                                public_flags: dp?.public_flags ?? meData.public_flags ?? 0
+                            };
+                        }
+                    }
+                }
+
+                if (!dp || (!dp.username && !dp.id)) {
+                    throw new Error('Could not resolve Discord profile fields for this card.');
+                }
+
+                currentDiscordProfileSnapshot = dp;
+                if (currentStaffCard) {
+                    if (dp.public_flags !== undefined) currentStaffCard.public_flags = dp.public_flags;
+                    if (dp.displayName) currentStaffCard.displayName = dp.displayName;
+                    if (dp.username) currentStaffCard.username = dp.username;
+                    if (dp.avatarUrl) currentStaffCard.image = dp.avatarUrl;
+                    if (dp.bannerUrl) currentStaffCard.banner = dp.bannerUrl;
+                }
+
+                if (dp.displayName && document.getElementById('edit-display-name')) document.getElementById('edit-display-name').value = dp.displayName;
+                if (dp.username && document.getElementById('edit-username')) document.getElementById('edit-username').value = dp.username;
+                if (dp.id && document.getElementById('edit-user-id')) document.getElementById('edit-user-id').value = dp.id;
+                if (dp.avatarUrl && document.getElementById('edit-avatar-url')) document.getElementById('edit-avatar-url').value = dp.avatarUrl;
+
+                if (dp.bannerUrl) {
+                    if (typeof switchBgMode === 'function') switchBgMode('image');
+                    if (document.getElementById('edit-banner-url')) document.getElementById('edit-banner-url').value = dp.bannerUrl;
+                } else if (dp.accentColor) {
+                    if (typeof switchBgMode === 'function') switchBgMode('gradient');
+                    if (typeof setGradientPreset === 'function') setGradientPreset(dp.accentColor, '#0d0f14');
+                }
+                if (dp.accentColor && typeof setGlowColorPreset === 'function') {
+                    setGlowColorPreset(dp.accentColor);
+                }
+
+                updateLivePreview();
+                if (msg) {
+                    msg.style.color = '#38bdf8';
+                    msg.textContent = 'Imported Discord profile (avatar/GIF, banner/accent, handle & user_id). Click Save Card Changes to publish.';
+                }
+            } catch (e) {
+                console.error('Discord import error:', e);
+                if (msg) {
+                    msg.style.color = '#f87171';
+                    msg.textContent = 'Import error: ' + (e.message || 'Unable to sync Discord profile');
+                }
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-cloud-download-alt"></i> Import Full Profile'; }
+            }
+        }
+
         // Live preview update
         function updateLivePreview() {
             const wrap = document.getElementById('preview-card-wrap');
             if (!wrap || !currentStaffCard) return;
 
             const name = document.getElementById('edit-display-name')?.value.trim() || currentStaffCard.displayName || 'Staff Member';
+            const customUsername = document.getElementById('edit-username')?.value.trim().replace(/^@+/, '') || currentStaffCard.username || currentStaffUser?.username || 'member';
+            const customUid = document.getElementById('edit-user-id')?.value.trim() || currentStaffCard.displayUserId || currentStaffCard.id || '';
             const rawAvatar = document.getElementById('edit-avatar-url')?.value.trim() || currentStaffUser?.avatar || currentStaffCard.image || 'nora.png';
             const avatarUrl = sanitizeUrl(rawAvatar) || 'nora.png';
             const bannerUrl = document.getElementById('edit-banner-url')?.value.trim() || currentStaffCard.banner || '';
             const textColor = document.getElementById('edit-text-color-hex')?.value.trim() || null;
             const glowColor = document.getElementById('edit-glow-color-hex')?.value.trim() || null;
             const bioRaw = document.getElementById('edit-bio')?.value.trim();
-            const formattedBio = formatDiscordMarkdown(bioRaw);
             const hideRole = document.getElementById('toggle-hide-role')?.checked;
             const hideJoin = document.getElementById('toggle-hide-join')?.checked;
             const hideCard = document.getElementById('toggle-hide-card')?.checked;
+            const hideBadges = document.getElementById('toggle-hide-badges')?.checked;
+            const hideUserId = document.getElementById('toggle-hide-userid')?.checked;
             const showDiscord = document.getElementById('toggle-show-discord')?.checked;
 
             const hiddenTag = document.getElementById('preview-hidden-tag');
             if (hiddenTag) hiddenTag.style.display = hideCard ? 'inline-block' : 'none';
 
-            // Real-time Link Detection indicators for all 3 custom links
+            // Real-time Link Detection indicators for up to 2 custom links
             handleCustomLinkInput(1);
             handleCustomLinkInput(2);
-            handleCustomLinkInput(3);
 
             const hiddenMap = {
                 discord: document.getElementById('hide-link-discord')?.checked || !showDiscord || false,
@@ -3568,8 +3839,7 @@
                 youtube: document.getElementById('hide-link-youtube')?.checked || false,
                 twitch: document.getElementById('hide-link-twitch')?.checked || false,
                 other: document.getElementById('hide-link-other')?.checked || false,
-                other2: document.getElementById('hide-link-other2')?.checked || false,
-                other3: document.getElementById('hide-link-other3')?.checked || false
+                other2: document.getElementById('hide-link-other2')?.checked || false
             };
 
             const links = {
@@ -3579,18 +3849,16 @@
                 roblox: document.getElementById('link-roblox')?.value.trim(),
                 other: document.getElementById('link-other')?.value.trim(),
                 other2: document.getElementById('link-other2')?.value.trim(),
-                other3: document.getElementById('link-other3')?.value.trim(),
                 hidden: hiddenMap
             };
             if (!hiddenMap.discord) {
-                const sId = String(currentStaffUser?.id || currentStaffCard.id || '').replace(/[^0-9]/g, '');
+                const sId = String(currentStaffCard.id || currentStaffUser?.id || '').replace(/[^0-9]/g, '');
                 if (sId) links.discord = `https://discord.com/users/${sId}`;
             }
 
             const roleClass = escapeHtml(currentStaffCard.roleClass || 'member');
-            const roleName = escapeHtml(currentStaffCard.role || 'Staff Member');
-            const safeName = escapeHtml(name);
-            const safeUsername = escapeHtml(currentStaffUser?.username || currentStaffCard.username || 'member');
+            const customRoleInput = document.getElementById('edit-custom-role')?.value.trim();
+            const roleName = escapeHtml(customRoleInput || currentStaffCard.role || 'Staff Member');
             const hasBg = !!bannerUrl;
 
             wrap.innerHTML = '';
@@ -3616,6 +3884,7 @@
 
             const headerInfo = document.createElement('div');
             headerInfo.className = 'card-header-info';
+            headerInfo.classList.add('member-identity');
             if (!hideRole) {
                 const rolePill = document.createElement('span');
                 rolePill.className = 'role-pill ' + roleClass;
@@ -3627,7 +3896,7 @@
             h2.textContent = name;
             const handle = document.createElement('span');
             handle.className = 'member-handle';
-            handle.textContent = '@' + (currentStaffUser?.username || currentStaffCard.username || 'member');
+            handle.textContent = '@' + customUsername;
             headerInfo.appendChild(h2);
             headerInfo.appendChild(handle);
 
@@ -3635,15 +3904,26 @@
             cardTop.appendChild(headerInfo);
             article.appendChild(cardTop);
 
-            const badges = document.createElement('div');
-            badges.className = 'discord-badges';
-            article.appendChild(badges);
+            if (!hideBadges) {
+                const badges = document.createElement('div');
+                badges.className = 'discord-badges';
+                const pFlags = currentStaffCard.public_flags !== undefined ? currentStaffCard.public_flags : (currentDiscordProfileSnapshot?.public_flags || 0);
+                renderBadges(badges, pFlags);
+                if (badges.children.length > 0) article.appendChild(badges);
+            }
 
             if (bioRaw) {
                 const bioDiv = document.createElement('div');
                 bioDiv.className = 'member-bio';
                 renderDiscordMarkdownToElement(bioDiv, bioRaw);
                 article.appendChild(bioDiv);
+            }
+
+            if (!hideUserId && customUid) {
+                const uidSpan = document.createElement('span');
+                uidSpan.className = 'team-userid-pill';
+                uidSpan.textContent = 'user_id: ' + customUid;
+                article.appendChild(uidSpan);
             }
 
             if (!hideJoin) {
@@ -3653,7 +3933,7 @@
                 article.appendChild(joinSpan);
             }
 
-            const socialDiv = renderSocialButtonsElement(links, currentStaffUser?.id || currentStaffCard.id, hiddenMap.discord);
+            const socialDiv = renderSocialButtonsElement(links, currentStaffCard.id || currentStaffUser?.id, hiddenMap.discord);
             if (socialDiv) {
                 article.appendChild(socialDiv);
             }
@@ -3662,18 +3942,22 @@
 
             const previewCard = document.getElementById('live-preview-card');
             if (previewCard) {
-                if (hasBg) {
-                    applyCardBackground(previewCard, bannerUrl);
-                }
+                applyCardBackground(previewCard, hasBg ? bannerUrl : '');
                 applyCardTextAndGlow(previewCard, textColor, glowColor);
+                const shapeVal = document.getElementById('edit-avatar-shape')?.value || 'squircle';
+                const prevAv = previewCard.querySelector('.member-avatar, .avatar-img');
+                if (prevAv) {
+                    prevAv.setAttribute('data-avatar-shape', shapeVal);
+                }
             }
         }
 
         function useDiscordAvatar() {
-            if (currentStaffUser && currentStaffUser.avatar) {
+            const url = currentDiscordProfileSnapshot?.avatarUrl || currentStaffUser?.avatar;
+            if (url) {
                 const input = document.getElementById('edit-avatar-url');
                 if (input) {
-                    input.value = currentStaffUser.avatar;
+                    input.value = url;
                     const nameEl = document.getElementById('avatar-file-name');
                     if (nameEl) { nameEl.style.display = 'none'; nameEl.textContent = ''; }
                     updateLivePreview();
@@ -3684,6 +3968,8 @@
         function resetFormToDefaults() {
             if (!currentStaffCard) return;
             document.getElementById('edit-display-name').value = '';
+            if (document.getElementById('edit-username')) document.getElementById('edit-username').value = '';
+            if (document.getElementById('edit-user-id')) document.getElementById('edit-user-id').value = currentStaffCard.id || '';
             document.getElementById('edit-avatar-url').value = '';
             if (document.getElementById('upload-avatar-file')) document.getElementById('upload-avatar-file').value = '';
             const avatarFileName = document.getElementById('avatar-file-name');
@@ -3700,7 +3986,7 @@
             document.getElementById('edit-bio').value = '';
             const counter = document.getElementById('bio-char-counter');
             if (counter) {
-                counter.textContent = '0 / 200 (Max 4 lines)';
+                counter.textContent = '0 / 420 (Max 6 lines)';
                 counter.style.color = '#94a3b8';
             }
 
@@ -3710,18 +3996,19 @@
             document.getElementById('link-roblox').value = '';
             document.getElementById('link-other').value = '';
             document.getElementById('link-other2').value = '';
-            document.getElementById('link-other3').value = '';
-            for (let i = 1; i <= 3; i++) {
+            for (let i = 1; i <= 2; i++) {
                 const p = document.getElementById(`link-detected-preview-${i}`);
                 if (p) p.style.display = 'none';
             }
 
-            ['discord', 'github', 'roblox', 'youtube', 'twitch', 'other', 'other2', 'other3'].forEach(k => {
+            ['discord', 'github', 'roblox', 'youtube', 'twitch', 'other', 'other2'].forEach(k => {
                 const cb = document.getElementById(`hide-link-${k}`);
                 if (cb) cb.checked = false;
             });
 
             document.getElementById('toggle-show-discord').checked = true;
+            if (document.getElementById('toggle-hide-badges')) document.getElementById('toggle-hide-badges').checked = false;
+            if (document.getElementById('toggle-hide-userid')) document.getElementById('toggle-hide-userid').checked = false;
             document.getElementById('toggle-hide-role').checked = false;
             document.getElementById('toggle-hide-join').checked = false;
             document.getElementById('toggle-hide-card').checked = false;
@@ -3733,6 +4020,8 @@
         function populateEditorForm(card) {
             if (!card) return;
             if (document.getElementById('edit-display-name')) document.getElementById('edit-display-name').value = card.displayName || '';
+            if (document.getElementById('edit-username')) document.getElementById('edit-username').value = card.username || '';
+            if (document.getElementById('edit-user-id')) document.getElementById('edit-user-id').value = card.displayUserId || card.id || '';
 
             const avatarInput = document.getElementById('edit-avatar-url');
             if (avatarInput) avatarInput.value = card.image || '';
@@ -3783,7 +4072,6 @@
                 if (document.getElementById('link-roblox')) document.getElementById('link-roblox').value = l.roblox || '';
                 if (document.getElementById('link-other')) document.getElementById('link-other').value = l.other || l.strawpage || l.pronouns || l.hackerone || '';
                 if (document.getElementById('link-other2')) document.getElementById('link-other2').value = l.other2 || '';
-                if (document.getElementById('link-other3')) document.getElementById('link-other3').value = l.other3 || '';
 
                 const h = (l && typeof l.hidden === 'object') ? l.hidden : {};
                 if (document.getElementById('hide-link-github')) document.getElementById('hide-link-github').checked = !!h.github;
@@ -3792,13 +4080,14 @@
                 if (document.getElementById('hide-link-twitch')) document.getElementById('hide-link-twitch').checked = !!h.twitch;
                 if (document.getElementById('hide-link-other')) document.getElementById('hide-link-other').checked = !!h.other;
                 if (document.getElementById('hide-link-other2')) document.getElementById('hide-link-other2').checked = !!h.other2;
-                if (document.getElementById('hide-link-other3')) document.getElementById('hide-link-other3').checked = !!h.other3;
 
                 const isDiscordHidden = !!card.hideDiscord || !!h.discord;
                 if (document.getElementById('hide-link-discord')) document.getElementById('hide-link-discord').checked = isDiscordHidden;
                 if (document.getElementById('toggle-show-discord')) document.getElementById('toggle-show-discord').checked = !isDiscordHidden;
             }
 
+            if (document.getElementById('toggle-hide-badges')) document.getElementById('toggle-hide-badges').checked = !!card.hideBadges;
+            if (document.getElementById('toggle-hide-userid')) document.getElementById('toggle-hide-userid').checked = !!card.hideUserId;
             if (document.getElementById('toggle-hide-role')) document.getElementById('toggle-hide-role').checked = !!card.hideRole;
             if (document.getElementById('toggle-hide-join')) document.getElementById('toggle-hide-join').checked = !!card.hideJoinDate;
             if (document.getElementById('toggle-hide-card')) document.getElementById('toggle-hide-card').checked = !!card.hideCard;
@@ -3845,30 +4134,40 @@
                 youtube: document.getElementById('hide-link-youtube')?.checked || false,
                 twitch: document.getElementById('hide-link-twitch')?.checked || false,
                 other: document.getElementById('hide-link-other')?.checked || false,
-                other2: document.getElementById('hide-link-other2')?.checked || false,
-                other3: document.getElementById('hide-link-other3')?.checked || false
+                other2: document.getElementById('hide-link-other2')?.checked || false
             };
 
-            const links = { hidden: hiddenMap };
+            const customization = {
+                tagline: document.getElementById('edit-tagline')?.value.trim().slice(0, 48) || '',
+                customRole: document.getElementById('edit-custom-role')?.value.trim().slice(0, 32) || '',
+                customUserId: document.getElementById('edit-user-id')?.value.trim().slice(0, 24) || '',
+                preset: document.getElementById('edit-card-preset')?.value || 'obsidian',
+                frameStyle: document.getElementById('edit-card-frame')?.value || 'default',
+                glowIntensity: document.getElementById('edit-glow-intensity')?.value || 'subtle',
+                cardFont: document.getElementById('edit-card-font')?.value || 'sans',
+                avatarShape: document.getElementById('edit-avatar-shape')?.value || 'squircle',
+                skills: (document.getElementById('edit-skills')?.value || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5)
+            };
+            const links = { hidden: hiddenMap, customization };
             const gh = document.getElementById('link-github')?.value.trim();
             const yt = document.getElementById('link-youtube')?.value.trim();
             const tw = document.getElementById('link-twitch')?.value.trim();
             const rb = document.getElementById('link-roblox')?.value.trim();
             const ot1 = document.getElementById('link-other')?.value.trim();
             const ot2 = document.getElementById('link-other2')?.value.trim();
-            const ot3 = document.getElementById('link-other3')?.value.trim();
             if (gh) links.github = gh;
             if (yt) links.youtube = yt;
             if (tw) links.twitch = tw;
             if (rb) links.roblox = rb;
             if (ot1) links.other = ot1;
             if (ot2) links.other2 = ot2;
-            if (ot3) links.other3 = ot3;
 
             const hideDiscord = hiddenMap.discord;
             const payload = {
                 targetCardId: targetId,
                 displayName: document.getElementById('edit-display-name')?.value.trim() || null,
+                username: document.getElementById('edit-username')?.value.trim().replace(/^@+/, '') || null,
+                role: customization.customRole || null,
                 description: document.getElementById('edit-bio')?.value.trim(),
                 image: document.getElementById('edit-avatar-url')?.value.trim() || null,
                 banner: document.getElementById('edit-banner-url')?.value.trim() || null,
@@ -3878,6 +4177,8 @@
                 hideRole: document.getElementById('toggle-hide-role')?.checked || false,
                 hideJoinDate: document.getElementById('toggle-hide-join')?.checked || false,
                 hideCard: document.getElementById('toggle-hide-card')?.checked || false,
+                hideBadges: document.getElementById('toggle-hide-badges')?.checked || false,
+                hideUserId: document.getElementById('toggle-hide-userid')?.checked || false,
                 hideDiscord: hideDiscord
             };
 
@@ -3919,7 +4220,7 @@
                             myCardEl.style.display = 'none';
                         } else {
                             myCardEl.style.display = '';
-                            const avatarEl = myCardEl.querySelector('.avatar-img');
+                            const avatarEl = myCardEl.querySelector('.member-avatar, .avatar-img');
                             if (avatarEl && (data.card?.image || payload.image)) {
                                 const rawImg = data.card?.image || payload.image;
                                 const safeImg = sanitizeUrl(rawImg);
@@ -3930,8 +4231,16 @@
                                 }
                             }
                             const nameEl = myCardEl.querySelector('.member-name');
-                            if (nameEl && payload.displayName) {
-                                nameEl.textContent = payload.displayName;
+                            if (nameEl && (data.card?.displayName || payload.displayName)) {
+                                nameEl.textContent = data.card?.displayName || payload.displayName;
+                            }
+                            const handleEl = myCardEl.querySelector('.member-handle');
+                            if (handleEl && (data.card?.username || payload.username)) {
+                                handleEl.textContent = '@' + String(data.card?.username || payload.username).replace(/^@+/, '');
+                            }
+                            const uidEl = myCardEl.querySelector('.team-userid-pill');
+                            if (uidEl) {
+                                uidEl.textContent = 'user_id: ' + (customization.customUserId || targetId);
                             }
                             let bioEl = myCardEl.querySelector('.member-bio');
                             if (payload.description) {
@@ -3953,6 +4262,9 @@
                             const finalTextColor = data.card?.textColor !== undefined ? data.card.textColor : payload.textColor;
                             const finalGlowColor = data.card?.glowColor !== undefined ? data.card.glowColor : payload.glowColor;
                             applyCardTextAndGlow(myCardEl, finalTextColor, finalGlowColor);
+                            if (typeof window.applyExtendedToCardGlobal === 'function') {
+                                window.applyExtendedToCardGlobal(myCardEl, customization);
+                            }
 
                             // Social links
                             let socialWrap = myCardEl.querySelector('.social-links');
@@ -3994,7 +4306,7 @@
             if (!token) {
                 if (loginBtn) {
                     loginBtn.style.display = 'inline-flex';
-                    loginBtn.innerHTML = '<i class="fab fa-discord"></i> Staff Card Login';
+                    loginBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Staff Card Login';
                     loginBtn.onclick = loginWithDiscord;
                 }
                 if (editorBtn) editorBtn.style.display = 'none';
@@ -4009,7 +4321,7 @@
                 if (!res.ok) {
                     if (loginBtn) {
                         loginBtn.style.display = 'inline-flex';
-                        loginBtn.innerHTML = '<i class="fab fa-discord"></i> Staff Card Login';
+                        loginBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Staff Card Login';
                         loginBtn.onclick = loginWithDiscord;
                     }
                     if (editorBtn) editorBtn.style.display = 'none';
@@ -4071,7 +4383,7 @@
                         const outIcon = document.createElement('i');
                         outIcon.className = 'fas fa-sign-out-alt';
                         loginBtn.appendChild(outIcon);
-                        loginBtn.appendChild(document.createTextNode(` @${data.user?.username || 'user'} (Not Staff) — Switch Account`));
+                        loginBtn.appendChild(document.createTextNode(` @${data.user?.username || 'user'} (Not Staff) — Sign Out`));
                         loginBtn.onclick = logoutStaff;
                     }
                 } else {
@@ -4121,8 +4433,6 @@
                                     const localOverride = localStorage.getItem('nora_team_override_' + m.id);
                                     if (localOverride) {
                                         const parsed = JSON.parse(localOverride);
-                                        delete parsed.image;
-                                        delete parsed.username;
                                         m = { ...m, ...parsed };
                                     }
                                 } catch(e) {}
@@ -4192,10 +4502,18 @@
 
                                 const badgesDiv = document.createElement('div');
                                 badgesDiv.className = 'discord-badges';
-                                if (m.public_flags !== undefined) {
+                                if (!m.hideBadges && m.public_flags !== undefined) {
                                     renderBadges(badgesDiv, m.public_flags);
                                 }
-                                card.appendChild(badgesDiv);
+                                if (!m.hideBadges && badgesDiv.children.length > 0) {
+                                    card.appendChild(badgesDiv);
+                                }
+
+                                let custObj = {};
+                                try {
+                                    const rawLinks = typeof m.links === 'string' ? JSON.parse(m.links || '{}') : (m.links || {});
+                                    if (rawLinks && rawLinks.customization) custObj = rawLinks.customization;
+                                } catch (_) {}
 
                                 const bioText = m.bio || m.description || '';
                                 if (bioText) {
@@ -4203,6 +4521,13 @@
                                     bioDiv.className = 'member-bio';
                                     renderDiscordMarkdownToElement(bioDiv, bioText);
                                     card.appendChild(bioDiv);
+                                }
+
+                                if (!m.hideUserId && (m.displayUserId || m.id)) {
+                                    const uidEl = document.createElement('span');
+                                    uidEl.className = 'team-userid-pill';
+                                    uidEl.textContent = 'user_id: ' + (m.displayUserId || m.id);
+                                    card.appendChild(uidEl);
                                 }
 
                                 if (!m.hideJoinDate && m.joined) {
@@ -4219,6 +4544,9 @@
                                 const socialDiv = renderSocialButtonsElement(linksObj, m.id, !!m.hideDiscord);
                                 if (socialDiv) {
                                     card.appendChild(socialDiv);
+                                }
+                                if (typeof window.applyExtendedToCardGlobal === 'function') {
+                                    window.applyExtendedToCardGlobal(card, custObj);
                                 }
 
                                 frag.appendChild(card);
@@ -4279,5 +4607,132 @@
         loadTeamCards();
         checkStaffAuth();
     </script>
+<script data-nora-team-interactive="true">
+(function() {
+  const copySvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  document.querySelectorAll('.team-card .member-handle').forEach(el => {
+    const rawHandle = (el.textContent || '').trim();
+    if (!rawHandle) return;
+    el.innerHTML = '<span>' + rawHandle + '</span>' + copySvg;
+    el.setAttribute('title', 'Copy ' + rawHandle);
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const handle = el.querySelector('span') ? el.querySelector('span').textContent : rawHandle;
+      if (navigator.clipboard) navigator.clipboard.writeText(handle).catch(() => {});
+      if (window.noraToast) window.noraToast('Copied ' + handle + ' to clipboard', 'success');
+    });
+  });
+
+  // Add quiet live MSK local clock inline beside join date on Founder card
+  const founderCard = document.getElementById('vaztinix');
+  const joinSpan = founderCard && founderCard.querySelector('.member-join-date');
+  if (joinSpan && !founderCard.querySelector('.team-clock-inline')) {
+    const clk = document.createElement('span');
+    clk.className = 'team-clock-inline';
+    const refreshClk = () => {
+      try {
+        const t = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Moscow', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date());
+        clk.textContent = '• ' + t + ' MSK';
+      } catch (_) {}
+    };
+    refreshClk();
+    setInterval(refreshClk, 30000);
+    joinSpan.appendChild(clk);
+  }
+
+  document.querySelectorAll('.team-card .member-avatar, .team-card .avatar-img').forEach(img => {
+    img.addEventListener('error', function() {
+      if (this.dataset.fallbackDone) return;
+      this.dataset.fallbackDone = '1';
+      const card = this.closest('.team-card');
+      const name = (card && card.querySelector('.member-name')?.textContent || 'N').trim();
+      const initials = name.replace(/[^a-zA-Z0-9 ]/g, '').trim().slice(0, 2).toUpperCase() || 'NR';
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="24" fill="#15171d"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#9aa5ff" font-family="Inter,sans-serif" font-weight="700" font-size="42">' + initials + '</text></svg>';
+      this.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    });
+  });
+})();
+</script>
+<script data-nora-extended-customizer="true">
+(function() {
+  const applyExtendedToCard = (card, custom) => {
+    if (!card || !custom) return;
+    card.classList.remove('preset-obsidian', 'preset-graphite', 'preset-iris', 'preset-emerald', 'preset-monochrome', 'glow-subtle', 'glow-strong', 'glow-always', 'frame-default', 'frame-neon', 'frame-aurora', 'frame-mono', 'font-mono-tech');
+    if (custom.preset) card.classList.add('preset-' + custom.preset);
+    if (custom.glowIntensity) card.classList.add('glow-' + custom.glowIntensity);
+    if (custom.frameStyle) card.classList.add('frame-' + custom.frameStyle);
+    if (custom.cardFont === 'mono-tech') card.classList.add('font-mono-tech');
+    const av = card.querySelector('.member-avatar, .avatar-img');
+    if (av) {
+      const shape = custom.avatarShape || 'squircle';
+      av.setAttribute('data-avatar-shape', shape);
+      if (shape === 'hexagon') {
+        av.style.borderRadius = '0';
+        av.style.clipPath = 'polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%)';
+      } else {
+        av.style.clipPath = 'none';
+        av.style.borderRadius = shape === 'circle' ? '50%' : (shape === 'sharp' ? '4px' : (shape === 'pill' ? '22px' : '14px'));
+      }
+    }
+    const roleEl = card.querySelector('.role-pill');
+    if (roleEl && custom.customRole) roleEl.textContent = custom.customRole;
+    const identity = card.querySelector('.member-identity, .card-identity, .card-header-info');
+    let tagEl = card.querySelector('.team-tagline-pill');
+    if (custom.tagline && identity) {
+      if (!tagEl) { tagEl = document.createElement('div'); tagEl.className = 'team-tagline-pill'; identity.appendChild(tagEl); }
+      tagEl.textContent = custom.tagline;
+    } else if (tagEl) tagEl.remove();
+
+    let skillsRow = card.querySelector('.team-skills-row');
+    if (Array.isArray(custom.skills) && custom.skills.length > 0) {
+      if (!skillsRow) {
+        skillsRow = document.createElement('div');
+        skillsRow.className = 'team-skills-row';
+        const bioEl = card.querySelector('.member-bio');
+        if (bioEl) bioEl.parentNode.insertBefore(skillsRow, bioEl);
+      }
+      skillsRow.innerHTML = custom.skills.map(s => '<span class="team-skill-tag">' + String(s).replace(/</g,'&lt;') + '</span>').join('');
+    } else if (skillsRow) skillsRow.remove();
+  };
+  window.applyExtendedToCardGlobal = applyExtendedToCard;
+
+  // Hook populateEditorForm & updateLivePreview safely
+  const origPop = window.populateEditorForm;
+  if (typeof origPop === 'function') {
+    window.populateEditorForm = function(card) {
+      origPop(card);
+      const c = card?.links?.customization || {};
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      set('edit-tagline', c.tagline);
+      set('edit-custom-role', c.customRole || card?.role);
+      set('edit-card-preset', c.preset || 'obsidian');
+      set('edit-card-frame', c.frameStyle || 'default');
+      set('edit-glow-intensity', c.glowIntensity || 'subtle');
+      set('edit-card-font', c.cardFont || 'sans');
+      set('edit-avatar-shape', c.avatarShape || 'squircle');
+      set('edit-skills', Array.isArray(c.skills) ? c.skills.join(', ') : '');
+      if (typeof window.updateLivePreview === 'function') window.updateLivePreview();
+    };
+  }
+  const origPrev = window.updateLivePreview;
+  if (typeof origPrev === 'function') {
+    window.updateLivePreview = function() {
+      origPrev();
+      const card = document.getElementById('live-preview-card');
+      applyExtendedToCard(card, {
+        tagline: document.getElementById('edit-tagline')?.value.trim() || '',
+        customRole: document.getElementById('edit-custom-role')?.value.trim() || '',
+        preset: document.getElementById('edit-card-preset')?.value || 'obsidian',
+        frameStyle: document.getElementById('edit-card-frame')?.value || 'default',
+        glowIntensity: document.getElementById('edit-glow-intensity')?.value || 'subtle',
+        cardFont: document.getElementById('edit-card-font')?.value || 'sans',
+        avatarShape: document.getElementById('edit-avatar-shape')?.value || 'squircle',
+        skills: (document.getElementById('edit-skills')?.value || '').split(',').map(s => s.trim()).filter(Boolean).slice(0, 5)
+      });
+    };
+  }
+})();
+</script>
 </body>
 </html>

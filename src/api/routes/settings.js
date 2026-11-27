@@ -341,6 +341,20 @@ router.post('/', settingsRateLimiter, async (req, res) => {
             payload.verifyEmbedDesc = String(payload.verifyEmbedDesc).replaceAll('(such as UTTP)', '').replaceAll('UTTP', 'malicious raid networks');
         }
 
+        // Normalize Unified Extended Modules Config (Security Fortress, Interaction Studio, Entertainment & Utility)
+        if (payload.extendedModulesConfig !== undefined) {
+            try {
+                const parsedExt = typeof payload.extendedModulesConfig === 'string'
+                    ? JSON.parse(payload.extendedModulesConfig || '{}')
+                    : (payload.extendedModulesConfig || {});
+                payload.extendedModulesConfig = (parsedExt && typeof parsedExt === 'object' && !Array.isArray(parsedExt))
+                    ? JSON.stringify(parsedExt).slice(0, 65000)
+                    : '{}';
+            } catch (_) {
+                payload.extendedModulesConfig = '{}';
+            }
+        }
+
         const oldGuessEnabled = Boolean(settings.guessGameEnabled);
         const oldGuessChannel = settings.guessNumberChannelId ? String(settings.guessNumberChannelId) : '';
 

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nora 5.0 — Gateway Offline / Maintenance Notice</title>
+  <meta name="description" content="Service availability and preserved snapshot status for Nora 5.0.">
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column;background:#08090a;color:#f7f8f8;">
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
+
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Zero-Access architecture &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $1.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger active">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">Privacy-first transient processing</span></a>
+            <a href="/legal#data-matrix" class="linear-dropdown-link"><span class="linear-dropdown-title">Data Lifecycle Matrix</span><span class="linear-dropdown-desc">What is never stored vs encrypted</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">V3 relaunch &amp; usage rules</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR &amp; Disclosures</span><span class="linear-dropdown-desc">1-click /mycard purge &amp; reporting</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
+  </div>
+<main style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;position:relative;z-index:2;">
+    <section class="linear-card" style="max-width:620px;width:100%;padding:0;overflow:hidden;border:1px solid rgba(255,255,255,0.12);">
+      <div style="height:2px;width:100%;background:linear-gradient(90deg,#eb5757 0%,#38bdf8 55%,#5e6ad2 100%);"></div>
+      <div style="padding:32px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <img src="/nora.png" alt="Nora Logo" style="width:30px;height:30px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);">
+            <span style="font-weight:600;font-size:0.95rem;color:#ffffff;">Nora Backend Monitor</span>
+          </div>
+          <span id="off-state-pill" style="font-family:var(--nora-font-mono);font-size:0.72rem;padding:4px 10px;border-radius:6px;background:rgba(235,87,87,0.12);border:1px solid rgba(235,87,87,0.35);color:#fca5a5;">
+            STANDBY / OFFLINE NOTICE
+          </span>
+        </div>
+
+        <h1 style="font-size:1.58rem;font-weight:600;letter-spacing:-0.03em;color:#ffffff;margin:0 0 10px 0;">
+          Backend Gateway Temporarily Offline
+        </h1>
+        <p style="font-size:0.9rem;color:#94a3b8;line-height:1.6;margin:0 0 22px 0;">
+          Nora's live Discord Gateway is intentionally offline during our V3 architecture transition (targeted public relaunch: <strong style="color:#ffffff;">January 5, 2027</strong>) or local Web-Only standby mode. Stored server configs, SQLite vaults, and cluster snapshots remain intact.
+        </p>
+
+        <div id="offline-snapshot-box" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+          <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
+            <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">Servers Tracked</div>
+            <div id="off-srv-count" style="font-size:1.15rem;font-weight:600;color:#ffffff;margin-top:4px;">105</div>
+          </div>
+          <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
+            <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">SQLite Vaults</div>
+            <div id="off-db-status" style="font-size:1.15rem;font-weight:600;color:#4cb782;margin-top:4px;">Intact</div>
+          </div>
+          <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
+            <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">Last Sync</div>
+            <div id="off-last-ping" style="font-size:1.15rem;font-weight:600;color:#ffffff;margin-top:4px;">24 ms</div>
+          </div>
+        </div>
+
+        <div id="off-online-banner" style="display:none;padding:11px 14px;border-radius:8px;background:rgba(76,183,130,0.12);border:1px solid rgba(76,183,130,0.4);color:#a7f3d0;font-size:0.83rem;margin-bottom:18px;">
+          Backend Web Studio responded online. You can return cleanly to your workspace anytime.
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/status" class="linear-btn linear-btn-iris">View Preserved Status</a>
+          <a href="/dashboard" class="linear-btn linear-btn-primary">Return to Workspace</a>
+          <a href="/support" class="linear-btn linear-btn-ghost">Support Hub</a>
+          <button type="button" onclick="probeStandbyHealth()" class="linear-btn linear-btn-ghost">Check Connection</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function probeStandbyHealth() {
+      try {
+        const r = await fetch('/api/status/public', { cache: 'no-store' });
+        const d = await r.json();
+        if (d && d.serverCount) document.getElementById('off-srv-count').textContent = Number(d.serverCount).toLocaleString();
+        if (d && d.ping) document.getElementById('off-last-ping').textContent = d.ping + ' ms';
+        if (d && d.components && d.components.noraDatabase) {
+          document.getElementById('off-db-status').textContent = d.components.noraDatabase.label || 'Operational';
+        }
+        if (r.ok && d && d.systemStatus !== 'outage') {
+          document.getElementById('off-online-banner').style.display = 'block';
+          const pill = document.getElementById('off-state-pill');
+          if (pill) {
+            pill.textContent = d.systemStatus === 'online' ? 'GATEWAY ONLINE' : 'WEB STUDIO ONLINE (BOT STANDBY)';
+            pill.style.background = 'rgba(76,183,130,0.12)';
+            pill.style.borderColor = 'rgba(76,183,130,0.38)';
+            pill.style.color = '#86efac';
+          }
+        }
+      } catch (_) {}
+    }
+    probeStandbyHealth();
+  </script>
+</body>
+</html>

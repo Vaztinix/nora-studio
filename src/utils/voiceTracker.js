@@ -18,6 +18,7 @@ module.exports = {
 
         setInterval(async () => {
             for (const [guildId, guild] of client.guilds.cache) {
+                if (!require('./testerAccessGuard').isAllowedGuild(guild, client)) continue;
                 try {
                     // Check if leveling or security features are enabled
                     let settings;

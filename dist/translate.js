@@ -1865,101 +1865,193 @@
         }
     };
 
+    // Unified Nora Studio 5.0 Linear Obsidian & Ecosystem Dictionary Expansion (all 11 languages complete)
+    const NORA_ECOSYSTEM_I18N = {
+        es: {
+            "Docs": "Documentación", "Support": "Soporte", "Status": "Estado", "Search": "Buscar", "Open Dashboard": "Abrir Panel",
+            "Server Overview": "Resumen del Servidor", "Security Fortress": "Fortaleza de Seguridad", "Interaction Studio": "Estudio de Interacción",
+            "Entertainment & Economy": "Entretenimiento y Economía", "Server Utility": "Utilidad del Servidor", "Save Changes": "Guardar Cambios",
+            "Discard": "Descartar", "Unsaved Changes": "Cambios sin guardar", "Replay Announcement": "Repetir Anuncio", "Configure Server": "Configurar Servidor",
+            "Needs Setup": "Requiere Configuración", "Operational": "Operativo", "Degraded": "Degradado", "Incident History": "Historial de Incidentes",
+            "Online": "En línea", "Offline": "Desconectado", "Dashboard": "Panel", "Profile": "Perfil", "Notifications": "Notificaciones", "Settings": "Ajustes",
+            "Home": "Inicio", "Team": "Equipo", "Legal": "Legal", "Install": "Instalar", "Servers": "Servidores", "Terms of Service": "Términos del Servicio",
+            "Privacy Policy": "Política de Privacidad", "Child Safety": "Seguridad Infantil", "Download Setup Assistant ZIP": "Descargar Asistente ZIP",
+            "Self-Hosting Guide": "Guía de Autoalojamiento", "Zero-Access Privacy": "Privacidad Zero-Access", "Live & Preserved Status": "Estado en Vivo y Preservado",
+            "Customize any feature, /command, or attach an image...": "Personaliza cualquier función, /comando o adjunta una imagen..."
+        },
+        fr: {
+            "Docs": "Documentation", "Support": "Support", "Status": "Statut", "Search": "Rechercher", "Open Dashboard": "Ouvrir le Tableau de Bord",
+            "Server Overview": "Vue du Serveur", "Security Fortress": "Forteresse de Sécurité", "Interaction Studio": "Studio d'Interaction",
+            "Entertainment & Economy": "Divertissement & Économie", "Server Utility": "Utilitaires du Serveur", "Save Changes": "Enregistrer",
+            "Discard": "Ignorer", "Unsaved Changes": "Modifications non enregistrées", "Replay Announcement": "Rejouer l'annonce", "Configure Server": "Configurer le Serveur",
+            "Needs Setup": "Configuration requise", "Operational": "Opérationnel", "Degraded": "Dégradé", "Incident History": "Historique des Incidents",
+            "Online": "En ligne", "Offline": "Hors ligne", "Dashboard": "Tableau de bord", "Profile": "Profil", "Notifications": "Notifications", "Settings": "Paramètres",
+            "Home": "Accueil", "Team": "Équipe", "Legal": "Légal", "Install": "Installer", "Servers": "Serveurs", "Terms of Service": "Conditions d'Utilisation",
+            "Privacy Policy": "Politique de Confidentialité", "Child Safety": "Sécurité des Enfants", "Download Setup Assistant ZIP": "Télécharger l'Assistant ZIP",
+            "Self-Hosting Guide": "Guide d'Auto-Hébergement", "Zero-Access Privacy": "Confidentialité Zero-Access", "Live & Preserved Status": "Statut en Direct & Préservé",
+            "Customize any feature, /command, or attach an image...": "Personnalisez une fonction, /commande ou joignez une image..."
+        },
+        de: {
+            "Docs": "Dokumentation", "Support": "Support", "Status": "Status", "Search": "Suchen", "Open Dashboard": "Dashboard öffnen",
+            "Server Overview": "Serverübersicht", "Security Fortress": "Sicherheitsfestung", "Interaction Studio": "Interaktions-Studio",
+            "Entertainment & Economy": "Unterhaltung & Wirtschaft", "Server Utility": "Server-Werkzeuge", "Save Changes": "Änderungen speichern",
+            "Discard": "Verwerfen", "Unsaved Changes": "Ungespeicherte Änderungen", "Replay Announcement": "Ankündigung erneut abspielen", "Configure Server": "Server konfigurieren",
+            "Needs Setup": "Einrichtung nötig", "Operational": "Betriebsbereit", "Degraded": "Beeinträchtigt", "Incident History": "Vorfallhistorie",
+            "Online": "Online", "Offline": "Offline", "Dashboard": "Dashboard", "Profile": "Profil", "Notifications": "Benachrichtigungen", "Settings": "Einstellungen",
+            "Home": "Startseite", "Team": "Team", "Legal": "Rechtliches", "Install": "Installieren", "Servers": "Server", "Terms of Service": "Nutzungsbedingungen",
+            "Privacy Policy": "Datenschutzrichtlinie", "Child Safety": "Jugendschutz", "Download Setup Assistant ZIP": "Setup-Assistent ZIP herunterladen",
+            "Self-Hosting Guide": "Self-Hosting-Anleitung", "Zero-Access Privacy": "Zero-Access-Datenschutz", "Live & Preserved Status": "Live- & Gespeicherter Status",
+            "Customize any feature, /command, or attach an image...": "Funktion, /Befehl anpassen oder Bild anhängen..."
+        },
+        pt: {
+            "Docs": "Documentação", "Support": "Suporte", "Status": "Status", "Search": "Buscar", "Open Dashboard": "Abrir Painel",
+            "Server Overview": "Visão do Servidor", "Security Fortress": "Fortaleza de Segurança", "Interaction Studio": "Estúdio de Interação",
+            "Entertainment & Economy": "Entretenimento e Economia", "Server Utility": "Utilitários do Servidor", "Save Changes": "Salvar Alterações",
+            "Discard": "Descartar", "Unsaved Changes": "Alterações não salvas", "Replay Announcement": "Repetir Anúncio", "Configure Server": "Configurar Servidor",
+            "Needs Setup": "Requer Configuração", "Operational": "Operacional", "Degraded": "Degradado", "Incident History": "Histórico de Incidentes",
+            "Online": "Online", "Offline": "Offline", "Dashboard": "Painel", "Profile": "Perfil", "Notifications": "Notificações", "Settings": "Configurações",
+            "Home": "Início", "Team": "Equipe", "Legal": "Legal", "Install": "Instalar", "Servers": "Servidores", "Terms of Service": "Termos de Serviço",
+            "Privacy Policy": "Política de Privacidade", "Child Safety": "Segurança Infantil", "Download Setup Assistant ZIP": "Baixar Assistente ZIP",
+            "Self-Hosting Guide": "Guia de Auto-Hospedagem", "Zero-Access Privacy": "Privacidade Zero-Access", "Live & Preserved Status": "Status ao Vivo e Preservado",
+            "Customize any feature, /command, or attach an image...": "Personalize qualquer recurso, /comando ou anexe uma imagem..."
+        },
+        it: {
+            "Docs": "Documentazione", "Support": "Supporto", "Status": "Stato", "Search": "Cerca", "Open Dashboard": "Apri Dashboard",
+            "Server Overview": "Panoramica Server", "Security Fortress": "Fortezza di Sicurezza", "Interaction Studio": "Studio Interazioni",
+            "Entertainment & Economy": "Intrattenimento & Economia", "Server Utility": "Utilità Server", "Save Changes": "Salva Modifiche",
+            "Discard": "Annulla", "Unsaved Changes": "Modifiche non salvate", "Replay Announcement": "Riproduci Annuncio", "Configure Server": "Configura Server",
+            "Needs Setup": "Configurazione Richiesta", "Operational": "Operativo", "Degraded": "Degradato", "Incident History": "Storico Incidenti",
+            "Online": "Online", "Offline": "Offline", "Dashboard": "Dashboard", "Profile": "Profilo", "Notifications": "Notifiche", "Settings": "Impostazioni",
+            "Home": "Home", "Team": "Team", "Legal": "Legale", "Install": "Installa", "Servers": "Server", "Terms of Service": "Termini di Servizio",
+            "Privacy Policy": "Informativa sulla Privacy", "Child Safety": "Sicurezza dei Minori", "Download Setup Assistant ZIP": "Scarica Assistente ZIP",
+            "Self-Hosting Guide": "Guida Self-Hosting", "Zero-Access Privacy": "Privacy Zero-Access", "Live & Preserved Status": "Stato Live e Conservato",
+            "Customize any feature, /command, or attach an image...": "Personalizza funzioni, /comandi o allega un'immagine..."
+        },
+        ru: {
+            "Docs": "Документация", "Support": "Поддержка", "Status": "Статус", "Search": "Поиск", "Open Dashboard": "Открыть панель",
+            "Server Overview": "Обзор сервера", "Security Fortress": "Крепость безопасности", "Interaction Studio": "Студия взаимодействий",
+            "Entertainment & Economy": "Развлечения и экономика", "Server Utility": "Утилиты сервера", "Save Changes": "Сохранить изменения",
+            "Discard": "Сбросить", "Unsaved Changes": "Несохранённые изменения", "Replay Announcement": "Повторить объявление", "Configure Server": "Настроить сервер",
+            "Needs Setup": "Требуется настройка", "Operational": "Работает", "Degraded": "Замедление", "Incident History": "История инцидентов",
+            "Online": "В сети", "Offline": "Не в сети", "Dashboard": "Панель", "Profile": "Профиль", "Notifications": "Уведомления", "Settings": "Настройки",
+            "Home": "Главная", "Team": "Команда", "Legal": "Право", "Install": "Установить", "Servers": "Серверы", "Terms of Service": "Условия использования",
+            "Privacy Policy": "Политика конфиденциальности", "Child Safety": "Защита детей", "Download Setup Assistant ZIP": "Скачать Мастер ZIP",
+            "Self-Hosting Guide": "Руководство по хостингу", "Zero-Access Privacy": "Приватность Zero-Access", "Live & Preserved Status": "Живой и сохранённый статус",
+            "Customize any feature, /command, or attach an image...": "Настройте любую функцию, /команду или прикрепите изображение..."
+        },
+        hi: {
+            "Docs": "दस्तावेज़", "Support": "सहायता", "Status": "स्थिति", "Search": "खोजें", "Open Dashboard": "डैशबोर्ड खोलें",
+            "Server Overview": "सर्वर अवलोकन", "Security Fortress": "सुरक्षा किला", "Interaction Studio": "इंटरैक्शन स्टूडियो",
+            "Entertainment & Economy": "मनोरंजन और अर्थव्यवस्था", "Server Utility": "सर्वर उपयोगिता", "Save Changes": "परिवर्तन सहेजें",
+            "Discard": "रद्द करें", "Unsaved Changes": "सहेजे न गए परिवर्तन", "Replay Announcement": "घोषणा फिर चलाएँ", "Configure Server": "सर्वर कॉन्फ़िगर करें",
+            "Needs Setup": "सेटअप आवश्यक", "Operational": "परिचालन में", "Degraded": "धीमा", "Incident History": "घटना इतिहास",
+            "Online": "ऑनलाइन", "Offline": "ऑफ़लाइन", "Dashboard": "डैशबोर्ड", "Profile": "प्रोफ़ाइल", "Notifications": "सूचनाएं", "Settings": "सेटिंग्स",
+            "Home": "होम", "Team": "टीम", "Legal": "कानूनी", "Install": "इंस्टॉल करें", "Servers": "सर्वर", "Terms of Service": "सेवा की शर्तें",
+            "Privacy Policy": "गोपनीयता नीति", "Child Safety": "बाल सुरक्षा", "Download Setup Assistant ZIP": "सेटअप सहायक ZIP डाउनलोड करें",
+            "Self-Hosting Guide": "सेल्फ-होस्टिंग गाइड", "Zero-Access Privacy": "Zero-Access गोपनीयता", "Live & Preserved Status": "लाइव और सुरक्षित स्थिति",
+            "Customize any feature, /command, or attach an image...": "कोई भी सुविधा, /कमांड बदलें या इमेज जोड़ें..."
+        },
+        ja: {
+            "Docs": "ドキュメント", "Support": "サポート", "Status": "ステータス", "Search": "検索", "Open Dashboard": "ダッシュボードを開く",
+            "Server Overview": "サーバー概要", "Security Fortress": "セキュリティ要塞", "Interaction Studio": "インタラクションスタジオ",
+            "Entertainment & Economy": "エンタメ＆経済", "Server Utility": "サーバーユーティリティ", "Save Changes": "変更を保存",
+            "Discard": "破棄", "Unsaved Changes": "未保存の変更", "Replay Announcement": "お知らせを再表示", "Configure Server": "サーバー設定",
+            "Needs Setup": "セットアップが必要", "Operational": "正常稼働", "Degraded": "性能低下", "Incident History": "インシデント履歴",
+            "Online": "オンライン", "Offline": "オフライン", "Dashboard": "ダッシュボード", "Profile": "プロフィール", "Notifications": "通知", "Settings": "設定",
+            "Home": "ホーム", "Team": "チーム", "Legal": "法的情報", "Install": "インストール", "Servers": "サーバー", "Terms of Service": "利用規約",
+            "Privacy Policy": "プライバシーポリシー", "Child Safety": "児童の安全", "Download Setup Assistant ZIP": "セットアップ支援 ZIP をダウンロード",
+            "Self-Hosting Guide": "セルフホストガイド", "Zero-Access Privacy": "Zero-Access プライバシー", "Live & Preserved Status": "ライブ＆保存済みステータス",
+            "Customize any feature, /command, or attach an image...": "機能や /command を変更、または画像を添付..."
+        },
+        ko: {
+            "Docs": "문서", "Support": "지원", "Status": "상태", "Search": "검색", "Open Dashboard": "대시보드 열기",
+            "Server Overview": "서버 개요", "Security Fortress": "보안 요새", "Interaction Studio": "인터랙션 스튜디오",
+            "Entertainment & Economy": "엔터테인먼트 및 경제", "Server Utility": "서버 유틸리티", "Save Changes": "변경 사항 저장",
+            "Discard": "취소", "Unsaved Changes": "저장되지 않은 변경", "Replay Announcement": "공지 다시 보기", "Configure Server": "서버 설정",
+            "Needs Setup": "설정 필요", "Operational": "정상 작동", "Degraded": "성능 저하", "Incident History": "장애 기록",
+            "Online": "온라인", "Offline": "오프라인", "Dashboard": "대시보드", "Profile": "프로필", "Notifications": "알림", "Settings": "설정",
+            "Home": "홈", "Team": "팀", "Legal": "법적 고지", "Install": "설치", "Servers": "서버", "Terms of Service": "서비스 약관",
+            "Privacy Policy": "개인정보 처리방침", "Child Safety": "아동 안전", "Download Setup Assistant ZIP": "설정 도우미 ZIP 다운로드",
+            "Self-Hosting Guide": "셀프 호스팅 가이드", "Zero-Access Privacy": "Zero-Access 개인정보", "Live & Preserved Status": "실시간 및 보존된 상태",
+            "Customize any feature, /command, or attach an image...": "기능이나 /명령어를 설정하거나 이미지를 첨부하세요..."
+        },
+        zh: {
+            "Docs": "文档", "Support": "支持", "Status": "状态", "Search": "搜索", "Open Dashboard": "打开控制台",
+            "Server Overview": "服务器概览", "Security Fortress": "安全堡垒", "Interaction Studio": "互动工作室",
+            "Entertainment & Economy": "娱乐与经济", "Server Utility": "服务器工具", "Save Changes": "保存更改",
+            "Discard": "放弃", "Unsaved Changes": "未保存的更改", "Replay Announcement": "重播公告", "Configure Server": "配置服务器",
+            "Needs Setup": "需要配置", "Operational": "运行正常", "Degraded": "性能下降", "Incident History": "历史事件",
+            "Online": "在线", "Offline": "离线", "Dashboard": "仪表盘", "Profile": "个人资料", "Notifications": "通知", "Settings": "设置",
+            "Home": "首页", "Team": "团队", "Legal": "法律条款", "Install": "安装", "Servers": "服务器", "Terms of Service": "服务条款",
+            "Privacy Policy": "隐私政策", "Child Safety": "儿童安全", "Download Setup Assistant ZIP": "下载安装助手 ZIP",
+            "Self-Hosting Guide": "自托管指南", "Zero-Access Privacy": "Zero-Access 隐私", "Live & Preserved Status": "实时与保留状态",
+            "Customize any feature, /command, or attach an image...": "自定义任何功能、/命令或上传参考图片..."
+        }
+    };
+    Object.keys(NORA_ECOSYSTEM_I18N).forEach(lang => {
+        DASHBOARD_I18N[lang] = Object.assign({}, DASHBOARD_I18N[lang] || {}, NORA_ECOSYSTEM_I18N[lang]);
+    });
+
     window.DASHBOARD_I18N = DASHBOARD_I18N;
     window.isTranslating = false;
 
-    window.translateText = function(text) {
-        if (!text || typeof text !== 'string') return text || '';
-        const lang = localStorage.getItem('nora_language') || (window.currentUser?.prefs?.language) || 'en';
-        if (lang === 'en' || !DASHBOARD_I18N || !DASHBOARD_I18N[lang]) return text;
-        return DASHBOARD_I18N[lang][text] || text;
-    };
+    const SUPPORTED_LANGUAGES = [
+        { code: 'en', name: 'English' },
+        { code: 'es', name: 'Español' },
+        { code: 'fr', name: 'Français' },
+        { code: 'de', name: 'Deutsch' },
+        { code: 'pt', name: 'Português' },
+        { code: 'it', name: 'Italiano' },
+        { code: 'ru', name: 'Русский' },
+        { code: 'hi', name: 'हिन्दी' },
+        { code: 'ja', name: '日本語' },
+        { code: 'ko', name: '한국어' },
+        { code: 'zh', name: '中文' }
+    ];
+    const SUPPORTED_LANG_SET = new Set(SUPPORTED_LANGUAGES.map(l => l.code));
+    const PACK_CACHE = window.__NORA_I18N_PACKS = window.__NORA_I18N_PACKS || {};
+    const PACK_PROMISES = {};
+    const PACK_STATUS = {};
 
-    // Detect language: LocalStorage first, then browser language, fallback to English
-    function getDeviceLanguage() {
-        const saved = localStorage.getItem('nora_language');
-        if (saved) return saved;
-        
-        const navLang = navigator.language || navigator.userLanguage || '';
-        const shortLang = navLang.substring(0, 2).toLowerCase();
-        if (DASHBOARD_I18N[shortLang]) {
-            localStorage.setItem('nora_language', shortLang);
-            return shortLang;
-        }
-        return 'en';
+    const ORIG_TEXT_MAP = new WeakMap();
+    const ORIG_ATTR_MAP = new WeakMap();
+    let ORIG_DOC_TITLE = null;
+
+    function normalizeLangCode(raw) {
+        if (!raw || raw === 'auto') return null;
+        const clean = String(raw).trim().toLowerCase();
+        if (SUPPORTED_LANG_SET.has(clean)) return clean;
+        const short = clean.split(/[-_]/)[0];
+        return SUPPORTED_LANG_SET.has(short) ? short : null;
     }
 
-    const currentLang = getDeviceLanguage();
-
-    function tagStaticElements(root) {
-        if (!root) return;
-        const wasTranslating = window.isTranslating;
-        window.isTranslating = true;
+    function hydrateActivePackFromStorage(lang) {
+        if (!lang || lang === 'en' || PACK_CACHE[lang]) return;
         try {
-            // Helper to tag single element if it is a static leaf node or contains mixed content
-            function tagEl(el) {
-                if (el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'IFRAME') return;
-                if (el.hasAttribute && (el.hasAttribute('data-no-translate') || el.classList?.contains('no-translate') || (el.closest && el.closest('[data-no-translate], .no-translate, .nora-searchable-select, .custom-dropdown-container, select')))) return;
-                
-                // If it has only a single text node child, tag the element itself
-                if (el.childNodes.length === 1 && el.childNodes[0].nodeType === Node.TEXT_NODE) {
-                    const txt = el.childNodes[0].nodeValue.trim();
-                    if (txt && txt.length > 0 && !el.hasAttribute('data-i18n')) {
-                        el.setAttribute('data-i18n', txt);
-                        el.setAttribute('data-i18n-original-text', el.childNodes[0].nodeValue);
-                    }
-                } else if (el.childNodes.length > 1) {
-                    // Check for mixed content: mix of text nodes and element nodes (e.g. icon + text)
-                    const children = Array.from(el.childNodes);
-                    let hasElement = false;
-                    let hasText = false;
-                    for (const node of children) {
-                        if (node.nodeType === Node.ELEMENT_NODE) {
-                            hasElement = true;
-                        } else if (node.nodeType === Node.TEXT_NODE && node.nodeValue.trim()) {
-                            hasText = true;
-                        }
-                    }
-                    if (hasElement && hasText) {
-                        for (const node of children) {
-                            if (node.nodeType === Node.TEXT_NODE) {
-                                const txt = node.nodeValue.trim();
-                                if (txt && txt.length > 0) {
-                                    const span = document.createElement('span');
-                                    span.setAttribute('data-i18n', txt);
-                                    span.setAttribute('data-i18n-original-text', node.nodeValue);
-                                    span.textContent = node.nodeValue; // Preserve whitespace
-                                    el.replaceChild(span, node);
-                                }
-                            }
-                        }
-                    }
-                }
+            const raw = localStorage.getItem('nora_active_pack_v56');
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.lang === lang && parsed.data && typeof parsed.data === 'object') {
+                PACK_CACHE[lang] = parsed.data;
+                DASHBOARD_I18N[lang] = Object.assign({}, DASHBOARD_I18N[lang] || {}, parsed.data);
             }
-            
-            if (root.nodeType === Node.ELEMENT_NODE) {
-                tagEl(root);
-                const elements = root.getElementsByTagName('*');
-                for (let i = 0; i < elements.length; i++) {
-                    tagEl(elements[i]);
-                }
-            }
-        } finally {
-            window.isTranslating = wasTranslating;
-        }
+        } catch (_) {}
     }
 
-    
-    // Detect system / site hints for initial language selection
+    function getActiveLanguage() {
+        return normalizeLangCode(localStorage.getItem('nora_language'))
+            || normalizeLangCode(window.currentUser?.prefs?.language)
+            || 'en';
+    }
+
     function detectSiteHintLanguage() {
-        const stored = localStorage.getItem('nora_language');
-        if (stored && stored !== 'auto') return stored;
+        const stored = normalizeLangCode(localStorage.getItem('nora_language'));
+        if (stored) return stored;
         try {
             const rawLangs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || navigator.userLanguage || 'en'];
             for (const item of rawLangs) {
-                if (!item) continue;
-                const code = String(item).toLowerCase().split('-')[0];
-                if (['es', 'fr', 'de', 'pt', 'it', 'ru', 'ja', 'zh', 'ko', 'hi'].includes(code)) {
+                const code = normalizeLangCode(item);
+                if (code && code !== 'en') {
                     localStorage.setItem('nora_language', code);
                     return code;
                 }
@@ -1969,26 +2061,228 @@
     }
     window.detectSiteHintLanguage = detectSiteHintLanguage;
 
-    // AI Translation Pipeline Fallback
+    async function prefetchLangPack(lang) {
+        lang = normalizeLangCode(lang) || 'en';
+        if (lang === 'en') return {};
+        if (PACK_STATUS[lang] === 'ready' && PACK_CACHE[lang]) return PACK_CACHE[lang];
+        if (PACK_PROMISES[lang]) return PACK_PROMISES[lang];
+
+        hydrateActivePackFromStorage(lang);
+        PACK_STATUS[lang] = 'loading';
+        PACK_PROMISES[lang] = (async () => {
+            try {
+                const candidates = [`/i18n/${lang}.json?v=5.6`];
+                const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
+                if (apiBase) candidates.push(`${apiBase}/i18n/${lang}.json?v=5.6`);
+
+                for (const url of candidates) {
+                    try {
+                        const res = await fetch(url, { cache: 'default' });
+                        if (res && res.ok) {
+                            const pack = await res.json();
+                            if (pack && typeof pack === 'object') {
+                                PACK_CACHE[lang] = pack;
+                                DASHBOARD_I18N[lang] = Object.assign({}, DASHBOARD_I18N[lang] || {}, pack);
+                                PACK_STATUS[lang] = 'ready';
+                                try {
+                                    localStorage.setItem('nora_active_pack_v56', JSON.stringify({ lang, data: pack }));
+                                } catch (_) {}
+                                if (getActiveLanguage() === lang) {
+                                    window.applyLanguageTranslations(lang);
+                                }
+                                return pack;
+                            }
+                        }
+                    } catch (_) {}
+                }
+            } catch (_) {}
+            PACK_STATUS[lang] = 'fallback';
+            if (getActiveLanguage() === lang) {
+                window.applyLanguageTranslations(lang);
+            }
+            return PACK_CACHE[lang] || {};
+        })();
+        return PACK_PROMISES[lang];
+    }
+    window.prefetchLangPack = prefetchLangPack;
+
+    function getAiCache(lang) {
+        if (!lang || lang === 'en') return {};
+        try {
+            return JSON.parse(localStorage.getItem('nora_ai_trans_' + lang) || '{}') || {};
+        } catch (_) {
+            return {};
+        }
+    }
+
+    function lookupDirect(norm, lang, dict, pack, aiCache) {
+        if (!norm) return null;
+        return pack[norm] || dict[norm] || aiCache[norm] || null;
+    }
+
+    function isIgnorableText(norm) {
+        if (!norm || norm.length < 2) return true;
+        if (/^[\d\s.,:%/+->()•·|~#\-—–_!?\[\]{}]+$/.test(norm)) return true;
+        if (/^(?:https?:\/\/|wss?:\/\/|mailto:)/i.test(norm)) return true;
+        if (/^\d{15,22}$/.test(norm)) return true; // Discord Snowflake IDs
+        if (/^@\S+$/.test(norm)) return true;
+        if (/^\d+\s*(?:ms|s|m|h|d|kb|mb|gb|%|xp)$/i.test(norm)) return true;
+        if (/^\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:AM|PM))?$/i.test(norm)) return true;
+        if (/^v\d+(?:\.\d+)+$/i.test(norm)) return true;
+        if (SUPPORTED_LANGUAGES.some(l => l.name === norm || `${l.name} (` === norm.slice(0, l.name.length + 2))) return true;
+        return false;
+    }
+
+    function lookupTranslation(rawStr, lang) {
+        if (!rawStr || typeof rawStr !== 'string' || !lang || lang === 'en') return null;
+        lang = normalizeLangCode(lang) || 'en';
+        if (lang === 'en') return null;
+
+        hydrateActivePackFromStorage(lang);
+        const pack = PACK_CACHE[lang] || {};
+        const dict = (DASHBOARD_I18N && DASHBOARD_I18N[lang]) || {};
+        const aiCache = getAiCache(lang);
+
+        const norm = rawStr.replace(/\s+/g, ' ').trim();
+        if (!norm) return null;
+
+        const exact = lookupDirect(norm, lang, dict, pack, aiCache);
+        if (exact) return exact;
+
+        // Trailing colon or punctuation helper ("Display Name:" -> translated + ":")
+        if (norm.endsWith(':') && norm.length > 2) {
+            const base = norm.slice(0, -1).trim();
+            const baseTr = lookupDirect(base, lang, dict, pack, aiCache);
+            if (baseTr) return baseTr + ':';
+        }
+
+        // Trailing count badge helper ("Unsaved Changes (3)" -> translated + " (3)")
+        const countMatch = norm.match(/^(.+?)\s*\((\d+)\)$/);
+        if (countMatch) {
+            const baseTr = lookupDirect(countMatch[1].trim(), lang, dict, pack, aiCache);
+            if (baseTr) return `${baseTr} (${countMatch[2]})`;
+        }
+
+        // Dynamic numeric summary chips in dashboard server bar
+        const activeCountMatch = norm.match(/^(\d+)\s+Active$/);
+        if (activeCountMatch) {
+            const tr = lookupDirect('Active', lang, dict, pack, aiCache);
+            if (tr) return `${activeCountMatch[1]} ${tr}`;
+        }
+        const notCfgMatch = norm.match(/^(\d+)\s+Not Configured$/);
+        if (notCfgMatch) {
+            const tr = lookupDirect('Not Configured', lang, dict, pack, aiCache);
+            if (tr) return `${notCfgMatch[1]} ${tr}`;
+        }
+        const triggersInMatch = norm.match(/^Triggers in\s+(.+)$/);
+        if (triggersInMatch) {
+            const tr = lookupDirect('Triggers in', lang, dict, pack, aiCache);
+            if (tr) return `${tr} ${triggersInMatch[1]}`;
+        }
+
+        return null;
+    }
+
+    window.translateText = function(text, explicitLang) {
+        if (!text || typeof text !== 'string') return text || '';
+        const lang = normalizeLangCode(explicitLang) || getActiveLanguage();
+        if (!lang || lang === 'en') return text;
+        const found = lookupTranslation(text, lang);
+        if (!found) return text;
+        const m = text.match(/^(\s*)([\s\S]*?)(\s*)$/);
+        return m ? (m[1] + found + m[3]) : found;
+    };
+
+    // Batched AI Translation Fallback for any dynamic/novel phrases not already in /i18n/<lang>.json
+    const _pendingAiBatch = new Map();
+    let _batchTimer = null;
+    function queueBatchTranslation(normText, targetNodeOrEl, lang, attrName) {
+        if (!normText || !lang || lang === 'en' || normText.length > 320 || normText.length < 2) return;
+        if (isIgnorableText(normText)) return;
+        // Wait until the static pack has resolved before hitting the runtime API so preloaded strings never duplicate requests
+        if (PACK_STATUS[lang] === 'loading') return;
+
+        if (!_pendingAiBatch.has(normText)) _pendingAiBatch.set(normText, new Set());
+        _pendingAiBatch.get(normText).add({ node: targetNodeOrEl, attr: attrName || null });
+
+        clearTimeout(_batchTimer);
+        _batchTimer = setTimeout(async () => {
+            const entries = Array.from(_pendingAiBatch.entries()).slice(0, 60);
+            entries.forEach(([k]) => _pendingAiBatch.delete(k));
+            if (!entries.length) return;
+            try {
+                const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
+                const res = await fetch(apiBase + '/api/ai/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ texts: entries.map(([k]) => k), targetLang: lang })
+                });
+                if (!res || !res.ok) return;
+                const data = await res.json();
+                const map = data && data.translations;
+                if (!map) return;
+
+                const cacheKey = 'nora_ai_trans_' + lang;
+                let cache = getAiCache(lang);
+                const wasTranslating = window.isTranslating;
+                window.isTranslating = true;
+                try {
+                    entries.forEach(([origNorm, targets]) => {
+                        const tr = map[origNorm];
+                        if (tr && typeof tr === 'string' && tr.trim() && tr.trim() !== origNorm) {
+                            const cleanTr = tr.trim();
+                            cache[origNorm] = cleanTr;
+                            targets.forEach(({ node, attr }) => {
+                                if (!node || !node.isConnected) return;
+                                if (getActiveLanguage() !== lang) return;
+                                if (attr) {
+                                    node.setAttribute(attr, cleanTr);
+                                } else if (node.nodeType === Node.TEXT_NODE) {
+                                    const entry = ORIG_TEXT_MAP.get(node);
+                                    const m = (entry ? entry.orig : node.nodeValue).match(/^(\s*)([\s\S]*?)(\s*)$/);
+                                    const finalVal = m ? (m[1] + cleanTr + m[3]) : cleanTr;
+                                    node.nodeValue = finalVal;
+                                    if (entry) entry.lastApplied = finalVal;
+                                } else if (node.nodeType === Node.ELEMENT_NODE) {
+                                    node.textContent = cleanTr;
+                                }
+                            });
+                        }
+                    });
+                } finally {
+                    window.isTranslating = wasTranslating;
+                }
+                try {
+                    if (Object.keys(cache).length > 1500) {
+                        const trimmed = {};
+                        Object.keys(cache).slice(-1200).forEach(k => { trimmed[k] = cache[k]; });
+                        cache = trimmed;
+                    }
+                    localStorage.setItem(cacheKey, JSON.stringify(cache));
+                } catch (_) {}
+            } catch (_) {}
+        }, 160);
+    }
+
     window.requestAiTranslation = async function(text, lang) {
-        if (!text || !lang || lang === 'en') return text;
+        lang = normalizeLangCode(lang) || 'en';
+        if (!text || lang === 'en') return text;
+        const cached = lookupTranslation(text, lang);
+        if (cached) return cached;
         try {
             const cacheKey = 'nora_ai_trans_' + lang;
-            let cache = {};
-            try { cache = JSON.parse(localStorage.getItem(cacheKey) || '{}'); } catch (_) {}
-            if (cache[text]) return cache[text];
-
+            const cache = getAiCache(lang);
             const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
             const res = await fetch(apiBase + '/api/ai/translate', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ text, targetLang: lang })
             });
-            if (res.ok) {
+            if (res && res.ok) {
                 const data = await res.json();
                 if (data.translation && data.translation !== text) {
-                    cache[text] = data.translation;
-                    localStorage.setItem(cacheKey, JSON.stringify(cache));
+                    cache[text.replace(/\s+/g, ' ').trim()] = data.translation;
+                    try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {}
                     return data.translation;
                 }
             }
@@ -1996,428 +2290,475 @@
         return text;
     };
 
-    window.translateDOM = function(element, lang) {
-        if (!lang || lang === 'en') {
-            lang = 'en';
+    const SKIP_PARENT_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'IFRAME', 'SVG', 'CANVAS', 'CODE', 'PRE', 'KBD', 'SAMP', 'TEXTAREA']);
+    const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'aria-label'];
+
+    function isLiveDiscordEntitySelect(selectEl, optionEl) {
+        if (!selectEl) return false;
+        if (selectEl.id === 'pref-language' || selectEl.id === 'user-pref-language') return true;
+        if (selectEl.hasAttribute('data-no-translate') || selectEl.classList?.contains('no-translate')) return true;
+        if (optionEl && (optionEl.hasAttribute('data-no-translate') || optionEl.classList?.contains('no-translate'))) return true;
+        const sid = String(selectEl.id || '').toLowerCase();
+        if (sid.includes('guild') || sid.includes('server-select') || sid.includes('channel') || sid.includes('role') || sid.includes('category') || sid.includes('-vc') || sid === 'copilot-guild-target') {
+            // Static placeholder first-option like "Select a channel..." or "None / Disabled" is still translatable if not starting with #, @, 🔊
+            if (optionEl) {
+                const optTxt = String(optionEl.textContent || '').trim();
+                const optVal = String(optionEl.value || '').trim();
+                if (optTxt.startsWith('#') || optTxt.startsWith('@') || optTxt.startsWith('🔊') || /^\d{15,22}$/.test(optVal)) return true;
+                return false;
+            }
+            return false;
+        }
+        return false;
+    }
+
+    function shouldSkipElement(el) {
+        if (!el || el.nodeType !== Node.ELEMENT_NODE) return true;
+        if (SKIP_PARENT_TAGS.has(el.tagName)) return true;
+        if (el.hasAttribute('data-no-translate') || el.classList?.contains('no-translate')) return true;
+        if (el.closest && el.closest('script, style, noscript, iframe, svg, canvas, code, pre, kbd, samp, [data-no-translate], .no-translate, #nora-global-lang-selector, #nora-dash-lang-selector, #pref-language, #user-pref-language')) {
+            return true;
+        }
+        if (el.tagName === 'OPTION' || el.tagName === 'SELECT') {
+            const selectEl = el.tagName === 'OPTION' ? el.parentElement : el;
+            const optEl = el.tagName === 'OPTION' ? el : null;
+            if (isLiveDiscordEntitySelect(selectEl, optEl)) return true;
+        }
+        return false;
+    }
+
+    function applyTranslatedAttributes(el, lang) {
+        if (!el || el.nodeType !== Node.ELEMENT_NODE || shouldSkipElement(el)) return;
+        let stored = ORIG_ATTR_MAP.get(el);
+        for (const attr of TRANSLATABLE_ATTRS) {
+            if (!el.hasAttribute(attr)) continue;
+            const curVal = el.getAttribute(attr);
+            if (!stored) { stored = {}; ORIG_ATTR_MAP.set(el, stored); }
+            if (stored[attr] === undefined) stored[attr] = curVal;
+            const origVal = stored[attr];
+            if (lang === 'en') {
+                if (el.getAttribute(attr) !== origVal) el.setAttribute(attr, origVal);
+            } else if (origVal) {
+                const tr = lookupTranslation(origVal, lang);
+                if (tr) {
+                    if (el.getAttribute(attr) !== tr) el.setAttribute(attr, tr);
+                } else {
+                    if (el.getAttribute(attr) !== origVal) el.setAttribute(attr, origVal);
+                    const norm = origVal.replace(/\s+/g, ' ').trim();
+                    queueBatchTranslation(norm, el, lang, attr);
+                }
+            }
+        }
+        if (el.tagName === 'INPUT') {
+            const t = (el.getAttribute('type') || '').toLowerCase();
+            if (t === 'button' || t === 'submit' || t === 'reset') {
+                if (!stored) { stored = {}; ORIG_ATTR_MAP.set(el, stored); }
+                if (stored.value === undefined) stored.value = el.value;
+                const origVal = stored.value;
+                if (lang === 'en') {
+                    if (el.value !== origVal) el.value = origVal;
+                } else if (origVal) {
+                    const tr = lookupTranslation(origVal, lang);
+                    if (tr) el.value = tr;
+                    else queueBatchTranslation(origVal.replace(/\s+/g, ' ').trim(), el, lang, 'value');
+                }
+            }
+        }
+    }
+
+    window.translateDOM = function(element, explicitLang) {
+        const lang = normalizeLangCode(explicitLang) || 'en';
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.lang = lang;
         }
 
-        const target = element || document.body;
+        if (typeof document !== 'undefined') {
+            if (ORIG_DOC_TITLE === null) ORIG_DOC_TITLE = document.title;
+            if (lang === 'en') {
+                if (ORIG_DOC_TITLE && document.title !== ORIG_DOC_TITLE) document.title = ORIG_DOC_TITLE;
+            } else if (ORIG_DOC_TITLE) {
+                const trTitle = lookupTranslation(ORIG_DOC_TITLE, lang);
+                if (trTitle) document.title = trTitle;
+            }
+        }
 
-        // Translate tagged text elements
-        target.querySelectorAll('[data-i18n]').forEach(el => {
-            const original = el.getAttribute('data-i18n').trim();
-            if (!original) return;
-            const originalFullText = el.getAttribute('data-i18n-original-text') || original;
-            if (lang !== 'en') {
-                if (DASHBOARD_I18N[lang] && DASHBOARD_I18N[lang][original]) {
-                    el.textContent = DASHBOARD_I18N[lang][original];
-                } else {
-                    let aiCache = null;
-                    try { aiCache = JSON.parse(localStorage.getItem('nora_ai_trans_' + lang) || '{}'); } catch (_) {}
-                    if (aiCache && aiCache[original]) {
-                        el.textContent = aiCache[original];
-                    } else {
-                        el.textContent = originalFullText;
-                        // Avoid flooding browser connection pool and hitting backend 429 rate limit
-                        if (el.hasAttribute('data-ai-translate') && original.length < 100 && !el.closest('[data-no-translate]')) {
-                            window.requestAiTranslation(original, lang).then(translated => {
-                                if (translated && translated !== original && el) {
-                                    el.textContent = translated;
-                                }
-                            });
-                        }
-                    }
+        const target = element || (typeof document !== 'undefined' ? document.body : null);
+        if (!target) return;
+
+        const wasTranslating = window.isTranslating;
+        window.isTranslating = true;
+        try {
+            // Walk every text node cleanly without altering HTML structure or breaking inline children
+            const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT, null);
+            const textNodes = [];
+            let curNode;
+            while ((curNode = walker.nextNode())) {
+                textNodes.push(curNode);
+            }
+
+            for (let i = 0; i < textNodes.length; i++) {
+                const textNode = textNodes[i];
+                const parentEl = textNode.parentElement;
+                if (!parentEl || shouldSkipElement(parentEl)) continue;
+
+                const rawVal = textNode.nodeValue;
+                if (!rawVal || !rawVal.trim()) continue;
+
+                let entry = ORIG_TEXT_MAP.get(textNode);
+                if (!entry) {
+                    entry = { orig: rawVal, lastApplied: null };
+                    ORIG_TEXT_MAP.set(textNode, entry);
+                } else if (rawVal !== entry.orig && rawVal !== entry.lastApplied) {
+                    // Application JS updated this text dynamically after initial pass
+                    entry.orig = rawVal;
                 }
-            } else {
-                el.textContent = originalFullText;
-            }
-        });
 
-        // Translate placeholders
-        target.querySelectorAll('[data-i18n-placeholder]').forEach(input => {
-            const original = input.getAttribute('data-i18n-placeholder').trim();
-            if (!original) return;
-            if (lang !== 'en' && DASHBOARD_I18N[lang] && DASHBOARD_I18N[lang][original]) {
-                input.setAttribute('placeholder', DASHBOARD_I18N[lang][original]);
-            } else {
-                input.setAttribute('placeholder', original);
+                const orig = entry.orig;
+                if (lang === 'en') {
+                    if (textNode.nodeValue !== orig) {
+                        textNode.nodeValue = orig;
+                    }
+                    entry.lastApplied = orig;
+                    continue;
+                }
+
+                const norm = orig.replace(/\s+/g, ' ').trim();
+                if (isIgnorableText(norm)) continue;
+
+                const tr = lookupTranslation(norm, lang);
+                if (tr) {
+                    const wsMatch = orig.match(/^(\s*)([\s\S]*?)(\s*)$/);
+                    const finalStr = wsMatch ? (wsMatch[1] + tr + wsMatch[3]) : tr;
+                    if (textNode.nodeValue !== finalStr) {
+                        textNode.nodeValue = finalStr;
+                    }
+                    entry.lastApplied = finalStr;
+                } else {
+                    if (textNode.nodeValue !== orig) {
+                        textNode.nodeValue = orig;
+                    }
+                    entry.lastApplied = orig;
+                    queueBatchTranslation(norm, textNode, lang, null);
+                }
             }
-        });
+
+            // Translate attributes (placeholder, title, aria-label, submit/button values)
+            if (target.nodeType === Node.ELEMENT_NODE) {
+                applyTranslatedAttributes(target, lang);
+                const allEls = target.getElementsByTagName('*');
+                for (let i = 0; i < allEls.length; i++) {
+                    applyTranslatedAttributes(allEls[i], lang);
+                }
+            }
+
+            // Legacy explicit [data-i18n] support
+            if (target.querySelectorAll) {
+                target.querySelectorAll('[data-i18n]').forEach(el => {
+                    if (shouldSkipElement(el)) return;
+                    const original = (el.getAttribute('data-i18n') || '').trim();
+                    if (!original) return;
+                    const origFull = el.getAttribute('data-i18n-original-text') || original;
+                    if (lang === 'en') {
+                        el.textContent = origFull;
+                    } else {
+                        const tr = lookupTranslation(original, lang);
+                        if (tr) el.textContent = tr;
+                    }
+                });
+            }
+        } finally {
+            window.isTranslating = wasTranslating;
+        }
     };
+
+    function syncSelectorWidgets(lang) {
+        const normalized = normalizeLangCode(lang) || 'en';
+        document.querySelectorAll('#nora-global-lang-selector, #nora-dash-lang-selector').forEach(container => {
+            const lbl = container.querySelector('.label-text');
+            if (lbl) lbl.textContent = normalized.toUpperCase();
+            container.querySelectorAll('.nora-lang-option').forEach(opt => {
+                opt.classList.toggle('active', opt.dataset.value === normalized);
+            });
+        });
+        const prefLang = document.getElementById('pref-language');
+        if (prefLang && prefLang.value !== normalized) prefLang.value = normalized;
+        const userPrefLang = document.getElementById('user-pref-language');
+        if (userPrefLang && userPrefLang.value !== normalized) userPrefLang.value = normalized;
+    }
 
     let isTranslationObserverStarted = false;
     function ensureTranslationsInitialized() {
-        if (isTranslationObserverStarted) return;
+        if (isTranslationObserverStarted || typeof document === 'undefined' || !document.body) return;
         isTranslationObserverStarted = true;
-        // Full-body translation enabled for dashboard & all Nora Studio views
-
-        document.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(input => {
-            const placeholder = input.getAttribute('placeholder');
-            if (placeholder && !input.hasAttribute('data-i18n-placeholder')) {
-                input.setAttribute('data-i18n-placeholder', placeholder);
-            }
-        });
-        tagStaticElements(document.body);
-        translationObserver.observe(document.body, {
-            childList: true,
-            subtree: true
-        });
+        translationObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
     window.applyLanguageTranslations = function(lang) {
-        if (!lang || lang === 'en') {
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const originalFullText = el.getAttribute('data-i18n-original-text') || el.getAttribute('data-i18n');
-                if (originalFullText) el.textContent = originalFullText;
-            });
-            document.querySelectorAll('[data-i18n-placeholder]').forEach(input => {
-                const original = input.getAttribute('data-i18n-placeholder');
-                if (original) input.setAttribute('placeholder', original);
-            });
-            return;
+        const normalized = normalizeLangCode(lang) || 'en';
+        syncSelectorWidgets(normalized);
+        if (normalized !== 'en') {
+            hydrateActivePackFromStorage(normalized);
+            if (!PACK_PROMISES[normalized] && PACK_STATUS[normalized] !== 'ready') {
+                prefetchLangPack(normalized);
+            }
         }
-
         ensureTranslationsInitialized();
-
-        window.isTranslating = true;
-        try {
-            window.translateDOM(document.body, lang);
-        } finally {
-            window.isTranslating = false;
-        }
+        window.translateDOM(document.body, normalized);
     };
 
     window.syncAndSaveLanguage = function(value, targetId) {
-        const targetEl = document.getElementById(targetId);
-        if (targetEl) {
-            targetEl.value = value;
-        }
-        const userPrefLang = document.getElementById('user-pref-language');
-        if (userPrefLang) {
-            userPrefLang.value = value;
-        }
-        
-        localStorage.setItem('nora_language', value);
+        const normalized = normalizeLangCode(value) || 'en';
+        localStorage.setItem('nora_language', normalized);
+        const targetEl = targetId ? document.getElementById(targetId) : null;
+        if (targetEl) targetEl.value = normalized;
+        syncSelectorWidgets(normalized);
+
         if (typeof window.applyLanguageTranslations === 'function') {
-            window.applyLanguageTranslations(value);
+            window.applyLanguageTranslations(normalized);
         }
-        
         if (typeof window.saveUserProfile === 'function') {
-            window.saveUserProfile().catch(() => {});
+            Promise.resolve(window.saveUserProfile(true)).catch(() => {});
+        } else {
+            try {
+                const token = sessionStorage.getItem('discord_token');
+                if (token) {
+                    const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
+                    fetch(apiBase + '/api/user/profile', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                        body: JSON.stringify({ language: normalized })
+                    }).catch(() => {});
+                }
+            } catch (_) {}
         }
     };
 
-    let translationTimeout;
+    let translationTimeout = null;
+    const pendingRoots = new Set();
     const translationObserver = new MutationObserver((mutations) => {
         if (window.isTranslating) return;
-        
-        const lang = localStorage.getItem('nora_language') || 'en';
-        if (lang === 'en') return;
+        const lang = getActiveLanguage();
+        if (!lang || lang === 'en') return;
 
-        // Tag newly added elements so they can be translated
-        let hasNewStatic = false;
-        mutations.forEach(m => {
-            m.addedNodes.forEach(node => {
-                if (node.nodeType === Node.ELEMENT_NODE) {
-                    tagStaticElements(node);
-                    if (node.tagName === 'INPUT' || node.tagName === 'TEXTAREA') {
-                        const placeholder = node.getAttribute('placeholder');
-                        if (placeholder && !node.hasAttribute('data-i18n-placeholder')) {
-                            node.setAttribute('data-i18n-placeholder', placeholder);
-                        }
-                    }
-                    node.querySelectorAll('input[placeholder], textarea[placeholder]').forEach(input => {
-                        const placeholder = input.getAttribute('placeholder');
-                        if (placeholder && !input.hasAttribute('data-i18n-placeholder')) {
-                            input.setAttribute('data-i18n-placeholder', placeholder);
-                        }
-                    });
-                    hasNewStatic = true;
+        let needsPass = false;
+        for (const m of mutations) {
+            if (m.type === 'characterData') {
+                if (m.target && m.target.parentElement && !shouldSkipElement(m.target.parentElement)) {
+                    pendingRoots.add(m.target.parentElement);
+                    needsPass = true;
                 }
-            });
-        });
-        
-        if (hasNewStatic) {
+            } else if (m.addedNodes && m.addedNodes.length) {
+                for (const node of m.addedNodes) {
+                    if (node.nodeType === Node.ELEMENT_NODE && !shouldSkipElement(node)) {
+                        pendingRoots.add(node);
+                        needsPass = true;
+                    } else if (node.nodeType === Node.TEXT_NODE && node.parentElement && !shouldSkipElement(node.parentElement)) {
+                        pendingRoots.add(node.parentElement);
+                        needsPass = true;
+                    }
+                }
+            }
+        }
+
+        if (needsPass) {
             clearTimeout(translationTimeout);
             translationTimeout = setTimeout(() => {
-                window.applyLanguageTranslations(lang);
-            }, 100);
+                const roots = Array.from(pendingRoots);
+                pendingRoots.clear();
+                const activeLang = getActiveLanguage();
+                if (!activeLang || activeLang === 'en') return;
+                if (roots.length > 16) {
+                    window.translateDOM(document.body, activeLang);
+                } else {
+                    roots.forEach(r => {
+                        if (r && r.isConnected) window.translateDOM(r, activeLang);
+                    });
+                }
+            }, 30);
         }
     });
 
-    // Programmatically inject the language selector dropdown inside navigation
-    function injectLanguageSelector() {
-        if (window.location.pathname.includes('/dashboard')) return;
-        const nav = document.querySelector('.nav') || document.querySelector('header');
-        if (!nav) return;
-        if (document.getElementById('nora-global-lang-selector')) return;
-        
-        const languages = [
-            { code: 'en', name: 'English' },
-            { code: 'es', name: 'Español' },
-            { code: 'fr', name: 'Français' },
-            { code: 'de', name: 'Deutsch' },
-            { code: 'pt', name: 'Português' },
-            { code: 'it', name: 'Italiano' },
-            { code: 'ru', name: 'Русский' },
-            { code: 'hi', name: 'हिन्दी' },
-            { code: 'ja', name: '日本語' },
-            { code: 'ko', name: '한국어' },
-            { code: 'zh', name: '中文' }
-        ];
-        
-        const activeLang = localStorage.getItem('nora_language') || 'en';
-        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || 
-                      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-                      
-        const container = document.createElement('div');
-        container.id = 'nora-global-lang-selector';
-        
-        if (isIOS) {
-            // iOS native implementation for smooth Apple wheel pickers
-            container.style.cssText = `
-                display: flex;
+    function ensureSelectorStyles() {
+        if (document.getElementById('nora-custom-select-styles')) return;
+        const style = document.createElement('style');
+        style.id = 'nora-custom-select-styles';
+        style.textContent = `
+            #nora-global-lang-selector, #nora-dash-lang-selector {
+                position: relative;
+                display: inline-flex;
                 align-items: center;
-                gap: 8px;
-                background: rgba(255, 255, 255, 0.05);
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                padding: 6px 14px;
-                border-radius: 20px;
-                font-family: 'Inter', sans-serif;
-                backdrop-filter: blur(8px);
-                margin-left: 20px;
-                transition: 0.3s;
-            `;
-            
-            const icon = document.createElement('span');
-            icon.textContent = '🌐';
-            icon.style.fontSize = '0.9rem';
-            
-            const select = document.createElement('select');
-            select.style.cssText = `
-                background: transparent;
-                border: none;
-                color: #fff;
-                font-size: 0.85rem;
+                z-index: 10005;
+                flex-shrink: 0;
+            }
+            .nora-lang-trigger {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                height: 30px;
+                padding: 0 10px;
+                border-radius: 7px;
+                background: #0f1014;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                color: #e2e8f0;
+                font-family: inherit;
+                font-size: 0.76rem;
                 font-weight: 600;
                 cursor: pointer;
-                outline: none;
-            `;
-            
-            languages.forEach(l => {
-                const opt = document.createElement('option');
-                opt.value = l.code;
-                opt.textContent = l.name;
-                opt.style.background = '#0b0f1a';
-                opt.style.color = '#fff';
-                if (l.code === activeLang) opt.selected = true;
-                select.appendChild(opt);
-            });
-            
-            select.onchange = (e) => {
-                const val = e.target.value;
-                localStorage.setItem('nora_language', val);
-                
-                if (window.currentUser) {
-                    window.currentUser.prefs = window.currentUser.prefs || {};
-                    window.currentUser.prefs.language = val;
-                    
-                    const settingsSelect = document.getElementById('pref-language');
-                    if (settingsSelect) settingsSelect.value = val;
-                }
-                
-                window.applyLanguageTranslations(val);
-            };
-            
-            container.appendChild(icon);
-            container.appendChild(select);
-        } else {
-            // Modern, glassmorphic dropdown for all other platforms
-            if (!document.getElementById('nora-custom-select-styles')) {
-                const style = document.createElement('style');
-                style.id = 'nora-custom-select-styles';
-                style.textContent = `
-                    #nora-global-lang-selector {
-                        position: relative;
-                        cursor: pointer;
-                        font-family: 'Inter', sans-serif;
-                        user-select: none;
-                        margin-left: 20px;
-                        z-index: 10005;
-                    }
-                    .nora-lang-trigger {
-                        display: flex;
-                        align-items: center;
-                        gap: 8px;
-                        background: rgba(255, 255, 255, 0.05);
-                        border: 1px solid rgba(255, 255, 255, 0.1);
-                        padding: 6px 14px;
-                        border-radius: 20px;
-                        font-size: 0.85rem;
-                        font-weight: 600;
-                        color: #fff;
-                        backdrop-filter: blur(8px);
-                        -webkit-backdrop-filter: blur(8px);
-                        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-                    }
-                    .nora-lang-trigger:hover {
-                        background: rgba(255, 255, 255, 0.1);
-                        border-color: var(--primary, #ffffff);
-                        box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
-                    }
-                    .nora-lang-trigger .arrow {
-                        font-size: 0.6rem;
-                        transition: transform 0.3s ease;
-                        opacity: 0.7;
-                    }
-                    .nora-lang-trigger.open .arrow {
-                        transform: rotate(180deg);
-                    }
-                    .nora-lang-dropdown {
-                        position: absolute;
-                        top: calc(100% + 8px);
-                        right: 0;
-                        min-width: 140px;
-                        background: rgba(11, 15, 26, 0.95);
-                        border: 1px solid rgba(255, 255, 255, 0.08);
-                        border-radius: 12px;
-                        padding: 6px;
-                        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-                        backdrop-filter: blur(16px);
-                        -webkit-backdrop-filter: blur(16px);
-                        opacity: 0;
-                        transform: translateY(-10px) scale(0.95);
-                        pointer-events: none;
-                        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-                    }
-                    .nora-lang-dropdown.open {
-                        opacity: 1;
-                        transform: translateY(0) scale(1);
-                        pointer-events: auto;
-                    }
-                    .nora-lang-option {
-                        padding: 8px 14px;
-                        border-radius: 8px;
-                        font-size: 0.85rem;
-                        font-weight: 550;
-                        color: rgba(255, 255, 255, 0.8);
-                        transition: all 0.2s ease;
-                    }
-                    .nora-lang-option:hover {
-                        background: rgba(255, 255, 255, 0.08);
-                        color: var(--primary, #ffffff);
-                        transform: translateX(3px);
-                    }
-                    .nora-lang-option.active {
-                        background: rgba(255, 255, 255, 0.1);
-                        color: var(--primary, #ffffff);
-                        font-weight: 700;
-                    }
-                `;
-                document.head.appendChild(style);
+                transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
             }
-            
-            const activeLangObj = languages.find(l => l.code === activeLang) || languages[0];
-            
-            const trigger = document.createElement('div');
-            trigger.className = 'nora-lang-trigger';
-            
-            const icon = document.createElement('span');
-            icon.textContent = '🌐';
-            
-            const label = document.createElement('span');
-            label.className = 'label-text';
-            label.textContent = activeLangObj.name;
-            
-            const arrow = document.createElement('span');
-            arrow.className = 'arrow';
-            arrow.textContent = '▼';
-            
-            trigger.appendChild(icon);
-            trigger.appendChild(label);
-            trigger.appendChild(arrow);
-            
-            const dropdown = document.createElement('div');
-            dropdown.className = 'nora-lang-dropdown';
-            
-            languages.forEach(l => {
-                const opt = document.createElement('div');
-                opt.className = 'nora-lang-option';
-                if (l.code === activeLang) opt.classList.add('active');
-                opt.textContent = l.name;
-                opt.dataset.value = l.code;
-                
-                opt.onclick = (e) => {
-                    e.stopPropagation();
-                    const val = l.code;
-                    localStorage.setItem('nora_language', val);
-                    
-                    // Update labels and active states
-                    label.textContent = l.name;
-                    dropdown.querySelectorAll('.nora-lang-option').forEach(n => n.classList.remove('active'));
-                    opt.classList.add('active');
-                    
-                    trigger.classList.remove('open');
-                    dropdown.classList.remove('open');
-                    
-                    if (window.currentUser) {
-                        window.currentUser.prefs = window.currentUser.prefs || {};
-                        window.currentUser.prefs.language = val;
-                        
-                        const settingsSelect = document.getElementById('pref-language');
-                        if (settingsSelect) settingsSelect.value = val;
-                    }
-                    
-                    window.applyLanguageTranslations(val);
-                };
-                
-                dropdown.appendChild(opt);
-            });
-            
-            trigger.onclick = (e) => {
+            .nora-lang-trigger:hover {
+                background: #15171d;
+                border-color: rgba(255, 255, 255, 0.25);
+                color: #ffffff;
+            }
+            .nora-lang-dropdown {
+                position: absolute;
+                top: calc(100% + 8px);
+                right: 0;
+                min-width: 152px;
+                max-height: 320px;
+                overflow-y: auto;
+                background: #0d0f14;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 10px;
+                padding: 5px;
+                box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+                opacity: 0;
+                transform: translateY(-6px);
+                pointer-events: none;
+                transition: all 0.16s ease;
+                z-index: 10050;
+            }
+            .nora-lang-dropdown.open {
+                opacity: 1;
+                transform: translateY(0);
+                pointer-events: auto;
+            }
+            .nora-lang-option {
+                padding: 6px 10px;
+                border-radius: 6px;
+                font-size: 0.78rem;
+                color: #9ca3af;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .nora-lang-option:hover {
+                background: rgba(255, 255, 255, 0.06);
+                color: #ffffff;
+            }
+            .nora-lang-option.active {
+                background: rgba(94, 106, 210, 0.24);
+                color: #ffffff;
+                font-weight: 600;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    function createLanguageSelectorWidget(id, onSelect) {
+        const activeLang = getActiveLanguage();
+        const activeObj = SUPPORTED_LANGUAGES.find(l => l.code === activeLang) || SUPPORTED_LANGUAGES[0];
+
+        const container = document.createElement('div');
+        container.id = id;
+        container.setAttribute('data-no-translate', 'true');
+
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'nora-lang-trigger';
+        trigger.title = 'Select Language';
+        trigger.setAttribute('aria-label', 'Select Language');
+        trigger.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="label-text">${activeObj.code.toUpperCase()}</span>`;
+
+        const dropdown = document.createElement('div');
+        dropdown.className = 'nora-lang-dropdown';
+
+        SUPPORTED_LANGUAGES.forEach(l => {
+            const opt = document.createElement('div');
+            opt.className = 'nora-lang-option' + (l.code === activeLang ? ' active' : '');
+            opt.textContent = l.name;
+            opt.dataset.value = l.code;
+            opt.onclick = (e) => {
                 e.stopPropagation();
-                const isOpen = dropdown.classList.contains('open');
-                if (isOpen) {
-                    trigger.classList.remove('open');
-                    dropdown.classList.remove('open');
-                } else {
-                    trigger.classList.add('open');
-                    dropdown.classList.add('open');
-                }
+                dropdown.classList.remove('open');
+                onSelect(l.code);
             };
-            
-            document.addEventListener('click', (e) => {
-                if (!container.contains(e.target)) {
-                    trigger.classList.remove('open');
-                    dropdown.classList.remove('open');
+            dropdown.appendChild(opt);
+        });
+
+        trigger.onclick = (e) => {
+            e.stopPropagation();
+            dropdown.classList.toggle('open');
+        };
+        document.addEventListener('click', (e) => {
+            if (!container.contains(e.target)) dropdown.classList.remove('open');
+        });
+
+        container.appendChild(trigger);
+        container.appendChild(dropdown);
+        return container;
+    }
+
+    function injectLanguageSelector() {
+        ensureSelectorStyles();
+        const isDashboard = window.location.pathname.includes('/dashboard');
+
+        if (isDashboard) {
+            const dashActions = document.querySelector('#dashboard-topbar .topbar-actions') || document.querySelector('.topbar-actions');
+            if (dashActions && !document.getElementById('nora-dash-lang-selector')) {
+                const dashWidget = createLanguageSelectorWidget('nora-dash-lang-selector', (code) => {
+                    window.syncAndSaveLanguage(code, 'pref-language');
+                });
+                const statusPill = document.getElementById('dashboard-status-pill');
+                if (statusPill && statusPill.parentNode === dashActions) {
+                    dashActions.insertBefore(dashWidget, statusPill);
+                } else {
+                    dashActions.insertBefore(dashWidget, dashActions.firstChild);
                 }
-            });
-            
-            container.appendChild(trigger);
-            container.appendChild(dropdown);
+            }
+            return;
         }
-        
-        const navLinks = nav.querySelector('.nav-links');
-        if (navLinks) {
-            navLinks.parentNode.insertBefore(container, navLinks.nextSibling);
+
+        const linearActions = document.querySelector('.linear-header-actions');
+        const legacyNav = document.querySelector('.nav') || document.querySelector('header');
+        const mountTarget = linearActions || legacyNav;
+        if (!mountTarget || document.getElementById('nora-global-lang-selector')) return;
+
+        const widget = createLanguageSelectorWidget('nora-global-lang-selector', (code) => {
+            window.syncAndSaveLanguage(code, 'pref-language');
+        });
+
+        if (linearActions) {
+            linearActions.insertBefore(widget, linearActions.firstChild);
         } else {
-            nav.appendChild(container);
+            const navLinks = mountTarget.querySelector('.nav-links');
+            if (navLinks && navLinks.parentNode) navLinks.parentNode.insertBefore(widget, navLinks.nextSibling);
+            else mountTarget.appendChild(widget);
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    window.noraInitGlobalI18n = function() {
         injectLanguageSelector();
-        
         const activeLang = detectSiteHintLanguage();
         ensureTranslationsInitialized();
         if (activeLang && activeLang !== 'en') {
             window.applyLanguageTranslations(activeLang);
+        } else {
+            syncSelectorWidgets('en');
         }
-        
-        // Sync select dropdown if on dashboard
         const prefSelect = document.getElementById('pref-language');
         if (prefSelect && activeLang) {
             prefSelect.value = activeLang;
         }
-    });
+    };
+
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', window.noraInitGlobalI18n);
+        } else {
+            window.noraInitGlobalI18n();
+        }
+    }
 })();

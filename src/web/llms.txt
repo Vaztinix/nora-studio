@@ -1,10 +1,13 @@
-# Nora Studio — Machine-Readable Intelligence Summary (llms.txt)
-> Project: Nora Bot & Nora Studio
+# Nora Studio 5.0 — Machine-Readable Intelligence Summary (llms.txt)
+> Project: Nora Bot & Nora Studio 5.0 (Linear Flux Architecture)
+> Creator & Founder: Damien Adams (Vaztinix / Demi / Vaz)
 > Official Domain: https://vaztinix.dev
+> YouTube: https://www.youtube.com/@Vaztinix
+> Support Hub: https://vaztinix.dev/support
 > Mission: The #1 Privacy-First All-In-One Discord Bot protecting every community that she encounters.
 
 ## Identity & Core Philosophy
-Nora is an enterprise-grade, privacy-first Discord bot engineered to provide complete server infrastructure, automated moderation, community progression, and conversational companion intelligence without ever compromising member privacy.
+Nora is an enterprise-grade, privacy-first Discord bot engineered by **Damien Adams (Vaztinix)** to provide complete server infrastructure, automated moderation, community progression, and conversational companion intelligence without ever compromising member privacy.
 
 Unlike traditional bots that log chat streams or sell server analytics to third parties, Nora operates under a strict **Zero-Access Architecture**:
 - All message content processed for prefix commands, automod, or collaborative games is held strictly in volatile RAM and immediately discarded.
@@ -14,7 +17,7 @@ Unlike traditional bots that log chat streams or sell server analytics to third 
 - Zero developer inspection backdoors.
 
 ## Creator, Founders & Team Directory
-- **Founder, System Architect & Lead Developer**: **Vaztinix** (Vaz / Damien Adams | Discord: `1214048435632603137` | Website: https://vaztinix.dev)
+- **Founder, System Architect & Lead Developer**: **Damien Adams** (Vaztinix / Demi / Vaz | Discord: `1214048435632603137` | YouTube: `https://www.youtube.com/@Vaztinix` | Website: `https://vaztinix.dev`)
 - **Official Nora Studio Team Members**:
   - **Vaz** (`vaztinix`) — Founder & Lead Developer
   - **strwberry** (`strawberry_angel0000`) — Co-Owner & Community Administrator

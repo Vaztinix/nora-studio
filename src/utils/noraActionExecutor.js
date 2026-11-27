@@ -720,21 +720,27 @@ async function executeUtility(message, client, intent) {
 
     if (intent.action === 'INFO') {
         const embed = new EmbedBuilder()
-            .setTitle('✨ Nora Systems Core V20.0')
-            .setDescription(`Created and developed by **Vaztinix** (<@${BOT_DEVELOPER_ID}>).\nPowered by **AuraAI V10** with Autonomous Execution & Moderation Power.`)
+            .setTitle('Nora Systems Core V20.0')
+            .setDescription(`Created and developed by **Vaztinix** (<@${BOT_DEVELOPER_ID}>).\nPowered by **NoraAI 1.0.0** with Autonomous Execution & Multimodal Intelligence.`)
             .addFields(
                 { name: 'Servers', value: `${client.guilds.cache.size}`, inline: true },
                 { name: 'Ping', value: `${client.ws.ping}ms`, inline: true },
-                { name: 'AI Architecture', value: 'AuraAI V10 (Proprietary)', inline: true }
+                { name: 'AI Architecture', value: 'NoraAI 1.0.0 + Gemini', inline: true }
             )
-            .setColor(0x5865F2)
+            .setColor(0x5E6AD2)
             .setTimestamp();
-        return message.reply({ embeds: [embed], allowedMentions: { repliedUser: false } });
+        const { buildEmbedV2Container } = require('./embeds');
+        return message.reply({ ...buildEmbedV2Container(embed), allowedMentions: { repliedUser: false } });
     }
 
     if (intent.action === 'AI_MODEL_INFO') {
+        const { buildEmbedV2Container, COLORS } = require('./embeds');
         return message.reply({
-            content: `**AuraAI V10** is my custom command module and autonomous execution engine engineered by **Vaztinix**! It handles all my command actions, server controls, and hardware integrations.\n\nThe AI brain I connect to for reasoning and conversational intelligence is **Gemini** (operating across a multi-project cluster). ✨`,
+            ...buildEmbedV2Container({
+                title: 'NoraAI 1.0.0 Architecture',
+                description: `**NoraAI 1.0.0** is my custom command module and autonomous execution engine engineered by **Vaztinix**! It handles all server customization, command controls, and hardware integrations.\n\nMy multimodal reasoning intelligence connects to **Google Gemini** across a balanced multi-project cluster.`,
+                color: COLORS.DEFAULT
+            }),
             allowedMentions: { repliedUser: false }
         });
     }

@@ -24,7 +24,8 @@ module.exports = {
         }
 
         // 1. 🌍 Immediate Global Command Sync: Register commands first before background operations
-        const commands = client.commands.map(cmd => cmd.data.toJSON());
+        const I18n = require('../utils/i18n');
+        const commands = client.commands.map(cmd => I18n.localizeCommandDefinition(cmd.data.toJSON()));
 
         try {
             // Preserve Discord Activity / App Launcher Entry Point commands (Type 4) to avoid DiscordAPIError[50240]
@@ -99,6 +100,8 @@ module.exports = {
                     try {
                         const guildObj = client.guilds.cache.get(guildId);
                         if (guildObj) {
+                            const testerAccessGuard = require('../utils/testerAccessGuard');
+                            if (!testerAccessGuard.isAllowedGuild(guildObj, client)) return;
                             const localCmds = await guildObj.commands.fetch().catch(() => null);
                             if (localCmds && localCmds.size > 0) {
                                 await client.rest.put(Routes.applicationGuildCommands(client.user.id, guildId), { body: [] });

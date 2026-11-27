@@ -15,6 +15,8 @@ async function processTempBans(client) {
     for (const ban of expired) {
         try {
             const guild = client.guilds.cache.get(ban.guildId);
+                if (guild && !require('./testerAccessGuard').isAllowedGuild(guild, client)) continue;
+                if (!guild && !require('./testerAccessGuard').isAllowedGuildId(client, ban.guildId)) continue;
             if (guild) {
                 // Check if user is banned before unbanning
                 const bans = await guild.bans.fetch().catch(() => null);

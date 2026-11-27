@@ -15,6 +15,7 @@ async function processTempRoles(client) {
     for (const record of expired) {
         try {
             const guild = client.guilds.cache.get(record.guildId);
+                if (!require('./testerAccessGuard').isAllowedGuild(guild || record.guildId, client)) continue;
             if (guild) {
                 const member = await guild.members.fetch(record.userId).catch(() => null);
                 if (member) {

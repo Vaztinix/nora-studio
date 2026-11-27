@@ -109,6 +109,9 @@ async function endGiveaway(client, messageId) {
     }
 
     const guild = client.guilds.cache.get(g.guildId);
+    if (!require('./testerAccessGuard').isAllowedGuild(guild || g.guildId, client)) {
+        return { success: false, error: 'Locked to authorized tester servers only.' };
+    }
     const channel = guild ? guild.channels.cache.get(g.channelId) : null;
     const message = channel ? await channel.messages.fetch(g.messageId).catch(() => null) : null;
 
@@ -185,6 +188,9 @@ async function rerollGiveaway(client, messageId, rerollCount = 1) {
     const winnerMentions = newWinners.map(w => `<@${w}>`).join(', ');
 
     const guild = client.guilds.cache.get(g.guildId);
+    if (!require('./testerAccessGuard').isAllowedGuild(guild || g.guildId, client)) {
+        return { success: false, error: 'Locked to authorized tester servers only.' };
+    }
     const channel = guild ? guild.channels.cache.get(g.channelId) : null;
 
     if (channel) {
@@ -210,6 +216,7 @@ async function processGiveaways(client) {
         });
 
         for (const g of expired) {
+                if (!require('./testerAccessGuard').isAllowedGuildId(client, g.guildId)) continue;
             await endGiveaway(client, g.messageId);
         }
     } catch (error) {

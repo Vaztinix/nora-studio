@@ -7,6 +7,24 @@ const UserLevel = require('../../database/models/UserLevel');
 const UserPrefs = require('../../database/models/UserPrefs');
 const VerificationLog = require('../../database/models/VerificationLog');
 
+function safeDateObj(val) {
+    if (!val) return new Date();
+    if (val instanceof Date) return isNaN(val.getTime()) ? new Date() : val;
+    if (typeof val === 'number' || /^\d{10,15}$/.test(String(val).trim())) {
+        const dNum = new Date(Number(val));
+        return isNaN(dNum.getTime()) ? new Date() : dNum;
+    }
+    const d = new Date(val);
+    return isNaN(d.getTime()) ? new Date() : d;
+}
+function safeToIso(val) {
+    return safeDateObj(val).toISOString();
+}
+function safeDateMs(val) {
+    if (!val) return Date.now();
+    return safeDateObj(val).getTime();
+}
+
 // Fast in-memory token cache to prevent outbound Discord API request storms and eliminate latency
 const ownerAuthCache = new Map();
 
@@ -265,7 +283,7 @@ router.post('/premium/grant-time', requireOwner, async (req, res) => {
             const currentMs = settings.expandedTimeMs ? Number(settings.expandedTimeMs) : 0;
             const newMs = currentMs + msToAdd;
             
-            const paidTime = settings.paidExpiresAt ? new Date(settings.paidExpiresAt).getTime() : Date.now();
+            const paidTime = safeDateMs(settings.paidExpiresAt);
             const newExpires = new Date(paidTime + newMs);
             
             await settings.update({
@@ -278,7 +296,7 @@ router.post('/premium/grant-time', requireOwner, async (req, res) => {
             const currentMs = prefs.expandedTimeMs ? Number(prefs.expandedTimeMs) : 0;
             const newMs = currentMs + msToAdd;
             
-            const paidTime = prefs.paidExpiresAt ? new Date(prefs.paidExpiresAt).getTime() : Date.now();
+            const paidTime = safeDateMs(prefs.paidExpiresAt);
             const newExpires = new Date(paidTime + newMs);
             
             await prefs.update({
@@ -323,7 +341,7 @@ router.post('/premium/revoke-time', requireOwner, async (req, res) => {
             }
 
             const newMs = currentMs - msToRemove;
-            const paidTime = settings.paidExpiresAt ? new Date(settings.paidExpiresAt).getTime() : Date.now();
+            const paidTime = safeDateMs(settings.paidExpiresAt);
             const newExpires = new Date(paidTime + newMs);
 
             await settings.update({
@@ -342,7 +360,7 @@ router.post('/premium/revoke-time', requireOwner, async (req, res) => {
             }
 
             const newMs = currentMs - msToRemove;
-            const paidTime = prefs.paidExpiresAt ? new Date(prefs.paidExpiresAt).getTime() : Date.now();
+            const paidTime = safeDateMs(prefs.paidExpiresAt);
             const newExpires = new Date(paidTime + newMs);
 
             await prefs.update({
@@ -536,7 +554,7 @@ router.get('/all-servers', requireOwner, async (req, res) => {
                 name: g.name || 'Unnamed Server',
                 icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png',
                 memberCount: count,
-                joinedAt: g.joinedAt ? new Date(g.joinedAt).toISOString() : new Date().toISOString(),
+                joinedAt: safeToIso(g.joinedAt),
                 ownerId: g.ownerId || '',
                 isPremium: gs ? !!gs.isPremium : true,
                 isManualPremium: gs ? !!gs.isManualPremium : true,
@@ -554,7 +572,7 @@ router.get('/all-servers', requireOwner, async (req, res) => {
                     name: dbg.guildName || `Server (${dbg.guildId})`,
                     icon: 'https://cdn.discordapp.com/embed/avatars/0.png',
                     memberCount: 0,
-                    joinedAt: dbg.createdAt ? new Date(dbg.createdAt).toISOString() : new Date().toISOString(),
+                    joinedAt: safeToIso(dbg.createdAt),
                     ownerId: '',
                     isPremium: true,
                     isManualPremium: true,
@@ -567,9 +585,9 @@ router.get('/all-servers', requireOwner, async (req, res) => {
 
         const sort = req.query.sort || 'newest';
         if (sort === 'newest') {
-            list.sort((a, b) => new Date(b.joinedAt) - new Date(a.joinedAt));
+            list.sort((a, b) => safeDateMs(b.joinedAt) - safeDateMs(a.joinedAt));
         } else if (sort === 'oldest') {
-            list.sort((a, b) => new Date(a.joinedAt) - new Date(b.joinedAt));
+            list.sort((a, b) => safeDateMs(a.joinedAt) - safeDateMs(b.joinedAt));
         } else if (sort === 'members_desc' || sort === 'members') {
             list.sort((a, b) => b.memberCount - a.memberCount);
         } else if (sort === 'members_asc') {
@@ -601,7 +619,7 @@ router.get('/all-users', requireOwner, async (req, res) => {
                 username: prefs.username || (userObj ? userObj.username : `User_${uid.slice(-4)}`),
                 displayName: prefs.displayName || (userObj ? (userObj.globalName || userObj.username) : `User_${uid.slice(-4)}`),
                 avatar: (userObj && typeof userObj.displayAvatarURL === 'function') ? userObj.displayAvatarURL() : (prefs.avatar || 'https://cdn.discordapp.com/embed/avatars/0.png'),
-                authedAt: prefs.createdAt ? new Date(prefs.createdAt).toISOString() : new Date().toISOString(),
+                authedAt: safeToIso(prefs.createdAt),
                 language: prefs.language || 'en',
                 bio: prefs.bio || '',
                 isPremium: true,
@@ -612,9 +630,9 @@ router.get('/all-users', requireOwner, async (req, res) => {
 
         const sort = req.query.sort || 'newest';
         if (sort === 'newest') {
-            list.sort((a, b) => new Date(b.authedAt) - new Date(a.authedAt));
+            list.sort((a, b) => safeDateMs(b.authedAt) - safeDateMs(a.authedAt));
         } else if (sort === 'oldest') {
-            list.sort((a, b) => new Date(a.authedAt) - new Date(b.authedAt));
+            list.sort((a, b) => safeDateMs(a.authedAt) - safeDateMs(b.authedAt));
         } else if (sort === 'alphabetical_username') {
             list.sort((a, b) => (a.username || '').localeCompare(b.username || ''));
         } else if (sort === 'alphabetical_display') {

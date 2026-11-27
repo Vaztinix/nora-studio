@@ -493,6 +493,15 @@ runPreSyncMigrations().then(() => {
         await sequelize.query("ALTER TABLE `Autoresponders` ADD COLUMN `allowedRoles` TEXT DEFAULT '[]';");
     } catch (e) { }
     try {
+        await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `teamCardUsername` VARCHAR(255) DEFAULT NULL;");
+    } catch (e) { }
+    try {
+        await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `teamCardHideBadges` TINYINT(1) DEFAULT 0;");
+    } catch (e) { }
+    try {
+        await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `teamCardHideUserId` TINYINT(1) DEFAULT 0;");
+    } catch (e) { }
+    try {
         await sequelize.query("ALTER TABLE `GuildSettings` ADD COLUMN `reactionRoleNotifyDm` TINYINT(1) DEFAULT 1;");
     } catch (e) { }
     try {
@@ -682,10 +691,10 @@ runPreSyncMigrations().then(() => {
     } catch (e) { }
     try {
         await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `tempBlacklistExpiresAt` DATETIME DEFAULT NULL;");
-        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgImage` TEXT DEFAULT NULL;"); } catch (e) {}
-        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgType` VARCHAR(255) DEFAULT 'default';"); } catch (e) {}
-        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgOpacity` INTEGER DEFAULT 35;"); } catch (e) {}
-        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgBlur` INTEGER DEFAULT 8;"); } catch (e) {}
+        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgImage` TEXT DEFAULT NULL;"); } catch (e) { }
+        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgType` VARCHAR(255) DEFAULT 'default';"); } catch (e) { }
+        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgOpacity` INTEGER DEFAULT 35;"); } catch (e) { }
+        try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgBlur` INTEGER DEFAULT 8;"); } catch (e) { }
     } catch (e) { }
 
 
@@ -702,9 +711,13 @@ runPreSyncMigrations().then(() => {
     require('./utils/socialScraper').init(client);
 
     // Final check for token stability
-    const cleanToken = (process.env.TOKEN || '').trim().replace(/^["']|["']$/g, '');
-    console.log('[Token Debug] Attempting client.login with sanitized token...');
-    client.login(cleanToken);
+    if (process.env.DISCORD_BOT_DISABLED === 'true' || process.env.WEB_ONLY === 'true') {
+        console.log('🛑 [Nora Discord Bot] Bot login suppressed (WEB_ONLY / DISCORD_BOT_DISABLED mode active). Discord bot remains OFFLINE.');
+    } else {
+        const cleanToken = (process.env.TOKEN || '').trim().replace(/^["']|["']$/g, '');
+        console.log('[Token Debug] Attempting client.login with sanitized token...');
+        client.login(cleanToken);
+    }
 }).catch(err => {
     console.error('Nora - Database Connection Failure:', err);
 });
@@ -1449,18 +1462,29 @@ app.get('/manifest.json', (req, res) => {
 app.get('/status', (req, res) => {
     res.sendFile(path.join(__dirname, 'web/status.html'));
 });
+app.get(['/offline', '/offline.html'], (req, res) => {
+    res.sendFile(path.join(__dirname, 'web/offline.html'));
+});
 
 // Serve static assets (JS, CSS, images) — dashboard.html itself is handled above
 app.use(express.static(path.join(__dirname, '../dist'), {
-    maxAge: '1d',
-    setHeaders: (res) => {
-        res.setHeader('Cache-Control', 'public, max-age=86400');
+    maxAge: 0,
+    setHeaders: (res, filePath) => {
+        if (/\.(css|js|html)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        } else {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+        }
     }
 }));
 app.use(express.static(path.join(__dirname, 'web'), {
-    maxAge: '1d',
-    setHeaders: (res) => {
-        res.setHeader('Cache-Control', 'public, max-age=86400');
+    maxAge: 0,
+    setHeaders: (res, filePath) => {
+        if (/\.(css|js|html)$/i.test(filePath)) {
+            res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+        } else {
+            res.setHeader('Cache-Control', 'public, max-age=86400');
+        }
     }
 }));
 
@@ -1482,7 +1506,7 @@ app.use('/api/notifications', notificationsRouter);
 
 // 📢 SSE Real-Time Announcement Stream
 const activeSseClients = new Set();
-global.broadcastRealtimeAnnouncement = function(alert) {
+global.broadcastRealtimeAnnouncement = function (alert) {
     if (!alert) return;
     const payload = `data: ${JSON.stringify({ type: 'SITE_ALERT', alert })}\n\n`;
     for (const client of activeSseClients) {
@@ -1567,6 +1591,7 @@ app.post('/api/auth/invalidate', async (req, res) => {
         const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
         const Session = require('./database/models/Session');
         const UserPrefs = require('./database/models/UserPrefs');
+        const { invalidateSessionToken, revokeSessionToken, getDiscordUser: getAuthUser } = require('./api/middleware/auth');
 
         // Find current session
         const session = await Session.findByPk(tokenHash);
@@ -1574,24 +1599,24 @@ app.post('/api/auth/invalidate', async (req, res) => {
         if (session) {
             userId = session.userId;
         } else {
-            // Fallback validate token live
-            const { getDiscordUser } = require('./api/middleware/auth');
-            const discordUser = await getDiscordUser(token).catch(() => null);
+            const discordUser = await getAuthUser(token).catch(() => null);
             if (!discordUser) return res.status(401).json({ error: 'Invalid token' });
             userId = discordUser.id;
         }
 
-        // Generate new marker UUID
+        // Generate new marker UUID so every previous session fails immediately
         const newGenerationMarker = require('uuid').v4();
 
         // Update user prefs
         const [prefs] = await UserPrefs.findOrCreate({ where: { userId } });
         await prefs.update({ sessionGenerationMarker: newGenerationMarker });
 
-        // Destroy all sessions for this user
+        // Destroy all sessions for this user and revoke active token
         await Session.destroy({ where: { userId } });
-        const { invalidateSessionToken } = require('./api/middleware/auth');
         invalidateSessionToken(token);
+        revokeSessionToken(token);
+        discordUserCache.delete(token);
+        discordUserCache.delete(tokenHash);
 
         res.json({
             success: true,
@@ -1615,7 +1640,158 @@ app.use(['/api/admin', '/api/owner'], (req, res, next) => {
     req.client = client;
     next();
 }, adminRouter);
-app.post('/api/user/sessions/expire-all', (req, res) => res.json({ success: true, message: 'All sessions successfully expired' }));
+
+// Exchange a valid Discord OAuth token for a fresh 7-day Nora Studio session token
+app.post('/api/auth/session', async (req, res) => {
+    const authHeader = req.headers.authorization;
+    const bodyToken = req.body && typeof req.body.discordToken === 'string' ? req.body.discordToken.trim() : '';
+    const presentedToken = (authHeader && authHeader.startsWith('Bearer ')) ? authHeader.split(' ')[1] : bodyToken;
+
+    if (!presentedToken || presentedToken === 'null' || presentedToken === 'undefined') {
+        return res.status(401).json({ error: 'Unauthorized: Missing Discord token' });
+    }
+
+    const { isTokenRevoked, hashSessionToken } = require('./api/middleware/auth');
+    if (isTokenRevoked(presentedToken)) {
+        return res.status(401).json({ error: 'Unauthorized: Presented token has been logged out' });
+    }
+
+    try {
+        const crypto = require('crypto');
+        const Session = require('./database/models/Session');
+        const UserPrefs = require('./database/models/UserPrefs');
+
+        let discordAccessToken = presentedToken;
+        if (presentedToken.startsWith('nora_sess_')) {
+            const oldHash = hashSessionToken(presentedToken);
+            const existingSession = await Session.findByPk(oldHash);
+            if (!existingSession || (existingSession.expiresAt && new Date() > new Date(existingSession.expiresAt))) {
+                return res.status(401).json({ error: 'Unauthorized: Custom session expired' });
+            }
+            discordAccessToken = existingSession.discordToken;
+            if (!discordAccessToken) return res.status(401).json({ error: 'Unauthorized: Missing upstream Discord credential' });
+        }
+
+        const user = await getDiscordUser(discordAccessToken, true);
+        if (!user || !user.id) {
+            return res.status(401).json({ error: 'Unauthorized: Invalid Discord credentials' });
+        }
+
+        const [prefs] = await UserPrefs.findOrCreate({ where: { userId: user.id } });
+        if (!prefs.sessionGenerationMarker) {
+            prefs.sessionGenerationMarker = require('uuid').v4();
+            await prefs.save();
+        }
+
+        const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+        const expiresAt = new Date(Date.now() + ONE_WEEK_MS);
+        const sessionToken = 'nora_sess_' + crypto.randomBytes(32).toString('hex');
+        const sessionHash = hashSessionToken(sessionToken);
+
+        await Session.create({
+            id: sessionHash,
+            userId: user.id,
+            discordToken: discordAccessToken,
+            ipAddress: null,
+            userAgent: req.headers['user-agent'] || 'Unknown',
+            location: null,
+            expiresAt,
+            sessionGenerationMarker: prefs.sessionGenerationMarker
+        });
+
+        res.json({
+            success: true,
+            token: sessionToken,
+            expiresAt: expiresAt.toISOString(),
+            ttlSeconds: Math.floor(ONE_WEEK_MS / 1000),
+            user: {
+                id: user.id,
+                username: user.username,
+                global_name: user.global_name
+            }
+        });
+    } catch (e) {
+        const status = e?.status === 401 ? 401 : 500;
+        res.status(status).json({ error: status === 401 ? 'Unauthorized: Invalid Discord token' : 'Failed to issue session token' });
+    }
+});
+
+// Immediately revoke the active session on explicit user logout
+app.post('/api/auth/logout', async (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Unauthorized: Missing session token' });
+    }
+    const token = authHeader.split(' ')[1];
+    try {
+        const crypto = require('crypto');
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        const Session = require('./database/models/Session');
+        const { revokeSessionToken, invalidateSessionToken } = require('./api/middleware/auth');
+
+        const existing = await Session.findByPk(tokenHash);
+        if (existing) {
+            const upstreamToken = existing.discordToken;
+            await existing.destroy();
+            if (upstreamToken) {
+                discordUserCache.delete(upstreamToken);
+            }
+        }
+        revokeSessionToken(token);
+        invalidateSessionToken(token);
+        discordUserCache.delete(token);
+        discordUserCache.delete(tokenHash);
+
+        res.json({ success: true, loggedOut: true, message: 'Session closed immediately.' });
+    } catch (e) {
+        console.error('Logout Error:', e);
+        res.status(500).json({ error: 'Failed to revoke session' });
+    }
+});
+
+// Real immediate revocation of all sessions for the signed-in user
+app.post('/api/user/sessions/expire-all', async (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        return res.status(401).json({ error: 'Unauthorized: Missing session token' });
+    }
+    const token = authHeader.split(' ')[1];
+    try {
+        const crypto = require('crypto');
+        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        const Session = require('./database/models/Session');
+        const UserPrefs = require('./database/models/UserPrefs');
+        const { revokeSessionToken, invalidateSessionToken } = require('./api/middleware/auth');
+
+        const session = await Session.findByPk(tokenHash);
+        let userId = session ? session.userId : null;
+        if (!userId) {
+            const discordUser = await getDiscordUser(token).catch(() => null);
+            if (!discordUser) return res.status(401).json({ error: 'Invalid or expired token' });
+            userId = discordUser.id;
+        }
+
+        const newGenerationMarker = require('uuid').v4();
+        const [prefs] = await UserPrefs.findOrCreate({ where: { userId } });
+        await prefs.update({ sessionGenerationMarker: newGenerationMarker });
+
+        await Session.destroy({ where: { userId } });
+        revokeSessionToken(token);
+        invalidateSessionToken(token);
+        discordUserCache.delete(token);
+        discordUserCache.delete(tokenHash);
+
+        res.json({
+            success: true,
+            revokedAll: true,
+            message: 'All active sessions revoked immediately.',
+            sessionGenerationMarker: newGenerationMarker
+        });
+    } catch (e) {
+        console.error('Expire-All Sessions Error:', e);
+        res.status(500).json({ error: 'Failed to expire sessions' });
+    }
+});
 
 // In-Site Secure Verification Router (Milo's World & Nora's Hub)
 const insiteVerifyRouter = require('./api/routes/insiteVerify');
@@ -1821,12 +1997,18 @@ const activeUserRequests = new Map();
 const USER_CACHE_TTL = 60 * 1000; // 60 seconds cache
 
 const resolveDiscordToken = async (token) => {
+    const { isTokenRevoked, hashSessionToken } = require('./api/middleware/auth');
+    if (isTokenRevoked(token)) {
+        const err = new Error('Session revoked or logged out');
+        err.status = 401;
+        throw err;
+    }
     if (token && token.startsWith('nora_sess_')) {
-        const crypto = require('crypto');
-        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+        const tokenHash = hashSessionToken(token);
         const Session = require('./database/models/Session');
         const session = await Session.findByPk(tokenHash);
         if (!session || (session.expiresAt && new Date() > new Date(session.expiresAt))) {
+            if (session) await session.destroy().catch(() => { });
             const err = new Error('Invalid or expired custom session');
             err.status = 401;
             throw err;
@@ -1836,7 +2018,7 @@ const resolveDiscordToken = async (token) => {
         const UserPrefs = require('./database/models/UserPrefs');
         const prefs = await UserPrefs.findOne({ where: { userId: session.userId } });
         if (prefs && session.sessionGenerationMarker && prefs.sessionGenerationMarker && session.sessionGenerationMarker !== prefs.sessionGenerationMarker) {
-            await session.destroy();
+            await session.destroy().catch(() => { });
             const err = new Error('Session invalidated by generation eviction');
             err.status = 401;
             throw err;
@@ -1848,7 +2030,7 @@ const resolveDiscordToken = async (token) => {
 };
 
 
-const getDiscordUser = async (token) => {
+const getDiscordUser = async (token, forceRefresh = false) => {
     if (token === 'nora_mock_token') {
         return {
             id: '1214048435632603137',
@@ -1861,15 +2043,16 @@ const getDiscordUser = async (token) => {
     try {
         resolvedToken = await resolveDiscordToken(token);
     } catch (e) {
+        if (e?.status === 401) throw e;
         resolvedToken = token;
     }
     const now = Date.now();
-    const cached = discordUserCache.get(resolvedToken);
+    const cached = !forceRefresh ? discordUserCache.get(resolvedToken) : null;
     if (cached && cached.expires > now) {
         return cached.user;
     }
 
-    if (activeUserRequests.has(resolvedToken)) {
+    if (!forceRefresh && activeUserRequests.has(resolvedToken)) {
         return activeUserRequests.get(resolvedToken);
     }
 
@@ -1912,16 +2095,202 @@ setInterval(() => {
     }
 }, 5 * 60 * 1000);
 
+// ─────────────────────────────────────────────────────────────────────────────
+// TESTER PORTAL AUTH, HIATUS BYPASS VERIFICATION & PERSISTENT NOTES API
+// ─────────────────────────────────────────────────────────────────────────────
+const TESTER_NOTES_FILE = path.join(__dirname, 'database/tester_notes.json');
 
-// Helper to handle route errors (returning 401 if invalid token, 429 on rate limit)
+function readTesterNotesStore() {
+    try {
+        if (!fs.existsSync(TESTER_NOTES_FILE)) return {};
+        const raw = fs.readFileSync(TESTER_NOTES_FILE, 'utf8');
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+    } catch (_) {
+        return {};
+    }
+}
+
+function writeTesterNotesStore(store) {
+    try {
+        const dir = path.dirname(TESTER_NOTES_FILE);
+        if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(TESTER_NOTES_FILE, JSON.stringify(store, null, 2), 'utf8');
+        return true;
+    } catch (e) {
+        console.error('[Tester Notes Store Write Error]:', e.message);
+        return false;
+    }
+}
+
+function extractBearerToken(req) {
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+        return authHeader.slice(7).trim();
+    }
+    return '';
+}
+
+app.post('/api/tester-portal/session', ipRateLimiter, async (req, res) => {
+    try {
+        const testerAccessGuard = require('./utils/testerAccessGuard');
+        const presentedToken = extractBearerToken(req) || String(req.body?.discordToken || '').trim();
+        if (!presentedToken || presentedToken === 'nora_mock_token') {
+            return res.status(401).json({ allowed: false, error: 'Missing or invalid Discord token.' });
+        }
+
+        let rawDiscordToken = presentedToken;
+        if (presentedToken.startsWith('nora_sess_')) {
+            rawDiscordToken = await resolveDiscordToken(presentedToken).catch(() => '');
+            if (!rawDiscordToken) {
+                return res.status(401).json({ allowed: false, error: 'Session expired or revoked.' });
+            }
+        }
+
+        const user = await getDiscordUser(rawDiscordToken, true).catch(() => null);
+        if (!user || !user.id) {
+            return res.status(401).json({ allowed: false, error: 'Invalid or expired Discord token.' });
+        }
+
+        if (!testerAccessGuard.isAllowedTester(user.id)) {
+            return res.status(403).json({
+                allowed: false,
+                error: `Access Denied: Discord ID ${user.id} is not authorized to bypass the temporary hiatus notice.`
+            });
+        }
+
+        let sessionToken = presentedToken;
+        if (!presentedToken.startsWith('nora_sess_')) {
+            const crypto = require('crypto');
+            const Session = require('./database/models/Session');
+            const UserPrefs = require('./database/models/UserPrefs');
+            const [prefs] = await UserPrefs.findOrCreate({ where: { userId: user.id } });
+            if (!prefs.sessionGenerationMarker) {
+                prefs.sessionGenerationMarker = require('uuid').v4();
+                await prefs.save();
+            }
+            sessionToken = 'nora_sess_' + crypto.randomBytes(32).toString('hex');
+            const tokenHash = crypto.createHash('sha256').update(sessionToken).digest('hex');
+            await Session.create({
+                id: tokenHash,
+                userId: user.id,
+                discordToken: rawDiscordToken,
+                ipAddress: null,
+                userAgent: String(req.headers['user-agent'] || 'Nora Tester Portal').slice(0, 250),
+                location: null,
+                expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+                sessionGenerationMarker: prefs.sessionGenerationMarker
+            });
+        }
+
+        return res.json({
+            success: true,
+            allowed: true,
+            token: sessionToken,
+            communityLockActive: testerAccessGuard.isCommunityLockActive(),
+            user: {
+                id: user.id,
+                username: user.username,
+                global_name: user.global_name || user.username,
+                avatar: user.avatar || null
+            }
+        });
+    } catch (e) {
+        return res.status(e?.status || 500).json({ allowed: false, error: e?.message || 'Tester session failed.' });
+    }
+});
+
+app.get('/api/tester-portal/verify', ipRateLimiter, async (req, res) => {
+    try {
+        const testerAccessGuard = require('./utils/testerAccessGuard');
+        const token = extractBearerToken(req);
+        if (!token || token === 'nora_mock_token') {
+            return res.status(401).json({ valid: false, allowed: false, error: 'Missing bearer token.' });
+        }
+
+        const user = await getDiscordUser(token).catch(() => null);
+        if (!user || !user.id) {
+            return res.status(401).json({ valid: false, allowed: false, error: 'Session expired or invalid.' });
+        }
+
+        if (!testerAccessGuard.isAllowedTester(user.id)) {
+            return res.status(403).json({ valid: false, allowed: false, error: 'Discord account not on authorized tester bypass list.' });
+        }
+
+        return res.json({
+            valid: true,
+            allowed: true,
+            communityLockActive: testerAccessGuard.isCommunityLockActive(),
+            user: {
+                id: user.id,
+                username: user.username,
+                global_name: user.global_name || user.username,
+                avatar: user.avatar || null
+            }
+        });
+    } catch (e) {
+        return res.status(e?.status || 401).json({ valid: false, allowed: false, error: 'Verification failed.' });
+    }
+});
+
+app.get('/api/tester-portal/notes', ipRateLimiter, async (req, res) => {
+    try {
+        const testerAccessGuard = require('./utils/testerAccessGuard');
+        const token = extractBearerToken(req);
+        if (!token || token === 'nora_mock_token') {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+        const user = await getDiscordUser(token).catch(() => null);
+        if (!user || !user.id) return res.status(401).json({ error: 'Invalid session' });
+        if (!testerAccessGuard.isAllowedTester(user.id)) return res.status(403).json({ error: 'Forbidden' });
+
+        const store = readTesterNotesStore();
+        const entry = store[user.id] || { notes: '', updatedAt: null };
+        return res.json({ success: true, notes: String(entry.notes || ''), updatedAt: entry.updatedAt || null });
+    } catch (e) {
+        return res.status(500).json({ error: 'Failed to load tester notes.' });
+    }
+});
+
+app.post('/api/tester-portal/notes', ipRateLimiter, async (req, res) => {
+    try {
+        const testerAccessGuard = require('./utils/testerAccessGuard');
+        const token = extractBearerToken(req);
+        if (!token || token === 'nora_mock_token') {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+        const user = await getDiscordUser(token).catch(() => null);
+        if (!user || !user.id) return res.status(401).json({ error: 'Invalid session' });
+        if (!testerAccessGuard.isAllowedTester(user.id)) return res.status(403).json({ error: 'Forbidden' });
+
+        const notes = String(req.body?.notes ?? '').slice(0, 12000);
+        const updatedAt = new Date().toISOString();
+        const store = readTesterNotesStore();
+        store[user.id] = {
+            notes,
+            updatedAt,
+            username: user.username || user.global_name || user.id
+        };
+        writeTesterNotesStore(store);
+        return res.json({ success: true, notes, updatedAt });
+    } catch (e) {
+        return res.status(500).json({ error: 'Failed to save tester notes.' });
+    }
+});
+
+
+// Helper to handle route errors cleanly without leaking raw internal traces
 const handleRouteError = (res, e, routeName) => {
-    console.error(`Error in ${routeName}:`, e);
-    const isRateLimit = e.status === 429 || (e.message && e.message.includes('429'));
-    const status = e.message === 'Invalid token' ? 401 : (isRateLimit ? 429 : 500);
+    const reqId = 'nora_' + Date.now().toString(36);
+    console.error(`[API Route Error][${reqId}] ${routeName}:`, e?.message || e);
+    const isRateLimit = e?.status === 429 || (e?.message && e.message.includes('429'));
+    const status = e?.message === 'Invalid token' ? 401 : (e?.status || (isRateLimit ? 429 : 500));
     return res.status(status).json({
         error: isRateLimit
-            ? 'Discord API rate limit reached. Discord allows only a limited number of requests per minute. Please wait a few seconds and try again.'
-            : (status === 401 ? 'Unauthorized' : e.message)
+            ? 'Discord API rate limit reached. Please wait a few seconds and retry.'
+            : (status === 401 ? 'Unauthorized session or missing token.' : (status >= 500 ? 'Internal Nora server error.' : (e?.message || 'Request failed'))),
+        requestId: reqId,
+        status
     });
 };
 
@@ -1938,32 +2307,46 @@ app.get('/api/user/me', async (req, res) => {
             global_name: 'Vaz',
             avatar: 'https://cdn.discordapp.com/embed/avatars/0.png',
             sessionHardened: false,
-            isOwner: true
+            isOwner: true,
+            sessionExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
         });
     }
 
-    const crypto = require('crypto');
+    const { isTokenRevoked, hashSessionToken } = require('./api/middleware/auth');
+    if (isTokenRevoked(token)) {
+        return res.status(401).json({ error: 'Session closed or logged out' });
+    }
+
     const axios = require('axios');
-    const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
+    const tokenHash = hashSessionToken(token);
     const clientIp = getRealIP(req);
+    const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
     try {
         const Session = require('./database/models/Session');
         const UserPrefs = require('./database/models/UserPrefs');
 
         let session = await Session.findByPk(tokenHash);
-        if (session && new Date() > new Date(session.expiresAt)) {
-            await session.destroy();
-            session = null;
+        if (session && session.expiresAt && new Date() > new Date(session.expiresAt)) {
+            await session.destroy().catch(() => { });
+            return res.status(401).json({ error: 'Session expired (7-day limit reached). Please sign in again.' });
         }
 
         let user = null;
         if (session) {
-            // Check session hardening
+            // Check session hardening & generation marker eviction
             const prefs = await UserPrefs.findOne({ where: { userId: session.userId } });
-            if (prefs && prefs.sessionHardened && session.ipAddress !== clientIp) {
-                await session.destroy();
+            if (prefs && session.sessionGenerationMarker && prefs.sessionGenerationMarker && session.sessionGenerationMarker !== prefs.sessionGenerationMarker) {
+                await session.destroy().catch(() => { });
+                return res.status(401).json({ error: 'Session invalidated by logout or credential reset.' });
+            }
+            if (prefs && prefs.sessionHardened && session.ipAddress && session.ipAddress !== clientIp) {
+                await session.destroy().catch(() => { });
                 return res.status(403).json({ error: 'Session Hardening: IP mismatch. Session terminated.' });
+            }
+
+            if (token.startsWith('nora_sess_') && !session.discordToken) {
+                return res.status(401).json({ error: 'Unauthorized: Incomplete custom session' });
             }
 
             // Check if Discord token is still valid (using cache if possible)
@@ -1974,7 +2357,7 @@ app.get('/api/user/me', async (req, res) => {
             } else {
                 const discordToken = session.discordToken || token;
                 const userRes = await axios.get('https://discord.com/api/v10/users/@me', {
-                    headers: { 
+                    headers: {
                         Authorization: `Bearer ${discordToken}`,
                         'User-Agent': 'DiscordBot (https://vaztinix.dev, 1.0.0)'
                     }
@@ -2009,7 +2392,7 @@ app.get('/api/user/me', async (req, res) => {
                 user = cachedUser.user;
             } else {
                 const userRes = await axios.get('https://discord.com/api/v10/users/@me', {
-                    headers: { 
+                    headers: {
                         Authorization: `Bearer ${token}`,
                         'User-Agent': 'DiscordBot (https://vaztinix.dev, 1.0.0)'
                     }
@@ -2135,7 +2518,8 @@ app.get('/api/user/me', async (req, res) => {
             noraPremium: checkPremium(prefs),
             freeTrialClaimed: !!prefs.freeTrialClaimed,
             freeTrialExpiresAt: prefs.freeTrialExpiresAt,
-            isTrialActive
+            isTrialActive,
+            sessionExpiresAt: (session && session.expiresAt) ? new Date(session.expiresAt).toISOString() : new Date(Date.now() + ONE_WEEK_MS).toISOString()
         };
 
         res.json(responseUser);
@@ -2153,11 +2537,11 @@ app.get('/api/user/me', async (req, res) => {
 const TEAM_MEMBERS_DIRECTORY = [
     {
         id: "1214048435632603137",
-        username: "lunarzlynz",
-        defaultName: "Demi",
+        username: "vaztinix",
+        defaultName: "Damien Adams",
         defaultRole: "Founder & Lead Dev",
         roleClass: "lead",
-        defaultBio: "Hey, I’m Lunar! I love the outdoors and learning new things!! I am also a very friendly person so say hi, I don't bite... *usually*. :D\n \nThe world is a loving place so respect it.",
+        defaultBio: "Founder & Lead Developer of Nora Bot & Nora Studio. Building Zero-Access security systems, Components V2 workflows, and clean web experiences.",
         defaultJoined: "Mar 2024",
         defaultImage: "nora.png",
         defaultLinks: {
@@ -2300,7 +2684,7 @@ function isRecognizedTeamMember(userId, prefs, discordClient) {
     try {
         const ivn = require('./utils/internalVerificationNetwork');
         if (ivn.isTeamMember(uid)) return true;
-    } catch (_) {}
+    } catch (_) { }
     if (TEAM_MEMBERS_DIRECTORY.some(m => m.id === uid)) return true;
     if (prefs && (prefs.isTeamMember || prefs.hasTeamCard)) return true;
     const APP_OWNER_IDS = [process.env.APP_OWNER_ID || '1214048435632603137', '1366229304257544213'];
@@ -2315,25 +2699,18 @@ function isRecognizedTeamMember(userId, prefs, discordClient) {
 
 // In-memory cache for live Discord user profiles on team directory to prevent rate limits
 const teamDiscordUserCache = new Map();
-async function fetchDiscordUserData(userId) {
+async function fetchDiscordUserData(userId, forceRefresh = false) {
     if (!userId || !/^\d{17,20}$/.test(String(userId).trim()) || String(userId).trim() === '1375943730951098549') return null;
     const safeUserId = encodeURIComponent(String(userId).trim());
     const now = Date.now();
     const cached = teamDiscordUserCache.get(safeUserId);
-    if (cached && cached.expires > now) {
+    if (!forceRefresh && cached && cached.expires > now) {
         return cached.user;
     }
 
     let user = null;
-    // 1. Try Discord.js client if available
-    if (typeof client !== 'undefined' && client && client.users) {
-        try {
-            user = await client.users.fetch(safeUserId, { force: false }).catch(() => null);
-        } catch (e) {}
-    }
-
-    // 2. Fallback to Discord REST API with bot token
-    if (!user && process.env.TOKEN) {
+    // 1. Try Discord REST API first when bot token is configured (returns banner, banner_color & accent_color)
+    if (process.env.TOKEN) {
         try {
             const cleanToken = (process.env.TOKEN || '').trim().replace(/^["']|["']$/g, '');
             const fetch = require('node-fetch');
@@ -2345,7 +2722,14 @@ async function fetchDiscordUserData(userId) {
             if (r.ok) {
                 user = await r.json();
             }
-        } catch (e) {}
+        } catch (e) { }
+    }
+
+    // 2. Fallback to Discord.js client cache/fetch
+    if (!user && typeof client !== 'undefined' && client && client.users) {
+        try {
+            user = await client.users.fetch(safeUserId, { force: !!forceRefresh }).catch(() => null);
+        } catch (e) { }
     }
 
     if (user) {
@@ -2356,9 +2740,9 @@ async function fetchDiscordUserData(userId) {
         const isAnimated = typeof avatarHash === 'string' && avatarHash.startsWith('a_');
         let avatarUrl;
         if (typeof user.displayAvatarURL === 'function') {
-            avatarUrl = user.displayAvatarURL({ size: 256, extension: 'png', forceStatic: false });
+            avatarUrl = user.displayAvatarURL({ size: 512, forceStatic: false });
         } else if (avatarHash) {
-            avatarUrl = `https://cdn.discordapp.com/avatars/${id}/${avatarHash}.${isAnimated ? 'gif' : 'png'}?size=256`;
+            avatarUrl = `https://cdn.discordapp.com/avatars/${id}/${avatarHash}.${isAnimated ? 'gif' : 'png'}?size=512`;
         } else {
             try {
                 const disc = (BigInt(id) >> 22n) % 6n;
@@ -2366,6 +2750,20 @@ async function fetchDiscordUserData(userId) {
             } catch (e) {
                 avatarUrl = 'https://cdn.discordapp.com/embed/avatars/0.png';
             }
+        }
+
+        const bannerHash = user.banner;
+        const isBannerAnimated = typeof bannerHash === 'string' && bannerHash.startsWith('a_');
+        let bannerUrl = null;
+        if (typeof user.bannerURL === 'function' && bannerHash) {
+            bannerUrl = user.bannerURL({ size: 1024, forceStatic: false });
+        } else if (bannerHash) {
+            bannerUrl = `https://cdn.discordapp.com/banners/${id}/${bannerHash}.${isBannerAnimated ? 'gif' : 'png'}?size=1024`;
+        }
+
+        let accentColor = user.banner_color || user.hexAccentColor || null;
+        if (!accentColor && typeof user.accent_color === 'number') {
+            accentColor = '#' + user.accent_color.toString(16).padStart(6, '0');
         }
 
         let flags = 0;
@@ -2377,10 +2775,20 @@ async function fetchDiscordUserData(userId) {
             flags = user.flags;
         }
 
-        const result = { id, username, globalName, avatarUrl, public_flags: flags };
+        const result = {
+            id,
+            username,
+            globalName,
+            avatarUrl,
+            isAnimatedAvatar: isAnimated,
+            bannerUrl,
+            isAnimatedBanner: isBannerAnimated,
+            accentColor,
+            public_flags: flags
+        };
         teamDiscordUserCache.set(String(userId), {
             user: result,
-            expires: now + 10 * 60 * 1000 // 10 min cache
+            expires: now + 10 * 60 * 1000
         });
         return result;
     }
@@ -2436,8 +2844,6 @@ function getEditableTeamCards(authedUserId, authedUserName) {
     return list;
 }
 
-let teamImagesResetDone = false;
-
 // GET /api/team/cards — Returns full merged list of public team cards
 app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
@@ -2445,12 +2851,6 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
     res.setHeader('Expires', '0');
     try {
         const UserPrefs = require('./database/models/UserPrefs');
-        if (!teamImagesResetDone) {
-            teamImagesResetDone = true;
-            try {
-                await UserPrefs.update({ teamCardImage: null }, { where: {} });
-            } catch (e) {}
-        }
         const teamMemberIds = TEAM_MEMBERS_DIRECTORY.map(m => String(m.id));
         const allPrefs = await UserPrefs.findAll({
             where: { userId: teamMemberIds },
@@ -2466,20 +2866,17 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
             if (typeof client !== 'undefined' && client && client.guilds) {
                 const teamIds = TEAM_MEMBERS_DIRECTORY.filter(m => !m.isApp).map(m => m.id);
                 for (const guild of client.guilds.cache.values()) {
-                    guild.members.fetch({ user: teamIds, withPresences: true }).catch(() => {});
+                    guild.members.fetch({ user: teamIds, withPresences: true }).catch(() => { });
                 }
             }
-        } catch (_) {}
+        } catch (_) { }
 
         const cards = [];
         const seenIds = new Set();
         for (const def of TEAM_MEMBERS_DIRECTORY) {
             seenIds.add(String(def.id));
             const p = prefsMap.get(String(def.id));
-            // Check if member explicitly chose to hide their card completely
-            if (p && p.teamCardHideCard) {
-                continue;
-            }
+            if (p && p.teamCardHideCard) continue;
 
             let links = def.defaultLinks ? { ...def.defaultLinks } : {};
             if (p && p.teamCardLinks) {
@@ -2488,10 +2885,9 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
                     if (parsed && typeof parsed === 'object') {
                         links = { ...links, ...parsed };
                     }
-                } catch (e) {}
+                } catch (e) { }
             }
 
-            // Automatically link to Discord profile unless explicitly hidden or if card is an app
             const showDiscord = !(p && p.teamCardHideDiscord) && !def.isApp;
             if (showDiscord) {
                 links.discord = links.discord || `https://discord.com/users/${def.id}`;
@@ -2499,43 +2895,46 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
                 delete links.discord;
             }
 
-            // Determine bio: If staff set empty string, respect empty description
             let bio = def.defaultBio;
             if (p && p.teamCardDescription !== null && p.teamCardDescription !== undefined) {
                 bio = p.teamCardDescription;
             }
 
-            // Force pull straight from Discord (avatar, username, and default display name)
             const discordUser = def.isApp ? null : await fetchDiscordUserData(def.id);
-            const liveUsername = discordUser?.username || def.username;
+            const liveUsername = (p && p.teamCardUsername) ? p.teamCardUsername : (discordUser?.username || def.username);
             const liveDisplayName = (p && p.teamCardDisplayName) ? p.teamCardDisplayName : (discordUser?.globalName || def.defaultName || liveUsername);
-            const liveAvatar = def.isApp ? 'nora.png' : (discordUser?.avatarUrl || def.defaultImage || 'nora.png');
+            const liveAvatar = (p && p.teamCardImage) ? p.teamCardImage : (def.isApp ? 'nora.png' : (discordUser?.avatarUrl || def.defaultImage || 'nora.png'));
+            const liveBanner = (p && p.teamCardBanner) ? p.teamCardBanner : (discordUser?.bannerUrl || (discordUser?.accentColor ? `linear-gradient(135deg, ${discordUser.accentColor}38, #0d0f14)` : null));
             const status = def.isApp ? 'online' : getDiscordUserStatus(def.id);
+            const cust = (links && links.customization && typeof links.customization === 'object') ? links.customization : {};
 
             cards.push({
                 id: def.id,
+                displayUserId: cust.customUserId || def.id,
                 username: liveUsername,
                 displayName: liveDisplayName,
-                role: (p && p.teamCardHideRole) ? null : ((p && p.teamCardRole) ? p.teamCardRole : def.defaultRole),
+                role: (p && p.teamCardHideRole) ? null : (cust.customRole || (p && p.teamCardRole) || def.defaultRole),
                 roleClass: def.roleClass,
                 bio: bio,
                 joined: (p && p.teamCardHideJoinDate) ? null : def.defaultJoined,
                 image: liveAvatar,
-                banner: (p && p.teamCardBanner) ? p.teamCardBanner : null,
+                banner: liveBanner,
                 textColor: (p && p.teamCardTextColor) ? p.teamCardTextColor : null,
-                glowColor: (p && p.teamCardGlowColor) ? p.teamCardGlowColor : null,
+                glowColor: (p && p.teamCardGlowColor) ? p.teamCardGlowColor : (discordUser?.accentColor || null),
                 links: links,
                 status: status,
-                public_flags: discordUser?.public_flags || 0,
+                public_flags: (p && p.teamCardHideBadges) ? 0 : (discordUser?.public_flags || 0),
                 hideRole: !!(p && p.teamCardHideRole),
                 hideJoinDate: !!(p && p.teamCardHideJoinDate),
                 hideCard: !!(p && p.teamCardHideCard),
                 hideDiscord: !!(p && p.teamCardHideDiscord),
+                hideBadges: !!(p && p.teamCardHideBadges),
+                hideUserId: !!(p && p.teamCardHideUserId),
                 isApp: !!def.isApp
             });
         }
 
-        // Include any additional staff members from UserPrefs who are recognized
+        // Include additional staff members from UserPrefs
         for (const p of allPrefs) {
             if (seenIds.has(String(p.userId))) continue;
             if ((p.isTeamMember || p.hasTeamCard) && !p.teamCardHideCard) {
@@ -2544,7 +2943,7 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
                 if (p.teamCardLinks) {
                     try {
                         links = typeof p.teamCardLinks === 'string' ? JSON.parse(p.teamCardLinks) : p.teamCardLinks;
-                    } catch (e) {}
+                    } catch (e) { }
                 }
                 const showDiscord = !p.teamCardHideDiscord;
                 if (showDiscord) {
@@ -2553,29 +2952,34 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
                     delete links.discord;
                 }
                 const discordUser = await fetchDiscordUserData(p.userId);
-                const liveUsername = discordUser?.username || p.teamCardUsername || p.username || 'staff';
+                const liveUsername = p.teamCardUsername || discordUser?.username || p.username || 'staff';
                 const liveDisplayName = p.teamCardDisplayName || discordUser?.globalName || liveUsername || 'Team Member';
-                const liveAvatar = discordUser?.avatarUrl || 'nora.png';
+                const liveAvatar = p.teamCardImage || discordUser?.avatarUrl || 'nora.png';
+                const liveBanner = p.teamCardBanner || discordUser?.bannerUrl || (discordUser?.accentColor ? `linear-gradient(135deg, ${discordUser.accentColor}38, #0d0f14)` : null);
+                const cust = (links && links.customization && typeof links.customization === 'object') ? links.customization : {};
 
                 cards.push({
                     id: p.userId,
+                    displayUserId: cust.customUserId || p.userId,
                     username: liveUsername,
                     displayName: liveDisplayName,
-                    role: p.teamCardHideRole ? null : (p.teamCardRole || 'Team Member'),
+                    role: p.teamCardHideRole ? null : (cust.customRole || p.teamCardRole || 'Team Member'),
                     roleClass: 'member',
                     bio: p.teamCardDescription || '',
                     joined: p.teamCardHideJoinDate ? null : (p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) : 'Recently'),
                     image: liveAvatar,
-                    banner: p.teamCardBanner || null,
+                    banner: liveBanner,
                     textColor: p.teamCardTextColor || null,
-                    glowColor: p.teamCardGlowColor || null,
+                    glowColor: p.teamCardGlowColor || discordUser?.accentColor || null,
                     links: links,
                     status: getDiscordUserStatus(p.userId),
-                    public_flags: discordUser?.public_flags || 0,
+                    public_flags: p.teamCardHideBadges ? 0 : (discordUser?.public_flags || 0),
                     hideRole: !!p.teamCardHideRole,
                     hideJoinDate: !!p.teamCardHideJoinDate,
                     hideCard: !!p.teamCardHideCard,
                     hideDiscord: !!p.teamCardHideDiscord,
+                    hideBadges: !!p.teamCardHideBadges,
+                    hideUserId: !!p.teamCardHideUserId,
                     isApp: false
                 });
             }
@@ -2588,7 +2992,7 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
     }
 });
 
-// GET /api/team/my-card — Staff member inspects card (with delegation support)
+// GET /api/team/my-card — Staff member inspects card (with Discord profile sync & delegation support)
 app.get('/api/team/my-card', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
     const authHeader = req.headers.authorization;
@@ -2596,8 +3000,9 @@ app.get('/api/team/my-card', async (req, res) => {
         return res.status(401).json({ authenticated: false, error: 'Unauthorized: Discord login required' });
     }
     const token = authHeader.split(' ')[1];
+    const forceDiscordRefresh = req.query.refreshDiscord === '1' || req.query.refreshDiscord === 'true';
     try {
-        const user = await getDiscordUser(token);
+        const user = await getDiscordUser(token, forceDiscordRefresh);
         if (!user || !user.id) return res.status(401).json({ authenticated: false, error: 'Invalid Discord token' });
 
         const UserPrefs = require('./database/models/UserPrefs');
@@ -2618,9 +3023,16 @@ app.get('/api/team/my-card', async (req, res) => {
             : await UserPrefs.findOrCreate({ where: { userId: targetCardId } });
 
         const isAnimated = user.avatar && user.avatar.startsWith('a_');
-        const discordAvatar = user.avatar 
-            ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${isAnimated ? 'gif' : 'png'}?size=256`
+        const authedDiscordAvatar = user.avatar
+            ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${isAnimated ? 'gif' : 'png'}?size=512`
             : `https://cdn.discordapp.com/embed/avatars/${(BigInt(user.id) >> 22n) % 6n}.png`;
+        const authedBanner = user.banner
+            ? `https://cdn.discordapp.com/banners/${user.id}/${user.banner}.${user.banner.startsWith('a_') ? 'gif' : 'png'}?size=1024`
+            : null;
+        let authedAccent = user.banner_color || null;
+        if (!authedAccent && typeof user.accent_color === 'number') {
+            authedAccent = '#' + user.accent_color.toString(16).padStart(6, '0');
+        }
 
         const def = TEAM_MEMBERS_DIRECTORY.find(m => m.id === targetCardId) || {
             id: targetCardId,
@@ -2630,15 +3042,20 @@ app.get('/api/team/my-card', async (req, res) => {
             roleClass: "member",
             defaultBio: "",
             defaultJoined: "Joined: Recently",
-            defaultImage: targetCardId === '1375943730951098549' ? 'nora.png' : discordAvatar,
+            defaultImage: targetCardId === '1375943730951098549' ? 'nora.png' : authedDiscordAvatar,
             defaultLinks: targetCardId === '1375943730951098549' ? { invite: '/install', docs: '/docs' } : { discord: `https://discord.com/users/${targetCardId}` }
         };
 
-        let cardImage = targetCardId === '1375943730951098549' ? 'nora.png' : discordAvatar;
-        if (targetCardId !== String(user.id) && !def.isApp) {
-            const discTarget = await fetchDiscordUserData(targetCardId);
-            if (discTarget?.avatarUrl) cardImage = discTarget.avatarUrl;
-        }
+        const discTarget = (!def.isApp) ? await fetchDiscordUserData(targetCardId, forceDiscordRefresh) : null;
+        const liveDiscordProfile = {
+            id: targetCardId,
+            username: discTarget?.username || (targetCardId === String(user.id) ? user.username : def.username),
+            displayName: discTarget?.globalName || (targetCardId === String(user.id) ? (user.global_name || user.username) : def.defaultName),
+            avatarUrl: targetCardId === '1375943730951098549' ? 'nora.png' : (discTarget?.avatarUrl || (targetCardId === String(user.id) ? authedDiscordAvatar : def.defaultImage)),
+            bannerUrl: discTarget?.bannerUrl || (targetCardId === String(user.id) ? authedBanner : null),
+            accentColor: discTarget?.accentColor || (targetCardId === String(user.id) ? authedAccent : null) || '#38bdf8',
+            public_flags: discTarget?.public_flags || (targetCardId === String(user.id) ? (user.public_flags || 0) : 0)
+        };
 
         let links = def.defaultLinks ? { ...def.defaultLinks } : {};
         if (prefs.teamCardLinks) {
@@ -2647,7 +3064,7 @@ app.get('/api/team/my-card', async (req, res) => {
                 if (parsed && typeof parsed === 'object') {
                     links = { ...links, ...parsed };
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
 
         const showDiscord = !prefs.teamCardHideDiscord && !def.isApp;
@@ -2657,11 +3074,7 @@ app.get('/api/team/my-card', async (req, res) => {
             delete links.discord;
         }
 
-        if (targetCardId === String(user.id) && user.username && prefs.teamCardUsername !== user.username) {
-            prefs.teamCardUsername = user.username;
-            await prefs.save().catch(() => {});
-        }
-
+        const cust = (links && links.customization && typeof links.customization === 'object') ? links.customization : {};
         const editableCards = getEditableTeamCards(user.id, user.global_name || user.username);
 
         res.json({
@@ -2673,24 +3086,32 @@ app.get('/api/team/my-card', async (req, res) => {
                 id: user.id,
                 username: user.username,
                 global_name: user.global_name,
-                avatar: discordAvatar
+                avatar: authedDiscordAvatar,
+                banner: authedBanner,
+                accentColor: authedAccent,
+                public_flags: user.public_flags || 0
             },
+            discordProfile: liveDiscordProfile,
             card: {
                 id: targetCardId,
-                username: targetCardId === String(user.id) ? user.username : (prefs.teamCardUsername || def.username),
-                displayName: prefs.teamCardDisplayName || def.defaultName || (targetCardId === String(user.id) ? (user.global_name || user.username) : def.defaultName),
-                role: prefs.teamCardRole || def.defaultRole,
+                displayUserId: cust.customUserId || targetCardId,
+                username: prefs.teamCardUsername || liveDiscordProfile.username || def.username,
+                displayName: prefs.teamCardDisplayName || liveDiscordProfile.displayName || def.defaultName,
+                role: cust.customRole || prefs.teamCardRole || def.defaultRole,
                 roleClass: def.roleClass,
                 description: prefs.teamCardDescription !== null && prefs.teamCardDescription !== undefined ? prefs.teamCardDescription : def.defaultBio,
-                image: prefs.teamCardImage || cardImage,
-                banner: prefs.teamCardBanner || "",
+                image: prefs.teamCardImage || liveDiscordProfile.avatarUrl,
+                banner: prefs.teamCardBanner || liveDiscordProfile.bannerUrl || "",
                 textColor: prefs.teamCardTextColor || null,
-                glowColor: prefs.teamCardGlowColor || null,
+                glowColor: prefs.teamCardGlowColor || liveDiscordProfile.accentColor || null,
+                public_flags: liveDiscordProfile.public_flags || 0,
                 links: links || {},
                 hideRole: !!prefs.teamCardHideRole,
                 hideJoinDate: !!prefs.teamCardHideJoinDate,
                 hideCard: !!prefs.teamCardHideCard,
                 hideDiscord: !!prefs.teamCardHideDiscord,
+                hideBadges: !!prefs.teamCardHideBadges,
+                hideUserId: !!prefs.teamCardHideUserId,
                 isApp: !!def.isApp
             }
         });
@@ -2700,7 +3121,7 @@ app.get('/api/team/my-card', async (req, res) => {
     }
 });
 
-// POST /api/team/my-card — Staff member saves changes to card (with delegation support)
+// POST /api/team/my-card — Staff member saves changes to card (with overridable Discord fields)
 app.post('/api/team/my-card', async (req, res) => {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -2730,6 +3151,8 @@ app.post('/api/team/my-card', async (req, res) => {
 
         const {
             displayName,
+            username,
+            role,
             description,
             image,
             banner,
@@ -2739,20 +3162,24 @@ app.post('/api/team/my-card', async (req, res) => {
             hideRole,
             hideJoinDate,
             hideCard,
-            hideDiscord
+            hideDiscord,
+            hideBadges,
+            hideUserId
         } = req.body;
 
         const { saveBase64Image } = require('./utils/imageSaver');
 
         if (displayName !== undefined) prefs.teamCardDisplayName = displayName ? String(displayName).trim().slice(0, 60) : null;
+        if (username !== undefined) prefs.teamCardUsername = username ? String(username).replace(/^@+/, '').trim().slice(0, 40) : null;
+        if (role !== undefined) prefs.teamCardRole = role ? String(role).trim().slice(0, 40) : null;
         if (description !== undefined) {
             if (description === null || description === '') {
                 prefs.teamCardDescription = null;
             } else {
-                let cleanBio = String(description).slice(0, 200);
+                let cleanBio = String(description).slice(0, 420);
                 const bioLines = cleanBio.split(/\r?\n/);
-                if (bioLines.length > 4) {
-                    cleanBio = bioLines.slice(0, 4).join('\n');
+                if (bioLines.length > 6) {
+                    cleanBio = bioLines.slice(0, 6).join('\n');
                 }
                 prefs.teamCardDescription = cleanBio;
             }
@@ -2778,16 +3205,19 @@ app.post('/api/team/my-card', async (req, res) => {
             prefs.teamCardGlowColor = glowColor ? String(glowColor).trim().slice(0, 30) : null;
         }
         if (links !== undefined) {
-            prefs.teamCardLinks = typeof links === 'object' ? JSON.stringify(links) : String(links);
+            const safeLinksObj = typeof links === 'object' && links !== null ? { ...links } : {};
+            delete safeLinksObj.other3;
+            prefs.teamCardLinks = JSON.stringify(safeLinksObj);
         }
         if (hideRole !== undefined) prefs.teamCardHideRole = !!hideRole;
         if (hideJoinDate !== undefined) prefs.teamCardHideJoinDate = !!hideJoinDate;
         if (hideCard !== undefined) prefs.teamCardHideCard = !!hideCard;
         if (hideDiscord !== undefined) prefs.teamCardHideDiscord = !!hideDiscord;
+        if (hideBadges !== undefined) prefs.teamCardHideBadges = !!hideBadges;
+        if (hideUserId !== undefined) prefs.teamCardHideUserId = !!hideUserId;
 
-        if (targetCardId === String(user.id) && user.username) {
+        if (targetCardId === String(user.id) && user.username && !prefs.teamCardUsername) {
             prefs.teamCardUsername = user.username;
-            prefs.username = user.username;
         }
         prefs.hasTeamCard = true;
         prefs.isTeamMember = true;
@@ -2801,6 +3231,7 @@ app.post('/api/team/my-card', async (req, res) => {
                 id: targetCardId,
                 username: prefs.teamCardUsername || (targetCardId === String(user.id) ? user.username : targetCardId),
                 displayName: prefs.teamCardDisplayName,
+                role: prefs.teamCardRole,
                 description: prefs.teamCardDescription,
                 image: prefs.teamCardImage,
                 banner: prefs.teamCardBanner,
@@ -2810,7 +3241,9 @@ app.post('/api/team/my-card', async (req, res) => {
                 hideRole: prefs.teamCardHideRole,
                 hideJoinDate: prefs.teamCardHideJoinDate,
                 hideCard: prefs.teamCardHideCard,
-                hideDiscord: prefs.teamCardHideDiscord
+                hideDiscord: prefs.teamCardHideDiscord,
+                hideBadges: prefs.teamCardHideBadges,
+                hideUserId: prefs.teamCardHideUserId
             }
         });
     } catch (e) {
@@ -2831,6 +3264,45 @@ app.get('/api/user/profile', async (req, res) => {
         res.json({ success: true, prefs });
     } catch (e) {
         handleRouteError(res, e, '/api/user/profile');
+    }
+});
+
+// Special Titles Catalog & Equipping for /mycard and Profile Tab
+app.get('/api/user/titles', async (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
+    const token = authHeader.split(' ')[1];
+    try {
+        const user = await getDiscordUser(token);
+        const { TITLES_CATALOG, getUserTitleState } = require('./utils/titlesManager');
+        const state = await getUserTitleState(user.id);
+        res.json({
+            success: true,
+            userId: user.id,
+            catalog: TITLES_CATALOG,
+            ...state
+        });
+    } catch (e) {
+        handleRouteError(res, e, '/api/user/titles');
+    }
+});
+
+app.post('/api/user/titles/equip', async (req, res) => {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return res.status(401).json({ error: 'Unauthorized' });
+    const token = authHeader.split(' ')[1];
+    try {
+        const user = await getDiscordUser(token);
+        const { titleId } = req.body || {};
+        const { equipTitle, getUserTitleState } = require('./utils/titlesManager');
+        const result = await equipTitle(user.id, titleId || 'none');
+        if (!result.ok) {
+            return res.status(400).json({ error: result.error || 'Title could not be equipped.' });
+        }
+        const state = await getUserTitleState(user.id);
+        res.json({ success: true, ...state });
+    } catch (e) {
+        handleRouteError(res, e, '/api/user/titles/equip');
     }
 });
 
@@ -2987,7 +3459,7 @@ app.post('/api/user/profile', async (req, res) => {
             Boolean(prefs.isPremium || prefs.isManualPremium || (prefs.paidExpiresAt && new Date(prefs.paidExpiresAt).getTime() > Date.now()));
 
         if ((rankCardBackgroundImage || (rankCardCustomColor && rankCardCustomColor !== '#7c3aed') || rankCardThemeMode === 'image' || rankCardThemeMode === 'custom') && !isUserPrem) {
-            return res.status(403).json({ error: 'Custom GIF Rank Cards & Color Builder are exclusive to Studio Plus ($1.99/mo).' });
+            return res.status(403).json({ error: 'Custom GIF Rank Cards & Color Builder are exclusive to Studio Pro ($1.99/mo).' });
         }
 
         if (rankCardThemeMode !== undefined) prefs.rankCardThemeMode = rankCardThemeMode;
@@ -3074,20 +3546,54 @@ async function checkActiveTopggVote(userId) {
             }
         });
         if (reminder) return true;
-    } catch (_) {}
+    } catch (_) { }
 
     return false;
 }
 
 const REWARDS_SCHEDULE = [
-    { day: 1, name: '+250 Server XP Voucher', type: 'xp_voucher', amount: 250, icon: 'fa-gem', desc: 'Inject +250 XP into any server of your choice.' },
-    { day: 2, name: '5 Free AI Prompt Credits', type: 'ai_credits', amount: 5, icon: 'fa-brain', desc: '5 free questions with the Nora Gemini AI engine.' },
-    { day: 3, name: '3 Tries with My TV Entertainment', type: 'mytv_tokens', amount: 3, icon: 'fa-tv', desc: '3 interactive remote control tries on the entertainment deck.' },
-    { day: 4, name: '+500 Server XP Voucher', type: 'xp_voucher', amount: 500, icon: 'fa-medal', desc: 'Inject +500 XP into any server of your choice.' },
-    { day: 5, name: '10 Free AI Prompt Credits', type: 'ai_credits', amount: 10, icon: 'fa-robot', desc: '10 high-tier credits for Nora AI Studio prompts.' },
-    { day: 6, name: '5 My TV Tries + 1,000 XP Voucher', type: 'mytv_tokens_xp', amount: 1000, tries: 5, icon: 'fa-bolt', desc: '5 entertainment tries plus a mega +1,000 XP server voucher.' },
-    { day: 7, name: '3-Day Nora Premium Pass', type: 'premium_pass', days: 3, icon: 'fa-crown', desc: '3 full days of Nora Premium unlocks for you and your chosen server!' }
+    { day: 1, name: '+400 Server XP Booster', type: 'xp_voucher', amount: 400, icon: 'fa-gem', desc: 'Inject bonus server XP into any Discord community you manage.' },
+    { day: 2, name: '8 NoraAI Prompt Credits', type: 'ai_credits', amount: 8, icon: 'fa-brain', desc: 'Prompt credits for the hybrid NoraAI 1.0.0 Studio Assistant.' },
+    { day: 3, name: '5 MyTV Lounge Passes + 500 XP', type: 'mytv_tokens_xp', amount: 500, tries: 5, icon: 'fa-tv', desc: 'Interactive entertainment deck passes paired with a server XP drop.' },
+    { day: 4, name: '1,000 XP Voucher + Priority Role Badge', type: 'xp_voucher', amount: 1000, icon: 'fa-medal', desc: 'High-impact server XP boost to accelerate leveling milestones.' },
+    { day: 5, name: '16 NoraAI Prompt Credits + Visual Pass', type: 'ai_credits', amount: 16, icon: 'fa-robot', desc: 'Expanded AI credits supporting screenshot layout & card analysis.' },
+    { day: 6, name: '10 MyTV Passes + 1,750 XP Mega Pack', type: 'mytv_tokens_xp', amount: 1750, tries: 10, icon: 'fa-bolt', desc: 'Double entertainment deck passes and a massive XP drop.' },
+    { day: 7, name: '3-Day Studio Pro Pass + Exclusive Crate', type: 'premium_pass', days: 3, amount: 2500, icon: 'fa-crown', desc: 'Multi-day Nora Studio Pro access plus a cumulative XP bonus for uninterrupted streaks!' }
 ];
+
+function buildScaledWeeklySchedule(continuousStreak = 0) {
+    const safeStreak = Math.max(0, Number(continuousStreak) || 0);
+    const weekNumber = Math.floor(safeStreak / 7) + 1;
+    const weekMultiplier = Number((1 + (weekNumber - 1) * 0.5).toFixed(2));
+    return {
+        weekNumber,
+        weekMultiplier,
+        schedule: REWARDS_SCHEDULE.map(base => {
+            const scaledAmount = base.amount ? Math.round(base.amount * weekMultiplier) : 0;
+            const scaledTries = base.tries ? Math.round(base.tries * weekMultiplier) : 0;
+            const scaledDays = base.days ? Math.max(base.days, Math.round(base.days * weekMultiplier)) : 0;
+            let scaledName = base.name;
+            if (base.day === 1) scaledName = `+${scaledAmount.toLocaleString()} Server XP Booster`;
+            else if (base.day === 2) scaledName = `${scaledAmount} NoraAI Prompt Credits`;
+            else if (base.day === 3) scaledName = `${scaledTries} MyTV Passes + ${scaledAmount.toLocaleString()} XP`;
+            else if (base.day === 4) scaledName = `+${scaledAmount.toLocaleString()} XP Voucher & Milestone Boost`;
+            else if (base.day === 5) scaledName = `${scaledAmount} NoraAI Credits + Visual Pass`;
+            else if (base.day === 6) scaledName = `${scaledTries} MyTV Passes + ${scaledAmount.toLocaleString()} XP`;
+            else if (base.day === 7) scaledName = `${scaledDays}-Day Studio Pro Pass + ${scaledAmount.toLocaleString()} XP`;
+
+            return {
+                ...base,
+                weekNumber,
+                weekMultiplier,
+                amount: scaledAmount,
+                tries: scaledTries,
+                days: scaledDays,
+                name: scaledName,
+                bonusTag: weekNumber > 1 ? `Week ${weekNumber} (${weekMultiplier}x)` : 'Week 1 Base'
+            };
+        })
+    };
+}
 
 app.get('/api/user/rewards/status', async (req, res) => {
     const authHeader = req.headers.authorization;
@@ -3107,21 +3613,23 @@ app.get('/api/user/rewards/status', async (req, res) => {
         const lastClaimTime = streakRecord.lastVoteClaimAt ? new Date(streakRecord.lastVoteClaimAt).getTime() : 0;
         const hoursSinceLastClaim = lastClaimTime ? (now - lastClaimTime) / (1000 * 60 * 60) : 999;
 
-        // Can claim if it's been at least 20 hours since last claim (or never claimed)
         const canClaimTime = hoursSinceLastClaim >= 20;
-        
-        // Check active Top.gg vote within last 12 hours
         const hasVotedNow = await checkActiveTopggVote(userId);
-        
-        // If > 48 hours, streak resets back to 0 on next claim
+
+        // Only resets to 0 if a day (> 48h) was missed; uninterrupted streaks scale upward across weeks!
         const isStreakBroken = lastClaimTime > 0 && hoursSinceLastClaim > 48;
-        const effectiveStreak = isStreakBroken ? 0 : streakRecord.currentStreak;
+        const effectiveStreak = isStreakBroken ? 0 : (streakRecord.currentStreak || 0);
         const nextDay = (effectiveStreak % 7) + 1;
+        const { weekNumber, weekMultiplier, schedule } = buildScaledWeeklySchedule(effectiveStreak);
 
         res.json({
             success: true,
             currentStreak: effectiveStreak,
+            continuousStreak: effectiveStreak,
+            weekNumber,
+            weekMultiplier,
             nextDay,
+            nextWeekMultiplier: Number((1 + (weekNumber) * 0.5).toFixed(2)),
             canClaim: canClaimTime && hasVotedNow,
             canClaimTime,
             hasVotedNow,
@@ -3130,7 +3638,7 @@ app.get('/api/user/rewards/status', async (req, res) => {
             lastClaimAt: streakRecord.lastVoteClaimAt,
             totalVotes: streakRecord.totalVotesCount,
             totalClaimed: streakRecord.totalRewardsClaimed,
-            rewardsSchedule: REWARDS_SCHEDULE
+            rewardsSchedule: schedule
         });
     } catch (e) {
         handleRouteError(res, e, '/api/user/rewards/status');
@@ -3162,7 +3670,6 @@ app.post('/api/user/rewards/claim', async (req, res) => {
             return res.status(400).json({ error: `Daily reward already claimed. Please wait ${waitHours}h before claiming your next streak reward!` });
         }
 
-        // Enforce active Top.gg vote
         const hasVoted = await checkActiveTopggVote(userId);
         if (!hasVoted) {
             return res.status(403).json({
@@ -3172,22 +3679,23 @@ app.post('/api/user/rewards/claim', async (req, res) => {
         }
 
         const isStreakBroken = lastClaimTime > 0 && hoursSinceLastClaim > 48;
-        const baseStreak = isStreakBroken ? 0 : streakRecord.currentStreak;
-        const newStreak = (baseStreak % 7) + 1;
-        const reward = REWARDS_SCHEDULE[newStreak - 1];
+        const baseStreak = isStreakBroken ? 0 : (streakRecord.currentStreak || 0);
+        const newStreak = baseStreak + 1;
+        const dayInWeek = (baseStreak % 7) + 1;
+        const { weekNumber, weekMultiplier, schedule } = buildScaledWeeklySchedule(baseStreak);
+        const reward = schedule[dayInWeek - 1];
 
-        // Update streak record
+        // Persist cumulative multi-week streak!
         streakRecord.currentStreak = newStreak;
         streakRecord.lastVoteClaimAt = new Date();
         streakRecord.totalVotesCount = (streakRecord.totalVotesCount || 0) + 1;
         streakRecord.totalRewardsClaimed = (streakRecord.totalRewardsClaimed || 0) + 1;
         await streakRecord.save();
 
-        // Create inventory item
         const inventoryItem = await UserInventoryItem.create({
             userId,
             itemType: reward.type,
-            name: reward.name,
+            name: `${reward.name}${weekNumber > 1 ? ` [Week ${weekNumber} ${weekMultiplier}x]` : ''}`,
             description: reward.desc,
             quantity: 1,
             metadata: JSON.stringify(reward),
@@ -3196,8 +3704,12 @@ app.post('/api/user/rewards/claim', async (req, res) => {
 
         res.json({
             success: true,
-            message: `🎉 Claimed Day ${newStreak} Reward: ${reward.name}!`,
+            message: `Claimed Week ${weekNumber} Day ${dayInWeek} (${weekMultiplier}x): ${reward.name}!`,
             newStreak,
+            continuousStreak: newStreak,
+            weekNumber,
+            weekMultiplier,
+            dayInWeek,
             reward,
             inventoryItem
         });
@@ -3256,7 +3768,7 @@ app.post('/api/user/inventory/redeem', async (req, res) => {
         }
 
         let meta = {};
-        try { if (item.metadata) meta = JSON.parse(item.metadata); } catch (_) {}
+        try { if (item.metadata) meta = JSON.parse(item.metadata); } catch (_) { }
 
         // Handle specific item redemption logic
         if (item.itemType === 'xp_voucher') {
@@ -3576,8 +4088,8 @@ app.get('/api/user/privacy/summary', async (req, res) => {
         memories.forEach(m => {
             let ins = [];
             let ints = {};
-            try { ins = JSON.parse(m.insights || '[]'); } catch (_) {}
-            try { ints = JSON.parse(m.interests || '{}'); } catch (_) {}
+            try { ins = JSON.parse(m.insights || '[]'); } catch (_) { }
+            try { ints = JSON.parse(m.interests || '{}'); } catch (_) { }
 
             if (Array.isArray(ins)) {
                 ins.forEach((trait, i) => {
@@ -4341,7 +4853,7 @@ app.post('/api/user/roblox/check', async (req, res) => {
 async function syncUserRolesAcrossGuilds(userId, robloxId, specificGuildId = null) {
     const robloxSystem = require('./utils/robloxSystem');
     const settingsCache = require('./utils/settingsCache');
-    const guilds = specificGuildId 
+    const guilds = specificGuildId
         ? [client.guilds.cache.get(specificGuildId)].filter(Boolean)
         : Array.from(client.guilds.cache.values());
 
@@ -4395,8 +4907,8 @@ app.post('/api/user/roblox/sync', async (req, res) => {
 
         res.json({
             success: true,
-            message: targetGuildName 
-                ? `Roles successfully synced in ${targetGuildName}!` 
+            message: targetGuildName
+                ? `Roles successfully synced in ${targetGuildName}!`
                 : 'Roles successfully synced across all connected servers!'
         });
     } catch (e) {
@@ -4639,7 +5151,7 @@ app.get('/api/user/roblox/callback', async (req, res) => {
         }
 
         const safeGuildId = (requestedGuildId && /^\d{17,20}$/.test(String(requestedGuildId))) ? String(requestedGuildId) : null;
-        const returnUrl = safeGuildId 
+        const returnUrl = safeGuildId
             ? `https://vaztinix.dev/verify?guild=${encodeURIComponent(safeGuildId)}&verified=true`
             : `https://vaztinix.dev/verify?verified=true`;
 
@@ -5074,7 +5586,7 @@ app.get('/api/user/roblox/groups/:robloxId', async (req, res) => {
 
         const groupsRes = await axios.get(`https://groups.roblox.com/v2/users/${safeRobloxId}/groups/roles`, { timeout: 7000 });
         const groupsData = groupsRes.data?.data || [];
-        
+
         // Fetch group icons in bulk
         const groupIds = groupsData.map(g => g.group.id).slice(0, 50);
         let iconMap = {};
@@ -5088,7 +5600,7 @@ app.get('/api/user/roblox/groups/:robloxId', async (req, res) => {
                         }
                     });
                 }
-            } catch (_) {}
+            } catch (_) { }
         }
 
         const groups = groupsData.map(item => ({
@@ -5167,7 +5679,7 @@ app.post('/api/user/roblox/bind-group', async (req, res) => {
 
         const robloxSystem = require('./utils/robloxSystem');
         if (robloxSystem && typeof robloxSystem.syncGuild === 'function') {
-            robloxSystem.syncGuild(client, guildId).catch(() => {});
+            robloxSystem.syncGuild(client, guildId).catch(() => { });
         }
 
         res.json({ success: true, message: `Successfully linked group "${newBinding.groupName}" to server!`, bindings });
@@ -5176,31 +5688,101 @@ app.post('/api/user/roblox/bind-group', async (req, res) => {
     }
 });
 
-// POST /api/ai/translate - AI & Global Multi-Lingual Translation Proxy
+// Preloaded & auto-refreshed static i18n pack cache for /api/ai/translate (<1ms lookup for 5000+ strings)
+const WEB_I18N_PACK_CACHE = new Map();
+function getWebI18nPack(lang) {
+    if (!lang || lang === 'en') return {};
+    try {
+        const packPath = path.join(__dirname, 'web', 'i18n', `${lang}.json`);
+        if (!fs.existsSync(packPath)) return {};
+        const mtimeMs = fs.statSync(packPath).mtimeMs;
+        const cached = WEB_I18N_PACK_CACHE.get(lang);
+        if (cached && cached.mtimeMs === mtimeMs) return cached.data;
+        const parsed = JSON.parse(fs.readFileSync(packPath, 'utf8'));
+        if (parsed && typeof parsed === 'object') {
+            WEB_I18N_PACK_CACHE.set(lang, { mtimeMs, data: parsed });
+            return parsed;
+        }
+    } catch (_) { }
+    return {};
+}
+
+// POST /api/ai/translate - AI & Global Multi-Lingual Translation Proxy (supports single string & batch array across all 11+ languages)
 app.post('/api/ai/translate', async (req, res) => {
     try {
-        const { text, targetLang } = req.body || {};
-        if (!text || !targetLang) return res.status(400).json({ error: 'Missing text or targetLang' });
-
-        const safeText = String(text).trim();
-        const baseLang = String(targetLang).slice(0, 2).toLowerCase();
-
-        const translations = {
-            es: { "Servers": "Servidores", "Profile": "Perfil", "Notifications": "Notificaciones", "Settings": "Ajustes", "Arcade": "Arcade", "Save Changes": "Guardar Cambios", "Online": "En Línea", "Offline": "Desconectado", "Data Sovereignty": "Soberanía de Datos", "Connected": "Conectado", "Roblox Accounts": "Cuentas de Roblox", "Roblox Groups & Server Sync": "Grupos de Roblox y Sincronización" },
-            fr: { "Servers": "Serveurs", "Profile": "Profil", "Notifications": "Notifications", "Settings": "Paramètres", "Arcade": "Arcade", "Save Changes": "Enregistrer", "Online": "En ligne", "Offline": "Hors ligne", "Data Sovereignty": "Souveraineté des Données", "Connected": "Connecté", "Roblox Accounts": "Comptes Roblox", "Roblox Groups & Server Sync": "Groupes Roblox et Synchronisation" },
-            de: { "Servers": "Server", "Profile": "Profil", "Notifications": "Benachrichtigungen", "Settings": "Einstellungen", "Arcade": "Arcade", "Save Changes": "Änderungen speichern", "Online": "Online", "Offline": "Offline", "Data Sovereignty": "Datensouveränität", "Connected": "Verbunden", "Roblox Accounts": "Roblox-Konten", "Roblox Groups & Server Sync": "Roblox-Gruppen & Server-Sync" },
-            pt: { "Servers": "Servidores", "Profile": "Perfil", "Notifications": "Notificações", "Settings": "Configurações", "Arcade": "Arcade", "Save Changes": "Salvar Alterações", "Online": "Online", "Offline": "Offline", "Data Sovereignty": "Soberania dos Dados", "Connected": "Conectado", "Roblox Accounts": "Contas do Roblox", "Roblox Groups & Server Sync": "Grupos do Roblox e Sincronização" },
-            it: { "Servers": "Server", "Profile": "Profilo", "Notifications": "Notifiche", "Settings": "Impostazioni", "Arcade": "Arcade", "Save Changes": "Salva Modifiche", "Online": "Online", "Offline": "Disconnesso", "Data Sovereignty": "Sovranità dei Dati", "Connected": "Connesso", "Roblox Accounts": "Account Roblox", "Roblox Groups & Server Sync": "Gruppi Roblox e Sincronizzazione" },
-            ru: { "Servers": "Серверы", "Profile": "Профиль", "Notifications": "Уведомления", "Settings": "Настройки", "Arcade": "Аркада", "Save Changes": "Сохранить", "Online": "В сети", "Offline": "Не в сети", "Data Sovereignty": "Суверенитет данных", "Connected": "Подключено", "Roblox Accounts": "Аккаунты Roblox", "Roblox Groups & Server Sync": "Группы Roblox и синхронизация" },
-            ja: { "Servers": "サーバー", "Profile": "プロフィール", "Notifications": "通知", "Settings": "設定", "Arcade": "アーケード", "Save Changes": "変更を保存", "Online": "オンライン", "Offline": "オフライン", "Data Sovereignty": "データ主権", "Connected": "接続済み", "Roblox Accounts": "Robloxアカウント", "Roblox Groups & Server Sync": "Robloxグループとサーバー同期" },
-            zh: { "Servers": "服务器", "Profile": "个人资料", "Notifications": "通知", "Settings": "设置", "Arcade": "街机", "Save Changes": "保存更改", "Online": "在线", "Offline": "离线", "Data Sovereignty": "数据主权", "Connected": "已连接", "Roblox Accounts": "Roblox 账户", "Roblox Groups & Server Sync": "Roblox 群组与服务器同步" }
-        };
-
-        const dict = translations[baseLang];
-        if (dict && dict[safeText]) {
-            return res.json({ success: true, translation: dict[safeText], source: 'ai_dictionary' });
+        const { text, texts, targetLang } = req.body || {};
+        if ((!text && !Array.isArray(texts)) || !targetLang) {
+            return res.status(400).json({ error: 'Missing text(s) or targetLang' });
         }
 
+        const baseLang = String(targetLang).slice(0, 2).toLowerCase();
+        const extraTranslations = {
+            es: { "Servers": "Servidores", "Profile": "Perfil", "Notifications": "Notificaciones", "Settings": "Ajustes", "Save Changes": "Guardar Cambios", "Online": "En Línea", "Offline": "Desconectado", "Data Sovereignty": "Soberanía de Datos", "Connected": "Conectado", "Search": "Buscar", "Open Dashboard": "Abrir Panel" },
+            fr: { "Servers": "Serveurs", "Profile": "Profil", "Notifications": "Notifications", "Settings": "Paramètres", "Save Changes": "Enregistrer", "Online": "En ligne", "Offline": "Hors ligne", "Data Sovereignty": "Souveraineté des Données", "Connected": "Connecté", "Search": "Rechercher", "Open Dashboard": "Ouvrir le tableau de bord" },
+            de: { "Servers": "Server", "Profile": "Profil", "Notifications": "Benachrichtigungen", "Settings": "Einstellungen", "Save Changes": "Änderungen speichern", "Online": "Online", "Offline": "Offline", "Data Sovereignty": "Datensouveränität", "Connected": "Verbunden", "Search": "Suche", "Open Dashboard": "Dashboard öffnen" },
+            pt: { "Servers": "Servidores", "Profile": "Perfil", "Notifications": "Notificações", "Settings": "Configurações", "Save Changes": "Salvar Alterações", "Online": "Online", "Offline": "Offline", "Data Sovereignty": "Soberania dos Dados", "Connected": "Conectado", "Search": "Buscar", "Open Dashboard": "Abrir Painel" },
+            it: { "Servers": "Server", "Profile": "Profilo", "Notifications": "Notifiche", "Settings": "Impostazioni", "Save Changes": "Salva Modifiche", "Online": "Online", "Offline": "Disconnesso", "Data Sovereignty": "Sovranità dei Dati", "Connected": "Connesso", "Search": "Cerca", "Open Dashboard": "Apri Dashboard" },
+            ru: { "Servers": "Серверы", "Profile": "Профиль", "Notifications": "Уведомления", "Settings": "Настройки", "Save Changes": "Сохранить", "Online": "В сети", "Offline": "Не в сети", "Data Sovereignty": "Суверенитет данных", "Connected": "Подключено", "Search": "Поиск", "Open Dashboard": "Открыть панель" },
+            hi: { "Servers": "सर्वर", "Profile": "प्रोफ़ाइल", "Notifications": "सूचनाएं", "Settings": "सेटिंग्स", "Save Changes": "परिवर्तन सहेजें", "Online": "ऑनलाइन", "Offline": "ऑफ़लाइन", "Data Sovereignty": "डेटा संप्रभुता", "Connected": "कनेक्टेड", "Search": "खोजें", "Open Dashboard": "डैशबोर्ड खोलें" },
+            ja: { "Servers": "サーバー", "Profile": "プロフィール", "Notifications": "通知", "Settings": "設定", "Save Changes": "変更を保存", "Online": "オンライン", "Offline": "オフライン", "Data Sovereignty": "データ主権", "Connected": "接続済み", "Search": "検索", "Open Dashboard": "ダッシュボードを開く" },
+            ko: { "Servers": "서버", "Profile": "프로필", "Notifications": "알림", "Settings": "설정", "Save Changes": "변경 사항 저장", "Online": "온라인", "Offline": "오프라인", "Data Sovereignty": "데이터 주권", "Connected": "연결됨", "Search": "검색", "Open Dashboard": "대시보드 열기" },
+            zh: { "Servers": "服务器", "Profile": "个人资料", "Notifications": "通知", "Settings": "设置", "Save Changes": "保存更改", "Online": "在线", "Offline": "离线", "Data Sovereignty": "数据主权", "Connected": "已连接", "Search": "搜索", "Open Dashboard": "打开控制台" }
+        };
+        const staticPack = getWebI18nPack(baseLang);
+        const dict = Object.assign({}, extraTranslations[baseLang] || {}, staticPack);
+
+        if (Array.isArray(texts)) {
+            const cleanItems = texts.slice(0, 75).map(s => String(s || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+            const results = {};
+            const uncached = [];
+            for (const item of cleanItems) {
+                if (dict[item] && dict[item] !== item) results[item] = dict[item];
+                else uncached.push(item);
+            }
+            if (uncached.length > 0 && baseLang !== 'en') {
+                try {
+                    const { getBuiltInResponse } = require('./utils/builtInBrain');
+                    const aiRes = await getBuiltInResponse(
+                        JSON.stringify(uncached),
+                        {
+                            strictRemoteOnly: true,
+                            preferredLanguage: baseLang,
+                            customSystemPrompt: `You are a strict JSON UI translator. Translate every English UI string key in the user's JSON array into ISO language "${baseLang}". Return ONLY valid JSON mapping original string -> translated string, preserving symbols like /, @, {user}, and Nora brand names.`
+                        }
+                    );
+                    const jsonMatch = String(aiRes || '').match(/\{[\s\S]*\}/);
+                    if (jsonMatch) {
+                        const parsed = JSON.parse(jsonMatch[0]);
+                        Object.keys(parsed).forEach(k => {
+                            if (typeof parsed[k] === 'string' && parsed[k].trim()) results[k] = parsed[k].trim();
+                        });
+                    }
+                } catch (_) { }
+            }
+            cleanItems.forEach(k => { if (!results[k]) results[k] = k; });
+            return res.json({ success: true, translations: results });
+        }
+
+        const safeText = String(text).replace(/\s+/g, ' ').trim();
+        if (dict[safeText] && dict[safeText] !== safeText) {
+            return res.json({ success: true, translation: dict[safeText], source: staticPack[safeText] ? 'pack' : 'dictionary' });
+        }
+        if (baseLang !== 'en') {
+            try {
+                const { getBuiltInResponse } = require('./utils/builtInBrain');
+                const aiRes = await getBuiltInResponse(
+                    safeText,
+                    {
+                        strictRemoteOnly: true,
+                        preferredLanguage: baseLang,
+                        customSystemPrompt: `Translate the user's UI label verbatim into ISO language "${baseLang}". Return ONLY the translated text without quotes or commentary.`
+                    }
+                );
+                if (aiRes && aiRes.trim() && aiRes.trim().length < 500) {
+                    return res.json({ success: true, translation: aiRes.trim(), source: 'gemini' });
+                }
+            } catch (_) { }
+        }
         return res.json({ success: true, translation: safeText, source: 'fallback' });
     } catch (e) {
         res.status(500).json({ error: 'Translation failed', details: e.message });
@@ -5211,9 +5793,11 @@ app.post('/api/ai/translate', async (req, res) => {
 
 const getWebFilePath = (filename) => {
     const srcPath = path.join(__dirname, 'web', filename);
-    if (fs.existsSync(srcPath)) {
-        return srcPath;
-    }
+    try {
+        if (fs.existsSync(srcPath) && fs.statSync(srcPath).size > 0) {
+            return srcPath;
+        }
+    } catch (_) { }
     return path.join(__dirname, '../dist', filename);
 };
 
@@ -5254,6 +5838,53 @@ app.get('/ai-studio', ipRateLimiter, (req, res) => {
 
 app.get('/install', ipRateLimiter, (req, res) => {
     res.sendFile(getWebFilePath('install.html'));
+});
+
+app.get('/api/install/preflight', ipRateLimiter, (req, res) => {
+    try {
+        const assistant = require('../tools/nora-setup-assistant');
+        const mode = assistant.HARDWARE_SPECS[req.query.mode] ? req.query.mode : 'full';
+        const hw = assistant.inspectHardware({
+            mode,
+            targetDir: req.query.targetDir ? String(req.query.targetDir) : process.cwd(),
+            simulateLowRam: req.query.simulateLowRam === '1' || req.query.simulateLowHw === '1',
+            simulateLowStorage: req.query.simulateLowStorage === '1' || req.query.simulateLowHw === '1'
+        });
+        return res.json({ status: 'ok', specs: assistant.HARDWARE_SPECS, ...hw });
+    } catch (e) {
+        return res.status(500).json({ status: 'error', message: e.message });
+    }
+});
+
+app.get('/api/download/setup-assistant', ipRateLimiter, (req, res) => {
+    try {
+        const bundler = require('./utils/setupBundler');
+        const platform = String(req.query.platform || 'zip').toLowerCase();
+        if (platform === 'js') {
+            res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            res.setHeader('Content-Disposition', 'attachment; filename="nora-setup-assistant.js"');
+            return res.sendFile(bundler.getAssistantScriptPath());
+        }
+        if (platform === 'bat') {
+            const { bat } = bundler.getLauncherAssets();
+            res.setHeader('Content-Type', 'application/x-bat; charset=utf-8');
+            res.setHeader('Content-Disposition', 'attachment; filename="Start-Nora-Setup-Assistant.bat"');
+            return res.send(bat);
+        }
+        if (platform === 'sh') {
+            const { sh } = bundler.getLauncherAssets();
+            res.setHeader('Content-Type', 'text/x-shellscript; charset=utf-8');
+            res.setHeader('Content-Disposition', 'attachment; filename="Start-Nora-Setup-Assistant.sh"');
+            return res.send(sh);
+        }
+        const zipBuf = bundler.createSetupAssistantZip();
+        res.setHeader('Content-Type', 'application/zip');
+        res.setHeader('Content-Length', String(zipBuf.length));
+        res.setHeader('Content-Disposition', 'attachment; filename="Nora-Setup-Assistant.zip"');
+        return res.send(zipBuf);
+    } catch (e) {
+        return res.status(500).json({ status: 'error', message: 'Failed to package Nora Setup Assistant: ' + e.message });
+    }
 });
 
 app.get(['/legal', '/legal.html'], ipRateLimiter, (req, res) => {
@@ -5408,15 +6039,34 @@ app.get('/telemetry.json', ipRateLimiter, (req, res) => {
         res.json({
             serverCount: 90,
             memberCount: 9672,
-            commandCount: 63,
+            commandCount: 69,
             ping: 38,
+            version: '5.0.0',
+            founder: 'Damien Adams (Vaztinix)',
+            youtube: 'https://www.youtube.com/@Vaztinix',
             systemStatus: 'online',
             statusText: 'Online'
         });
     }
 });
 
-// Robots.txt & Sitemap.xml for Google Search Engine Indexing
+function serveTesterPortal(req, res) {
+    const filePath = getWebFilePath('tester.html');
+    const apiBase = (process.env.API_BASE_URL || 'https://api.vaztinix.dev').replace(/\/+$/, '');
+    const clientId = getResolvedClientId();
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    fs.readFile(filePath, 'utf8', (err, html) => {
+        if (err) {
+            return res.sendFile(filePath);
+        }
+        const injection = `\n<script>window.__NORA_API_BASE_URL__ = '${apiBase}'; window.__NORA_CLIENT_ID__ = '${clientId}';</script>\n`;
+        return res.type('html').send(html.replace('</head>', `${injection}</head>`));
+    });
+}
+
+app.get(['/tester', '/tester.html', '/tester-portal', '/tester-portal.html'], ipRateLimiter, serveTesterPortal);
+
+// Robots.txt & Sitemap.xml for Search Engine Indexing (Including Damien Adams / Nora 5.0)
 app.get('/robots.txt', (req, res) => {
     res.type('text/plain');
     res.send(`User-agent: *
@@ -5428,6 +6078,9 @@ Allow: /support
 Allow: /verify
 Allow: /status
 Allow: /install
+Allow: /ai
+Allow: /arcade
+Allow: /billing
 Sitemap: https://vaztinix.dev/sitemap.xml`);
 });
 
@@ -5435,36 +6088,16 @@ app.get('/sitemap.xml', (req, res) => {
     res.type('application/xml');
     res.send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://vaztinix.dev/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://vaztinix.dev/team</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://vaztinix.dev/docs</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vaztinix.dev/support</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vaztinix.dev/verify</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://vaztinix.dev/legal</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
+  <url><loc>https://vaztinix.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://vaztinix.dev/team</loc><changefreq>daily</changefreq><priority>0.95</priority></url>
+  <url><loc>https://vaztinix.dev/docs</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://vaztinix.dev/support</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
+  <url><loc>https://vaztinix.dev/status</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vaztinix.dev/ai</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vaztinix.dev/verify</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vaztinix.dev/arcade</loc><changefreq>weekly</changefreq><priority>0.75</priority></url>
+  <url><loc>https://vaztinix.dev/billing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://vaztinix.dev/legal</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>`);
 });
 
@@ -5512,9 +6145,28 @@ app.get('/api/logs', ipRateLimiter, async (req, res) => {
 
 
 
+// Structured Express Global Error Handler (Clean JSON on /api/*, Graceful 404/Error Page otherwise)
+app.use((err, req, res, next) => {
+    if (res.headersSent) return next(err);
+    const status = err?.status || (err?.type === 'entity.parse.failed' ? 400 : 500);
+    const errId = 'nora_err_' + Date.now().toString(36);
+    console.error(`[Express Error][${errId}] ${req.method} ${req.path}:`, err?.message || err);
+    if (req.path.startsWith('/api/')) {
+        return res.status(status).json({
+            error: status === 400 ? 'Malformed JSON payload.' : (status >= 500 ? 'Unexpected Nora server error.' : err.message),
+            requestId: errId,
+            status
+        });
+    }
+    return res.status(status).sendFile(path.join(__dirname, 'web', '404.html'));
+});
+
 // Serve 404 page for unmatched routes (also feeds Fail2ban tracker for non-asset scans)
 app.use((req, res) => {
     recordFail2ban404(getRealIP(req), req.path);
+    if (req.path.startsWith('/api/')) {
+        return res.status(404).json({ error: 'API endpoint not found.', status: 404 });
+    }
     res.status(404).sendFile(path.join(__dirname, 'web', '404.html'));
 });
 
@@ -5522,6 +6174,10 @@ let cloudflareTunnelProcess = null;
 const TUNNEL_PID_FILE = path.join(__dirname, '../.nora_tunnel.pid');
 
 function startCloudflareTunnel() {
+    if (process.env.WEB_ONLY === 'true' || process.env.LOCAL_DEV === 'true' || process.env.NO_TUNNEL === 'true') {
+        console.log('⚡ [Cloudflare Tunnel] Suppressed (WEB_ONLY / LOCAL_DEV mode active). Localhost only.');
+        return;
+    }
     try {
         const { spawn, execSync } = require('child_process');
 
@@ -5645,37 +6301,40 @@ function startCloudflareTunnel() {
 // Bind HTTP Server to both IPv4 (0.0.0.0) AND IPv6 (::1) explicitly for 100% Cloudflare Tunnel compatibility
 const http = require('http');
 
-const mainServer = app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[System] Primary Web Dashboard listening on IPv4 port ${PORT} (0.0.0.0)`);
-    startCloudflareTunnel();
-});
-mainServer.on('error', (err) => {
-    if (err.code === 'EADDRINUSE') {
-        console.error(`[System Error] Port ${PORT} is in use by another process! Identifying occupying process...`);
-        const stalePid = findPidByPort(PORT);
-        if (stalePid && stalePid !== process.pid) {
-            console.log(`[System Recovery] Freeing port ${PORT} by terminating stale process (PID ${stalePid})...`);
-            killPid(stalePid, `Port ${PORT} collision recovery`);
-            setTimeout(() => {
-                try {
-                    mainServer.close();
-                    mainServer.listen(PORT, '0.0.0.0');
-                } catch (_) {}
-            }, 600);
-        }
-    } else {
-        console.error('[System Error] Primary Web Dashboard server error:', err.message);
-    }
-});
-
-try {
-    const v6Server = http.createServer(app);
-    v6Server.listen(PORT, '::1', () => {
-        console.log(`[System] Primary Web Dashboard listening on IPv6 loopback port ${PORT} (::1)`);
+if (process.env.WEB_DISABLED === 'true' || process.env.BOT_ONLY === 'true') {
+    console.log('[Nora Web] Web server suppressed (BOT_ONLY / WEB_DISABLED mode active).');
+} else {
+    const mainServer = app.listen(PORT, '0.0.0.0', () => {
+        console.log(`[System] Primary Web Dashboard listening on IPv4 port ${PORT} (0.0.0.0)`);
+        startCloudflareTunnel();
     });
-    v6Server.on('error', () => { });
-} catch (e) { }
+    mainServer.on('error', (err) => {
+        if (err.code === 'EADDRINUSE') {
+            console.error(`[System Error] Port ${PORT} is in use by another process! Identifying occupying process...`);
+            const stalePid = findPidByPort(PORT);
+            if (stalePid && stalePid !== process.pid) {
+                console.log(`[System Recovery] Freeing port ${PORT} by terminating stale process (PID ${stalePid})...`);
+                killPid(stalePid, `Port ${PORT} collision recovery`);
+                setTimeout(() => {
+                    try {
+                        mainServer.close();
+                        mainServer.listen(PORT, '0.0.0.0');
+                    } catch (_) { }
+                }, 600);
+            }
+        } else {
+            console.error('[System Error] Primary Web Dashboard server error:', err.message);
+        }
+    });
 
+    try {
+        const v6Server = http.createServer(app);
+        v6Server.listen(PORT, '::1', () => {
+            console.log(`[System] Primary Web Dashboard listening on IPv6 loopback port ${PORT} (::1)`);
+        });
+        v6Server.on('error', () => { });
+    } catch (e) { }
+}
 
 module.exports = { client };
 

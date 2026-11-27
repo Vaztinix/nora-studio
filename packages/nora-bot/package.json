@@ -1,0 +1,10 @@
+{
+  "name": "@nora-studio/bot",
+  "version": "5.0.0-rc.1",
+  "description": "Headless Discord Bot runtime package for Nora 5.0",
+  "main": "index.js",
+  "bin": {
+    "nora-bot": "index.js"
+  },
+  "license": "ISC"
+}

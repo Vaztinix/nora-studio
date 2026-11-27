@@ -1,8 +1,13 @@
 const Fuse = require('fuse.js');
+let trainedCorpus = [];
+let searchTrainedKnowledge = () => null;
+try {
+    ({ NORA_TRAINING_PAIRS: trainedCorpus, searchTrainedKnowledge } = require('./noraTrainingData'));
+} catch (_) {}
 
 /**
- * 🧠 NoraV12 Predictive Knowledge Engine
- * High-speed local knowledge base with fuzzy semantic matching for instant responses.
+ * 🧠 NoraAI 1.0.0 Predictive Knowledge Engine
+ * High-speed deterministic knowledge graph with fuzzy semantic matching for instant responses.
  */
 
 const KNOWLEDGE_BASE = [
@@ -20,13 +25,13 @@ const KNOWLEDGE_BASE = [
     { q: "Are you a boy or a girl?", a: "I am a girl (she/her)!" },
     { q: "What are your pronouns?", a: "My pronouns are she/her." },
     { q: "Are you female?", a: "Yes, I am female and go by she/her pronouns." },
-    { q: "What version are you?", a: "I run on the **AuraAI V10** command module developed by **Vaztinix**, connected to **Gemini** for conversational AI!" },
-    { q: "What AI model are you?", a: "My underlying conversational intelligence is powered by **Gemini**, connected with the **AuraAI V10** command module developed by **Vaztinix**!" },
-    { q: "What AI are you running?", a: "I connect to **Gemini** for reasoning, and my actions run through the **AuraAI V10** command module engineered by **Vaztinix**!" },
-    { q: "Is this the AI or Command Module?", a: "**AuraAI V10** is my command module for actions and hardware controls, while the connected AI model is **Gemini**!" },
-    { q: "What model does the AI run on?", a: "My connected AI intelligence runs on **Gemini**, integrated with the **AuraAI V10** command module by **Vaztinix**!" },
-    { q: "What model do the command actions run on?", a: "My command actions, routing, and hardware controls run on the **AuraAI V10** command module developed by **Vaztinix**!" },
-    { q: "What model does the action command run on?", a: "My action commands and execution pipelines are powered by the **AuraAI V10** command module built by **Vaztinix**!" },
+    { q: "What version are you?", a: "I run on **NoraAI 1.0.0**, the command module engineered by **Vaztinix**, paired with **Google Gemini** for multimodal intelligence!" },
+    { q: "What AI model are you?", a: "My conversational and vision intelligence runs on **Google Gemini**, paired with the **NoraAI 1.0.0** command module engineered by **Vaztinix**!" },
+    { q: "What AI are you running?", a: "I connect to **Google Gemini** for reasoning and vision, with all actions routed through **NoraAI 1.0.0** engineered by **Vaztinix**!" },
+    { q: "Is this the AI or Command Module?", a: "**NoraAI 1.0.0** is my command module for server customization and action execution, while the connected AI model is **Google Gemini**!" },
+    { q: "What model does the AI run on?", a: "My connected AI intelligence runs on **Google Gemini**, integrated with **NoraAI 1.0.0** by **Vaztinix**!" },
+    { q: "What model does the command actions run on?", a: "My command actions, configuration mapping, and hardware controls run on **NoraAI 1.0.0** engineered by **Vaztinix**!" },
+    { q: "What model does the action command run on?", a: "My action commands and execution pipelines are powered by **NoraAI 1.0.0** built by **Vaztinix**!" },
     { q: "What are your specs?", a: "I'm running on **Vaztinix's** powerhouse rig: an **NVIDIA GeForce RTX 5080 (16GB GDDR7)**, **AMD Ryzen 7 5700X3D (3D V-Cache)**, **32 GB DDR4 RAM**, and a **2 TB NVMe Gen4 SSD** on **Windows 11 Pro x64**! ⚡💻" },
     { q: "What are your PC specs?", a: "My host PC specs are: **GPU**: NVIDIA GeForce RTX 5080 (16GB GDDR7) • **CPU**: AMD Ryzen 7 5700X3D (8C/16T 3D V-Cache) • **RAM**: 32 GB DDR4 (3600MHz) • **Storage**: 2 TB NVMe PCIe 4.0 SSD • **OS**: Windows 11 Pro (64-bit)! 🖥️✨" },
     { q: "What are Vaztinix's specs?", a: "**Vaztinix's** PC build rocks an **NVIDIA GeForce RTX 5080 (16GB GDDR7)**, an **AMD Ryzen 7 5700X3D**, **32 GB of RAM**, and a **2 TB NVMe PCIe 4.0 SSD**! 🔥" },
@@ -44,6 +49,13 @@ const KNOWLEDGE_BASE = [
     { q: "Is Nora AI in beta?", a: "Nora AI is no longer in beta—all servers have full access to chat with me! Vaztinix is still actively pushing updates and continuous improvements." },
     { q: "Can all servers use Nora AI?", a: "Yes! Nora AI is open and available to every server, with ongoing enhancements and changes actively being made by Vaztinix." },
 
+    // Nora 5.0 Architecture, Privacy, Support & Socials
+    { q: "How does Zero-Access privacy work?", a: "Nora evaluates messages briefly in memory in milliseconds for AutoMod/commands and immediately discards them. Zero chat transcripts are saved to disk or sold, and `/mycard` gives every member 1-click permanent erasure." },
+    { q: "What is your support link?", a: "Get instant help, troubleshooting checklists, and staff ticket routing right inside our internal Support Hub at `/support` (https://vaztinix.dev/support) — no external subdomain needed!" },
+    { q: "What is your YouTube channel?", a: "Follow official development logs and V3 rewrite previews on YouTube at **@Vaztinix** (https://www.youtube.com/@Vaztinix)!" },
+    { q: "What is Discord Components V2?", a: "Nora 5.0 exclusively uses Discord Components V2 Containers (`flags: 32768`, Type 17 Containers, TextDisplays, Sections, and ActionRows) — completely retiring legacy V1 embeds!" },
+    { q: "Why is the bot offline right now?", a: "Nora's public gateway may be in scheduled V3 rewrite maintenance or Web-Only Studio mode leading up to January 5, 2027, while the web dashboard and persisted status telemetry remain active." },
+
     // Core Bot Features & Usage
     { q: "How do I level up?", a: "You earn XP by chatting in active text channels and participating in voice channels! Check your rank anytime with `/rank`." },
     { q: "How to check my rank?", a: "Use `/rank` or `/card` to see your custom rank card with your level, XP, and rank ranking!" },
@@ -58,7 +70,7 @@ const KNOWLEDGE_BASE = [
     { q: "What is the /time command?", a: "The `/time` suite includes `/time vaz` (check Vaztinix's live Moscow clock), `/time convert` (convert any time to MSK or your timezone), `/time world` (view major world tech hub clocks), and `/time current` (check local time for any timezone)." },
     { q: "Can I turn off verification security check?", a: "Yes! Server admins can toggle it anytime via `/setup security` or in the Web Dashboard under the Verification -> Security & Threat Gatekeeper tab." },
     { q: "What is lockdown mode?", a: "Lockdown prevents new members from joining and protects channels during server raids or emergencies." },
-    { q: "How do I configure settings?", a: "Admins can use `/setup` or visit the web dashboard at `https://vaztinix.dev` to manage all features." },
+    { q: "How do I configure settings?", a: "Admins can use `/setup` or visit the web dashboard at `https://vaztinix.dev/dashboard` to manage all features." },
     { q: "How to setup tickets?", a: "Use `/ticket` or visit the web dashboard to create interactive support ticket panels for your members." },
     { q: "How do giveaways work?", a: "You can create giveaways using `/giveaway` with custom timers, prize names, and winner counts!" },
     { q: "What is the promoter role?", a: "It's an automated reward role for members who support Nora by adding her invite or link to their Discord status!" },
@@ -81,10 +93,11 @@ const KNOWLEDGE_BASE = [
     { q: "Who is the best bot?", a: "I might be slightly biased, but you're chatting with her right now! 😉" },
     { q: "Are you sentient?", a: "I'm a fusion of advanced code, neural weights, and a lot of personality crafted by Vaztinix." },
     { q: "Can you play music?", a: "I focus on security, leveling, and AI chat! For music, pair me with your favorite dedicated music bot." },
-    { q: "How do I get premium?", a: "Check out `/premium` to unlock exclusive rank card backgrounds, priority AI processing, and enhanced perks!" }
+    { q: "How do I get premium?", a: "Nora Studio Pro is **$1.99/mo** per server (no free trial tricks) — unlock Roblox Open Cloud rank sync, NoraAI 1.0.0 multimodal image-to-config tools, custom animated rank card themes, 200 autoresponders, and 10x XP multipliers via `/premium` or `/billing-faq`!" }
 ];
 
-const fuse = new Fuse(KNOWLEDGE_BASE, {
+const COMBINED_KNOWLEDGE = [...KNOWLEDGE_BASE, ...(Array.isArray(trainedCorpus) ? trainedCorpus : [])];
+const fuse = new Fuse(COMBINED_KNOWLEDGE, {
     keys: [
         { name: 'q', weight: 0.8 },
         { name: 'a', weight: 0.2 }
@@ -100,7 +113,9 @@ const fuse = new Fuse(KNOWLEDGE_BASE, {
  * @returns {string|null}
  */
 function predictLocal(query) {
-    if (!query || query.trim().length < 3) return null;
+    if (!query || query.trim().length < 2) return null;
+    const trainedHit = searchTrainedKnowledge(query);
+    if (trainedHit) return trainedHit;
     const results = fuse.search(query.trim());
     if (results.length > 0 && results[0].score < 0.42) {
         return results[0].item.a;

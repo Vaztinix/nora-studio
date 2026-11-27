@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nora Studio | Owner Operations & Intelligence Desk</title>
+    <title>Owner Operations — Nora 5.0</title>
+  <meta name="author" content="Damien Adams (Vaztinix)">
     <meta name="description" content="Central administrative desk for Nora Studio infrastructure, server telemetry, In-Site security passes, AI quota management, and global incident response.">
     <link rel="icon" type="image/png" href="/nora.png">
     
@@ -470,20 +471,138 @@
         }
     </style>
     <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+
+  <link rel="stylesheet" href="/flux-ui.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <style id="nora-linear-page-override">
+    :root {
+      --bg-base: #08090a !important;
+      --bg-dark: #08090a !important;
+      --bg-surface: #0f1014 !important;
+      --bg-surface-elevated: #15171d !important;
+      --card-bg: #0f1014 !important;
+      --card-border: rgba(255, 255, 255, 0.08) !important;
+      --border-subtle: rgba(255, 255, 255, 0.08) !important;
+      --border-hover: rgba(255, 255, 255, 0.16) !important;
+      --primary: #5e6ad2 !important;
+      --blurple: #5e6ad2 !important;
+      --text-main: #f7f8f8 !important;
+      --text-muted: #8a8f98 !important;
+    }
+    body {
+      background-color: #08090a !important;
+      background-image: none !important;
+      font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+      color: #f7f8f8 !important;
+    }
+    .nora-glare-backdrop, .nora-ambient-glare-container, .ambient-blob { display: none !important; }
+    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card {
+      background: #0f1014 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 12px !important;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+    }
+  </style>
+
+<style id="nora-owner-linear-override">
+  :root {
+    --bg-base: #08090a !important;
+    --bg-surface: #0f1014 !important;
+    --bg-surface-elevated: #14161d !important;
+    --border-subtle: rgba(255, 255, 255, 0.08) !important;
+    --border: rgba(255, 255, 255, 0.09) !important;
+    --primary: #5e6ad2 !important;
+    --blurple: #5e6ad2 !important;
+  }
+  body {
+    background: #08090a !important;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) !important;
+    background-size: 28px 28px !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    color: #f7f8f8 !important;
+  }
+  .lock-container {
+    background: radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.14), rgba(8, 9, 10, 0.80) 64%) !important;
+    flex-direction: column !important;
+  }
+  .lock-card {
+    background: #0f1014 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.88) !important;
+    padding: 36px 32px !important;
+    max-width: 440px !important;
+  }
+  .admin-nav {
+    background: rgba(8, 9, 10, 0.9) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09) !important;
+  }
+  .glass-panel, .stat-card, .admin-card, .owner-panel, .card {
+    background: #0f1014 !important;
+    border: 1px solid rgba(255, 255, 255, 0.09) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+  }
+  .btn-action, button.btn-primary {
+    background: #ffffff !important;
+    color: #08090a !important;
+    border: none !important;
+    font-weight: 600 !important;
+    border-radius: 9px !important;
+  }
+  .btn-action.btn-secondary {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  }
+  #discord-login-btn {
+    background: #5e6ad2 !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 12px rgba(94, 106, 210, 0.35) !important;
+  }
+  .nav-pill.active, .owner-nav-btn.active {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+  }
+  code, h1, h2, h3, .stat-value { color: #ffffff !important; }
+</style>
 </head>
 <body>
 
     <!-- Lock Screen for Unauthenticated Admins -->
     <div id="lock-screen" class="lock-container" style="display: flex;">
+        <div id="owner-lock-top-nav" style="position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid rgba(255,255,255,0.08);background:rgba(8,9,10,0.86);backdrop-filter:blur(16px);z-index:20;">
+            <a href="/" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#ffffff;font-weight:600;font-size:0.95rem;">
+                <img src="/nora.png" alt="Nora" style="width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);">
+                <span>Nora</span>
+                <span style="font-size:0.7rem;color:#94a3b8;font-family:monospace;background:rgba(255,255,255,0.06);padding:1px 6px;border-radius:4px;">OWNER DESK</span>
+            </a>
+            <nav style="display:flex;align-items:center;gap:18px;font-size:0.84rem;">
+                <a href="/" style="color:#94a3b8;text-decoration:none;">Home</a>
+                <a href="/docs" style="color:#94a3b8;text-decoration:none;">Docs</a>
+                <a href="/support" style="color:#94a3b8;text-decoration:none;">Support</a>
+                <a href="/status" style="color:#94a3b8;text-decoration:none;">Status</a>
+                <a href="/team" style="color:#94a3b8;text-decoration:none;">Team</a>
+                <a href="/legal" style="color:#94a3b8;text-decoration:none;">Legal</a>
+                <a href="/dashboard" style="color:#08090a;background:#ffffff;padding:6px 12px;border-radius:8px;font-weight:600;text-decoration:none;">Dashboard</a>
+            </nav>
+        </div>
         <div class="lock-card">
             <img src="/nora.png" alt="Nora" style="width: 58px; height: 58px; border-radius: 14px; margin: 0 auto 16px auto; box-shadow: 0 0 24px var(--blurple-glow);">
             <h2 style="font-size: 1.45rem; font-weight: 800; color: #fff; margin-bottom: 6px;">Admin Login</h2>
             <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;">Authenticate via authorized Discord developer profile to unlock central operational telemetry and controls.</p>
             
             <button id="discord-login-btn" onclick="handleAdminLogin()" class="btn-action" style="width: 100%; padding: 12px; font-size: 0.92rem;">
-                <i class="fab fa-discord" style="font-size: 1.1rem;"></i> Authenticate with Discord
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Authenticate with Discord
             </button>
 
+            <div id="owner-back-links" style="margin-top:14px;display:flex;justify-content:center;gap:14px;font-size:0.78rem;">
+                <a href="/" style="color:#9ca3af;text-decoration:none;">Home</a>
+                <a href="/dashboard" style="color:#9ca3af;text-decoration:none;">Dashboard</a>
+                <a href="/status" style="color:#9ca3af;text-decoration:none;">System Status</a>
+            </div>
             <div id="login-error-alert" style="display: none; margin-top: 18px; padding: 10px 14px; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-sm); color: #fca5a5; font-size: 0.8rem;"></div>
         </div>
     </div>
@@ -590,8 +709,8 @@
                     <!-- Top Telemetry Ribbon -->
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-microchip" style="color: #38bdf8;"></i> Host RSS Memory</div>
-                            <div id="diag-rss" class="stat-card-value" style="color: #38bdf8;">-- MB</div>
+                            <div class="stat-card-title"><i class="fas fa-microchip" style="color: #f7f8f8;"></i> Host RSS Memory</div>
+                            <div id="diag-rss" class="stat-card-value" style="color: #f7f8f8;">-- MB</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-card-title"><i class="fas fa-memory" style="color: #fbbf24;"></i> Heap Allocated</div>
@@ -622,7 +741,7 @@
                                     Manual Premium Provisioning
                                 </div>
                             </div>
-                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Directly assign or revoke permanent Studio Plus entitlement on any guild or user.</p>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Directly assign or revoke permanent Studio Pro entitlement on any guild or user.</p>
                             
                             <div class="form-group">
                                 <label>Target Type</label>
@@ -699,7 +818,7 @@
                         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 0.85rem; margin-bottom: 18px;">
                             <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
                                 <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">NODE RUNTIME</div>
-                                <div id="node-runtime-version" style="font-weight: 700; color: #38bdf8; margin-top: 2px;">Node.js v25.2.1</div>
+                                <div id="node-runtime-version" style="font-weight: 700; color: #f7f8f8; margin-top: 2px;">Node.js v25.2.1</div>
                             </div>
                             <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
                                 <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">DATABASE ENGINE</div>
@@ -767,7 +886,7 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-server" style="color: #38bdf8;"></i> Connected Server Directory</div>
+                                <div class="glass-panel-title"><i class="fas fa-server" style="color: #f7f8f8;"></i> Connected Server Directory</div>
                                 <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Search and manage all servers running Nora Studio. Inspect owners, member counts, and enforce blacklists.</p>
                             </div>
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -806,7 +925,7 @@
                                 <div class="glass-panel-title" style="color: #fbbf24;">
                                     <i class="fas fa-crown"></i> Permanent Early Adopter Grants
                                 </div>
-                                <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Universal free trials have ended. Lifetime Nora Premium has been permanently granted to the first 50 guilds and 100 users who joined Nora.</p>
+                                <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 4px;">Lifetime Nora Studio Pro sponsorship grants active for the first 50 guilds and 100 early adopter accounts.</p>
                             </div>
                             <span class="admin-badge" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24; border-color: rgba(245, 158, 11, 0.4);">50 GUILDS • 100 USERS</span>
                         </div>
@@ -816,7 +935,7 @@
                             <div style="background: rgba(0,0,0,0.35); padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.2);">
                                 <div style="font-size: 0.72rem; color: #fbbf24; font-weight: 700; text-transform: uppercase;">EARLY ADOPTER GUILDS</div>
                                 <div style="font-size: 1.5rem; font-weight: 800; color: #fff; margin-top: 2px;">50 Servers</div>
-                                <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 2px;">Permanent Lifetime Studio Plus</div>
+                                <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 2px;">Permanent Lifetime Studio Pro</div>
                             </div>
                             <div style="background: rgba(0,0,0,0.35); padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(245, 158, 11, 0.2);">
                                 <div style="font-size: 0.72rem; color: #fbbf24; font-weight: 700; text-transform: uppercase;">EARLY ADOPTER USERS</div>
@@ -826,7 +945,7 @@
                             <div style="background: rgba(0,0,0,0.35); padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.2);">
                                 <div style="font-size: 0.72rem; color: #10b981; font-weight: 700; text-transform: uppercase;">STATUS ENFORCEMENT</div>
                                 <div style="font-size: 1.5rem; font-weight: 800; color: #10b981; margin-top: 2px;">Active & Locked</div>
-                                <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 2px;">Trials Revoked • Database Synced</div>
+                                <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 2px;">Direct Grants • Database Synced</div>
                             </div>
                         </div>
                     </div>
@@ -836,7 +955,7 @@
                         <div class="glass-panel-header">
                             <div>
                                 <div class="glass-panel-title"><i class="fas fa-handshake" style="color: #a78bfa;"></i> Staff Sponsorship Bindings & Slot Allocations</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Review staff members whose personal Studio Plus subscriptions are actively sponsoring guilds.</p>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Review staff members whose personal Studio Pro subscriptions are actively sponsoring guilds.</p>
                             </div>
                             <button class="btn-action btn-secondary" onclick="loadEntitlementBindings()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
                         </div>
@@ -852,7 +971,7 @@
                             <div class="glass-panel-header">
                                 <div>
                                     <div class="glass-panel-title"><i class="fas fa-server" style="color: #fbbf24;"></i> Early Adopter Guilds (<span id="early-guilds-count">50</span>)</div>
-                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">First 50 servers permanently entitled to Lifetime Nora Studio Plus.</p>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">First 50 servers permanently entitled to Lifetime Nora Studio Pro.</p>
                                 </div>
                                 <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
                             </div>
@@ -865,7 +984,7 @@
                         <div class="glass-panel">
                             <div class="glass-panel-header">
                                 <div>
-                                    <div class="glass-panel-title"><i class="fas fa-users" style="color: #38bdf8;"></i> Early Adopter Members (<span id="early-users-count">100</span>)</div>
+                                    <div class="glass-panel-title"><i class="fas fa-users" style="color: #f7f8f8;"></i> Early Adopter Members (<span id="early-users-count">100</span>)</div>
                                     <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">First 100 members permanently entitled to Lifetime Nora Premium.</p>
                                 </div>
                                 <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
@@ -899,7 +1018,7 @@
                     <div class="glass-panel" style="margin-bottom: 20px;">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-users-gear" style="color: #38bdf8;"></i> Authenticated User Accounts (<span id="user-count">0</span>)</div>
+                                <div class="glass-panel-title"><i class="fas fa-users-gear" style="color: #f7f8f8;"></i> Authenticated User Accounts (<span id="user-count">0</span>)</div>
                                 <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Inspect user preferences, grant/revoke individual Nora Premium, or manage account restrictions.</p>
                             </div>
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
@@ -1009,8 +1128,8 @@
                     <!-- AI Quota Counters Ribbon -->
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-key" style="color: #38bdf8;"></i> Active Gemini Keys</div>
-                            <div id="ai-active-keys" class="stat-card-value" style="color: #38bdf8;">--</div>
+                            <div class="stat-card-title"><i class="fas fa-key" style="color: #f7f8f8;"></i> Active Gemini Keys</div>
+                            <div id="ai-active-keys" class="stat-card-value" style="color: #f7f8f8;">--</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-card-title"><i class="fas fa-gauge" style="color: #10b981;"></i> Headroom Cap</div>
@@ -1125,7 +1244,7 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-screwdriver-wrench" style="color: #38bdf8;"></i> Memory & Cache Maintenance</div>
+                                <div class="glass-panel-title"><i class="fas fa-screwdriver-wrench" style="color: #f7f8f8;"></i> Memory & Cache Maintenance</div>
                                 <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Purge in-memory settings caches, synchronize static telemetry, and recalculate shard presences.</p>
                             </div>
                         </div>
@@ -1176,7 +1295,7 @@
                                 </div>
                                 <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
                                     <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Community Actions Blocked</div>
-                                    <div id="sr-stat-blocked" style="font-size: 1.2rem; font-weight: 800; color: #38bdf8; margin-top: 4px;">0</div>
+                                    <div id="sr-stat-blocked" style="font-size: 1.2rem; font-weight: 800; color: #f7f8f8; margin-top: 4px;">0</div>
                                 </div>
                                 <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
                                     <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Interactions Auto-Healed</div>
@@ -1195,7 +1314,7 @@
                         <div style="margin-top: 20px; background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
                             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
                                 <div>
-                                    <h4 style="font-size: 0.95rem; font-weight: 800; color: #fff; margin: 0;"><i class="fas fa-history" style="color: #38bdf8; margin-right: 6px;"></i> Automatic Server Settings Snapshots</h4>
+                                    <h4 style="font-size: 0.95rem; font-weight: 800; color: #fff; margin: 0;"><i class="fas fa-history" style="color: #f7f8f8; margin-right: 6px;"></i> Automatic Server Settings Snapshots</h4>
                                     <p style="font-size: 0.78rem; color: var(--text-muted); margin: 4px 0 0 0;">Every dashboard save, <code>/setup</code> update, or reset is automatically snapshotted. Restore any server below.</p>
                                 </div>
                                 <button class="btn-action btn-secondary" onclick="loadOwnerSettingsBackups()" style="width: auto; padding: 7px 14px; font-size: 0.78rem;"><i class="fas fa-sync-alt"></i> Load Recent Snapshots</button>
@@ -1369,15 +1488,32 @@
         const fragment = new URLSearchParams(window.location.hash.slice(1));
         const accessToken = fragment.get('access_token');
         
+        
+        window.safeOwnerDate = function(val, mode) {
+            if (!val) return 'N/A';
+            let d;
+            if (typeof val === 'number' || /^\d{10,15}$/.test(String(val).trim())) {
+                d = new Date(Number(val));
+            } else {
+                d = new Date(val);
+            }
+            if (isNaN(d.getTime())) return 'N/A';
+            if (mode === 'date') return d.toLocaleDateString();
+            if (mode === 'time') return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return d.toLocaleString();
+        };
+
         function getAdminAuthToken() {
-            let t = getAdminAuthToken() ||
+            let storedAdmin = '';
+            try { storedAdmin = localStorage.getItem('nora_admin_token') || sessionStorage.getItem('nora_admin_token') || ''; } catch (e) {}
+            let t = storedAdmin ||
                     sessionStorage.getItem('discord_token') ||
                     localStorage.getItem('discord_token') ||
                     localStorage.getItem('discord_token_val') ||
                     localStorage.getItem('nora_discord_token') ||
                     '';
-            if (t && !getAdminAuthToken()) {
-                try { localStorage.setItem('nora_admin_token', t); } catch(e) {}
+            if (t && !storedAdmin) {
+                try { localStorage.setItem('nora_admin_token', t); } catch (e) {}
             }
             return t;
         }
@@ -1408,10 +1544,7 @@
             window.location.href = `https://discord.com/oauth2/authorize?client_id=${client_id}&response_type=token&redirect_uri=${redirect_uri}&scope=identify`;
         };
 
-        const loginBtn = document.getElementById('discord-login-btn');
-        if (loginBtn) {
-            loginBtn.addEventListener('click', window.handleAdminLogin);
-        }
+        // handleAdminLogin bound cleanly via #discord-login-btn onclick
 
         function toggleBanDuration() {
             const action = document.getElementById('ban-action').value;
@@ -1462,7 +1595,7 @@
                         const errData = await res.json();
                         errMsg = errData.error || errData.details || errMsg;
                     } catch (jsonErr) {}
-                    throw new Error(errMsg);
+                    const errObj = new Error(errMsg); errObj.status = res.status; throw errObj;
                 }
 
                 // Immediately capture active servers from verify response
@@ -1589,7 +1722,7 @@
                                     </div>
                                 </div>
                                 <span style="font-size: 0.7rem; font-weight: 700; color: #fbbf24; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); padding: 3px 8px; border-radius: 6px; white-space: nowrap;">
-                                    <i class="fas fa-crown"></i> Studio Plus
+                                    <i class="fas fa-crown"></i> Studio Pro
                                 </span>
                             </div>
                         `).join('');
@@ -1603,14 +1736,14 @@
                         usersContainer.innerHTML = data.users.map((u, idx) => `
                             <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(56, 189, 248, 0.18); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                                 <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-                                    <span style="font-size: 0.72rem; font-weight: 800; color: #38bdf8; min-width: 24px;">#${idx + 1}</span>
+                                    <span style="font-size: 0.72rem; font-weight: 800; color: #f7f8f8; min-width: 24px;">#${idx + 1}</span>
                                     <img src="${u.avatar || '/nora.png'}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover;" onerror="this.src='/nora.png';">
                                     <div style="min-width: 0;">
                                         <div style="font-size: 0.88rem; font-weight: 700; color: #fff; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">${u.globalName || u.username || 'User'}</div>
                                         <div style="font-size: 0.72rem; color: var(--text-dim); font-family: monospace;">@${u.username || u.id} • ${u.id}</div>
                                     </div>
                                 </div>
-                                <span style="font-size: 0.7rem; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 8px; border-radius: 6px; white-space: nowrap;">
+                                <span style="font-size: 0.7rem; font-weight: 700; color: #f7f8f8; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 8px; border-radius: 6px; white-space: nowrap;">
                                     <i class="fas fa-star"></i> Personal Plus
                                 </span>
                             </div>
@@ -1644,7 +1777,7 @@
                                 </div>
                             </div>
                             <span style="font-size: 0.7rem; font-weight: 700; color: #fbbf24; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); padding: 3px 8px; border-radius: 6px; white-space: nowrap;">
-                                <i class="fas fa-crown"></i> Studio Plus
+                                <i class="fas fa-crown"></i> Studio Pro
                             </span>
                         </div>
                     `).join('');
@@ -1658,14 +1791,14 @@
                     usersContainer.innerHTML = uList.map((u, idx) => `
                         <div style="background: rgba(0,0,0,0.3); border: 1px solid rgba(56, 189, 248, 0.18); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px;">
                             <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
-                                <span style="font-size: 0.72rem; font-weight: 800; color: #38bdf8; min-width: 24px;">#${idx + 1}</span>
+                                <span style="font-size: 0.72rem; font-weight: 800; color: #f7f8f8; min-width: 24px;">#${idx + 1}</span>
                                 <img src="${u.avatar || '/nora.png'}" style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover;" onerror="this.src='/nora.png';">
                                 <div style="min-width: 0;">
                                     <div style="font-size: 0.88rem; font-weight: 700; color: #fff; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">${u.globalName || u.username || 'User'}</div>
                                     <div style="font-size: 0.72rem; color: var(--text-dim); font-family: monospace;">@${u.username || u.id} • ${u.id}</div>
                                 </div>
                             </div>
-                            <span style="font-size: 0.7rem; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 8px; border-radius: 6px; white-space: nowrap;">
+                            <span style="font-size: 0.7rem; font-weight: 700; color: #f7f8f8; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.3); padding: 3px 8px; border-radius: 6px; white-space: nowrap;">
                                 <i class="fas fa-star"></i> Personal Plus
                             </span>
                         </div>
@@ -1902,7 +2035,7 @@
             filtered.forEach(v => {
                 const isMilo = v.guildId === '1487342521133830174';
                 const guildBadge = isMilo 
-                    ? '<span style="background: rgba(88, 101, 242, 0.2); color: #818cf8; border: 1px solid rgba(88, 101, 242, 0.4); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;"><i class="fab fa-discord"></i> Milo\'s World</span>'
+                    ? '<span style="background: rgba(88, 101, 242, 0.2); color: #818cf8; border: 1px solid rgba(88, 101, 242, 0.4); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Milo\'s World</span>'
                     : '<span style="background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;"><i class="fas fa-heart"></i> Nora\'s Hub</span>';
 
                 let statusBadge = '<span style="background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); padding: 3px 9px; border-radius: 6px; font-size: 0.75rem; font-weight: 700;"><i class="fas fa-check-circle"></i> VERIFIED CLEAN</span>';
@@ -1969,7 +2102,7 @@
                                         <span>ID: ${v.userId}</span>
                                         <button onclick="navigator.clipboard.writeText('${v.userId}'); alert('Copied User ID');" style="background: transparent; border: none; color: #818cf8; cursor: pointer; padding: 0; font-size: 0.75rem;" title="Copy User ID"><i class="far fa-copy"></i></button>
                                         <span>•</span>
-                                        <span>${new Date(v.createdAt).toLocaleString()}</span>
+                                        <span>${safeOwnerDate(v.createdAt, 'full')}</span>
                                     </div>
                                 </div>
                             </div>
@@ -1988,7 +2121,7 @@
                                     <i class="fas fa-code"></i> Forensics
                                 </button>
                                 <a href="https://discord.com/users/${v.userId}" target="_blank" class="btn-action" style="padding: 6px 10px; font-size: 0.75rem; border-radius: 6px; text-decoration: none;" title="Open Discord Profile">
-                                    <i class="fab fa-discord"></i> Profile
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Profile
                                 </a>
                             </div>
                         </div>
@@ -1998,11 +2131,11 @@
                             
                             <!-- Box 1: Network & Protocol (Server-Side) -->
                             <div style="background: rgba(0,0,0,0.26); padding: 10px 12px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.15); font-size: 0.78rem; display: flex; flex-direction: column; gap: 3px;">
-                                <div style="font-weight: 700; color: #38bdf8; display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
+                                <div style="font-weight: 700; color: #f7f8f8; display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px;">
                                     <span><i class="fas fa-network-wired"></i> Network & Protocol</span>
-                                    <span style="font-size: 0.68rem; background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 1px 6px; border-radius: 4px;">${fp.networkCategory || 'Residential'}</span>
+                                    <span style="font-size: 0.68rem; background: rgba(56, 189, 248, 0.15); color: #f7f8f8; padding: 1px 6px; border-radius: 4px;">${fp.networkCategory || 'Residential'}</span>
                                 </div>
-                                <div><strong style="color: #94a3b8;">Public IP:</strong> <span style="font-family: monospace; color: #38bdf8; font-weight: 700;">${v.ipAddress || 'Protected'}</span> <button onclick="navigator.clipboard.writeText('${v.ipAddress}'); alert('Copied IP');" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 0 3px;"><i class="far fa-copy"></i></button></div>
+                                <div><strong style="color: #94a3b8;">Public IP:</strong> <span style="font-family: monospace; color: #f7f8f8; font-weight: 700;">${v.ipAddress || 'Protected'}</span> <button onclick="navigator.clipboard.writeText('${v.ipAddress}'); alert('Copied IP');" style="background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 0 3px;"><i class="far fa-copy"></i></button></div>
                                 <div><strong style="color: #94a3b8;">WebRTC Local LAN:</strong> <span style="font-family: monospace; color: ${fp.localIpLeak && fp.localIpLeak !== 'none' && fp.localIpLeak !== 'blocked' ? '#f59e0b' : '#cbd5e1'};">${fp.localIpLeak || 'none'}</span></div>
                                 <div><strong style="color: #94a3b8;">Location:</strong> <span style="color: #cbd5e1;">${loc.city || 'Unknown'}, ${loc.region || 'Unknown'}, ${loc.country || 'Unknown'}</span></div>
                                 <div><strong style="color: #94a3b8;">ASN / ISP:</strong> <span style="color: #cbd5e1; font-family: monospace; font-size: 0.72rem;">${loc.asn || loc.isp || 'N/A'}</span></div>
@@ -2263,7 +2396,7 @@
                         </div>
                         <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                             <span style="font-size: 0.74rem; background: rgba(255,255,255,0.06); padding: 3px 8px; border-radius: 6px; color: #cbd5e1;">
-                                <i class="fas fa-users" style="color: #60a5fa; margin-right: 4px;"></i>${(s.memberCount || 0).toLocaleString()}
+                                <i class="fas fa-users" style="color: #f7f8f8; margin-right: 4px;"></i>${(s.memberCount || 0).toLocaleString()}
                             </span>
                             <a href="/dashboard?guild=${s.id}" target="_blank" class="btn-action" style="padding: 4px 8px; font-size: 0.72rem; text-decoration: none;" title="Open in Server Dashboard">
                                 <i class="fas fa-external-link-alt"></i>
@@ -2331,7 +2464,7 @@
                                             <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 0.76rem; text-align: center;">
                                                 <div style="background: rgba(255,255,255,0.03); padding: 6px; border-radius: 6px;">
                                                     <span style="color: var(--text-muted); display: block;">Latency</span>
-                                                    <strong style="color: #38bdf8;">${shard.pingMs || d.pingMs} ms</strong>
+                                                    <strong style="color: #f7f8f8;">${shard.pingMs || d.pingMs} ms</strong>
                                                 </div>
                                                 <div style="background: rgba(255,255,255,0.03); padding: 6px; border-radius: 6px;">
                                                     <span style="color: var(--text-muted); display: block;">Servers</span>
@@ -2445,7 +2578,7 @@
                                 ? `<span style="color: #10b981; font-size: 0.75rem;" title="Automatic Premium"><i class="fas fa-credit-card"></i> Auto</span>`
                                 : '';
                         const expiryInfo = s.paidExpiresAt 
-                            ? `<div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">⌛ Subscription: Expires ${new Date(s.paidExpiresAt).toLocaleDateString()}</div>`
+                            ? `<div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">⌛ Subscription: Expires ${safeOwnerDate(s.paidExpiresAt, 'date')}</div>`
                             : '';
                         const hasAnyPremium = s.isPremium || s.isManualPremium || s.paidExpiresAt;
                         const safeName = String(s.name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2474,7 +2607,7 @@
                             ${expiryInfo}
                             <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 2px;">
                                 <span>👥 ${(s.memberCount || 0).toLocaleString()} members</span>
-                                <span>📅 Added: ${s.joinedAt ? new Date(s.joinedAt).toLocaleDateString() : 'N/A'}</span>
+                                <span>📅 Added: ${s.joinedAt ? safeOwnerDate(s.joinedAt, 'date') : 'N/A'}</span>
                             </div>
                         </div>
                         `;
@@ -2497,7 +2630,7 @@
                                 ? `<span style="color: #10b981; font-size: 0.75rem;" title="Automatic Premium"><i class="fas fa-credit-card"></i> Auto</span>`
                                 : '';
                         const expiryInfo = u.paidExpiresAt 
-                            ? `<div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">⌛ Subscription: Expires ${new Date(u.paidExpiresAt).toLocaleDateString()}</div>`
+                            ? `<div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">⌛ Subscription: Expires ${safeOwnerDate(u.paidExpiresAt, 'date')}</div>`
                             : '';
                         const hasAnyPremium = u.isPremium || u.isManualPremium || u.paidExpiresAt;
 
@@ -2522,7 +2655,7 @@
                             ${expiryInfo}
                             <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 2px;">
                                 <span>🌐 Lang: ${String(u.language || 'en').toUpperCase()}</span>
-                                <span>📅 Authed: ${u.authedAt ? new Date(u.authedAt).toLocaleDateString() : 'N/A'}</span>
+                                <span>📅 Authed: ${u.authedAt ? safeOwnerDate(u.authedAt, 'date') : 'N/A'}</span>
                             </div>
                         </div>
                         `;
@@ -2542,7 +2675,7 @@
                             : `<span style="background: rgba(248, 81, 73, 0.1); border: 1px solid rgba(248, 81, 73, 0.2); color: #ff5555; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Perm Ban</span>`;
                         
                         const expiryText = t.isTempBanned && t.tempBlacklistExpiresAt
-                            ? `<div style="font-size: 0.7rem; color: orange; margin-top: 4px;">⌛ Expires: ${new Date(t.tempBlacklistExpiresAt).toLocaleString()}</div>`
+                            ? `<div style="font-size: 0.7rem; color: orange; margin-top: 4px;">⌛ Expires: ${safeOwnerDate(t.tempBlacklistExpiresAt, 'full')}</div>`
                             : '';
 
                         return `
@@ -2602,7 +2735,7 @@
                                     <div style="font-weight: 600; font-size: 0.85rem; color: #fff; font-family: monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                         ${b.ipAddress}
                                     </div>
-                                    <div style="font-size: 0.7rem; color: var(--muted);">Banned: ${new Date(b.createdAt).toLocaleString()}</div>
+                                    <div style="font-size: 0.7rem; color: var(--muted);">Banned: ${safeOwnerDate(b.createdAt, 'full')}</div>
                                 </div>
                                 <button class="logout" style="padding: 4px 8px; font-size: 0.7rem; border-color: rgba(248,81,73,0.3); color: var(--danger); flex-shrink: 0;" onclick="revokeIpBan('${b.ipAddress}')">Revoke IP Ban</button>
                             </div>
@@ -2812,7 +2945,7 @@
                     </div>
                     <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); border-top: 1px dashed rgba(255,255,255,0.08); padding-top: 6px;">
                         <span>👤 Revoked by: ${r.revokedBy || 'Owner'}</span>
-                        <span>📅 ${r.revokedAt ? new Date(r.revokedAt).toLocaleString() : 'N/A'}</span>
+                        <span>📅 ${r.revokedAt ? safeOwnerDate(r.revokedAt, 'full') : 'N/A'}</span>
                     </div>
                 </div>
                 `;
@@ -2908,7 +3041,7 @@
                     ${resNoteHtml}
                     <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); padding-top: 4px; margin-top: 2px;">
                         <span>By: ${f.author || 'Admin'}</span>
-                        <span>${new Date(f.createdAt || f.timestamp).toLocaleString()}</span>
+                        <span>${safeOwnerDate(f.createdAt || f.timestamp, 'full')}</span>
                     </div>
                 </div>
                 `;
@@ -3741,13 +3874,13 @@
                 }
 
                 const bonusBadge = isOverLimit
-                    ? `<span style="background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; font-size: 0.7rem; padding: 2px 7px; border-radius: 4px; font-weight: 700;"><i class="fas fa-plus"></i> Over 1k Limit</span>`
+                    ? `<span style="background: rgba(56, 189, 248, 0.18); border: 1px solid rgba(56, 189, 248, 0.4); color: #f7f8f8; font-size: 0.7rem; padding: 2px 7px; border-radius: 4px; font-weight: 700;"><i class="fas fa-plus"></i> Over 1k Limit</span>`
                     : '';
 
                 const barColor = s.isDepleted ? '#f43f5e' : (s.isLow ? '#fbbf24' : (isOverLimit ? '#38bdf8' : '#10b981'));
                 const safeName = (s.name || 'Server').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                 const lastResetFormatted = s.lastReset 
-                    ? new Date(s.lastReset).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' (' + new Date(s.lastReset).toLocaleDateString() + ')'
+                    ? safeOwnerDate(s.lastReset, 'time') + ' (' + safeOwnerDate(s.lastReset, 'date') + ')'
                     : 'Awaiting Next Rollover';
 
                 return `
@@ -3769,7 +3902,7 @@
                                     <span>•</span>
                                     <span><i class="fas fa-users" style="font-size: 0.7rem;"></i> ${s.memberCount.toLocaleString()} members</span>
                                     <span>•</span>
-                                    <span style="color: #38bdf8;"><i class="fas fa-brain" style="font-size: 0.7rem;"></i> ${s.activeModel}</span>
+                                    <span style="color: #f7f8f8;"><i class="fas fa-brain" style="font-size: 0.7rem;"></i> ${s.activeModel}</span>
                                 </div>
                             </div>
                         </div>
@@ -3836,7 +3969,7 @@
             if (targetEl) targetEl.innerHTML = `<strong>${guildName}</strong> (ID: <code>${guildId}</code>)<br><span style="font-size: 0.75rem; color: var(--muted);">Current Balance: <strong>${(currentRemaining || 0).toLocaleString()}</strong> credits | Daily Limit: <strong>${(currentLimit || 1000).toLocaleString()}</strong> credits</span>`;
 
             if (mode === 'add') {
-                if (titleEl) titleEl.innerHTML = `<i class="fas fa-plus-circle" style="color: #38bdf8;"></i> Grant Extra AI Credits`;
+                if (titleEl) titleEl.innerHTML = `<i class="fas fa-plus-circle" style="color: #f7f8f8;"></i> Grant Extra AI Credits`;
                 if (descEl) descEl.textContent = `Give immediate credits to this server. This adds directly to their remaining balance and allows it to exceed the 1,000 credit limit without updating or altering their daily limit ceiling.`;
                 if (inputLabel) inputLabel.textContent = `Credits to Add`;
                 if (input) { input.value = '500'; input.placeholder = 'e.g. 500, 1000, 5000'; }
@@ -4040,7 +4173,7 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:8px; padding:10px 12px;">
                         <div style="min-width:0; flex:1;">
                             <div style="font-size:0.82rem; font-weight:700; color:#fff;">#${s.id} • Guild <code>${s.guildId}</code> • <span style="color:#a78bfa;">${s.triggerSource}</span></div>
-                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${new Date(s.createdAt).toLocaleString()} by ${s.actorName || 'System'} ${s.changedKeys && s.changedKeys.length ? `(${s.changedKeys.length} keys changed)` : ''}</div>
+                            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${safeOwnerDate(s.createdAt, 'full')} by ${s.actorName || 'System'} ${s.changedKeys && s.changedKeys.length ? `(${s.changedKeys.length} keys changed)` : ''}</div>
                         </div>
                         <button class="btn-action" style="width:auto; padding:6px 12px; font-size:0.75rem;" onclick="restoreOwnerGuildBackup('${s.guildId}', ${s.id})"><i class="fas fa-undo"></i> Restore</button>
                     </div>
@@ -4090,12 +4223,12 @@
                 if (eventsEl) {
                     const evs = data.recentEvents || [];
                     if (evs.length === 0) {
-                        eventsEl.innerHTML = `<div style="color:#10b981;"><i class="fas fa-check-circle"></i> All ${data.totalChecksRun || data.totalScansRun || 1} integrity scans passed cleanly. Last check: ${data.lastCheckAt ? new Date(data.lastCheckAt).toLocaleTimeString() : 'Active'}.</div>`;
+                        eventsEl.innerHTML = `<div style="color:#10b981;"><i class="fas fa-check-circle"></i> All ${data.totalChecksRun || data.totalScansRun || 1} integrity scans passed cleanly. Last check: ${data.lastCheckAt ? safeOwnerDate(data.lastCheckAt, 'time') : 'Active'}.</div>`;
                     } else {
                         eventsEl.innerHTML = evs.slice(0, 15).map(e => `
                             <div style="background:rgba(255,255,255,0.03); border:1px solid var(--border-subtle); border-radius:6px; padding:6px 10px; display:flex; justify-content:space-between; gap:8px;">
                                 <span><strong style="color:#10b981;">[${e.category}]</strong> ${e.message}</span>
-                                <span style="color:var(--text-dim); white-space:nowrap;">${new Date(e.timestamp).toLocaleTimeString()}</span>
+                                <span style="color:var(--text-dim); white-space:nowrap;">${safeOwnerDate(e.timestamp, 'time')}</span>
                             </div>
                         `).join('');
                     }

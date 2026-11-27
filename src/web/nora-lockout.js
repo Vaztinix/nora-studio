@@ -6,6 +6,125 @@
 (function initNoraLockout() {
     if (typeof window === 'undefined' || typeof document === 'undefined') return;
 
+    const ALLOWED_TESTER_IDS = new Set([
+        '1214048435632603137',
+        '930089787052916797',
+        '1367049859114205234'
+    ]);
+
+    function getApiBase() {
+        if (typeof window.getApiBaseUrl === 'function') return window.getApiBaseUrl();
+        const host = window.location.hostname;
+        if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]' || host === '::1') {
+            return window.location.origin;
+        }
+        return window.__NORA_API_BASE_URL__ || 'https://api.vaztinix.dev';
+    }
+
+    function isTesterPortalRoute() {
+        const p = (window.location.pathname || '/').toLowerCase();
+        const hash = window.location.hash || '';
+        return p === '/tester' || p === '/tester.html' || p === '/tester-portal' || p === '/tester-portal.html' || hash.includes('state=nora_tester_portal');
+    }
+
+    function getValidLocalTesterBypass() {
+        try {
+            const tok = localStorage.getItem('nora_tester_bypass_token');
+            const rawUser = localStorage.getItem('nora_tester_user');
+            if (!tok || !rawUser) return null;
+            const parsed = JSON.parse(rawUser);
+            if (!parsed || !parsed.id || !ALLOWED_TESTER_IDS.has(String(parsed.id))) return null;
+            return { token: tok, user: parsed };
+        } catch (_) {
+            return null;
+        }
+    }
+
+    window.noraRemoveLockoutOverlay = function () {
+        const el = document.getElementById('nora-lockout-overlay');
+        if (el) el.remove();
+        const st = document.getElementById('nora-lockout-styles');
+        if (st) st.remove();
+        if (document.body) document.body.style.overflow = '';
+    };
+
+    const forceLockoutTest = (window.location.search || '').includes('testLockout=1');
+
+    // Check if browsing on localhost / 127.0.0.1 for local development
+    const isLocalhost = window.location.hostname === 'localhost' || 
+                         window.location.hostname === '127.0.0.1' || 
+                         window.location.hostname === '[::1]' ||
+                         window.location.hostname === '::1';
+
+    let verifiedTesterSession = false;
+
+    async function verifyTesterBypassAsync(token) {
+        try {
+            const res = await fetch(getApiBase() + '/api/tester-portal/verify', {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.allowed && data.user && ALLOWED_TESTER_IDS.has(String(data.user.id))) {
+                verifiedTesterSession = true;
+                try { localStorage.setItem('nora_tester_user', JSON.stringify(data.user)); } catch (_) {}
+                window.noraRemoveLockoutOverlay();
+                if (typeof window.initNoraTesterStage === 'function') window.initNoraTesterStage();
+                return true;
+            }
+            if (res.status === 401 || res.status === 403 || data.allowed === false) {
+                verifiedTesterSession = false;
+                try {
+                    localStorage.removeItem('nora_tester_bypass_token');
+                    localStorage.removeItem('nora_tester_user');
+                } catch (_) {}
+                applyLockout();
+                return false;
+            }
+        } catch (_) {
+            // Preserve local allowlist cache only while backend is temporarily unreachable
+        }
+        return false;
+    }
+
+    window.noraReEvaluateLockout = async function () {
+        if (isTesterPortalRoute()) {
+            window.noraRemoveLockoutOverlay();
+            return false;
+        }
+        if (isLocalhost && !forceLockoutTest) {
+            window.noraRemoveLockoutOverlay();
+            return false;
+        }
+        const localBypass = getValidLocalTesterBypass();
+        if (!localBypass) {
+            verifiedTesterSession = false;
+            applyLockout();
+            return true;
+        }
+        const ok = await verifyTesterBypassAsync(localBypass.token);
+        if (ok) {
+            window.noraRemoveLockoutOverlay();
+            return false;
+        }
+        return false;
+    };
+
+    if (isTesterPortalRoute()) {
+        window.noraRemoveLockoutOverlay();
+        return;
+    }
+
+    if (isLocalhost && !forceLockoutTest) {
+        console.log('🔓 [Nora Studio] Localhost detected — hiatus lockout bypassed for local development.');
+        return;
+    }
+
+    const initialBypass = getValidLocalTesterBypass();
+    if (initialBypass) {
+        verifyTesterBypassAsync(initialBypass.token);
+        return;
+    }
+
     function applyLockout() {
         try {
             localStorage.removeItem('nora_lockout_target_time');
@@ -32,7 +151,7 @@
                 inset: 0 !important;
                 width: 100vw !important;
                 height: 100vh !important;
-                z-index: 2147483647 !important;
+                z-index: 2147483640 !important;
                 display: flex !important;
                 align-items: center !important;
                 justify-content: center !important;
@@ -59,11 +178,11 @@
                 position: relative !important;
                 width: 100% !important;
                 max-width: 640px !important;
-                background: linear-gradient(180deg, #111424 0%, #0a0c16 100%) !important;
+                background: #0f1014 !important;
                 border: 1px solid rgba(255, 255, 255, 0.1) !important;
-                border-top: 2px solid #ef4444 !important;
+                border-top: 1px solid rgba(255, 255, 255, 0.22) !important;
                 border-radius: 20px !important;
-                box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85), 0 0 50px rgba(239, 68, 68, 0.16) !important;
+                box-shadow: 0 30px 90px rgba(0, 0, 0, 0.9) !important;
                 padding: 36px 32px !important;
                 text-align: center !important;
                 box-sizing: border-box !important;
@@ -78,7 +197,7 @@
                 border-radius: 9999px !important;
                 background: rgba(239, 68, 68, 0.12) !important;
                 border: 1px solid rgba(239, 68, 68, 0.35) !important;
-                color: #fca5a5 !important;
+                color: #ffffff !important;
                 font-size: 0.76rem !important;
                 font-weight: 700 !important;
                 letter-spacing: 0.05em !important;
@@ -137,12 +256,12 @@
             }
 
             .nora-lockout-desc strong {
-                color: #f87171 !important;
+                color: #ffffff !important;
             }
 
             .nora-lockout-callout {
-                background: rgba(239, 68, 68, 0.08) !important;
-                border: 1px solid rgba(239, 68, 68, 0.28) !important;
+                background: rgba(255, 255, 255, 0.03) !important;
+                border: 1px solid rgba(255, 255, 255, 0.1) !important;
                 border-radius: 14px !important;
                 padding: 16px 20px !important;
                 margin-bottom: 20px !important;
@@ -164,7 +283,7 @@
             .nora-lockout-callout-header svg {
                 width: 18px !important;
                 height: 18px !important;
-                fill: #ef4444 !important;
+                fill: #ffffff !important;
                 flex-shrink: 0 !important;
             }
 
@@ -186,8 +305,8 @@
             }
 
             .nora-lockout-return-box {
-                background: linear-gradient(135deg, rgba(88, 101, 242, 0.12) 0%, rgba(139, 92, 246, 0.12) 100%) !important;
-                border: 1px solid rgba(99, 102, 241, 0.35) !important;
+                background: #08090a !important;
+                border: 1px solid rgba(255, 255, 255, 0.12) !important;
                 border-radius: 14px !important;
                 padding: 16px 20px !important;
                 margin-bottom: 20px !important;
@@ -200,7 +319,7 @@
                 gap: 8px !important;
                 font-size: 0.94rem !important;
                 font-weight: 700 !important;
-                color: #c7d2fe !important;
+                color: #ffffff !important;
                 margin-bottom: 6px !important;
                 text-transform: uppercase !important;
                 letter-spacing: 0.04em !important;
@@ -297,7 +416,7 @@
                         <span>This is not a mistake.</span>
                     </div>
                     <p class="nora-lockout-callout-text">
-                        Nora is going on Hiatus and during the mean time we are going to fix core stability issues, relaunch with V3 rewrites of all code and release Nora Studio Dashboard 5.0.0 with our relaunch introducing our own new UI System which we will be calling Flux UI which will rely on Discord's API heavily to make server stats update more often without hitting those limits we all hate but know are there for a reason. We will launch with 2 new shards automatically seperating our servers early on with brand new hardware to power Nora. Not every leave is bad that is why we are taking the time to bring Nora into the spotlight. So don't get too upset because by the time you know it we will be back on our feet stronger than ever possibly even surpassing the bots we call mainstream.
+                        Nora is currently undergoing an architectural hiatus ahead of our V3 rewrite and Nora Studio 5.0.0 relaunch. Public gateways are paused while sharding capacity, Zero-Access RAM filters, and Flux UI telemetry are upgraded across dedicated hardware. All saved guild configurations remain preserved.
                     </p>
                     <div class="nora-lockout-founder-sign">
                         "Never give up on your dreams" &mdash; Damien Adams (Demi) | Founder of Nora and Nora Studio's. Lets all build a better future together.
@@ -312,8 +431,11 @@
                         <span>Official Return &bull; January 5, 2027</span>
                     </div>
                     <p class="nora-lockout-return-text">
-                        We are returning on <strong>January 5, 2027</strong> with a brand new <strong>YouTube Channel</strong>, <strong>X</strong>, and our own <strong>support domain</strong>. This is where the future of Nora begins.
+                        Planned return: <strong>January 5, 2027</strong>. Follow build notes via <a href="https://www.youtube.com/@Vaztinix" target="_blank" style="color:#ffffff;text-decoration:underline;">YouTube (@Vaztinix)</a> or open our internal <a href="/support" style="color:#ffffff;text-decoration:underline;">Support Hub (/support)</a>.
                     </p>
+                    <div style="margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+                        <a href="/tester" id="nora-lockout-tester-portal-btn" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.34);color:#e0f2fe;font-weight:600;font-size:0.84rem;text-decoration:none;transition:background 0.16s ease;">Authorized Tester Portal (/tester)</a>
+                    </div>
                 </div>
 
                 <div class="nora-lockout-grid">
@@ -337,9 +459,11 @@
 
         if (document.body) {
             document.body.appendChild(overlay);
+            if (typeof window.initNoraTesterLoginPopup === 'function') window.initNoraTesterLoginPopup();
         } else {
             document.addEventListener('DOMContentLoaded', () => {
                 document.body.appendChild(overlay);
+                if (typeof window.initNoraTesterLoginPopup === 'function') window.initNoraTesterLoginPopup();
             });
         }
     }

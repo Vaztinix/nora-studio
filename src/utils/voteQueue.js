@@ -54,6 +54,9 @@ class VoteQueue {
         for (const conn of connections) {
             try {
                 const guildId = conn.guildId;
+                const discordClient = require('../index').client;
+                const testerAccessGuard = require('./testerAccessGuard');
+                if (!testerAccessGuard.isAllowedGuildId(discordClient, guildId)) continue;
                 const settings = await GuildSettings.findOne({ where: { guildId } });
                 if (!settings) continue;
 
@@ -109,6 +112,10 @@ class VoteQueue {
 
         // Schedule automated 12-hour eligibility reminder
         try {
+            const testerAccessGuard = require('./testerAccessGuard');
+            if (testerAccessGuard.isCommunityLockActive() && !testerAccessGuard.isAllowedTester(userId)) {
+                return;
+            }
             const voteReminderManager = require('./voteReminderManager');
             const discordClient = require('../index').client;
             const botName = discordClient?.user?.username || 'Nora';

@@ -106,7 +106,8 @@ async function buildMyCardPayload({ interaction, targetUser }) {
         permissionText = keyPerms.length > 0 ? keyPerms.join(' • ') : 'Community Member';
     }
 
-    const createdAt = `<t:${Math.floor(targetUser.createdAt.getTime() / 1000)}:R>`;
+    const createdMs = targetUser.createdAt?.getTime?.() || targetUser.createdTimestamp || Date.now();
+    const createdAt = `<t:${Math.floor(createdMs / 1000)}:R>`;
 
     // Easter Egg / Events
     const eggRecord = await EasterEgg.findOne({ where: { userId: targetUser.id } });
@@ -285,6 +286,33 @@ async function buildMyCardPayload({ interaction, targetUser }) {
         })
         .setTimestamp();
 
+    // Integrate Equippable Event & Discovery Titles
+    let titleState = { unlocked: [], equippedId: null, equipped: null, unlockedObjects: [] };
+    try {
+        const { getUserTitleState, unlockTitle, TITLES_CATALOG } = require('../../utils/titlesManager');
+        try {
+            const EasterEgg = require('../../database/models/EasterEgg');
+            if (EasterEgg) {
+                const eggDoc = await EasterEgg.findOne({ where: { userId: targetUser.id } }).catch(() => null);
+                if (eggDoc && eggDoc.roleAwarded) {
+                    await unlockTitle(targetUser.id, 'easter_2026_master', false).catch(() => {});
+                }
+            }
+        } catch (_) {}
+
+        titleState = await getUserTitleState(targetUser.id);
+        const totalTitles = Object.keys(TITLES_CATALOG).length;
+        const equippedLabel = titleState.equipped
+            ? `\`${titleState.equipped.label}\``
+            : '`Standard Member`';
+        const titleLine = `**Title:** ${equippedLabel} (${titleState.unlockedObjects.length}/${totalTitles} Special Unlocked)`;
+        const prevDesc = embed.data?.description || '';
+        embed.setDescription(prevDesc ? `${titleLine}\n${prevDesc}` : titleLine);
+        embed.setFooter({
+            text: `ID: ${targetUser.id} • ${titleState.equipped ? titleState.equipped.label : 'No Special Title Equipped'}`
+        });
+    } catch (_) {}
+
     if (cardAttachment) {
         embed.setImage('attachment://nora-id-card.png');
     }
@@ -311,7 +339,36 @@ async function buildMyCardPayload({ interaction, targetUser }) {
         );
     }
 
-    return { embeds: [embed], files: cardAttachment ? [cardAttachment] : [], components: [row] };
+    const actionRows = [row];
+
+    // Equippable Special Title selector when viewing own card with unlocked titles
+    if (targetUser.id === interaction.user.id && titleState.unlockedObjects.length > 0) {
+        try {
+            const { StringSelectMenuBuilder, StringSelectMenuOptionBuilder } = require('discord.js');
+            const titleSelect = new StringSelectMenuBuilder()
+                .setCustomId(`mycard_equip_title_${targetUser.id}`)
+                .setPlaceholder(titleState.equipped ? `Equipped: ${titleState.equipped.label}` : 'Equip a Special Title...')
+                .addOptions(
+                    titleState.unlockedObjects.slice(0, 24).map(t =>
+                        new StringSelectMenuOptionBuilder()
+                            .setLabel(t.label)
+                            .setDescription(String(t.description || t.category).slice(0, 95))
+                            .setValue(t.id)
+                            .setDefault(titleState.equippedId === t.id)
+                    ),
+                    new StringSelectMenuOptionBuilder()
+                        .setLabel('Unequip Title (Standard Member)')
+                        .setDescription('Hide special titles from your profile card.')
+                        .setValue('none')
+                        .setDefault(!titleState.equippedId)
+                );
+            actionRows.push(new ActionRowBuilder().addComponents(titleSelect));
+        } catch (_) {}
+    }
+
+    const { buildEmbedV2Container } = require('../../utils/embeds');
+    const v2Payload = buildEmbedV2Container(embed, actionRows);
+    return { ...v2Payload, files: cardAttachment ? [cardAttachment] : [] };
 }
 
 module.exports = {

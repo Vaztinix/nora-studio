@@ -1,1097 +1,162 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium Billing & Subscriptions FAQ — Nora Studio</title>
-    <meta name="description" content="Frequently asked questions about Nora Premium tiers, Discord App Subscriptions, server seat transfers, and billing operations.">
-    <link rel="icon" type="image/png" href="/nora.png">
-    
-    <!-- Typography & Icons -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-
-    <style>
-        :root {
-            --bg-base: #080A10;
-            --bg-surface: #0E111D;
-            --bg-surface-elevated: #15192B;
-            --border-subtle: rgba(255, 255, 255, 0.08);
-            --border-hover: rgba(88, 101, 242, 0.4);
-            --text-main: #F8FAFC;
-            --text-muted: #94A3B8;
-            --blurple: #5865F2;
-            --blurple-hover: #4752C4;
-            --blurple-glow: rgba(88, 101, 242, 0.35);
-            --emerald: #10B981;
-            --amber: #F59E0B;
-            --rose: #F43F5E;
-            --radius-md: 14px;
-            --radius-lg: 20px;
-            --radius-full: 9999px;
-            --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: var(--bg-base);
-            color: var(--text-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-            background-image: 
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 101, 242, 0.16) 0%, transparent 65%),
-                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px;
-            background-attachment: fixed;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 0 24px;
-            width: 100%;
-        }
-
-        /* ===== UNIFIED TOP NAVIGATION & DROPDOWNS ===== */
-        header {
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            background: rgba(8, 10, 16, 0.85);
-            border-bottom: 1px solid var(--border-subtle);
-            transition: var(--transition-smooth);
-        }
-
-        .nav-container {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            height: 72px;
-            max-width: 1240px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-weight: 800;
-            font-size: 1.22rem;
-            color: #FFFFFF;
-            text-decoration: none;
-            letter-spacing: -0.02em;
-        }
-        .brand img {
-            width: 36px;
-            height: 36px;
-            border-radius: 9px;
-            box-shadow: 0 0 16px rgba(88, 101, 242, 0.35);
-        }
-
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            list-style: none;
-        }
-
-        .nav-item-link, .nav-dropdown-trigger {
-            font-size: 0.92rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            user-select: none;
-        }
-        .nav-item-link:hover, .nav-dropdown-trigger:hover,
-        .nav-item-link.active, .nav-dropdown-trigger.active {
-            color: #FFFFFF;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .nav-dropdown-wrapper {
-            position: relative;
-            display: inline-block;
-        }
-
-        .nav-arrow {
-            font-size: 0.72rem;
-            transition: transform 0.25s ease, color 0.25s ease;
-            opacity: 0.7;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-arrow {
-            transform: rotate(180deg);
-            opacity: 1;
-            color: var(--blurple);
-        }
-
-        .nav-dropdown-menu {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 50%;
-            transform: translateX(-50%) translateY(10px);
-            min-width: 300px;
-            background: rgba(14, 16, 26, 0.96);
-            backdrop-filter: blur(25px) saturate(200%);
-            -webkit-backdrop-filter: blur(25px) saturate(200%);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 16px;
-            padding: 8px;
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(88, 101, 242, 0.15);
-            opacity: 0;
-            pointer-events: none;
-            visibility: hidden;
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-            z-index: 1050;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .nav-dropdown-wrapper:hover .nav-dropdown-menu,
-        .nav-dropdown-wrapper:focus-within .nav-dropdown-menu {
-            opacity: 1;
-            pointer-events: auto;
-            visibility: visible;
-            transform: translateX(-50%) translateY(0);
-        }
-
-        .dropdown-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 10px 12px;
-            border-radius: 10px;
-            text-decoration: none;
-            color: #E2E8F0;
-            transition: all 0.2s ease;
-        }
-        .dropdown-item:hover {
-            background: rgba(88, 101, 242, 0.12);
-            transform: translateX(3px);
-        }
-        .dropdown-item i {
-            width: 20px;
-            text-align: center;
-            font-size: 1rem;
-            color: #818CF8;
-            flex-shrink: 0;
-        }
-        .dropdown-item-text {
-            display: flex;
-            flex-direction: column;
-            gap: 2px;
-        }
-        .dropdown-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #FFFFFF;
-        }
-        .dropdown-desc {
-            font-size: 0.76rem;
-            color: #94A3B8;
-            line-height: 1.3;
-        }
-
-        .nav-actions {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .btn-nav-dashboard {
-            background: var(--bg-surface-elevated);
-            border: 1px solid var(--border-subtle);
-            color: #FFFFFF;
-            padding: 9px 20px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-nav-dashboard:hover {
-            border-color: var(--border-hover);
-            background: rgba(255, 255, 255, 0.08);
-            transform: translateY(-1px);
-        }
-
-        .btn-nav-invite {
-            background: var(--blurple);
-            color: #FFFFFF;
-            padding: 9px 20px;
-            border-radius: var(--radius-full);
-            text-decoration: none;
-            font-weight: 700;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 18px var(--blurple-glow);
-        }
-        .btn-nav-invite:hover {
-            background: var(--blurple-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 8px 25px var(--blurple-glow);
-        }
-
-        .mobile-menu-btn {
-            display: none;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #FFFFFF;
-            width: 40px;
-            height: 40px;
-            border-radius: 10px;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.15rem;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-        }
-
-        /* ===== MOBILE DRAWER ===== */
-        .mobile-drawer {
-            position: fixed;
-            top: 0;
-            right: -320px;
-            width: 300px;
-            height: 100vh;
-            background: rgba(10, 12, 20, 0.98);
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-            border-left: 1px solid var(--border-subtle);
-            z-index: 10000;
-            padding: 22px 18px;
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            box-shadow: -15px 0 50px rgba(0, 0, 0, 0.8);
-            transition: right 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-        }
-        .mobile-drawer.open { right: 0; }
-        .mobile-drawer-backdrop {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background: rgba(0, 0, 0, 0.75);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
-            z-index: 9999;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        .mobile-drawer-backdrop.open { opacity: 1; pointer-events: auto; }
-        .mobile-drawer-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-bottom: 14px;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .mobile-drawer-close {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border-subtle);
-            color: #fff;
-            width: 36px;
-            height: 36px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-        }
-        .mobile-drawer-nav { display: flex; flex-direction: column; gap: 8px; }
-        .mobile-nav-link {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 11px 14px;
-            border-radius: 12px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.92rem;
-            transition: all 0.2s ease;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid transparent;
-        }
-        .mobile-nav-link:hover, .mobile-nav-link.active {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.06);
-            border-color: rgba(255, 255, 255, 0.1);
-        }
-
-        .mobile-accordion {
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            overflow: hidden;
-            transition: all 0.2s ease;
-        }
-        .mobile-accordion-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 11px 14px;
-            color: var(--text-main);
-            font-weight: 700;
-            font-size: 0.92rem;
-            cursor: pointer;
-            user-select: none;
-        }
-        .mobile-accordion-header div { display: flex; align-items: center; gap: 12px; }
-        .mobile-accordion-header .acc-arrow {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            transition: transform 0.25s ease;
-        }
-        .mobile-accordion.open .mobile-accordion-header .acc-arrow {
-            transform: rotate(180deg);
-            color: var(--blurple);
-        }
-        .mobile-accordion-body {
-            display: none;
-            flex-direction: column;
-            gap: 4px;
-            padding: 4px 12px 10px 36px;
-        }
-        .mobile-accordion.open .mobile-accordion-body { display: flex; }
-        .mobile-sublink {
-            padding: 7px 10px;
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            border-radius: 8px;
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .mobile-sublink:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.05);
-        }
-
-        .mobile-drawer-actions {
-            margin-top: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border-subtle);
-        }
-        .mobile-drawer-actions a {
-            width: 100%;
-            text-align: center;
-            justify-content: center;
-            padding: 12px 20px;
-            border-radius: 999px;
-            font-size: 0.92rem;
-            font-weight: 700;
-        }
-
-        /* ===== BILLING FAQ CONTENT ===== */
-        .billing-wrapper {
-            padding: 50px 0 80px 0;
-            flex-grow: 1;
-        }
-
-        .billing-hero {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        .billing-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 4px 16px;
-            background: rgba(245, 158, 11, 0.12);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-            border-radius: var(--radius-full);
-            color: #FCD34D;
-            font-size: 0.8rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            margin-bottom: 16px;
-        }
-        .billing-hero h1 {
-            font-size: clamp(2.2rem, 4.5vw, 3.2rem);
-            font-weight: 800;
-            color: #FFFFFF;
-            letter-spacing: -0.03em;
-            margin-bottom: 12px;
-        }
-        .billing-hero p {
-            color: var(--text-muted);
-            font-size: 1.05rem;
-            max-width: 650px;
-            margin: 0 auto;
-            line-height: 1.6;
-        }
-
-        /* FAQ Accordion */
-        .faq-accordion-list {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .faq-accordion-card {
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: var(--radius-md);
-            padding: 22px 26px;
-            cursor: pointer;
-            transition: var(--transition-smooth);
-            backdrop-filter: blur(16px);
-        }
-        .faq-accordion-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-2px);
-        }
-        .faq-accordion-card.active {
-            border-color: rgba(255, 255, 255, 0.2);
-            background: rgba(21, 25, 43, 0.7);
-        }
-
-        .faq-header-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-        }
-        .faq-header-row h3 {
-            font-size: 1.08rem;
-            font-weight: 700;
-            color: #FFFFFF;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .faq-header-row h3 i {
-            color: #FBBF24;
-            font-size: 0.95rem;
-        }
-        .faq-toggle-arrow {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            transition: transform 0.25s ease;
-        }
-        .faq-accordion-card.active .faq-toggle-arrow {
-            transform: rotate(180deg);
-            color: #FFFFFF;
-        }
-
-        .faq-body-content {
-            max-height: 0;
-            overflow: hidden;
-            transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), margin-top 0.25s ease;
-            font-size: 0.94rem;
-            line-height: 1.7;
-            color: var(--text-muted);
-        }
-        .faq-accordion-card.active .faq-body-content {
-            max-height: 800px;
-            margin-top: 16px;
-        }
-        .faq-body-content strong {
-            color: #FFFFFF;
-        }
-        .faq-body-content ol, .faq-body-content ul {
-            margin: 10px 0 10px 22px;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-        .faq-body-content a {
-            color: #818CF8;
-            text-decoration: underline;
-        }
-
-        /* Helpdesk CTA */
-        .billing-cta-box {
-            text-align: center;
-            margin-top: 50px;
-            padding: 36px 30px;
-            border-radius: var(--radius-lg);
-            background: rgba(88, 101, 242, 0.05);
-            border: 1px solid rgba(88, 101, 242, 0.2);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-        }
-        .billing-cta-box h3 {
-            font-size: 1.4rem;
-            font-weight: 800;
-            color: #FFFFFF;
-        }
-        .billing-cta-box p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            max-width: 550px;
-            line-height: 1.6;
-        }
-
-        /* ===== FOOTER ===== */
-        footer {
-            border-top: 1px solid var(--border-subtle);
-            padding: 50px 0 30px 0;
-            background: rgba(8, 10, 16, 0.95);
-            margin-top: auto;
-        }
-        .footer-grid {
-            display: grid;
-            grid-template-columns: 2fr repeat(3, 1fr);
-            gap: 40px;
-            margin-bottom: 40px;
-        }
-        .footer-brand p {
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            line-height: 1.6;
-            margin-top: 12px;
-            max-width: 320px;
-        }
-        .footer-col h4 {
-            color: #FFFFFF;
-            font-size: 0.92rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-        .footer-col ul {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-        .footer-col a {
-            color: var(--text-muted);
-            text-decoration: none;
-            font-size: 0.88rem;
-            transition: var(--transition-smooth);
-        }
-        .footer-col a:hover {
-            color: #FFFFFF;
-            transform: translateX(3px);
-        }
-        .footer-bottom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-top: 24px;
-            border-top: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            gap: 16px;
-        }
-
-        @media (max-width: 768px) {
-            .nav-links { display: none !important; }
-            .mobile-menu-btn { display: flex !important; }
-            .btn-nav-invite { display: none !important; }
-            .btn-nav-dashboard { padding: 7px 14px !important; font-size: 0.82rem !important; }
-            .billing-hero h1 { font-size: 1.85rem !important; }
-            .faq-accordion-card { padding: 18px 16px !important; }
-            .footer-grid { grid-template-columns: 1fr !important; }
-            .footer-bottom { flex-direction: column; text-align: center; }
-        }
-    </style>
-    <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Pro &amp; Billing FAQ — Nora 5.0</title>
+  <meta name="description" content="Transparent billing FAQ and Studio Pro ($1.99/mo) Sponsor Tier comparison for Nora 5.0 by Damien Adams (Vaztinix).">
+  <meta name="author" content="Damien Adams (Vaztinix)">
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
 </head>
-<body>
-    <!-- Mobile Navigation Drawer Backdrop -->
-    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" onclick="toggleMobileMenu()"></div>
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
 
-    <!-- Mobile Navigation Drawer -->
-    <aside class="mobile-drawer" id="mobile-drawer">
-        <div class="mobile-drawer-header">
-            <div class="brand">
-                <img src="/nora.png" alt="" style="width: 32px; height: 32px; border-radius: 8px;">
-                <span>Nora Studio</span>
-            </div>
-            <button class="mobile-drawer-close" onclick="toggleMobileMenu()" aria-label="Close menu">
-                <i class="fas fa-times"></i>
-            </button>
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Zero-Access architecture &amp; /mycard</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+          </div>
         </div>
-        <nav class="mobile-drawer-nav">
-            <!-- Home Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-home" style="color: var(--blurple); width: 20px;"></i> Home</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/#hero" class="mobile-sublink"><i class="fas fa-sparkles"></i> Overview</a>
-                    <a href="/#features" class="mobile-sublink"><i class="fas fa-layer-group"></i> Features & Architecture</a>
-                    <a href="/#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Commands Explorer</a>
-                    <a href="/#pricing" class="mobile-sublink"><i class="fas fa-crown"></i> Pricing Tiers</a>
-                    <a href="/#faq" class="mobile-sublink"><i class="fas fa-question-circle"></i> FAQ</a>
-                </div>
-            </div>
-
-            <!-- Docs Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-book" style="color: var(--emerald); width: 20px;"></i> Documentation</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/docs" class="mobile-sublink"><i class="fas fa-book-open"></i> Docs Overview</a>
-                    <a href="/docs#quickstart" class="mobile-sublink"><i class="fas fa-rocket"></i> Quickstart Guide</a>
-                    <a href="/docs#topgg" class="mobile-sublink"><i class="fas fa-chart-line"></i> Top.gg Multi-Bot Tracker</a>
-                    <a href="/docs#roblox" class="mobile-sublink"><i class="fas fa-cubes"></i> Roblox Group Sync</a>
-                    <a href="/docs#leveling" class="mobile-sublink"><i class="fas fa-trophy"></i> Leveling & XP</a>
-                    <a href="/docs#safety" class="mobile-sublink"><i class="fas fa-shield-virus"></i> AutoMod Shield</a>
-                    <a href="/docs#commands" class="mobile-sublink"><i class="fas fa-terminal"></i> Full Command Catalog</a>
-                </div>
-            </div>
-
-            <!-- Legal Accordion -->
-            <div class="mobile-accordion">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-shield-alt" style="color: #60a5fa; width: 20px;"></i> Legal & Privacy</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/legal#terms" class="mobile-sublink"><i class="fas fa-file-contract"></i> Terms of Service</a>
-                    <a href="/legal#privacy" class="mobile-sublink"><i class="fas fa-user-shield"></i> Privacy Policy</a>
-                    <a href="/legal#roblox" class="mobile-sublink"><i class="fas fa-lock"></i> Roblox Compliance</a>
-                    <a href="/legal#deletion" class="mobile-sublink"><i class="fas fa-trash-alt"></i> Data Deletion</a>
-                </div>
-            </div>
-
-            <a href="/status" class="mobile-nav-link"><i class="fas fa-chart-line" style="color: #10B981;"></i> Live Systems Status</a>
-            <a href="/team" class="mobile-nav-link"><i class="fas fa-users" style="color: #a78bfa;"></i> Meet Team & Staff</a>
-            
-            <!-- Support Accordion -->
-            <div class="mobile-accordion open">
-                <div class="mobile-accordion-header" onclick="toggleMobileAccordion(this)">
-                    <div><i class="fas fa-headset" style="color: var(--rose); width: 20px;"></i> Support</div>
-                    <i class="fas fa-chevron-down acc-arrow"></i>
-                </div>
-                <div class="mobile-accordion-body">
-                    <a href="/support" class="mobile-sublink"><i class="fas fa-life-ring"></i> Support Hub</a>
-                    <a href="/billing-faq" class="mobile-sublink active"><i class="fas fa-credit-card"></i> Billing FAQ</a>
-                    <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="mobile-sublink"><i class="fab fa-discord"></i> Official Discord</a>
-                </div>
-            </div>
-        </nav>
-        <div class="mobile-drawer-actions">
-            <a href="/dashboard" class="btn-nav-dashboard"><i class="fas fa-sliders-h"></i> Web Dashboard</a>
-            <a href="/install" class="btn-nav-invite"><i class="fab fa-discord"></i> Add to Discord</a>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
+          </div>
         </div>
-    </aside>
-
-    <!-- Sticky Header -->
-    <header id="main-header">
-        <div class="container nav-container">
-            <a href="/" class="brand" id="brand-logo">
-                <img src="/nora.png" alt="">
-                <span>Nora Studio</span>
-            </a>
-            
-            <nav class="nav-links">
-                <!-- Home Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/" class="nav-dropdown-trigger">
-                        <i class="fas fa-home"></i> Home <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/#hero" class="dropdown-item">
-                            <i class="fas fa-sparkles"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Overview</span>
-                                <span class="dropdown-desc">Hero, live stats & telemetry</span>
-                            </div>
-                        </a>
-                        <a href="/#features" class="dropdown-item">
-                            <i class="fas fa-layer-group"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Features & Architecture</span>
-                                <span class="dropdown-desc">Group sync, Starboard v3.0 & AutoMod</span>
-                            </div>
-                        </a>
-                        <a href="/#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Commands Explorer</span>
-                                <span class="dropdown-desc">Searchable slash command catalog</span>
-                            </div>
-                        </a>
-                        <a href="/#pricing" class="dropdown-item">
-                            <i class="fas fa-crown"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Pricing Tiers</span>
-                                <span class="dropdown-desc">Server capacity & VIP expansion perks</span>
-                            </div>
-                        </a>
-                        <a href="/#faq" class="dropdown-item">
-                            <i class="fas fa-question-circle"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">FAQ</span>
-                                <span class="dropdown-desc">Frequently asked community questions</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Docs Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/docs" class="nav-dropdown-trigger">
-                        <i class="fas fa-book"></i> Docs <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/docs#quickstart" class="dropdown-item">
-                            <i class="fas fa-rocket"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Quickstart Setup</span>
-                                <span class="dropdown-desc">60-second onboarding & setup wizard</span>
-                            </div>
-                        </a>
-                        <a href="/docs#topgg" class="dropdown-item">
-                            <i class="fas fa-chart-line"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Top.gg Tracker & Rewards</span>
-                                <span class="dropdown-desc">Multi-bot vote rewards & webhook pipeline</span>
-                            </div>
-                        </a>
-                        <a href="/docs#roblox" class="dropdown-item">
-                            <i class="fas fa-cubes"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Roblox Group Sync</span>
-                                <span class="dropdown-desc">Bi-directional rank & role mappings</span>
-                            </div>
-                        </a>
-                        <a href="/docs#leveling" class="dropdown-item">
-                            <i class="fas fa-trophy"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Leveling & Progression</span>
-                                <span class="dropdown-desc">Custom rank cards, XP & voice rewards</span>
-                            </div>
-                        </a>
-                        <a href="/docs#safety" class="dropdown-item">
-                            <i class="fas fa-shield-virus"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">AutoMod & Threat Shield</span>
-                                <span class="dropdown-desc">Sub-4ms regex spam & phishing defense</span>
-                            </div>
-                        </a>
-                        <a href="/docs#commands" class="dropdown-item">
-                            <i class="fas fa-terminal"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Command Reference</span>
-                                <span class="dropdown-desc">Complete parameters & permissions table</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Legal Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/legal" class="nav-dropdown-trigger">
-                        <i class="fas fa-shield-alt"></i> Legal <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/legal#terms" class="dropdown-item">
-                            <i class="fas fa-file-contract"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Terms of Service</span>
-                                <span class="dropdown-desc">Rules, warranties & acceptable usage</span>
-                            </div>
-                        </a>
-                        <a href="/legal#privacy" class="dropdown-item">
-                            <i class="fas fa-user-shield"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Privacy Policy</span>
-                                <span class="dropdown-desc">Data collection, GDPR & COPPA compliance</span>
-                            </div>
-                        </a>
-                        <a href="/legal#roblox" class="dropdown-item">
-                            <i class="fas fa-lock"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Security & Encryption</span>
-                                <span class="dropdown-desc">AES-256 session token safeguards</span>
-                            </div>
-                        </a>
-                        <a href="/legal#deletion" class="dropdown-item">
-                            <i class="fas fa-trash-alt"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Data Deletion Protocol</span>
-                                <span class="dropdown-desc">Right to erasure & automated purging</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-
-                <a href="/status" class="nav-item-link">
-                    <i class="fas fa-chart-line"></i> Status
-                </a>
-
-                <a href="/team" class="nav-item-link">
-                    <i class="fas fa-users"></i> Team
-                </a>
-
-                <!-- Support Dropdown -->
-                <div class="nav-dropdown-wrapper">
-                    <a href="/support" class="nav-dropdown-trigger active">
-                        <i class="fas fa-headset"></i> Support <i class="fas fa-chevron-down nav-arrow"></i>
-                    </a>
-                    <div class="nav-dropdown-menu">
-                        <a href="/support" class="dropdown-item">
-                            <i class="fas fa-life-ring"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Help Center</span>
-                                <span class="dropdown-desc">Community assistance & contact</span>
-                            </div>
-                        </a>
-                        <a href="/billing-faq" class="dropdown-item">
-                            <i class="fas fa-credit-card"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Billing & Upgrades</span>
-                                <span class="dropdown-desc">Subscription FAQs & payment help</span>
-                            </div>
-                        </a>
-                        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="dropdown-item">
-                            <i class="fab fa-discord"></i>
-                            <div class="dropdown-item-text">
-                                <span class="dropdown-title">Discord Community</span>
-                                <span class="dropdown-desc">Join our official server</span>
-                            </div>
-                        </a>
-                    </div>
-                </div>
-            </nav>
-
-            <div class="nav-actions">
-                <a href="/dashboard" class="btn-nav-dashboard"><i class="fas fa-sliders-h"></i> Dashboard</a>
-                <a href="/install" class="btn-nav-invite"><i class="fab fa-discord"></i> Invite Bot</a>
-                <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Toggle navigation drawer">
-                    <i class="fas fa-bars"></i>
-                </button>
-            </div>
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger active">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $1.99/mo tier details</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+          </div>
         </div>
-    </header>
-
-    <main class="billing-wrapper">
-        <div class="container">
-            <div class="billing-hero">
-                <div class="billing-badge">
-                    <i class="fas fa-gem"></i> Premium Subscriptions
-                </div>
-                <h1>Billing & Premium FAQ</h1>
-                <p>Everything you need to know about Nora Premium tiers, Discord App Subscription checkout, seat transfers, and cancellations.</p>
-            </div>
-
-            <div class="faq-accordion-list">
-                <!-- FAQ 1 -->
-                <div class="faq-accordion-card active" onclick="toggleFaqCard(this)">
-                    <div class="faq-header-row">
-                        <h3><i class="fas fa-cart-shopping"></i> How do I purchase a Nora Premium subscription?</h3>
-                        <i class="fas fa-chevron-down faq-toggle-arrow"></i>
-                    </div>
-                    <div class="faq-body-content">
-                        Nora uses Discord's official, high-security <strong>App Subscriptions</strong> infrastructure. To upgrade:
-                        <ol>
-                            <li>Open the Discord server where you want to apply premium perks.</li>
-                            <li>Click on <strong>Nora</strong> in the member list or command user popout.</li>
-                            <li>Click the <strong>Upgrade</strong> or <strong>View Premium</strong> button on Nora's profile.</li>
-                            <li>Select your desired tier (Guild Pro or Enterprise VIP) and complete checkout seamlessly via Discord.</li>
-                        </ol>
-                    </div>
-                </div>
-
-                <!-- FAQ 2 -->
-                <div class="faq-accordion-card" onclick="toggleFaqCard(this)">
-                    <div class="faq-header-row">
-                        <h3><i class="fas fa-badge-check"></i> How do I verify if my server has Premium activated?</h3>
-                        <i class="faq-toggle-arrow fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-body-content">
-                        You can instantly check your active status by opening the <strong>Nora Web Dashboard</strong>, selecting your guild, and viewing the top banner badge which displays <strong>PREMIUM ACTIVE</strong>. You can also run the <code>/premium</code> slash command inside any channel to see your current subscription tier, expiration timestamp, and active feature unlocks.
-                    </div>
-                </div>
-
-                <!-- FAQ 3 -->
-                <div class="faq-accordion-card" onclick="toggleFaqCard(this)">
-                    <div class="faq-header-row">
-                        <h3><i class="fas fa-sliders"></i> How do I manage, modify, or cancel my subscription?</h3>
-                        <i class="faq-toggle-arrow fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-body-content">
-                        All payments, recurring billing cycles, and payment methods are managed directly through Discord:
-                        <ol>
-                            <li>Open Discord and click the <strong>User Settings Gear</strong> in the bottom left.</li>
-                            <li>Navigate to <strong>Subscriptions</strong> under the <strong>Billing Settings</strong> tab.</li>
-                            <li>Find your active <strong>Nora Studio</strong> card.</li>
-                            <li>Click <strong>Manage</strong> to switch tiers, update credit card / PayPal details, or click <strong>Cancel Subscription</strong>.</li>
-                        </ol>
-                    </div>
-                </div>
-
-                <!-- FAQ 4 -->
-                <div class="faq-accordion-card" onclick="toggleFaqCard(this)">
-                    <div class="faq-header-row">
-                        <h3><i class="fas fa-arrow-right-arrow-left"></i> Can I transfer my Premium slot to another server?</h3>
-                        <i class="faq-toggle-arrow fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-body-content">
-                        Yes! If you purchased a personal booster subscription or user-linked entitlement, your perks travel with you. Open the <strong>Nora Dashboard</strong>, head to <strong>Personal Settings & Entitlements</strong>, select your active premium slot, and choose a new guild from the <strong>Bind Target Server</strong> selector.
-                    </div>
-                </div>
-
-                <!-- FAQ 5 -->
-                <div class="faq-accordion-card" onclick="toggleFaqCard(this)">
-                    <div class="faq-header-row">
-                        <h3><i class="fas fa-triangle-exclamation"></i> What happens to my custom rules if Premium expires?</h3>
-                        <i class="faq-toggle-arrow fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-body-content">
-                        Your custom configurations, Roblox role sync tables, and starboards are safely retained and never deleted immediately. However, premium-tier limits (such as advanced logging channels, priority sub-4ms AutoMod scanning, and VIP custom command slots) will pause until a premium slot is renewed or re-activated.
-                    </div>
-                </div>
-
-                <!-- FAQ 6 -->
-                <div class="faq-accordion-card" onclick="toggleFaqCard(this)">
-                    <div class="faq-header-row">
-                        <h3><i class="fas fa-shield-halved"></i> Who handles refund requests or payment inquiries?</h3>
-                        <i class="faq-toggle-arrow fas fa-chevron-down"></i>
-                    </div>
-                    <div class="faq-body-content">
-                        Because all transactions are processed exclusively through Discord App Monetization, Nora developers do not store or process your financial data. For invoice issues, billing disputes, or refunds, please reach out directly to <a href="https://support.discord.com/" target="_blank" rel="noopener">Discord Billing Support</a>. For technical configuration help, visit our <a href="/support">Support Hub</a>.
-                    </div>
-                </div>
-            </div>
-
-            <div class="billing-cta-box">
-                <h3>Need specialized guild onboarding?</h3>
-                <p>If you run a network of 50,000+ members and need dedicated webhook pipelines, reach out to our staff team in Discord for enterprise consultation.</p>
-                <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="btn-nav-invite">
-                    <i class="fab fa-discord"></i> Contact Staff on Discord
-                </a>
-            </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
+          </div>
         </div>
-    </main>
-
-    <!-- Unified Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-brand">
-                    <a href="/" class="brand">
-                        <img src="/nora.png" alt="" style="width: 32px; height: 32px;">
-                        <span>Nora Studio</span>
-                    </a>
-                    <p>The next-generation Discord infrastructure bot powering automation, Roblox synchronization, moderation, and community engagement.</p>
-                </div>
-                <div class="footer-col">
-                    <h4>Navigation</h4>
-                    <ul>
-                        <li><a href="/">Home</a></li>
-                        <li><a href="/docs">Documentation</a></li>
-                        <li><a href="/dashboard">Web Dashboard</a></li>
-                        <li><a href="/status">Systems Status</a></li>
-                        <li><a href="/team">Team & Staff</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h4>Support & Help</h4>
-                    <ul>
-                        <li><a href="/support">Support Hub</a></li>
-                        <li><a href="/billing-faq">Billing FAQ</a></li>
-                        <li><a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener">Discord Server</a></li>
-                        <li><a href="https://github.com/Vaztinix/nora-studio/issues" target="_blank" rel="noopener">GitHub Issues</a></li>
-                    </ul>
-                </div>
-                <div class="footer-col">
-                    <h4>Legal & Trust</h4>
-                    <ul>
-                        <li><a href="/legal#terms">Terms of Service</a></li>
-                        <li><a href="/legal#privacy">Privacy Policy</a></li>
-                        <li><a href="/legal#roblox">Roblox Compliance</a></li>
-                        <li><a href="/legal#deletion">Data Erasure</a></li>
-                    </ul>
-                </div>
-            </div>
-            <div class="footer-bottom">
-                <div>&copy; 2026 Nora Studio. All rights reserved. Discord app monetization is governed by Discord's Terms of Service.</div>
-                <div>Server Time: <span id="server-time">UTC Live</span></div>
-            </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
+            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
+          </div>
         </div>
-    </footer>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">Privacy-first transient processing</span></a>
+            <a href="/legal#data-matrix" class="linear-dropdown-link"><span class="linear-dropdown-title">Data Lifecycle Matrix</span><span class="linear-dropdown-desc">What is never stored vs encrypted</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">V3 relaunch &amp; usage rules</span></a>
+            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR &amp; Disclosures</span><span class="linear-dropdown-desc">1-click /mycard purge &amp; reporting</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
+    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
+  </div>
 
-    <script>
-        function toggleFaqCard(card) {
-            card.classList.toggle('active');
-        }
+  
+  
+<main style="flex:1;max-width:960px;width:100%;margin:0 auto;padding:64px 24px 80px;position:relative;z-index:2;">
+    <div data-reveal style="margin-bottom:36px;">
+      <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color: #f7f8f8;margin-bottom:8px;">TRANSPARENT ACCESS &bull; ZERO HIDDEN FEES</div>
+      <h1 style="font-size:clamp(1.9rem,4vw,2.75rem);font-weight:600;letter-spacing:-0.035em;margin:0 0 12px 0;">Nora Studio Pro &amp; Billing FAQ</h1>
+      <p style="font-size:0.95rem;color:#8a8f98;">Core security, Zero-Access AutoMod, verification, games, and ticketing are free forever. Studio Pro sponsors hardware shards and unlocks high-volume creative, vision AI, and automation ceilings.</p>
+    </div>
 
-        function toggleMobileMenu() {
-            const drawer = document.getElementById('mobile-drawer');
-            const backdrop = document.getElementById('mobile-drawer-backdrop');
-            if (drawer && backdrop) {
-                const isOpen = drawer.classList.contains('open');
-                if (isOpen) {
-                    drawer.classList.remove('open');
-                    backdrop.classList.remove('open');
-                    document.body.style.overflow = '';
-                } else {
-                    drawer.classList.add('open');
-                    backdrop.classList.add('open');
-                    document.body.style.overflow = 'hidden';
-                }
-            }
-        }
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:36px;" data-reveal>
+      <div class="linear-card" style="padding:26px;">
+        <div style="font-size:0.82rem;color:#8a8f98;">Standard Tier</div>
+        <div style="font-size:1.85rem;font-weight:600;margin:6px 0 14px;">$0 <span style="font-size:0.82rem;color:#62666d;font-weight:400;">/ forever</span></div>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:#cbd5e1;">
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Zero-Access AutoMod &amp; Anti-Nuke</li>
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Adaptive Slowmode &amp; Roblox Linking</li>
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>5 Custom Autoresponders &amp; 3 Webhook Presets</li>
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Up to 2x Server XP Multiplier</li>
+        </ul>
+      </div>
 
-        function toggleMobileAccordion(headerElem) {
-            const accordion = headerElem.closest('.mobile-accordion');
-            if (accordion) {
-                accordion.classList.toggle('open');
-            }
-        }
+      <div class="linear-card" style="padding:26px;border-color:rgba(94,106,210,0.45);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:0.82rem;color: #f7f8f8;font-weight:600;">Studio Pro <span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:rgba(94,106,210,0.22);border:1px solid rgba(167,139,250,0.5);color:#ddd6fe;font-size:0.65rem;font-weight:800;letter-spacing:0.06em;margin-left:6px;">PRO</span></span>
+          <span style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#5e6ad2;">DISCORD NATIVE SKU</span>
+        </div>
+        <div style="font-size:1.85rem;font-weight:600;margin:6px 0 14px;">$1.99 <span style="font-size:0.82rem;color:#62666d;font-weight:400;">/ month</span></div>
+        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:#cbd5e1;">
+          <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>NoraAI 1.0.0 Multimodal Image-to-Config Vision &amp; Planner</li>
+          <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>200 Autoresponders with Regex Matching &amp; Role Filters</li>
+          <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>Custom Animated GIF Rank Cards &amp; HEX Theme Builder</li>
+          <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>25 Milestone Role Rewards, 10x XP Multiplier &amp; Priority Sync</li>
+          <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>20 Split Audit Log Channels, 10 Webhook Presets &amp; Auto-Backups</li>
+        </ul>
+      </div>
+    </div>
 
-        function updateClock() {
-            const el = document.getElementById('server-time');
-            if (el) {
-                el.innerText = new Date().toUTCString().replace('GMT', 'UTC');
-            }
-        }
-        updateClock();
-        setInterval(updateClock, 1000);
-    </script>
+    <div class="linear-card" style="padding:28px;" data-reveal>
+      <h2 style="font-size:1.15rem;font-weight:600;margin:0 0 14px 0;">Common Billing Questions</h2>
+      <div style="display:flex;flex-direction:column;gap:14px;font-size:0.88rem;color:#8a8f98;line-height:1.6;">
+        <div><strong style="color:#f7f8f8;">How are payments processed safely?</strong><br>All Studio Pro purchases run natively through Discord's official App Directory Storefront. Nora never handles or stores raw payment cards.</div>
+        <div><strong style="color:#f7f8f8;">Does Studio Pro cover my sponsored server automatically?</strong><br>Yes — Server Owners or Dashboard Staff with active Studio Pro automatically sponsor linked guild ceilings without requiring double billing.</div>
+        <div><strong style="color:#f7f8f8;">Need billing support?</strong><br>Open a ticket through our on-site <a href="/support" style="color: #f7f8f8;">Support Hub</a> or the official Discord server.</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="linear-footer" style="padding:28px 24px;">
+    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+      <span>© 2026 Nora Studio &bull; Engineered by Nora Studio</span>
+      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support Hub</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Privacy &amp; Terms</a> &bull; <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
+    </div>
+  </footer>
 </body>
 </html>

@@ -147,39 +147,46 @@ module.exports = {
 
     /**
      * Get benefits configuration and feature limits based on premium status.
-     * Matches the official Discord App Directory "Studio Plus" ($1.99/mo) specification.
+     * Matches the official Discord App Directory "Studio Pro" ($1.99/mo) specification.
      * @param {Boolean} isPremium 
      * @returns {Object}
      */
     getBenefits: (isPremium) => {
         return {
-            tierName: isPremium ? 'Studio Plus' : 'Standard Free',
+            tierName: isPremium ? 'Studio Pro' : 'Standard Free',
             tierPrice: isPremium ? '$1.99 / Month' : '$0.00',
-            // 🚀 1. Autoresponders: Free 5, Studio Plus 200
+            // 1. Autoresponders: Free 5, Studio Pro 200
             autoresponderLimit: isPremium ? 200 : 5,
             regexAutoresponder: !!isPremium,
             granularRoleFilters: !!isPremium,
 
-            // 🎨 2. Rank Cards: Custom GIF backdrops & HEX palette builder
+            // 2. Rank Cards: Custom GIF backdrops & HEX palette builder
             customRankCardGifs: !!isPremium,
             customHexColors: !!isPremium,
 
-            // 🔥 3. Leveling: Free 5 role rewards & 2x multiplier, Studio Plus 25 role rewards & 10x multiplier
+            // 3. Leveling: Free 5 role rewards & 2x multiplier, Studio Pro 25 role rewards & 10x multiplier
             roleRewardLimit: isPremium ? 25 : 5,
             maxMultiplier: isPremium ? 10.0 : 2.0,
 
-            // ⏱️ 4. Rate Limits: 50% reduced wait times
+            // 4. Rate Limits & Priority Sync
             rateLimitReductionFactor: isPremium ? 0.5 : 1.0,
+            realtimeRobloxSync: !!isPremium,
 
-            // 🛡️ 5. AutoMod & Logging: Free 3 log channels, Studio Plus 15+ dedicated split channels
+            // 5. AutoMod, Logging & Backups
             maxLogChannels: isPremium ? 20 : 3,
             autoModThreatShield: !!isPremium,
+            autoBackupRestore: !!isPremium,
 
-            // 🛟 6. SLA & Official Badges
+            // 6. NoraAI 1.0.0 Vision & Per-Command Customization
+            multimodalAiVision: !!isPremium,
+            aiCopilotAutoPlanner: !!isPremium,
+            customCommandOverrides: !!isPremium,
+
+            // 7. SLA & Official Badges
             hasEarlyAccess: !!isPremium,
             hasBadge: !!isPremium,
 
-            // 🪝 7. Saved Webhook Presets: Free 3, Studio Plus 10
+            // 8. Saved Webhook Presets: Free 3, Studio Pro 10
             savedWebhookLimit: isPremium ? 10 : 3
         };
     },

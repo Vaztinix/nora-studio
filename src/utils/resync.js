@@ -47,6 +47,7 @@ module.exports = {
             console.log(`[System Re-Sync] Reboot detected. Awarding catch-up XP for ${catchUpMins}m of downtime.`);
 
             for (const [guildId, guild] of client.guilds.cache) {
+        if (!require('./testerAccessGuard').isAllowedGuild(guild, client)) continue;
                 // Check if leveling is enabled
                 const GuildSettings = require('../database/models/GuildSettings');
                 const settings = await GuildSettings.findOne({ where: { guildId } });

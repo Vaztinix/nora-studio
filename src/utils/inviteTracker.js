@@ -51,6 +51,7 @@ async function initInviteCache(client) {
     client.invites = guildInvitesCache;
 
     for (const guild of client.guilds.cache.values()) {
+        if (!require('./testerAccessGuard').isAllowedGuild(guild, client)) continue;
         await cacheGuildInvites(guild);
     }
     console.log(`[Invite Tracker] Always-on invite tracker initialized across ${guildInvitesCache.size} authorized servers.`);
