@@ -2179,6 +2179,42 @@
             const tr = lookupDirect('Triggers in', lang, dict, pack, aiCache);
             if (tr) return `${tr} ${triggersInMatch[1]}`;
         }
+        const totalMatch = norm.match(/^(\d+)\s+total$/i);
+        if (totalMatch) {
+            const tr = lookupDirect('total', lang, dict, pack, aiCache);
+            if (tr) return `${totalMatch[1]} ${tr}`;
+        }
+        const throttledMatch = norm.match(/^(\d+)\s+throttled$/i);
+        if (throttledMatch) {
+            const tr = lookupDirect('throttled', lang, dict, pack, aiCache);
+            if (tr) return `${throttledMatch[1]} ${tr}`;
+        }
+        const lvlMatch = norm.match(/^(Level|Lvl)\s+(\d+)$/i);
+        if (lvlMatch) {
+            const tr = lookupDirect(lvlMatch[1], lang, dict, pack, aiCache);
+            if (tr) return `${tr} ${lvlMatch[2]}`;
+        }
+
+        // Multi-sentence fallback for user bios, announcements, alerts & legal paragraphs
+        if (norm.length > 30) {
+            const sentences = norm.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
+            if (sentences && sentences.length > 1) {
+                const trParts = [];
+                let allHit = true;
+                for (let sIdx = 0; sIdx < sentences.length; sIdx++) {
+                    const part = sentences[sIdx].trim();
+                    if (!part) continue;
+                    const partTr = lookupDirect(part, lang, dict, pack, aiCache);
+                    if (partTr) {
+                        trParts.push(partTr);
+                    } else {
+                        allHit = false;
+                        break;
+                    }
+                }
+                if (allHit && trParts.length) return trParts.join(' ');
+            }
+        }
 
         return null;
     }
@@ -2193,75 +2229,156 @@
         return m ? (m[1] + found + m[3]) : found;
     };
 
-    // Batched AI Translation Fallback for any dynamic/novel phrases not already in /i18n/<lang>.json
+    // Batched AI Translation Fallback for any dynamic/novel phrases (including user-written bios, notices & notes)
     const _pendingAiBatch = new Map();
+    const _failedRetryAt = new Map();
     let _batchTimer = null;
+    let _batchFlushInFlight = false;
+
+    function queueSingleSegment(segNorm, targetEntry, lang) {
+        if (!segNorm || segNorm.length < 2 || segNorm.length > 1200) return;
+        if (isIgnorableText(segNorm)) return;
+        const failKey = lang + '::' + segNorm;
+        const lastFail = _failedRetryAt.get(failKey);
+        if (lastFail && Date.now() - lastFail < 20000) return;
+        if (!_pendingAiBatch.has(failKey)) {
+            _pendingAiBatch.set(failKey, { norm: segNorm, lang, targets: new Set() });
+        }
+        _pendingAiBatch.get(failKey).targets.add(targetEntry);
+    }
+
+    function scheduleBatchFlush(delayMs = 130) {
+        if (_batchTimer) return;
+        _batchTimer = setTimeout(flushPendingAiBatch, delayMs);
+    }
+
+    async function flushPendingAiBatch() {
+        _batchTimer = null;
+        if (_batchFlushInFlight) {
+            scheduleBatchFlush(120);
+            return;
+        }
+        const firstEntry = _pendingAiBatch.values().next().value;
+        if (!firstEntry) return;
+        const batchLang = firstEntry.lang;
+        const chunk = [];
+        for (const [k, v] of _pendingAiBatch.entries()) {
+            if (v.lang === batchLang) {
+                chunk.push([k, v]);
+                if (chunk.length >= 70) break;
+            }
+        }
+        chunk.forEach(([k]) => _pendingAiBatch.delete(k));
+        if (!chunk.length) return;
+
+        _batchFlushInFlight = true;
+        try {
+            const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
+            const res = await fetch(apiBase + '/api/ai/translate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ texts: chunk.map(([, v]) => v.norm), targetLang: batchLang })
+            });
+            if (!res || !res.ok) {
+                const now = Date.now();
+                chunk.forEach(([k]) => _failedRetryAt.set(k, now));
+                return;
+            }
+            const data = await res.json();
+            const map = data && data.translations;
+            if (!map) return;
+
+            const cacheKey = 'nora_ai_trans_' + batchLang;
+            let cache = getAiCache(batchLang);
+            const wasTranslating = window.isTranslating;
+            window.isTranslating = true;
+            const retranslateParents = new Set();
+            try {
+                chunk.forEach(([failKey, entryObj]) => {
+                    const origNorm = entryObj.norm;
+                    const tr = map[origNorm];
+                    if (tr && typeof tr === 'string' && tr.trim() && tr.trim() !== origNorm) {
+                        const cleanTr = tr.trim();
+                        cache[origNorm] = cleanTr;
+                        entryObj.targets.forEach((tgt) => {
+                            if (getActiveLanguage() !== batchLang) return;
+                            if (tgt.docTitle) {
+                                if (typeof document !== 'undefined') document.title = cleanTr;
+                                return;
+                            }
+                            if (tgt.retranslateParent) {
+                                if (tgt.retranslateParent.isConnected) retranslateParents.add(tgt.retranslateParent);
+                                return;
+                            }
+                            const node = tgt.node;
+                            const attr = tgt.attr;
+                            if (!node || !node.isConnected) return;
+                            if (attr) {
+                                node.setAttribute(attr, cleanTr);
+                            } else if (node.nodeType === Node.TEXT_NODE) {
+                                const entry = ORIG_TEXT_MAP.get(node);
+                                const m = (entry ? entry.orig : node.nodeValue).match(/^(\s*)([\s\S]*?)(\s*)$/);
+                                const finalVal = m ? (m[1] + cleanTr + m[3]) : cleanTr;
+                                node.nodeValue = finalVal;
+                                if (entry) entry.lastApplied = finalVal;
+                            } else if (node.nodeType === Node.ELEMENT_NODE) {
+                                node.textContent = cleanTr;
+                            }
+                        });
+                    } else {
+                        _failedRetryAt.set(failKey, Date.now());
+                    }
+                });
+            } finally {
+                window.isTranslating = wasTranslating;
+            }
+            try {
+                if (Object.keys(cache).length > 2600) {
+                    const trimmed = {};
+                    Object.keys(cache).slice(-2200).forEach(k => { trimmed[k] = cache[k]; });
+                    cache = trimmed;
+                }
+                localStorage.setItem(cacheKey, JSON.stringify(cache));
+            } catch (_) {}
+
+            if (retranslateParents.size > 0 && getActiveLanguage() === batchLang) {
+                retranslateParents.forEach(p => window.translateDOM(p, batchLang));
+            }
+        } catch (_) {
+            const now = Date.now();
+            chunk.forEach(([k]) => _failedRetryAt.set(k, now));
+        } finally {
+            _batchFlushInFlight = false;
+            if (_pendingAiBatch.size > 0) {
+                scheduleBatchFlush(65);
+            }
+        }
+    }
+
     function queueBatchTranslation(normText, targetNodeOrEl, lang, attrName) {
-        if (!normText || !lang || lang === 'en' || normText.length > 320 || normText.length < 2) return;
+        if (!normText || !lang || lang === 'en' || normText.length < 2) return;
         if (isIgnorableText(normText)) return;
         // Wait until the static pack has resolved before hitting the runtime API so preloaded strings never duplicate requests
         if (PACK_STATUS[lang] === 'loading') return;
 
-        if (!_pendingAiBatch.has(normText)) _pendingAiBatch.set(normText, new Set());
-        _pendingAiBatch.get(normText).add({ node: targetNodeOrEl, attr: attrName || null });
-
-        clearTimeout(_batchTimer);
-        _batchTimer = setTimeout(async () => {
-            const entries = Array.from(_pendingAiBatch.entries()).slice(0, 60);
-            entries.forEach(([k]) => _pendingAiBatch.delete(k));
-            if (!entries.length) return;
-            try {
-                const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
-                const res = await fetch(apiBase + '/api/ai/translate', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ texts: entries.map(([k]) => k), targetLang: lang })
-                });
-                if (!res || !res.ok) return;
-                const data = await res.json();
-                const map = data && data.translations;
-                if (!map) return;
-
-                const cacheKey = 'nora_ai_trans_' + lang;
-                let cache = getAiCache(lang);
-                const wasTranslating = window.isTranslating;
-                window.isTranslating = true;
-                try {
-                    entries.forEach(([origNorm, targets]) => {
-                        const tr = map[origNorm];
-                        if (tr && typeof tr === 'string' && tr.trim() && tr.trim() !== origNorm) {
-                            const cleanTr = tr.trim();
-                            cache[origNorm] = cleanTr;
-                            targets.forEach(({ node, attr }) => {
-                                if (!node || !node.isConnected) return;
-                                if (getActiveLanguage() !== lang) return;
-                                if (attr) {
-                                    node.setAttribute(attr, cleanTr);
-                                } else if (node.nodeType === Node.TEXT_NODE) {
-                                    const entry = ORIG_TEXT_MAP.get(node);
-                                    const m = (entry ? entry.orig : node.nodeValue).match(/^(\s*)([\s\S]*?)(\s*)$/);
-                                    const finalVal = m ? (m[1] + cleanTr + m[3]) : cleanTr;
-                                    node.nodeValue = finalVal;
-                                    if (entry) entry.lastApplied = finalVal;
-                                } else if (node.nodeType === Node.ELEMENT_NODE) {
-                                    node.textContent = cleanTr;
-                                }
-                            });
-                        }
-                    });
-                } finally {
-                    window.isTranslating = wasTranslating;
+        if (normText.length <= 1200 && !(targetNodeOrEl && targetNodeOrEl.forceSentenceSplit)) {
+            const tgt = (targetNodeOrEl && targetNodeOrEl.docTitle)
+                ? { docTitle: true }
+                : { node: targetNodeOrEl, attr: attrName || null };
+            queueSingleSegment(normText, tgt, lang);
+        } else {
+            const sentences = normText.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [normText];
+            const parentEl = targetNodeOrEl?.parentElement || targetNodeOrEl;
+            sentences.forEach((s) => {
+                const seg = s.trim();
+                if (seg.length >= 2 && seg.length <= 1200) {
+                    queueSingleSegment(seg, { retranslateParent: parentEl }, lang);
                 }
-                try {
-                    if (Object.keys(cache).length > 1500) {
-                        const trimmed = {};
-                        Object.keys(cache).slice(-1200).forEach(k => { trimmed[k] = cache[k]; });
-                        cache = trimmed;
-                    }
-                    localStorage.setItem(cacheKey, JSON.stringify(cache));
-                } catch (_) {}
-            } catch (_) {}
-        }, 160);
+            });
+        }
+        if (_pendingAiBatch.size > 0) {
+            scheduleBatchFlush(130);
+        }
     }
 
     window.requestAiTranslation = async function(text, lang) {
@@ -2328,7 +2445,10 @@
     }
 
     function applyTranslatedAttributes(el, lang) {
-        if (!el || el.nodeType !== Node.ELEMENT_NODE || shouldSkipElement(el)) return;
+        if (!el || el.nodeType !== Node.ELEMENT_NODE) return;
+        const isTextarea = el.tagName === 'TEXTAREA';
+        if (!isTextarea && shouldSkipElement(el)) return;
+        if (isTextarea && (el.hasAttribute('data-no-translate') || el.classList?.contains('no-translate') || el.closest('[data-no-translate], .no-translate'))) return;
         let stored = ORIG_ATTR_MAP.get(el);
         for (const attr of TRANSLATABLE_ATTRS) {
             if (!el.hasAttribute(attr)) continue;
@@ -2379,6 +2499,7 @@
             } else if (ORIG_DOC_TITLE) {
                 const trTitle = lookupTranslation(ORIG_DOC_TITLE, lang);
                 if (trTitle) document.title = trTitle;
+                else queueBatchTranslation(ORIG_DOC_TITLE.replace(/\s+/g, ' ').trim(), { docTitle: true }, lang, null);
             }
         }
 

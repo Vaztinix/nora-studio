@@ -110,11 +110,16 @@ async function optimizeImageForVision(inputBuffer) {
  */
 function buildLocalFallbackResponse(promptText, contextInfo = '') {
     const raw = (typeof promptText === 'string' ? promptText : '').trim();
-    const lower = raw.toLowerCase();
+    const lowerRaw = raw.toLowerCase();
     let detectLanguageFromText = null;
-    try { ({ detectLanguageFromText } = require('./noraTrainingData')); } catch (_) {}
+    let normalizeFuzzyText = null;
+    try {
+        ({ detectLanguageFromText } = require('./noraTrainingData'));
+        ({ normalizeFuzzyText } = require('./noraFuzzyNlp'));
+    } catch (_) {}
+    const lower = (typeof normalizeFuzzyText === 'function' ? normalizeFuzzyText(raw).normalized : '') || lowerRaw;
     const preferredLang = (typeof contextInfo === 'object' && contextInfo?.preferredLanguage)
-        || (typeof detectLanguageFromText === 'function' ? detectLanguageFromText(raw) : 'en');
+        || (typeof detectLanguageFromText === 'function' ? detectLanguageFromText(lower || raw) : 'en');
 
     const localizedGreetings = {
         es: '¡Hola! **NoraAI 1.0.0** está listo. Pídeme configurar cualquier comando, activar escudos de seguridad o analizar imágenes.',

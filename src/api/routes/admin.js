@@ -1709,4 +1709,132 @@ router.post('/self-repair/run', requireOwner, async (req, res) => {
     }
 });
 
+// Unified Operations Overview: Tester Hiatus Lock, Delayed Tasks Queue, Universal Translation Cache, AI Vector Brain
+router.get('/operations-overview', requireOwner, async (req, res) => {
+    try {
+        const fs = require('fs');
+        const path = require('path');
+        const testerAccessGuard = require('../../utils/testerAccessGuard');
+        const Reminder = require('../../database/models/Reminder');
+
+        const guildsCache = req.client?.guilds?.cache;
+        const totalConnectedGuilds = guildsCache ? guildsCache.size : 0;
+        let permittedGuildsCount = 0;
+        if (guildsCache) {
+            for (const g of guildsCache.values()) {
+                if (testerAccessGuard.isAllowedGuild(g, req.client)) permittedGuildsCount++;
+            }
+        }
+
+        const reminders = await Reminder.findAll({
+            where: { isTriggered: false },
+            order: [['triggerTime', 'ASC']],
+            limit: 100
+        }).catch(() => []);
+
+        const queuedTasks = reminders.map((r) => {
+            const plain = typeof r.toJSON === 'function' ? r.toJSON() : r;
+            let parsedPayload = null;
+            if (plain.actionPayload && typeof plain.actionPayload === 'string') {
+                try { parsedPayload = JSON.parse(plain.actionPayload); } catch (_) { parsedPayload = plain.actionPayload; }
+            }
+            return {
+                id: plain.id,
+                userId: plain.userId,
+                guildId: plain.guildId || null,
+                taskType: plain.taskType || 'reminder',
+                actionType: plain.actionType || null,
+                actionPayload: parsedPayload,
+                message: plain.message,
+                triggerAt: safeToIso(plain.triggerTime),
+                createdAt: safeToIso(plain.createdAt)
+            };
+        });
+
+        const delayedTasksCount = queuedTasks.filter(t => t.taskType === 'delayed_task').length;
+        const personalRemindersCount = queuedTasks.length - delayedTasksCount;
+
+        const i18nStats = req.app?.locals?.noraI18nCache?.getStats?.() || {
+            packLangs: 0,
+            dynamicLangs: 0,
+            totalDynamicKeys: 0,
+            perLang: {}
+        };
+
+        const graphPath = path.join(process.cwd(), 'aura_vector_graph.json');
+        let aiBrain = { exists: false, intentsCount: 0, vectorsCount: 0, sizeKb: 0, updatedAt: null };
+        if (fs.existsSync(graphPath)) {
+            const st = fs.statSync(graphPath);
+            let intentsCount = 0;
+            let vectorsCount = 0;
+            try {
+                const raw = JSON.parse(fs.readFileSync(graphPath, 'utf8'));
+                if (Array.isArray(raw)) {
+                    vectorsCount = raw.length;
+                } else if (raw && typeof raw === 'object') {
+                    const keys = Object.keys(raw);
+                    intentsCount = raw.documentCount || (Array.isArray(raw.documents) ? raw.documents.length : (Array.isArray(raw.intents) ? raw.intents.length : keys.length));
+                    vectorsCount = raw.lexiconCount || (Array.isArray(raw.lexicon) ? raw.lexicon.length : (Array.isArray(raw.vectors) ? raw.vectors.length : intentsCount));
+                }
+            } catch (_) { }
+            aiBrain = {
+                exists: true,
+                intentsCount,
+                vectorsCount,
+                sizeKb: Number((st.size / 1024).toFixed(1)),
+                updatedAt: st.mtime.toISOString()
+            };
+        }
+
+        res.json({
+            success: true,
+            communityLock: {
+                active: testerAccessGuard.isCommunityLockActive(),
+                allowedTesterIds: testerAccessGuard.ALLOWED_TESTER_IDS,
+                totalConnectedGuilds,
+                permittedGuildsCount
+            },
+            delayedTasks: queuedTasks,
+            summary: {
+                delayedTasksCount,
+                personalRemindersCount,
+                totalQueued: queuedTasks.length
+            },
+            i18n: i18nStats,
+            aiBrain
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+router.post('/delayed-tasks/:id/cancel', requireOwner, async (req, res) => {
+    try {
+        const Reminder = require('../../database/models/Reminder');
+        const id = Number(req.params.id);
+        if (!Number.isFinite(id) || id <= 0) {
+            return res.status(400).json({ error: 'Invalid task ID.' });
+        }
+        const task = await Reminder.findByPk(id);
+        if (!task) return res.status(404).json({ error: 'Queued task not found.' });
+        await task.destroy();
+        res.json({ success: true, message: `Cancelled queued task #${id}.`, cancelledId: id });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+router.post('/i18n/clear-cache', requireOwner, async (req, res) => {
+    try {
+        const cleared = req.app?.locals?.noraI18nCache?.clear?.() || { clearedDynamicKeys: 0, clearedPacks: 0 };
+        res.json({
+            success: true,
+            message: `Cleared ${cleared.clearedDynamicKeys} dynamic translations and ${cleared.clearedPacks} static language packs from RAM.`,
+            ...cleared
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 module.exports = router;

@@ -22,6 +22,25 @@ const Reminder = sequelize.define('Reminder', {
     isTriggered: {
         type: DataTypes.BOOLEAN,
         defaultValue: false
+    },
+    taskType: {
+        type: DataTypes.STRING,
+        defaultValue: 'reminder'
+    },
+    guildId: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    actionType: {
+        type: DataTypes.STRING,
+        allowNull: true,
+        defaultValue: null
+    },
+    actionPayload: {
+        type: DataTypes.TEXT,
+        allowNull: true,
+        defaultValue: null
     }
 });
 

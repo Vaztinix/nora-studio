@@ -237,18 +237,67 @@ router.post('/test-push', async (req, res) => {
     }
 });
 
+const ALLOWED_DELAYED_TASK_SETTINGS = {
+    adaptiveSlowmodeEnabled: 'boolean',
+    autoModActive: 'boolean',
+    antiRaidEnabled: 'boolean',
+    staffQuarantineEnabled: 'boolean',
+    spamDetectionEnabled: 'boolean',
+    moderationEnabled: 'boolean',
+    welcomerEnabled: 'boolean',
+    goodbyeEnabled: 'boolean',
+    levelingEnabled: 'boolean',
+    starboardEnabled: 'boolean',
+    inviteTrackerEnabled: 'boolean',
+    robloxVerifyEnabled: 'boolean',
+    insiteVerificationEnabled: 'boolean',
+    noraAiEnabled: 'boolean',
+    levelingXpRate: 'number',
+    voiceXpRate: 'number',
+    adaptiveSlowmodeSmallThreshold: 'number',
+    adaptiveSlowmodeLargeThreshold: 'number',
+    adaptiveSlowmodeSurgeThreshold: 'number',
+    spamThreshold: 'number',
+    starboardThreshold: 'number'
+};
+
 /**
- * GET User Reminders
+ * GET User Reminders & Delayed Server Tasks
  */
 router.get('/reminders', async (req, res) => {
     try {
-        const userId = req.query.userId || req.headers['x-user-id'];
+        let userId = req.query.userId || req.headers['x-user-id'];
+        const authHeader = req.headers.authorization;
+        if (!userId && authHeader && authHeader.startsWith('Bearer ')) {
+            try {
+                const { getDiscordUser } = require('../middleware/auth');
+                const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
+                if (user && user.id) userId = user.id;
+            } catch (_) { }
+        }
         if (!userId || userId === 'anonymous') {
             return res.json({ reminders: [] });
         }
-        const reminders = await Reminder.findAll({
-            where: { userId, isTriggered: false }
+        const client = req.client || require('../../index').client;
+        const raw = await Reminder.findAll({
+            where: { userId, isTriggered: false },
+            order: [['triggerTime', 'ASC']]
         }).catch(() => []);
+
+        const reminders = raw.map(r => {
+            const plain = typeof r.toJSON === 'function' ? r.toJSON() : { ...r };
+            let parsedPayload = null;
+            if (plain.actionPayload) {
+                try { parsedPayload = JSON.parse(plain.actionPayload); } catch (_) {}
+            }
+            const g = plain.guildId && client?.guilds?.cache ? client.guilds.cache.get(plain.guildId) : null;
+            return {
+                ...plain,
+                taskType: plain.taskType || 'reminder',
+                guildName: g ? g.name : (parsedPayload?.guildName || plain.guildId || null),
+                actionPayload: parsedPayload
+            };
+        });
 
         res.json({ reminders });
     } catch (err) {
@@ -257,18 +306,132 @@ router.get('/reminders', async (req, res) => {
 });
 
 /**
- * POST Create New Reminder
+ * POST Create New Reminder or Delayed Server Task
  */
 router.post('/reminders', async (req, res) => {
     try {
-        const { userId, message, triggerTime, delayMinutes, delayValue, delayUnit } = req.body || {};
+        const {
+            userId: rawUserId,
+            message,
+            triggerTime,
+            delayMinutes,
+            delayValue,
+            delayUnit,
+            taskType: rawTaskType,
+            guildId: rawGuildId,
+            actionType: rawActionType,
+            actionPayload: rawActionPayload
+        } = req.body || {};
 
-        // Strict user validation: Reminders MUST belong to a specific Discord user
-        if (!userId || userId === 'anonymous' || !/^\d{17,20}$/.test(String(userId).trim())) {
-            return res.status(401).json({ error: 'You must be logged in with Discord to schedule personal reminders.' });
+        let userId = rawUserId ? String(rawUserId).trim() : '';
+        const authHeader = req.headers.authorization;
+        let authedUser = null;
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            try {
+                const { getDiscordUser } = require('../middleware/auth');
+                authedUser = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
+                if (authedUser && authedUser.id) userId = authedUser.id;
+            } catch (_) { }
         }
 
-        if (!message || !message.trim()) {
+        // Strict user validation: Reminders & Delayed Tasks MUST belong to a specific Discord user
+        if (!userId || userId === 'anonymous' || !/^\d{17,20}$/.test(userId)) {
+            return res.status(401).json({ error: 'You must be logged in with Discord to schedule reminders or delayed tasks.' });
+        }
+
+        const taskType = rawTaskType === 'delayed_task' ? 'delayed_task' : 'reminder';
+        let cleanGuildId = null;
+        let cleanActionType = null;
+        let serializedPayload = null;
+        let finalMessage = String(message || '').trim();
+
+        if (taskType === 'delayed_task') {
+            if (!authedUser || authedUser.id !== userId) {
+                return res.status(401).json({ error: 'Authenticated Discord session required to schedule a delayed server task.' });
+            }
+            cleanGuildId = String(rawGuildId || '').trim();
+            if (!/^\d{17,20}$/.test(cleanGuildId)) {
+                return res.status(400).json({ error: 'Please select a valid target server for this delayed task.' });
+            }
+            const client = req.client || require('../../index').client;
+            const guild = client?.guilds?.cache?.get(cleanGuildId) || await client?.guilds?.fetch(cleanGuildId).catch(() => null);
+            if (!guild) {
+                return res.status(404).json({ error: 'Nora is not currently in that server.' });
+            }
+            const testerAccessGuard = require('../../utils/testerAccessGuard');
+            if (testerAccessGuard.isCommunityLockActive() && !testerAccessGuard.isAllowedGuild(guild, client)) {
+                return res.status(403).json({ error: 'Community hiatus lock is active — delayed server tasks can only run on authorized tester servers right now.' });
+            }
+            const member = await guild.members.fetch(userId).catch(() => null);
+            const { PermissionsBitField } = require('discord.js');
+            const isGuildAdmin = guild.ownerId === userId || Boolean(member && member.permissions && (
+                member.permissions.has(PermissionsBitField.Flags.Administrator) ||
+                member.permissions.has(PermissionsBitField.Flags.ManageGuild)
+            ));
+            if (!isGuildAdmin) {
+                return res.status(403).json({ error: 'You need Manage Server or Administrator permission in that server to schedule delayed tasks.' });
+            }
+
+            const payload = (typeof rawActionPayload === 'string' ? (() => { try { return JSON.parse(rawActionPayload); } catch (_) { return {}; } })() : rawActionPayload) || {};
+            cleanActionType = String(rawActionType || '').trim();
+
+            if (cleanActionType === 'update_setting') {
+                const settingKey = String(payload.settingKey || '').trim();
+                const expectedType = ALLOWED_DELAYED_TASK_SETTINGS[settingKey];
+                if (!expectedType) {
+                    return res.status(400).json({ error: 'Unsupported or restricted server setting for delayed execution.' });
+                }
+                let parsedVal = payload.value;
+                if (expectedType === 'boolean') {
+                    parsedVal = (parsedVal === true || parsedVal === 'true' || parsedVal === '1' || parsedVal === 'on');
+                } else if (expectedType === 'number') {
+                    parsedVal = Number(parsedVal);
+                    if (!Number.isFinite(parsedVal) || parsedVal < 0.2 || parsedVal > 500) {
+                        return res.status(400).json({ error: 'Numeric setting value out of safe range.' });
+                    }
+                }
+                const sanitized = { settingKey, value: parsedVal, guildName: guild.name };
+                serializedPayload = JSON.stringify(sanitized);
+                if (!finalMessage) {
+                    finalMessage = `Set ${settingKey} -> ${parsedVal} in ${guild.name}`;
+                }
+            } else if (cleanActionType === 'channel_slowmode') {
+                const channelId = String(payload.channelId || '').trim();
+                const seconds = Math.max(0, Math.min(21600, parseInt(payload.seconds, 10) || 0));
+                const ch = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+                if (!ch || typeof ch.setRateLimitPerUser !== 'function') {
+                    return res.status(400).json({ error: 'Valid text channel required for channel slowmode delayed task.' });
+                }
+                serializedPayload = JSON.stringify({ channelId, channelName: ch.name, seconds, guildName: guild.name });
+                if (!finalMessage) {
+                    finalMessage = `Set #${ch.name} slowmode to ${seconds}s in ${guild.name}`;
+                }
+            } else if (cleanActionType === 'channel_lockdown') {
+                const channelId = String(payload.channelId || '').trim();
+                const locked = (payload.locked === true || payload.locked === 'true');
+                const ch = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+                if (!ch || !ch.permissionOverwrites) {
+                    return res.status(400).json({ error: 'Valid server channel required for lockdown task.' });
+                }
+                serializedPayload = JSON.stringify({ channelId, channelName: ch.name, locked, guildName: guild.name });
+                if (!finalMessage) {
+                    finalMessage = `${locked ? 'Lock' : 'Unlock'} #${ch.name} in ${guild.name}`;
+                }
+            } else if (cleanActionType === 'channel_announcement') {
+                const channelId = String(payload.channelId || '').trim();
+                const content = String(payload.content || '').trim().slice(0, 1800);
+                const ch = guild.channels.cache.get(channelId) || await guild.channels.fetch(channelId).catch(() => null);
+                if (!ch || typeof ch.send !== 'function' || !content) {
+                    return res.status(400).json({ error: 'Valid text channel and announcement message required.' });
+                }
+                serializedPayload = JSON.stringify({ channelId, channelName: ch.name, content, guildName: guild.name });
+                if (!finalMessage) {
+                    finalMessage = `Post notice to #${ch.name} in ${guild.name}`;
+                }
+            } else {
+                return res.status(400).json({ error: 'Unknown delayed task action type.' });
+            }
+        } else if (!finalMessage) {
             return res.status(400).json({ error: 'Reminder message content required.' });
         }
 
@@ -291,13 +454,25 @@ router.post('/reminders', async (req, res) => {
         }
 
         const reminder = await Reminder.create({
-            userId: String(userId).trim(),
-            message: message.trim().slice(0, 500),
+            userId,
+            message: finalMessage.slice(0, 500),
             triggerTime: computedTime,
-            isTriggered: false
+            isTriggered: false,
+            taskType,
+            guildId: cleanGuildId,
+            actionType: cleanActionType,
+            actionPayload: serializedPayload
         });
 
-        res.json({ status: 'ok', reminder });
+        let parsedBack = null;
+        if (reminder.actionPayload) {
+            try { parsedBack = JSON.parse(reminder.actionPayload); } catch (_) {}
+        }
+        const plainOut = reminder.toJSON ? reminder.toJSON() : { ...reminder };
+        plainOut.actionPayload = parsedBack;
+        plainOut.guildName = parsedBack?.guildName || null;
+
+        res.json({ status: 'ok', reminder: plainOut });
     } catch (err) {
         console.error('[Reminders API] Error creating reminder:', err);
         res.status(500).json({ error: err.message });
@@ -305,13 +480,23 @@ router.post('/reminders', async (req, res) => {
 });
 
 /**
- * DELETE Delete Reminder
+ * DELETE Delete Reminder or Cancel Delayed Task
  */
 router.delete('/reminders/:id', async (req, res) => {
     try {
         const id = req.params.id;
-        await Reminder.destroy({ where: { id } }).catch(() => { });
-        res.json({ status: 'ok', message: 'Reminder deleted.' });
+        let userId = req.query.userId || req.headers['x-user-id'];
+        const authHeader = req.headers.authorization;
+        if (authHeader && authHeader.startsWith('Bearer ')) {
+            try {
+                const { getDiscordUser } = require('../middleware/auth');
+                const authed = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
+                if (authed && authed.id) userId = authed.id;
+            } catch (_) { }
+        }
+        const whereClause = userId ? { id, userId } : { id };
+        await Reminder.destroy({ where: whereClause }).catch(() => { });
+        res.json({ status: 'ok', message: 'Scheduled item cancelled.' });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }

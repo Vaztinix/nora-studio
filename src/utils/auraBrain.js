@@ -1,8 +1,10 @@
 const Fuse = require('fuse.js');
 let trainedCorpus = [];
 let searchTrainedKnowledge = () => null;
+let normalizeFuzzyText = (q) => ({ normalized: String(q || '').trim() });
 try {
     ({ NORA_TRAINING_PAIRS: trainedCorpus, searchTrainedKnowledge } = require('./noraTrainingData'));
+    ({ normalizeFuzzyText } = require('./noraFuzzyNlp'));
 } catch (_) {}
 
 /**
@@ -114,11 +116,21 @@ const fuse = new Fuse(COMBINED_KNOWLEDGE, {
  */
 function predictLocal(query) {
     if (!query || query.trim().length < 2) return null;
-    const trainedHit = searchTrainedKnowledge(query);
+    const rawTrimmed = query.trim();
+    const normalized = normalizeFuzzyText(rawTrimmed).normalized || rawTrimmed;
+
+    const trainedHit = searchTrainedKnowledge(normalized) || searchTrainedKnowledge(rawTrimmed);
     if (trainedHit) return trainedHit;
-    const results = fuse.search(query.trim());
-    if (results.length > 0 && results[0].score < 0.42) {
+
+    const results = fuse.search(normalized);
+    if (results.length > 0 && results[0].score < 0.48) {
         return results[0].item.a;
+    }
+    if (normalized !== rawTrimmed) {
+        const fallbackRes = fuse.search(rawTrimmed);
+        if (fallbackRes.length > 0 && fallbackRes[0].score < 0.45) {
+            return fallbackRes[0].item.a;
+        }
     }
     return null;
 }

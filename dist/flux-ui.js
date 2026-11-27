@@ -973,7 +973,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
           <div class="nora-ts-brand" id="nora-ts-brand-toggle">
             <span class="nora-ts-dot"></span>
             <span class="nora-ts-title">Tester Stage</span>
-            <span class="nora-ts-user-pill"></span>
+            <span class="nora-ts-user-pill" data-no-translate="true"></span>
           </div>
           <div class="nora-ts-hdr-actions">
             <button type="button" id="nora-ts-toggle-btn" class="nora-ts-icon-btn">${isMin ? 'Notes' : 'Minimize'}</button>

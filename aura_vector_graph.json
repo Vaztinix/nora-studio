@@ -1,9 +1,9 @@
 {
   "version": "5.0.0",
-  "trainedAt": "2026-11-27T04:41:51.487Z",
+  "trainedAt": "2026-11-27T19:38:34.894Z",
   "commandCount": 71,
-  "documentCount": 96,
-  "lexiconCount": 926,
+  "documentCount": 100,
+  "lexiconCount": 1024,
   "documents": [
     {
       "id": "nora_train_1",
@@ -18,18 +18,18 @@
       "vector": {
         "what": 1,
         "is": 1,
-        "zero-access": 2,
-        "privacy": 2,
+        "zero-access": 1,
+        "privacy": 1,
         "architecture": 1,
         "nora": 1,
         "evaluates": 1,
         "automod": 1,
         "filters": 1,
-        "and": 2,
+        "and": 1,
         "prefix": 1,
         "commands": 1,
         "cleanly": 1,
-        "in": 2,
+        "in": 1,
         "transient": 1,
         "memory": 1,
         "milliseconds": 1,
@@ -56,9 +56,11 @@
         "personal": 1,
         "data": 1,
         "mycard": 1,
-        "gdpr": 1
+        "gdpr": 1,
+        "filter": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_2",
@@ -74,11 +76,11 @@
       ],
       "vector": {
         "what": 1,
-        "is": 2,
-        "noraai": 3,
-        "and": 5,
+        "is": 1,
+        "noraai": 1,
+        "and": 1,
         "how": 1,
-        "it": 2,
+        "it": 1,
         "trained": 1,
         "replaces": 1,
         "legacy": 1,
@@ -94,14 +96,14 @@
         "powered": 1,
         "by": 1,
         "google": 1,
-        "gemini": 2,
+        "gemini": 1,
         "reasoning": 1,
         "local": 1,
         "vector": 1,
         "retrieval": 1,
         "npm": 1,
         "run": 1,
-        "train": 2,
+        "train": 1,
         "aura_vector_graph": 1,
         "json": 1,
         "customizes": 1,
@@ -119,9 +121,12 @@
         "logs": 1,
         "ai": 1,
         "copilot": 1,
-        "weights": 1
+        "weights": 1,
+        "show": 1,
+        "theme": 1,
+        "stop": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_3",
@@ -138,25 +143,25 @@
       "vector": {
         "how": 1,
         "does": 1,
-        "noraai": 3,
-        "image": 2,
-        "upload": 2,
-        "and": 4,
-        "permission": 2,
+        "noraai": 1,
+        "image": 1,
+        "upload": 1,
+        "and": 1,
+        "permission": 1,
         "review": 1,
         "work": 1,
         "attach": 1,
         "or": 1,
         "paste": 1,
         "reference": 1,
-        "images": 2,
+        "images": 1,
         "into": 1,
         "the": 1,
         "composer": 1,
         "to": 1,
-        "preview": 2,
+        "preview": 1,
         "them": 1,
-        "before": 2,
+        "before": 1,
         "sending": 1,
         "asks": 1,
         "explicit": 1,
@@ -169,7 +174,7 @@
         "cues": 1,
         "with": 1,
         "gemini": 1,
-        "vision": 2,
+        "vision": 1,
         "displays": 1,
         "an": 1,
         "active": 1,
@@ -178,11 +183,16 @@
         "while": 1,
         "applying": 1,
         "your": 1,
-        "theme": 2,
+        "theme": 1,
         "module": 1,
-        "suggestions": 1
+        "suggestions": 1,
+        "show": 1,
+        "preferences": 1,
+        "info": 1,
+        "accent": 1,
+        "white": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_4",
@@ -198,35 +208,38 @@
       "vector": {
         "71": 1,
         "can": 1,
-        "noraai": 2,
-        "customize": 2,
+        "noraai": 1,
+        "customize": 1,
         "individual": 1,
-        "commands": 4,
+        "commands": 1,
         "yes": 1,
         "ask": 1,
         "to": 1,
-        "enable": 4,
-        "disable": 3,
+        "enable": 1,
+        "disable": 1,
         "inspect": 1,
-        "or": 2,
+        "or": 1,
         "tune": 1,
         "any": 1,
         "of": 1,
         "nora": 1,
         "/guess": 1,
-        "and": 3,
+        "and": 1,
         "/christmas": 1,
         "all": 1,
         "moderation": 1,
         "it": 1,
         "syncs": 1,
         "disabledcommands": 1,
-        "command": 2,
+        "command": 1,
         "module": 1,
         "cards": 1,
-        "automatically": 1
+        "automatically": 1,
+        "cyan": 1,
+        "task": 1,
+        "card": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_5",
@@ -242,15 +255,15 @@
       "vector": {
         "how": 1,
         "does": 1,
-        "threat": 2,
-        "shield": 2,
-        "and": 2,
-        "staff": 2,
-        "quarantine": 3,
+        "threat": 1,
+        "shield": 1,
+        "and": 1,
+        "staff": 1,
+        "quarantine": 1,
         "work": 1,
         "combines": 1,
         "sub-4ms": 1,
-        "automod": 2,
+        "automod": 1,
         "filtering": 1,
         "invites": 1,
         "phishing": 1,
@@ -278,7 +291,7 @@
         "elevated": 1,
         "roles": 1,
         "quarantines": 1,
-        "the": 2,
+        "the": 1,
         "account": 1,
         "logs": 1,
         "case": 1,
@@ -287,9 +300,12 @@
         "owner": 1,
         "security": 1,
         "antinuke": 1,
-        "raid": 1
+        "raid": 1,
+        "show": 1,
+        "configure": 1,
+        "accent": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_6",
@@ -305,12 +321,12 @@
         "how": 1,
         "does": 1,
         "adaptive": 1,
-        "slowmode": 4,
+        "slowmode": 1,
         "configure": 1,
         "channel": 1,
         "rate": 1,
         "limits": 1,
-        "velocity": 2,
+        "velocity": 1,
         "tracks": 1,
         "message": 1,
         "frequency": 1,
@@ -321,7 +337,7 @@
         "raising": 1,
         "between": 1,
         "3s": 1,
-        "and": 2,
+        "and": 1,
         "10s": 1,
         "during": 1,
         "chat": 1,
@@ -335,9 +351,11 @@
         "traffic": 1,
         "normalizes": 1,
         "flood": 1,
-        "ratelimit": 1
+        "ratelimit": 1,
+        "show": 1,
+        "black": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_7",
@@ -353,24 +371,24 @@
       "vector": {
         "how": 1,
         "does": 1,
-        "verification": 3,
-        "and": 2,
-        "roblox": 4,
-        "open": 2,
-        "cloud": 2,
+        "verification": 1,
+        "and": 1,
+        "roblox": 1,
+        "open": 1,
+        "cloud": 1,
         "sync": 1,
         "work": 1,
         "configure": 1,
         "1-click": 1,
         "button": 1,
         "visual": 1,
-        "captcha": 2,
+        "captcha": 1,
         "canvas": 1,
-        "or": 2,
+        "or": 1,
         "identity": 1,
         "via": 1,
         "/setup": 1,
-        "verify": 2,
+        "verify": 1,
         "dashboard": 1,
         "group": 1,
         "rank": 1,
@@ -380,7 +398,7 @@
         "directly": 1,
         "to": 1,
         "discord": 1,
-        "roles": 2,
+        "roles": 1,
         "with": 1,
         "pre-entry": 1,
         "threat": 1,
@@ -391,9 +409,10 @@
         "flags": 1,
         "ban": 1,
         "evasion": 1,
-        "groups": 1
+        "groups": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_8",
@@ -411,13 +430,13 @@
         "32768": 1,
         "how": 1,
         "do": 1,
-        "discord": 2,
-        "components": 3,
-        "v2": 3,
+        "discord": 1,
+        "components": 1,
+        "v2": 1,
         "messages": 1,
         "work": 1,
         "in": 1,
-        "nora": 2,
+        "nora": 1,
         "builds": 1,
         "interactive": 1,
         "command": 1,
@@ -425,7 +444,7 @@
         "using": 1,
         "native": 1,
         "type": 1,
-        "containers": 2,
+        "containers": 1,
         "messageflags": 1,
         "iscomponentsv2": 1,
         "textdisplays": 1,
@@ -437,10 +456,14 @@
         "of": 1,
         "legacy": 1,
         "v1": 1,
-        "embeds": 2,
-        "webhooks": 1
+        "embeds": 1,
+        "webhooks": 1,
+        "show": 1,
+        "message": 1,
+        "guilds": 1,
+        "embed": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_9",
@@ -458,21 +481,21 @@
         "20": 1,
         "25": 1,
         "200": 1,
-        "what": 2,
+        "what": 1,
         "does": 1,
-        "nora": 2,
-        "studio": 2,
-        "pro": 5,
+        "nora": 1,
+        "studio": 1,
+        "pro": 1,
         "cost": 1,
-        "and": 2,
+        "and": 1,
         "do": 1,
-        "tags": 2,
-        "unlock": 2,
+        "tags": 1,
+        "unlock": 1,
         "is": 1,
         "99/mo": 1,
         "per": 1,
         "server": 1,
-        "with": 2,
+        "with": 1,
         "zero": 1,
         "free-trial": 1,
         "traps": 1,
@@ -503,9 +526,12 @@
         "premium": 1,
         "billing": 1,
         "price": 1,
-        "trial": 1
+        "trial": 1,
+        "autoresponder": 1,
+        "card": 1,
+        "multiplier": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_10",
@@ -523,21 +549,21 @@
         "how": 1,
         "do": 1,
         "equip": 1,
-        "special": 2,
-        "titles": 3,
-        "and": 3,
-        "customize": 2,
+        "special": 1,
+        "titles": 1,
+        "and": 1,
+        "customize": 1,
         "my": 1,
-        "profile": 3,
-        "notifications": 3,
-        "settings": 3,
+        "profile": 1,
+        "notifications": 1,
+        "settings": 1,
         "participate": 1,
-        "in": 2,
+        "in": 1,
         "seasonal": 1,
         "events": 1,
         "like": 1,
         "/christmas": 1,
-        "or": 2,
+        "or": 1,
         "secret": 1,
         "hunts": 1,
         "/secret": 1,
@@ -557,9 +583,11 @@
         "entitlement": 1,
         "slots": 1,
         "mycard": 1,
-        "christmas": 1
+        "christmas": 1,
+        "show": 1,
+        "title": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_11",
@@ -578,11 +606,11 @@
         "do": 1,
         "self-host": 1,
         "nora": 1,
-        "bot": 2,
-        "the": 2,
-        "web": 2,
+        "bot": 1,
+        "the": 1,
+        "web": 1,
         "dashboard": 1,
-        "or": 4,
+        "or": 1,
         "both": 1,
         "follow": 1,
         "steps": 1,
@@ -591,9 +619,9 @@
         "md": 1,
         "/docs": 1,
         "self-hosting": 1,
-        "run": 5,
-        "npm": 4,
-        "setup": 3,
+        "run": 1,
+        "npm": 1,
+        "setup": 1,
         "for": 1,
         "under-1-minute": 1,
         "assistant": 1,
@@ -605,9 +633,11 @@
         "selfhost": 1,
         "package": 1,
         "docker": 1,
-        "localhost": 1
+        "localhost": 1,
+        "show": 1,
+        "box": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_12",
@@ -624,16 +654,16 @@
         "where": 1,
         "do": 1,
         "get": 1,
-        "support": 3,
-        "or": 2,
+        "support": 1,
+        "or": 1,
         "follow": 1,
         "official": 1,
-        "updates": 2,
+        "updates": 1,
         "open": 1,
         "the": 1,
         "built-in": 1,
         "hub": 1,
-        "at": 3,
+        "at": 1,
         "/support": 1,
         "for": 1,
         "diagnostics": 1,
@@ -649,12 +679,14 @@
         "watch": 1,
         "engineering": 1,
         "on": 1,
-        "youtube": 2,
-        "vaztinix": 2,
+        "youtube": 1,
+        "vaztinix": 1,
         "status": 1,
-        "help": 1
+        "help": 1,
+        "set": 1,
+        "update": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_13",
@@ -669,16 +701,16 @@
       ],
       "vector": {
         "what": 1,
-        "community": 2,
-        "insights": 3,
-        "and": 2,
-        "analytics": 2,
+        "community": 1,
+        "insights": 1,
+        "and": 1,
+        "analytics": 1,
         "does": 1,
         "nora": 1,
         "track": 1,
         "the": 1,
         "pulse": 1,
-        "overview": 2,
+        "overview": 1,
         "deck": 1,
         "tracks": 1,
         "active": 1,
@@ -706,9 +738,10 @@
         "message": 1,
         "contents": 1,
         "telemetry": 1,
-        "stats": 1
+        "stats": 1,
+        "status": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_14",
@@ -726,17 +759,17 @@
         "17": 1,
         "how": 1,
         "do": 1,
-        "tempvc": 3,
-        "sticky": 3,
-        "messages": 2,
-        "suggestions": 3,
-        "and": 2,
-        "components": 3,
-        "v2": 2,
+        "tempvc": 1,
+        "sticky": 1,
+        "messages": 1,
+        "suggestions": 1,
+        "and": 1,
+        "components": 1,
+        "v2": 1,
         "work": 1,
         "in": 1,
-        "interaction": 3,
-        "studio": 2,
+        "interaction": 1,
+        "studio": 1,
         "open": 1,
         "inside": 1,
         "server": 1,
@@ -750,14 +783,17 @@
         "lounge": 1,
         "channel": 1,
         "community": 1,
-        "polls": 2,
+        "polls": 1,
         "with": 1,
         "auto-threads": 1,
         "type": 1,
         "container": 1,
-        "cards": 1
+        "cards": 1,
+        "show": 1,
+        "message": 1,
+        "card": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_15",
@@ -776,24 +812,24 @@
       ],
       "vector": {
         "what": 1,
-        "economy": 3,
+        "economy": 1,
         "arcade": 1,
-        "trivia": 3,
-        "giveaways": 3,
-        "v2": 2,
-        "and": 2,
+        "trivia": 1,
+        "giveaways": 1,
+        "v2": 1,
+        "and": 1,
         "utility": 1,
         "automation": 1,
         "features": 1,
         "does": 1,
-        "nora": 2,
+        "nora": 1,
         "include": 1,
         "server": 1,
         "configuration": 1,
         "includes": 1,
         "an": 1,
         "role": 1,
-        "shop": 2,
+        "shop": 1,
         "coins": 1,
         "tournament": 1,
         "brackets": 1,
@@ -801,9 +837,9 @@
         "booster/pro": 1,
         "2x": 1,
         "weights": 1,
-        "christmas": 2,
+        "christmas": 1,
         "event": 1,
-        "winter": 2,
+        "winter": 1,
         "envoy": 1,
         "title": 1,
         "unlocks": 1,
@@ -821,9 +857,12 @@
         "auto-restore": 1,
         "tournaments": 1,
         "tags": 1,
-        "antinuke": 1
+        "antinuke": 1,
+        "stop": 1,
+        "schedule": 1,
+        "start": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_16",
@@ -840,20 +879,20 @@
       ],
       "vector": {
         "qué": 1,
-        "es": 3,
-        "nora": 2,
+        "es": 1,
+        "nora": 1,
         "cómo": 1,
         "configuro": 1,
-        "privacidad": 2,
-        "comandos": 2,
-        "idioma": 3,
-        "en": 4,
-        "español": 2,
+        "privacidad": 1,
+        "comandos": 1,
+        "idioma": 1,
+        "en": 1,
+        "español": 1,
         "un": 1,
         "bot": 1,
         "de": 1,
         "discord": 1,
-        "con": 2,
+        "con": 1,
         "arquitectura": 1,
         "zero-access": 1,
         "procesamiento": 1,
@@ -872,9 +911,12 @@
         "noraai": 1,
         "cualquier": 1,
         "configurar": 1,
-        "seguridad": 1
+        "seguridad": 1,
+        "configure": 1,
+        "commands": 1,
+        "box": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_17",
@@ -892,16 +934,16 @@
         "qu": 1,
         "est-ce": 1,
         "que": 1,
-        "nora": 2,
-        "et": 3,
+        "nora": 1,
+        "et": 1,
         "comment": 1,
         "configurer": 1,
         "la": 1,
-        "sécurité": 2,
-        "les": 5,
-        "commandes": 2,
-        "en": 2,
-        "français": 2,
+        "sécurité": 1,
+        "les": 1,
+        "commandes": 1,
+        "en": 1,
+        "français": 1,
         "traite": 1,
         "filtres": 1,
         "mémoire": 1,
@@ -922,9 +964,15 @@
         "noraai": 1,
         "fr": 1,
         "confidentialité": 1,
-        "langue": 1
+        "langue": 1,
+        "command": 1,
+        "configure": 1,
+        "security": 1,
+        "commands": 1,
+        "filter": 1,
+        "message": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_18",
@@ -942,12 +990,12 @@
         "wie": 1,
         "richte": 1,
         "ich": 1,
-        "nora": 2,
+        "nora": 1,
         "zero-access-datenschutz": 1,
-        "und": 2,
-        "befehle": 3,
+        "und": 1,
+        "befehle": 1,
         "auf": 1,
-        "deutsch": 2,
+        "deutsch": 1,
         "ein": 1,
         "arbeitet": 1,
         "datenschutzfreundlich": 1,
@@ -967,9 +1015,11 @@
         "de": 1,
         "datenschutz": 1,
         "sicherheit": 1,
-        "einrichten": 1
+        "einrichten": 1,
+        "undo": 1,
+        "antiraid": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_19",
@@ -985,14 +1035,14 @@
       ],
       "vector": {
         "como": 1,
-        "configurar": 2,
-        "nora": 2,
+        "configurar": 1,
+        "nora": 1,
         "bot": 1,
-        "segurança": 2,
+        "segurança": 1,
         "/verify": 1,
-        "comandos": 3,
-        "em": 3,
-        "português": 3,
+        "comandos": 1,
+        "em": 1,
+        "português": 1,
         "utiliza": 1,
         "arquitetura": 1,
         "zero-access": 1,
@@ -1008,9 +1058,14 @@
         "personalizar": 1,
         "recursos": 1,
         "pt": 1,
-        "privacidade": 1
+        "privacidade": 1,
+        "configure": 1,
+        "box": 1,
+        "commands": 1,
+        "portuguese": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_20",
@@ -1025,24 +1080,24 @@
         "configurazione"
       ],
       "vector": {
-        "come": 2,
+        "come": 1,
         "funziona": 1,
-        "nora": 2,
+        "nora": 1,
         "configurare": 1,
-        "sicurezza": 2,
-        "comandi": 2,
-        "in": 2,
-        "italiano": 2,
+        "sicurezza": 1,
+        "comandi": 1,
+        "in": 1,
+        "italiano": 1,
         "protegge": 1,
         "la": 1,
-        "privacy": 2,
-        "con": 2,
+        "privacy": 1,
+        "con": 1,
         "elaborazione": 1,
         "memoria": 1,
         "ram": 1,
         "cifratura": 1,
         "aes-256-gcm": 1,
-        "comando": 2,
+        "comando": 1,
         "/mycard": 1,
         "gestisci": 1,
         "ogni": 1,
@@ -1050,9 +1105,12 @@
         "/setup": 1,
         "noraai": 1,
         "it": 1,
-        "configurazione": 1
+        "configurazione": 1,
+        "configure": 1,
+        "command": 1,
+        "italian": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_21",
@@ -1069,10 +1127,10 @@
       "vector": {
         "как": 1,
         "настроить": 1,
-        "nora": 2,
-        "приватность": 2,
-        "zero-access": 2,
-        "команды": 2,
+        "nora": 1,
+        "приватность": 1,
+        "zero-access": 1,
+        "команды": 1,
         "на": 1,
         "русском": 1,
         "языке": 1,
@@ -1085,7 +1143,7 @@
         "aes-256-gcm": 1,
         "удаление": 1,
         "данных": 1,
-        "через": 2,
+        "через": 1,
         "/mycard": 1,
         "управляйте": 1,
         "модулями": 1,
@@ -1098,7 +1156,7 @@
         "безопасность": 1,
         "настройка": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_22",
@@ -1114,12 +1172,12 @@
         "सेटिंग्स"
       ],
       "vector": {
-        "nora": 2,
-        "पन": 2,
-        "यत": 2,
-        "रक": 2,
-        "और": 3,
-        "कम": 2,
+        "nora": 1,
+        "पन": 1,
+        "यत": 1,
+        "रक": 1,
+        "और": 1,
+        "कम": 1,
         "कर": 1,
         "zero-access": 1,
         "आर": 1,
@@ -1138,7 +1196,7 @@
         "बदल": 1,
         "hi": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_23",
@@ -1169,7 +1227,7 @@
         "コマンド": 1,
         "設定": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_24",
@@ -1186,10 +1244,10 @@
       "vector": {
         "한국어로": 1,
         "nora": 1,
-        "보안": 2,
-        "개인정보": 2,
+        "보안": 1,
+        "개인정보": 1,
         "보호": 1,
-        "명령어를": 2,
+        "명령어를": 1,
         "어떻게": 1,
         "설정하나요": 1,
         "nora는": 1,
@@ -1214,7 +1272,7 @@
         "명령어": 1,
         "설정": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_25",
@@ -1231,7 +1289,7 @@
       ],
       "vector": {
         "如何用中文配置": 1,
-        "nora": 2,
+        "nora": 1,
         "的隐私保护": 1,
         "安全盾牌和机器人命令": 1,
         "采用纯内存": 1,
@@ -1254,10 +1312,285 @@
         "设置": 1,
         "配置": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
       "id": "nora_train_26",
+      "question": "Can NoraAI open another server manager, change colors, switch filters, or log me out?",
+      "text": "Yes! NoraAI 1.0.0 supports cross-server navigation (`\"open <server name>\"`, strictly checking Manage Server / Administrator permissions), live filter & layout toggles (`\"filter servers to active\"`, `\"switch to list view\"`, `\"filter notifications to warnings\"`), color updates (`\"change rank card color to crimson\"`, `\"set accent color to #5e6ad2\"`), Delayed Tasks, Tutorial replay, My Data inspection, and safe sign-out confirmation — even with typos.",
+      "tags": [
+        "copilot",
+        "navigation",
+        "server",
+        "permission",
+        "color",
+        "filter",
+        "logout",
+        "typo",
+        "spell"
+      ],
+      "vector": {
+        "can": 1,
+        "noraai": 1,
+        "open": 1,
+        "another": 1,
+        "server": 1,
+        "manager": 1,
+        "change": 1,
+        "colors": 1,
+        "switch": 1,
+        "filters": 1,
+        "or": 1,
+        "log": 1,
+        "me": 1,
+        "out": 1,
+        "yes": 1,
+        "supports": 1,
+        "cross-server": 1,
+        "navigation": 1,
+        "name": 1,
+        "strictly": 1,
+        "checking": 1,
+        "manage": 1,
+        "administrator": 1,
+        "permissions": 1,
+        "live": 1,
+        "filter": 1,
+        "layout": 1,
+        "toggles": 1,
+        "servers": 1,
+        "to": 1,
+        "active": 1,
+        "list": 1,
+        "view": 1,
+        "notifications": 1,
+        "warnings": 1,
+        "color": 1,
+        "updates": 1,
+        "rank": 1,
+        "card": 1,
+        "crimson": 1,
+        "set": 1,
+        "accent": 1,
+        "5e6ad2": 1,
+        "delayed": 1,
+        "tasks": 1,
+        "tutorial": 1,
+        "replay": 1,
+        "my": 1,
+        "data": 1,
+        "inspection": 1,
+        "and": 1,
+        "safe": 1,
+        "sign-out": 1,
+        "confirmation": 1,
+        "even": 1,
+        "with": 1,
+        "typos": 1,
+        "copilot": 1,
+        "permission": 1,
+        "logout": 1,
+        "typo": 1,
+        "spell": 1,
+        "cyan": 1,
+        "put": 1,
+        "update": 1,
+        "task": 1,
+        "mydata": 1,
+        "signout": 1
+      },
+      "timestamp": 1795808314894
+    },
+    {
+      "id": "nora_train_27",
+      "question": "How do Delayed Tasks work inside Notifications and Reminders?",
+      "text": "Open Dashboard -> Notifications and switch the composer from Personal Reminder to **Delayed Task**. Pick a managed server and schedule a future action (`update_setting`, `channel_slowmode`, `channel_lockdown`, or `channel_announcement`) after verification of your guild management permissions.",
+      "tags": [
+        "delayed",
+        "task",
+        "schedule",
+        "slowmode",
+        "lockdown",
+        "reminder",
+        "automation"
+      ],
+      "vector": {
+        "how": 1,
+        "do": 1,
+        "delayed": 1,
+        "tasks": 1,
+        "work": 1,
+        "inside": 1,
+        "notifications": 1,
+        "and": 1,
+        "reminders": 1,
+        "open": 1,
+        "dashboard": 1,
+        "switch": 1,
+        "the": 1,
+        "composer": 1,
+        "from": 1,
+        "personal": 1,
+        "reminder": 1,
+        "to": 1,
+        "task": 1,
+        "pick": 1,
+        "managed": 1,
+        "server": 1,
+        "schedule": 1,
+        "future": 1,
+        "action": 1,
+        "update_setting": 1,
+        "channel_slowmode": 1,
+        "channel_lockdown": 1,
+        "or": 1,
+        "channel_announcement": 1,
+        "after": 1,
+        "verification": 1,
+        "of": 1,
+        "your": 1,
+        "guild": 1,
+        "management": 1,
+        "permissions": 1,
+        "slowmode": 1,
+        "lockdown": 1,
+        "automation": 1,
+        "show": 1,
+        "manage": 1
+      },
+      "timestamp": 1795808314894
+    },
+    {
+      "id": "nora_train_28",
+      "question": "How do I inspect or delete specific categories in My Data?",
+      "text": "Open **Profile** or **Settings -> My Data (Data Sovereignty)** to see an auto-grouped inventory organized by storage location (Identity & Sessions, Community Guild Records, Reminders/Inbox/Notifications, External Connections & Hosting, and AI Memory). You can wipe an entire category or delete individual records/fields without erasing everything.",
+      "tags": [
+        "mydata",
+        "privacy",
+        "delete",
+        "erase",
+        "sovereignty",
+        "groups",
+        "location"
+      ],
+      "vector": {
+        "how": 1,
+        "do": 1,
+        "inspect": 1,
+        "or": 1,
+        "delete": 1,
+        "specific": 1,
+        "categories": 1,
+        "in": 1,
+        "my": 1,
+        "data": 1,
+        "open": 1,
+        "profile": 1,
+        "settings": 1,
+        "sovereignty": 1,
+        "to": 1,
+        "see": 1,
+        "an": 1,
+        "auto-grouped": 1,
+        "inventory": 1,
+        "organized": 1,
+        "by": 1,
+        "storage": 1,
+        "location": 1,
+        "identity": 1,
+        "sessions": 1,
+        "community": 1,
+        "guild": 1,
+        "records": 1,
+        "reminders/inbox/notifications": 1,
+        "external": 1,
+        "connections": 1,
+        "hosting": 1,
+        "and": 1,
+        "ai": 1,
+        "memory": 1,
+        "you": 1,
+        "can": 1,
+        "wipe": 1,
+        "entire": 1,
+        "category": 1,
+        "individual": 1,
+        "records/fields": 1,
+        "without": 1,
+        "erasing": 1,
+        "everything": 1,
+        "mydata": 1,
+        "privacy": 1,
+        "erase": 1,
+        "groups": 1,
+        "show": 1,
+        "set": 1,
+        "cyan": 1
+      },
+      "timestamp": 1795808314894
+    },
+    {
+      "id": "nora_train_29",
+      "question": "Where do I start or replay the dashboard tutorial and configure push notifications?",
+      "text": "Click **Begin Tutorial** (updates permanently to **Replay Tutorial** across sessions and sign-outs once completed) right next to **Invite Nora** on the Servers screen. Push notification permission prompts once upon opening Dashboard; if dismissed, enable or disable web push anytime inside Settings.",
+      "tags": [
+        "tutorial",
+        "replay",
+        "push",
+        "notifications",
+        "settings"
+      ],
+      "vector": {
+        "where": 1,
+        "do": 1,
+        "start": 1,
+        "or": 1,
+        "replay": 1,
+        "the": 1,
+        "dashboard": 1,
+        "tutorial": 1,
+        "and": 1,
+        "configure": 1,
+        "push": 1,
+        "notifications": 1,
+        "click": 1,
+        "begin": 1,
+        "updates": 1,
+        "permanently": 1,
+        "to": 1,
+        "across": 1,
+        "sessions": 1,
+        "sign-outs": 1,
+        "once": 1,
+        "completed": 1,
+        "right": 1,
+        "next": 1,
+        "invite": 1,
+        "nora": 1,
+        "on": 1,
+        "servers": 1,
+        "screen": 1,
+        "notification": 1,
+        "permission": 1,
+        "prompts": 1,
+        "upon": 1,
+        "opening": 1,
+        "if": 1,
+        "dismissed": 1,
+        "enable": 1,
+        "disable": 1,
+        "web": 1,
+        "anytime": 1,
+        "inside": 1,
+        "settings": 1,
+        "update": 1,
+        "signout": 1,
+        "text": 1
+      },
+      "timestamp": 1795808314894
+    },
+    {
+      "id": "nora_train_30",
       "question": "How do I use /guess?",
       "text": "`/guess` (prefix: `n!guess`) — Play a number guessing game. Can you beat the odds?.",
       "tags": [
@@ -1269,9 +1602,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/guess": 2,
+        "/guess": 1,
         "prefix": 1,
-        "guess": 2,
+        "guess": 1,
         "play": 1,
         "number": 1,
         "guessing": 1,
@@ -1281,12 +1614,15 @@
         "beat": 1,
         "the": 1,
         "odds": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "cyan": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_27",
+      "id": "nora_train_31",
       "question": "How do I use /rps?",
       "text": "`/rps` (prefix: `n!rps`) — Play Rock, Paper, Scissors against Nora or another member!.",
       "tags": [
@@ -1298,9 +1634,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/rps": 2,
+        "/rps": 1,
         "prefix": 1,
-        "rps": 2,
+        "rps": 1,
         "play": 1,
         "rock": 1,
         "paper": 1,
@@ -1310,12 +1646,14 @@
         "or": 1,
         "another": 1,
         "member": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_28",
+      "id": "nora_train_32",
       "question": "How do I use /leaderboard?",
       "text": "`/leaderboard` (prefix: `n!leaderboard`) — View the most active users in the server..",
       "tags": [
@@ -1327,22 +1665,24 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/leaderboard": 2,
+        "/leaderboard": 1,
         "prefix": 1,
-        "leaderboard": 2,
+        "leaderboard": 1,
         "view": 1,
-        "the": 2,
+        "the": 1,
         "most": 1,
         "active": 1,
         "users": 1,
         "in": 1,
         "server": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_29",
+      "id": "nora_train_33",
       "question": "How do I use /rank?",
       "text": "`/rank` (prefix: `n!rank`) — Check your or another user's rank with a beautiful card..",
       "tags": [
@@ -1354,9 +1694,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/rank": 2,
+        "/rank": 1,
         "prefix": 1,
-        "rank": 3,
+        "rank": 1,
         "check": 1,
         "your": 1,
         "or": 1,
@@ -1365,12 +1705,13 @@
         "with": 1,
         "beautiful": 1,
         "card": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_30",
+      "id": "nora_train_34",
       "question": "How do I use /announce?",
       "text": "`/announce` (prefix: `n!announce`) — Create a beautiful embedded announcement in a specific channel..",
       "tags": [
@@ -1382,9 +1723,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/announce": 2,
+        "/announce": 1,
         "prefix": 1,
-        "announce": 2,
+        "announce": 1,
         "create": 1,
         "beautiful": 1,
         "embedded": 1,
@@ -1392,12 +1733,14 @@
         "in": 1,
         "specific": 1,
         "channel": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_31",
+      "id": "nora_train_35",
       "question": "How do I use /ban?",
       "text": "`/ban` (prefix: `n!ban`) — Ban a user from the server with detailed logging..",
       "tags": [
@@ -1409,9 +1752,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/ban": 2,
+        "/ban": 1,
         "prefix": 1,
-        "ban": 3,
+        "ban": 1,
         "user": 1,
         "from": 1,
         "the": 1,
@@ -1419,12 +1762,13 @@
         "with": 1,
         "detailed": 1,
         "logging": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_32",
+      "id": "nora_train_36",
       "question": "How do I use /channel?",
       "text": "`/channel` (prefix: `n!channel`) — Channel moderation management commands..",
       "tags": [
@@ -1436,18 +1780,20 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/channel": 2,
+        "/channel": 1,
         "prefix": 1,
-        "channel": 3,
+        "channel": 1,
         "moderation": 1,
         "management": 1,
         "commands": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_33",
+      "id": "nora_train_37",
       "question": "How do I use /deafen?",
       "text": "`/deafen` (prefix: `n!deafen`) — Deafen a user in a voice channel..",
       "tags": [
@@ -1459,19 +1805,20 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/deafen": 2,
+        "/deafen": 1,
         "prefix": 1,
-        "deafen": 3,
+        "deafen": 1,
         "user": 1,
         "in": 1,
         "voice": 1,
         "channel": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_34",
+      "id": "nora_train_38",
       "question": "How do I use /kick?",
       "text": "`/kick` (prefix: `n!kick`) — Kick a user from the server with detailed logging..",
       "tags": [
@@ -1483,9 +1830,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/kick": 2,
+        "/kick": 1,
         "prefix": 1,
-        "kick": 3,
+        "kick": 1,
         "user": 1,
         "from": 1,
         "the": 1,
@@ -1493,12 +1840,13 @@
         "with": 1,
         "detailed": 1,
         "logging": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_35",
+      "id": "nora_train_39",
       "question": "How do I use /mute?",
       "text": "`/mute` (prefix: `n!mute`) — Time out a user with robust error handling..",
       "tags": [
@@ -1510,9 +1858,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/mute": 2,
+        "/mute": 1,
         "prefix": 1,
-        "mute": 2,
+        "mute": 1,
         "time": 1,
         "out": 1,
         "user": 1,
@@ -1520,12 +1868,15 @@
         "robust": 1,
         "error": 1,
         "handling": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "put": 1,
+        "errors": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_36",
+      "id": "nora_train_40",
       "question": "How do I use /purge?",
       "text": "`/purge` (prefix: `n!purge`) — Massively delete messages in this channel with advanced filtering..",
       "tags": [
@@ -1537,9 +1888,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/purge": 2,
+        "/purge": 1,
         "prefix": 1,
-        "purge": 2,
+        "purge": 1,
         "massively": 1,
         "delete": 1,
         "messages": 1,
@@ -1549,12 +1900,15 @@
         "with": 1,
         "advanced": 1,
         "filtering": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "message": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_37",
+      "id": "nora_train_41",
       "question": "How do I use /role?",
       "text": "`/role` (prefix: `n!role`) — Manage a user's roles with extensive hierarchy checks..",
       "tags": [
@@ -1566,9 +1920,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/role": 2,
+        "/role": 1,
         "prefix": 1,
-        "role": 2,
+        "role": 1,
         "manage": 1,
         "user": 1,
         "roles": 1,
@@ -1576,12 +1930,14 @@
         "extensive": 1,
         "hierarchy": 1,
         "checks": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "check": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_38",
+      "id": "nora_train_42",
       "question": "How do I use /setlevel?",
       "text": "`/setlevel` (prefix: `n!setlevel`) — Force-update a user's current level and progress..",
       "tags": [
@@ -1593,21 +1949,22 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/setlevel": 2,
+        "/setlevel": 1,
         "prefix": 1,
-        "setlevel": 2,
+        "setlevel": 1,
         "force-update": 1,
         "user": 1,
         "current": 1,
         "level": 1,
         "and": 1,
         "progress": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_39",
+      "id": "nora_train_43",
       "question": "How do I use /slowmode?",
       "text": "`/slowmode` (prefix: `n!slowmode`) — Modify the slowmode of a selected channel..",
       "tags": [
@@ -1619,20 +1976,22 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/slowmode": 2,
+        "/slowmode": 1,
         "prefix": 1,
-        "slowmode": 3,
+        "slowmode": 1,
         "modify": 1,
         "the": 1,
         "of": 1,
         "selected": 1,
         "channel": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_40",
+      "id": "nora_train_44",
       "question": "How do I use /tempban?",
       "text": "`/tempban` (prefix: `n!tempban`) — Temporarily ban a user from the server..",
       "tags": [
@@ -1644,21 +2003,22 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/tempban": 2,
+        "/tempban": 1,
         "prefix": 1,
-        "tempban": 2,
+        "tempban": 1,
         "temporarily": 1,
         "ban": 1,
         "user": 1,
         "from": 1,
         "the": 1,
         "server": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_41",
+      "id": "nora_train_45",
       "question": "How do I use /undeafen?",
       "text": "`/undeafen` (prefix: `n!undeafen`) — Undeafen a user in a voice channel..",
       "tags": [
@@ -1670,19 +2030,20 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/undeafen": 2,
+        "/undeafen": 1,
         "prefix": 1,
-        "undeafen": 3,
+        "undeafen": 1,
         "user": 1,
         "in": 1,
         "voice": 1,
         "channel": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_42",
+      "id": "nora_train_46",
       "question": "How do I use /unmute?",
       "text": "`/unmute` (prefix: `n!unmute`) — Remove a user's timeout with secure hierarchy checks..",
       "tags": [
@@ -1694,9 +2055,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/unmute": 2,
+        "/unmute": 1,
         "prefix": 1,
-        "unmute": 2,
+        "unmute": 1,
         "remove": 1,
         "user": 1,
         "timeout": 1,
@@ -1704,12 +2065,14 @@
         "secure": 1,
         "hierarchy": 1,
         "checks": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "check": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_43",
+      "id": "nora_train_47",
       "question": "How do I use /user?",
       "text": "`/user` (prefix: `n!user`) — User management commands..",
       "tags": [
@@ -1721,17 +2084,18 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/user": 2,
+        "/user": 1,
         "prefix": 1,
-        "user": 3,
+        "user": 1,
         "management": 1,
         "commands": 1,
-        "command": 1
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_44",
+      "id": "nora_train_48",
       "question": "How do I use /warn?",
       "text": "`/warn` (prefix: `n!warn`) — Warning management system..",
       "tags": [
@@ -1743,18 +2107,21 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/warn": 2,
+        "/warn": 1,
         "prefix": 1,
-        "warn": 2,
+        "warn": 1,
         "warning": 1,
         "management": 1,
         "system": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "warnings": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_45",
+      "id": "nora_train_49",
       "question": "How do I use /nora-admin?",
       "text": "`/nora-admin` (prefix: `n!nora-admin`) — Nora Systems Control Unit (Owner Only).",
       "tags": [
@@ -1766,21 +2133,23 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/nora-admin": 2,
+        "/nora-admin": 1,
         "prefix": 1,
-        "nora-admin": 2,
+        "nora-admin": 1,
         "nora": 1,
         "systems": 1,
         "control": 1,
         "unit": 1,
         "owner": 1,
         "only": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_46",
+      "id": "nora_train_50",
       "question": "How do I use /setup?",
       "text": "`/setup` (prefix: `n!setup`) — Server setup and configuration system..",
       "tags": [
@@ -1792,19 +2161,21 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/setup": 2,
+        "/setup": 1,
         "prefix": 1,
-        "setup": 3,
+        "setup": 1,
         "server": 1,
         "and": 1,
         "configuration": 1,
         "system": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_47",
+      "id": "nora_train_51",
       "question": "How do I use /verify?",
       "text": "`/verify` (prefix: `n!verify`) — Verify your Roblox account to gain a role..",
       "tags": [
@@ -1816,21 +2187,24 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/verify": 2,
+        "/verify": 1,
         "prefix": 1,
-        "verify": 3,
+        "verify": 1,
         "your": 1,
         "roblox": 1,
         "account": 1,
         "to": 1,
         "gain": 1,
         "role": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "accent": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_48",
+      "id": "nora_train_52",
       "question": "How do I use /ask?",
       "text": "`/ask` (prefix: `n!ask`) — Ask the Nora AI a question privately..",
       "tags": [
@@ -1842,20 +2216,24 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/ask": 2,
+        "/ask": 1,
         "prefix": 1,
-        "ask": 3,
+        "ask": 1,
         "the": 1,
         "nora": 1,
         "ai": 1,
         "question": 1,
         "privately": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "/task": 1,
+        "task": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_49",
+      "id": "nora_train_53",
       "question": "How do I use /help?",
       "text": "`/help` (prefix: `n!help`) — See all the ways Nora can help your server..",
       "tags": [
@@ -1867,9 +2245,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/help": 2,
+        "/help": 1,
         "prefix": 1,
-        "help": 3,
+        "help": 1,
         "see": 1,
         "all": 1,
         "the": 1,
@@ -1878,12 +2256,16 @@
         "can": 1,
         "your": 1,
         "server": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "set": 1,
+        "cyan": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_50",
+      "id": "nora_train_54",
       "question": "How do I use /info?",
       "text": "`/info` (prefix: `n!info`) — View Nora's current status, resource usage, and database metrics..",
       "tags": [
@@ -1895,9 +2277,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/info": 2,
+        "/info": 1,
         "prefix": 1,
-        "info": 2,
+        "info": 1,
         "view": 1,
         "nora": 1,
         "current": 1,
@@ -1907,12 +2289,14 @@
         "and": 1,
         "database": 1,
         "metrics": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_51",
+      "id": "nora_train_55",
       "question": "How do I use /invite?",
       "text": "`/invite` (prefix: `n!invite`) — Generate a customizable invite for this channel..",
       "tags": [
@@ -1924,20 +2308,22 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/invite": 2,
+        "/invite": 1,
         "prefix": 1,
-        "invite": 3,
+        "invite": 1,
         "generate": 1,
         "customizable": 1,
         "for": 1,
         "this": 1,
         "channel": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_52",
+      "id": "nora_train_56",
       "question": "How do I use /language?",
       "text": "`/language` (prefix: `n!language`) — Set your preferred language for Nora's responses and sync with dashboard..",
       "tags": [
@@ -1949,9 +2335,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/language": 2,
+        "/language": 1,
         "prefix": 1,
-        "language": 3,
+        "language": 1,
         "set": 1,
         "your": 1,
         "preferred": 1,
@@ -1962,12 +2348,14 @@
         "sync": 1,
         "with": 1,
         "dashboard": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_53",
+      "id": "nora_train_57",
       "question": "How do I use /mycard?",
       "text": "`/mycard` (prefix: `n!mycard`) — View your complete profile and server data in one card..",
       "tags": [
@@ -1979,9 +2367,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/mycard": 2,
+        "/mycard": 1,
         "prefix": 1,
-        "mycard": 2,
+        "mycard": 1,
         "view": 1,
         "your": 1,
         "complete": 1,
@@ -1992,12 +2380,14 @@
         "in": 1,
         "one": 1,
         "card": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_54",
+      "id": "nora_train_58",
       "question": "How do I use /poll?",
       "text": "`/poll` (prefix: `n!poll`) — Interactive server poll commands..",
       "tags": [
@@ -2009,18 +2399,20 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/poll": 2,
+        "/poll": 1,
         "prefix": 1,
-        "poll": 3,
+        "poll": 1,
         "interactive": 1,
         "server": 1,
         "commands": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_55",
+      "id": "nora_train_59",
       "question": "How do I use /roblox?",
       "text": "`/roblox` (prefix: `n!roblox`) — Roblox integration utility commands. (Beta).",
       "tags": [
@@ -2032,19 +2424,21 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/roblox": 2,
+        "/roblox": 1,
         "prefix": 1,
-        "roblox": 3,
+        "roblox": 1,
         "integration": 1,
         "utility": 1,
         "commands": 1,
         "beta": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_56",
+      "id": "nora_train_60",
       "question": "How do I use /setjoinlink?",
       "text": "`/setjoinlink` (prefix: `n!setjoinlink`) — Save or clear your Roblox experience invite link for others to join.",
       "tags": [
@@ -2056,9 +2450,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/setjoinlink": 2,
+        "/setjoinlink": 1,
         "prefix": 1,
-        "setjoinlink": 2,
+        "setjoinlink": 1,
         "save": 1,
         "or": 1,
         "clear": 1,
@@ -2071,12 +2465,15 @@
         "others": 1,
         "to": 1,
         "join": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "links": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_57",
+      "id": "nora_train_61",
       "question": "How do I use /translate?",
       "text": "`/translate` (prefix: `n!translate`) — Translate text into a chosen language..",
       "tags": [
@@ -2088,19 +2485,22 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/translate": 2,
+        "/translate": 1,
         "prefix": 1,
-        "translate": 3,
+        "translate": 1,
         "text": 1,
         "into": 1,
         "chosen": 1,
         "language": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "info": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_58",
+      "id": "nora_train_62",
       "question": "How do I use /arcade?",
       "text": "`/arcade` (prefix: `n!arcade`) — Launch Nora Overdrive: Cyber Assault arcade game and view top pilot rankings. [Category: fun].",
       "tags": [
@@ -2112,9 +2512,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/arcade": 2,
+        "/arcade": 1,
         "prefix": 1,
-        "arcade": 3,
+        "arcade": 1,
         "launch": 1,
         "nora": 1,
         "overdrive": 1,
@@ -2127,13 +2527,16 @@
         "pilot": 1,
         "rankings": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "stop": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_59",
+      "id": "nora_train_63",
       "question": "How do I use /christmas?",
       "text": "`/christmas` (prefix: `n!christmas`) — Christmas 2026 Winter Event hub, seasonal challenges, and equippable /mycard titles. [Category: fun].",
       "tags": [
@@ -2146,9 +2549,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/christmas": 2,
+        "/christmas": 1,
         "prefix": 1,
-        "christmas": 3,
+        "christmas": 1,
         "winter": 1,
         "event": 1,
         "hub": 1,
@@ -2159,13 +2562,16 @@
         "/mycard": 1,
         "titles": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "title": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_60",
+      "id": "nora_train_64",
       "question": "How do I use /counting?",
       "text": "`/counting` (prefix: `n!counting`) — No members have contributed to the counting game yet! Start counting in the designated channel to claim the #1 spot. [Category: fun].",
       "tags": [
@@ -2177,15 +2583,15 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/counting": 2,
+        "/counting": 1,
         "prefix": 1,
-        "counting": 4,
+        "counting": 1,
         "no": 1,
         "members": 1,
         "have": 1,
         "contributed": 1,
-        "to": 2,
-        "the": 3,
+        "to": 1,
+        "the": 1,
         "game": 1,
         "yet": 1,
         "start": 1,
@@ -2195,13 +2601,16 @@
         "claim": 1,
         "spot": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "set": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_61",
+      "id": "nora_train_65",
       "question": "How do I use /secret?",
       "text": "`/secret` (prefix: `n!secret`) — Uncover a hidden Nora Studio vault transmission and unlock an equippable /mycard title. [Category: fun].",
       "tags": [
@@ -2213,9 +2622,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/secret": 2,
+        "/secret": 1,
         "prefix": 1,
-        "secret": 2,
+        "secret": 1,
         "uncover": 1,
         "hidden": 1,
         "nora": 1,
@@ -2229,13 +2638,15 @@
         "/mycard": 1,
         "title": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_62",
+      "id": "nora_train_66",
       "question": "How do I use /onewordstory?",
       "text": "`/onewordstory` (prefix: `n!onewordstory`) — Collaborative one-word-at-a-time story game. [Category: fun].",
       "tags": [
@@ -2247,21 +2658,23 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/onewordstory": 2,
+        "/onewordstory": 1,
         "prefix": 1,
-        "onewordstory": 2,
+        "onewordstory": 1,
         "collaborative": 1,
         "one-word-at-a-time": 1,
         "story": 1,
         "game": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_63",
+      "id": "nora_train_67",
       "question": "How do I use /starboard?",
       "text": "`/starboard` (prefix: `n!starboard`) — No members have received stars yet! React to entertaining messages to start the leaderboard. [Category: fun].",
       "tags": [
@@ -2273,9 +2686,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/starboard": 2,
+        "/starboard": 1,
         "prefix": 1,
-        "starboard": 2,
+        "starboard": 1,
         "no": 1,
         "members": 1,
         "have": 1,
@@ -2283,20 +2696,24 @@
         "stars": 1,
         "yet": 1,
         "react": 1,
-        "to": 2,
+        "to": 1,
         "entertaining": 1,
         "messages": 1,
         "start": 1,
         "the": 1,
         "leaderboard": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "set": 1,
+        "message": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_64",
+      "id": "nora_train_68",
       "question": "How do I use /trivia?",
       "text": "`/trivia` (prefix: `n!trivia`) — Start a live interactive Trivia Quiz party in chat or voice hangouts! [Category: fun].",
       "tags": [
@@ -2308,9 +2725,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/trivia": 2,
+        "/trivia": 1,
         "prefix": 1,
-        "trivia": 3,
+        "trivia": 1,
         "start": 1,
         "live": 1,
         "interactive": 1,
@@ -2322,13 +2739,15 @@
         "voice": 1,
         "hangouts": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_65",
+      "id": "nora_train_69",
       "question": "How do I use /wordbomb?",
       "text": "`/wordbomb` (prefix: `n!wordbomb`) — Start a fast-paced Word Bomb syllable party game in chat or voice-text! [Category: fun].",
       "tags": [
@@ -2340,9 +2759,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/wordbomb": 2,
+        "/wordbomb": 1,
         "prefix": 1,
-        "wordbomb": 2,
+        "wordbomb": 1,
         "start": 1,
         "fast-paced": 1,
         "word": 1,
@@ -2355,13 +2774,15 @@
         "or": 1,
         "voice-text": 1,
         "category": 1,
-        "fun": 2,
-        "command": 1
+        "fun": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_66",
+      "id": "nora_train_70",
       "question": "How do I use /adaptiveslowmode?",
       "text": "`/adaptiveslowmode` (prefix: `n!adaptiveslowmode`) — Dynamically regulate channel slowmode based on real-time chat activity & velocity. [Category: moderation].",
       "tags": [
@@ -2373,9 +2794,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/adaptiveslowmode": 2,
+        "/adaptiveslowmode": 1,
         "prefix": 1,
-        "adaptiveslowmode": 2,
+        "adaptiveslowmode": 1,
         "dynamically": 1,
         "regulate": 1,
         "channel": 1,
@@ -2387,13 +2808,15 @@
         "activity": 1,
         "velocity": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_67",
+      "id": "nora_train_71",
       "question": "How do I use /afkclear?",
       "text": "`/afkclear` (prefix: `n!afkclear`) — Clear the AFK status of a server member. [Category: moderation].",
       "tags": [
@@ -2405,9 +2828,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/afkclear": 2,
+        "/afkclear": 1,
         "prefix": 1,
-        "afkclear": 2,
+        "afkclear": 1,
         "clear": 1,
         "the": 1,
         "afk": 1,
@@ -2416,13 +2839,15 @@
         "server": 1,
         "member": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_68",
+      "id": "nora_train_72",
       "question": "How do I use /agesuspension?",
       "text": "`/agesuspension` (prefix: `n!agesuspension`) — Manage server age suspensions, verification, wait timers, and invite pardons. [Category: moderation].",
       "tags": [
@@ -2434,9 +2859,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/agesuspension": 2,
+        "/agesuspension": 1,
         "prefix": 1,
-        "agesuspension": 2,
+        "agesuspension": 1,
         "manage": 1,
         "server": 1,
         "age": 1,
@@ -2448,13 +2873,15 @@
         "invite": 1,
         "pardons": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_69",
+      "id": "nora_train_73",
       "question": "How do I use /autoresponder?",
       "text": "`/autoresponder` (prefix: `n!autoresponder`) — Configure autoresponder triggers. [Category: moderation].",
       "tags": [
@@ -2466,19 +2893,21 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/autoresponder": 2,
+        "/autoresponder": 1,
         "prefix": 1,
-        "autoresponder": 3,
+        "autoresponder": 1,
         "configure": 1,
         "triggers": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_70",
+      "id": "nora_train_74",
       "question": "How do I use /bulkrole?",
       "text": "`/bulkrole` (prefix: `n!bulkrole`) — Bulk assign or remove roles from multiple members, view progress, or cancel tasks. [Category: moderation].",
       "tags": [
@@ -2490,12 +2919,12 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/bulkrole": 2,
+        "/bulkrole": 1,
         "prefix": 1,
-        "bulkrole": 2,
+        "bulkrole": 1,
         "bulk": 1,
         "assign": 1,
-        "or": 2,
+        "or": 1,
         "remove": 1,
         "roles": 1,
         "from": 1,
@@ -2506,13 +2935,17 @@
         "cancel": 1,
         "tasks": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "multiplier": 1,
+        "task": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_71",
+      "id": "nora_train_75",
       "question": "How do I use /case?",
       "text": "`/case` (prefix: `n!case`) — Moderation case management system. [Category: moderation].",
       "tags": [
@@ -2524,19 +2957,21 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/case": 2,
+        "/case": 1,
         "prefix": 1,
-        "case": 3,
-        "moderation": 3,
+        "case": 1,
+        "moderation": 1,
         "management": 1,
         "system": 1,
         "category": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_72",
+      "id": "nora_train_76",
       "question": "How do I use /lock?",
       "text": "`/lock` (prefix: `n!lock`) — Lock a text or voice channel to prevent members from sending messages or joining. [Category: moderation].",
       "tags": [
@@ -2548,11 +2983,11 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/lock": 2,
+        "/lock": 1,
         "prefix": 1,
-        "lock": 3,
+        "lock": 1,
         "text": 1,
-        "or": 2,
+        "or": 1,
         "voice": 1,
         "channel": 1,
         "to": 1,
@@ -2563,13 +2998,17 @@
         "messages": 1,
         "joining": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "preset": 1,
+        "message": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_73",
+      "id": "nora_train_77",
       "question": "How do I use /note?",
       "text": "`/note` (prefix: `n!note`) — Moderator notes management [Category: moderation].",
       "tags": [
@@ -2581,20 +3020,22 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/note": 2,
+        "/note": 1,
         "prefix": 1,
-        "note": 2,
+        "note": 1,
         "moderator": 1,
         "notes": 1,
         "management": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_74",
+      "id": "nora_train_78",
       "question": "How do I use /operations?",
       "text": "`/operations` (prefix: `n!operations`) — View live background server operations or cancel an active task. [Category: moderation].",
       "tags": [
@@ -2606,9 +3047,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/operations": 2,
+        "/operations": 1,
         "prefix": 1,
-        "operations": 3,
+        "operations": 1,
         "view": 1,
         "live": 1,
         "background": 1,
@@ -2619,13 +3060,15 @@
         "active": 1,
         "task": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_75",
+      "id": "nora_train_79",
       "question": "How do I use /reactionrole?",
       "text": "`/reactionrole` (prefix: `n!reactionrole`) — Manage reaction roles for the server. [Category: moderation].",
       "tags": [
@@ -2637,9 +3080,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/reactionrole": 2,
+        "/reactionrole": 1,
         "prefix": 1,
-        "reactionrole": 2,
+        "reactionrole": 1,
         "manage": 1,
         "reaction": 1,
         "roles": 1,
@@ -2647,13 +3090,15 @@
         "the": 1,
         "server": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_76",
+      "id": "nora_train_80",
       "question": "How do I use /say?",
       "text": "`/say` (prefix: `n!say`) — Send a custom text message to any channel. [Category: moderation].",
       "tags": [
@@ -2665,9 +3110,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/say": 2,
+        "/say": 1,
         "prefix": 1,
-        "say": 2,
+        "say": 1,
         "send": 1,
         "custom": 1,
         "text": 1,
@@ -2676,13 +3121,15 @@
         "any": 1,
         "channel": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_77",
+      "id": "nora_train_81",
       "question": "How do I use /sticky?",
       "text": "`/sticky` (prefix: `n!sticky`) — Create and manage sticky messages that auto-repost to stay recent. [Category: moderation].",
       "tags": [
@@ -2694,9 +3141,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/sticky": 2,
+        "/sticky": 1,
         "prefix": 1,
-        "sticky": 3,
+        "sticky": 1,
         "create": 1,
         "and": 1,
         "manage": 1,
@@ -2707,13 +3154,16 @@
         "stay": 1,
         "recent": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "message": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_78",
+      "id": "nora_train_82",
       "question": "How do I use /unlock?",
       "text": "`/unlock` (prefix: `n!unlock`) — Unlock a locked channel to restore standard member message and join permissions. [Category: moderation].",
       "tags": [
@@ -2725,9 +3175,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/unlock": 2,
+        "/unlock": 1,
         "prefix": 1,
-        "unlock": 3,
+        "unlock": 1,
         "locked": 1,
         "channel": 1,
         "to": 1,
@@ -2739,13 +3189,15 @@
         "join": 1,
         "permissions": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_79",
+      "id": "nora_train_83",
       "question": "How do I use /youtube?",
       "text": "`/youtube` (prefix: `n!youtube`) — Manage YouTube notification feeds for the server. [Category: moderation].",
       "tags": [
@@ -2757,9 +3209,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/youtube": 2,
+        "/youtube": 1,
         "prefix": 1,
-        "youtube": 3,
+        "youtube": 1,
         "manage": 1,
         "notification": 1,
         "feeds": 1,
@@ -2767,13 +3219,16 @@
         "the": 1,
         "server": 1,
         "category": 1,
-        "moderation": 2,
-        "command": 1
+        "moderation": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "notifications": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_80",
+      "id": "nora_train_84",
       "question": "How do I use /sitebroadcast?",
       "text": "`/sitebroadcast` (prefix: `n!sitebroadcast`) — Broadcast a custom site alert to all web users and push subscribers (Owner Only) [Category: owner].",
       "tags": [
@@ -2785,9 +3240,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/sitebroadcast": 2,
+        "/sitebroadcast": 1,
         "prefix": 1,
-        "sitebroadcast": 2,
+        "sitebroadcast": 1,
         "broadcast": 1,
         "custom": 1,
         "site": 1,
@@ -2799,15 +3254,17 @@
         "and": 1,
         "push": 1,
         "subscribers": 1,
-        "owner": 3,
+        "owner": 1,
         "only": 1,
         "category": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_81",
+      "id": "nora_train_85",
       "question": "How do I use /statusflag?",
       "text": "`/statusflag` (prefix: `n!statusflag`) — Manage operational flags & incident notes for vaztinix.dev/status (Owner only) [Category: owner].",
       "tags": [
@@ -2819,9 +3276,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/statusflag": 2,
+        "/statusflag": 1,
         "prefix": 1,
-        "statusflag": 2,
+        "statusflag": 1,
         "manage": 1,
         "operational": 1,
         "flags": 1,
@@ -2830,15 +3287,17 @@
         "for": 1,
         "vaztinix": 1,
         "dev/status": 1,
-        "owner": 3,
+        "owner": 1,
         "only": 1,
         "category": 1,
-        "command": 1
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_82",
+      "id": "nora_train_86",
       "question": "How do I use /activities?",
       "text": "`/activities` (prefix: `n!activities`) — Configure Current User Activities and Game Voice Channel Locks. [Category: setup].",
       "tags": [
@@ -2850,9 +3309,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/activities": 2,
+        "/activities": 1,
         "prefix": 1,
-        "activities": 3,
+        "activities": 1,
         "configure": 1,
         "current": 1,
         "user": 1,
@@ -2862,13 +3321,14 @@
         "channel": 1,
         "locks": 1,
         "category": 1,
-        "setup": 2,
-        "command": 1
+        "setup": 1,
+        "command": 1,
+        "show": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_83",
+      "id": "nora_train_87",
       "question": "How do I use /afk?",
       "text": "`/afk` (prefix: `n!afk`) — Set an AFK status to notify members when they mention you. [Category: utility].",
       "tags": [
@@ -2880,9 +3340,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/afk": 2,
+        "/afk": 1,
         "prefix": 1,
-        "afk": 3,
+        "afk": 1,
         "set": 1,
         "an": 1,
         "status": 1,
@@ -2894,13 +3354,15 @@
         "mention": 1,
         "you": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_84",
+      "id": "nora_train_88",
       "question": "How do I use /apply?",
       "text": "`/apply` (prefix: `n!apply`) — Apply to an open position or deploy application panels [Category: utility].",
       "tags": [
@@ -2912,9 +3374,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/apply": 2,
+        "/apply": 1,
         "prefix": 1,
-        "apply": 3,
+        "apply": 1,
         "to": 1,
         "an": 1,
         "open": 1,
@@ -2924,13 +3386,17 @@
         "application": 1,
         "panels": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "applications": 1,
+        "panel": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_85",
+      "id": "nora_train_89",
       "question": "How do I use /giveaway?",
       "text": "`/giveaway` (prefix: `n!giveaway`) — Manage server giveaways, view control panel, timers, and rerolls. [Category: utility].",
       "tags": [
@@ -2942,9 +3408,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/giveaway": 2,
+        "/giveaway": 1,
         "prefix": 1,
-        "giveaway": 2,
+        "giveaway": 1,
         "manage": 1,
         "server": 1,
         "giveaways": 1,
@@ -2955,13 +3421,15 @@
         "and": 1,
         "rerolls": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_86",
+      "id": "nora_train_90",
       "question": "How do I use /invites?",
       "text": "`/invites` (prefix: `n!invites`) — Check your server invite count, server rank, and milestone progress. [Category: utility].",
       "tags": [
@@ -2973,12 +3441,12 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/invites": 2,
+        "/invites": 1,
         "prefix": 1,
-        "invites": 2,
+        "invites": 1,
         "check": 1,
         "your": 1,
-        "server": 2,
+        "server": 1,
         "invite": 1,
         "count": 1,
         "rank": 1,
@@ -2986,13 +3454,15 @@
         "milestone": 1,
         "progress": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_87",
+      "id": "nora_train_91",
       "question": "How do I use /ivn?",
       "text": "`/ivn` (prefix: `n!ivn`) — Nora Team Only: Manage and inspect the Internal Verification Network. [Category: utility].",
       "tags": [
@@ -3004,9 +3474,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/ivn": 2,
+        "/ivn": 1,
         "prefix": 1,
-        "ivn": 2,
+        "ivn": 1,
         "nora": 1,
         "team": 1,
         "only": 1,
@@ -3018,13 +3488,17 @@
         "verification": 1,
         "network": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "teal": 1,
+        "interval": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_88",
+      "id": "nora_train_92",
       "question": "How do I use /levelupdms?",
       "text": "`/levelupdms` (prefix: `n!levelupdms`) — Toggle receiving direct message notifications whenever you level up. [Category: utility].",
       "tags": [
@@ -3036,9 +3510,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/levelupdms": 2,
+        "/levelupdms": 1,
         "prefix": 1,
-        "levelupdms": 2,
+        "levelupdms": 1,
         "toggle": 1,
         "receiving": 1,
         "direct": 1,
@@ -3049,13 +3523,15 @@
         "level": 1,
         "up": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_89",
+      "id": "nora_train_93",
       "question": "How do I use /ping?",
       "text": "`/ping` (prefix: `n!ping`) — Check connection latency, gateway heartbeat, and system health. [Category: utility].",
       "tags": [
@@ -3067,9 +3543,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/ping": 2,
+        "/ping": 1,
         "prefix": 1,
-        "ping": 2,
+        "ping": 1,
         "check": 1,
         "connection": 1,
         "latency": 1,
@@ -3079,13 +3555,15 @@
         "system": 1,
         "health": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_90",
+      "id": "nora_train_94",
       "question": "How do I use /poll-create?",
       "text": "`/poll-create` (prefix: `n!poll-create`) — Create a new poll and configure a question and choices [Category: utility].",
       "tags": [
@@ -3097,24 +3575,26 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/poll-create": 2,
+        "/poll-create": 1,
         "prefix": 1,
-        "poll-create": 2,
+        "poll-create": 1,
         "create": 1,
         "new": 1,
         "poll": 1,
-        "and": 2,
+        "and": 1,
         "configure": 1,
         "question": 1,
         "choices": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_91",
+      "id": "nora_train_95",
       "question": "How do I use /poll-end?",
       "text": "`/poll-end` (prefix: `n!poll-end`) — End a poll by locking in the final results [Category: utility].",
       "tags": [
@@ -3126,9 +3606,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/poll-end": 2,
+        "/poll-end": 1,
         "prefix": 1,
-        "poll-end": 2,
+        "poll-end": 1,
         "end": 1,
         "poll": 1,
         "by": 1,
@@ -3138,13 +3618,15 @@
         "final": 1,
         "results": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_92",
+      "id": "nora_train_96",
       "question": "How do I use /premium?",
       "text": "`/premium` (prefix: `n!premium`) — View Nora Premium benefits, status, and unlock high-power server features. [Category: utility].",
       "tags": [
@@ -3156,9 +3638,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/premium": 2,
+        "/premium": 1,
         "prefix": 1,
-        "premium": 3,
+        "premium": 1,
         "view": 1,
         "nora": 1,
         "benefits": 1,
@@ -3169,13 +3651,15 @@
         "server": 1,
         "features": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_93",
+      "id": "nora_train_97",
       "question": "How do I use /ticket?",
       "text": "`/ticket` (prefix: `n!ticket`) — Advanced support ticket management suite. [Category: utility].",
       "tags": [
@@ -3187,21 +3671,23 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/ticket": 2,
+        "/ticket": 1,
         "prefix": 1,
-        "ticket": 3,
+        "ticket": 1,
         "advanced": 1,
         "support": 1,
         "management": 1,
         "suite": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_94",
+      "id": "nora_train_98",
       "question": "How do I use /time?",
       "text": "`/time` (prefix: `n!time`) — Check current time for Vaztinix in Moscow (MSK) or convert between timezones. [Category: utility].",
       "tags": [
@@ -3213,9 +3699,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/time": 2,
+        "/time": 1,
         "prefix": 1,
-        "time": 3,
+        "time": 1,
         "check": 1,
         "current": 1,
         "for": 1,
@@ -3228,13 +3714,15 @@
         "between": 1,
         "timezones": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_95",
+      "id": "nora_train_99",
       "question": "How do I use /voice-ai?",
       "text": "`/voice-ai` (prefix: `n!voice-ai`) — Summon Nora Voice AI (Speech-to-Text & Real-Time Spoken Audio) into your voice channel [Category: utility].",
       "tags": [
@@ -3246,12 +3734,12 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/voice-ai": 2,
+        "/voice-ai": 1,
         "prefix": 1,
-        "voice-ai": 2,
+        "voice-ai": 1,
         "summon": 1,
         "nora": 1,
-        "voice": 2,
+        "voice": 1,
         "ai": 1,
         "speech-to-text": 1,
         "real-time": 1,
@@ -3261,13 +3749,16 @@
         "your": 1,
         "channel": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "info": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     },
     {
-      "id": "nora_train_96",
+      "id": "nora_train_100",
       "question": "How do I use /vote?",
       "text": "`/vote` (prefix: `n!vote`) — Support Nora on Top.gg and receive voter perks with automatic 12-hour DM reminders. [Category: utility].",
       "tags": [
@@ -3279,9 +3770,9 @@
         "how": 1,
         "do": 1,
         "use": 1,
-        "/vote": 2,
+        "/vote": 1,
         "prefix": 1,
-        "vote": 2,
+        "vote": 1,
         "support": 1,
         "nora": 1,
         "on": 1,
@@ -3297,10 +3788,13 @@
         "dm": 1,
         "reminders": 1,
         "category": 1,
-        "utility": 2,
-        "command": 1
+        "utility": 1,
+        "command": 1,
+        "show": 1,
+        "user": 1,
+        "reminder": 1
       },
-      "timestamp": 1795754511487
+      "timestamp": 1795808314894
     }
   ],
   "lexicon": [
@@ -3345,6 +3839,8 @@
     "data",
     "mycard",
     "gdpr",
+    "filter",
+    "user",
     "noraai",
     "how",
     "it",
@@ -3387,6 +3883,9 @@
     "ai",
     "copilot",
     "weights",
+    "show",
+    "theme",
+    "stop",
     "does",
     "image",
     "upload",
@@ -3422,9 +3921,12 @@
     "while",
     "applying",
     "your",
-    "theme",
     "module",
     "suggestions",
+    "preferences",
+    "info",
+    "accent",
+    "white",
     "can",
     "customize",
     "yes",
@@ -3442,6 +3944,9 @@
     "disabledcommands",
     "cards",
     "automatically",
+    "cyan",
+    "task",
+    "card",
     "threat",
     "shield",
     "staff",
@@ -3478,9 +3983,9 @@
     "security",
     "antinuke",
     "raid",
+    "configure",
     "adaptive",
     "slowmode",
-    "configure",
     "channel",
     "rate",
     "limits",
@@ -3505,6 +4010,7 @@
     "normalizes",
     "flood",
     "ratelimit",
+    "black",
     "verification",
     "roblox",
     "open",
@@ -3558,6 +4064,8 @@
     "v1",
     "embeds",
     "webhooks",
+    "guilds",
+    "embed",
     "pro",
     "cost",
     "tags",
@@ -3590,6 +4098,8 @@
     "billing",
     "price",
     "trial",
+    "autoresponder",
+    "multiplier",
     "equip",
     "special",
     "titles",
@@ -3613,6 +4123,7 @@
     "entitlement",
     "slots",
     "christmas",
+    "title",
     "self-host",
     "bot",
     "web",
@@ -3635,6 +4146,7 @@
     "package",
     "docker",
     "localhost",
+    "box",
     "where",
     "get",
     "support",
@@ -3657,6 +4169,8 @@
     "vaztinix",
     "status",
     "help",
+    "set",
+    "update",
     "community",
     "insights",
     "analytics",
@@ -3688,7 +4202,6 @@
     "tab-interaction-studio",
     "join-to-create",
     "rooms",
-    "user",
     "lounge",
     "polls",
     "auto-threads",
@@ -3710,7 +4223,6 @@
     "event",
     "winter",
     "envoy",
-    "title",
     "unlocks",
     "custom",
     "/tag",
@@ -3723,6 +4235,8 @@
     "vault",
     "auto-restore",
     "tournaments",
+    "schedule",
+    "start",
     "qué",
     "es",
     "cómo",
@@ -3795,6 +4309,8 @@
     "datenschutz",
     "sicherheit",
     "einrichten",
+    "undo",
+    "antiraid",
     "como",
     "segurança",
     "em",
@@ -3808,6 +4324,7 @@
     "recursos",
     "pt",
     "privacidade",
+    "portuguese",
     "come",
     "funziona",
     "configurare",
@@ -3822,6 +4339,7 @@
     "ogni",
     "funzione",
     "configurazione",
+    "italian",
     "как",
     "настроить",
     "приватность",
@@ -3914,12 +4432,102 @@
     "命令",
     "设置",
     "配置",
+    "another",
+    "manager",
+    "change",
+    "colors",
+    "switch",
+    "me",
+    "out",
+    "supports",
+    "cross-server",
+    "navigation",
+    "name",
+    "strictly",
+    "checking",
+    "manage",
+    "administrator",
+    "permissions",
+    "toggles",
+    "servers",
+    "list",
+    "view",
+    "warnings",
+    "color",
+    "crimson",
+    "5e6ad2",
+    "delayed",
+    "tasks",
+    "tutorial",
+    "replay",
+    "inspection",
+    "safe",
+    "sign-out",
+    "even",
+    "typos",
+    "logout",
+    "typo",
+    "spell",
+    "put",
+    "mydata",
+    "signout",
+    "reminders",
+    "from",
+    "reminder",
+    "pick",
+    "managed",
+    "future",
+    "action",
+    "update_setting",
+    "channel_slowmode",
+    "channel_lockdown",
+    "channel_announcement",
+    "after",
+    "management",
+    "lockdown",
+    "delete",
+    "specific",
+    "categories",
+    "sovereignty",
+    "see",
+    "auto-grouped",
+    "inventory",
+    "organized",
+    "storage",
+    "location",
+    "sessions",
+    "records",
+    "reminders/inbox/notifications",
+    "external",
+    "connections",
+    "hosting",
+    "you",
+    "wipe",
+    "entire",
+    "category",
+    "records/fields",
+    "erasing",
+    "everything",
+    "click",
+    "begin",
+    "sign-outs",
+    "completed",
+    "right",
+    "next",
+    "invite",
+    "screen",
+    "notification",
+    "prompts",
+    "upon",
+    "opening",
+    "dismissed",
+    "anytime",
+    "text",
     "guess",
     "play",
     "number",
     "guessing",
     "game",
-    "you",
     "beat",
     "odds",
     "/rps",
@@ -3927,28 +4535,22 @@
     "rock",
     "paper",
     "scissors",
-    "another",
     "/leaderboard",
     "leaderboard",
-    "view",
     "most",
     "users",
     "/rank",
     "check",
     "beautiful",
-    "card",
     "/announce",
     "announce",
     "create",
     "embedded",
     "announcement",
-    "specific",
     "/ban",
-    "from",
     "detailed",
     "logging",
     "/channel",
-    "management",
     "/deafen",
     "deafen",
     "/kick",
@@ -3956,18 +4558,16 @@
     "/mute",
     "mute",
     "time",
-    "out",
     "robust",
     "error",
     "handling",
+    "errors",
     "/purge",
     "purge",
     "massively",
-    "delete",
     "this",
     "advanced",
     "/role",
-    "manage",
     "extensive",
     "hierarchy",
     "checks",
@@ -4005,21 +4605,18 @@
     "/ask",
     "question",
     "privately",
+    "/task",
     "/help",
-    "see",
     "ways",
     "/info",
-    "info",
     "resource",
     "usage",
     "database",
     "metrics",
     "/invite",
-    "invite",
     "generate",
     "customizable",
     "/language",
-    "set",
     "preferred",
     "complete",
     "one",
@@ -4038,7 +4635,6 @@
     "join",
     "/translate",
     "translate",
-    "text",
     "chosen",
     "/arcade",
     "overdrive",
@@ -4047,7 +4643,6 @@
     "top",
     "pilot",
     "rankings",
-    "category",
     "fun",
     "2026",
     "challenges",
@@ -4057,7 +4652,6 @@
     "have",
     "contributed",
     "yet",
-    "start",
     "designated",
     "claim",
     "spot",
@@ -4103,7 +4697,6 @@
     "timers",
     "pardons",
     "/autoresponder",
-    "autoresponder",
     "triggers",
     "/bulkrole",
     "bulkrole",
@@ -4111,12 +4704,12 @@
     "assign",
     "multiple",
     "cancel",
-    "tasks",
     "/case",
     "/lock",
     "lock",
     "prevent",
     "joining",
+    "preset",
     "/note",
     "note",
     "moderator",
@@ -4124,7 +4717,6 @@
     "/operations",
     "operations",
     "background",
-    "task",
     "/reactionrole",
     "reactionrole",
     "/say",
@@ -4139,9 +4731,7 @@
     "locked",
     "restore",
     "standard",
-    "permissions",
     "/youtube",
-    "notification",
     "feeds",
     "/sitebroadcast",
     "sitebroadcast",
@@ -4168,6 +4758,7 @@
     "deploy",
     "application",
     "panels",
+    "applications",
     "/giveaway",
     "giveaway",
     "rerolls",
@@ -4179,6 +4770,8 @@
     "team",
     "internal",
     "network",
+    "teal",
+    "interval",
     "/levelupdms",
     "levelupdms",
     "toggle",
@@ -4228,7 +4821,6 @@
     "perks",
     "automatic",
     "12-hour",
-    "dm",
-    "reminders"
+    "dm"
   ]
 }

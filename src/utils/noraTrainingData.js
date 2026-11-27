@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { normalizeFuzzyText, damerauLevenshtein, fuzzyIncludes } = require('./noraFuzzyNlp');
 
 /**
  * Nora 5.0 Curated Domain Training Corpus
@@ -169,6 +170,26 @@ const CORE_SYSTEM_TRAINING = [
         q: '如何用中文配置 Nora 的隐私保护、安全盾牌和机器人命令？',
         a: 'Nora 采用纯内存 Zero-Access 隐私架构与 AES-256-GCM 加密，可通过 `/mycard` 一键清除个人数据。使用 `/setup` 或 NoraAI 1.0.0 即可管理所有模块与命令。',
         tags: ['zh', '中文', '隐私', '安全', '命令', '设置', '配置']
+    },
+    {
+        q: 'Can NoraAI open another server manager, change colors, switch filters, or log me out?',
+        a: 'Yes! NoraAI 1.0.0 supports cross-server navigation (`"open <server name>"`, strictly checking Manage Server / Administrator permissions), live filter & layout toggles (`"filter servers to active"`, `"switch to list view"`, `"filter notifications to warnings"`), color updates (`"change rank card color to crimson"`, `"set accent color to #5e6ad2"`), Delayed Tasks, Tutorial replay, My Data inspection, and safe sign-out confirmation — even with typos.',
+        tags: ['copilot', 'navigation', 'server', 'permission', 'color', 'filter', 'logout', 'typo', 'spell']
+    },
+    {
+        q: 'How do Delayed Tasks work inside Notifications and Reminders?',
+        a: 'Open Dashboard -> Notifications and switch the composer from Personal Reminder to **Delayed Task**. Pick a managed server and schedule a future action (`update_setting`, `channel_slowmode`, `channel_lockdown`, or `channel_announcement`) after verification of your guild management permissions.',
+        tags: ['delayed', 'task', 'schedule', 'slowmode', 'lockdown', 'reminder', 'automation']
+    },
+    {
+        q: 'How do I inspect or delete specific categories in My Data?',
+        a: 'Open **Profile** or **Settings -> My Data (Data Sovereignty)** to see an auto-grouped inventory organized by storage location (Identity & Sessions, Community Guild Records, Reminders/Inbox/Notifications, External Connections & Hosting, and AI Memory). You can wipe an entire category or delete individual records/fields without erasing everything.',
+        tags: ['mydata', 'privacy', 'delete', 'erase', 'sovereignty', 'groups', 'location']
+    },
+    {
+        q: 'Where do I start or replay the dashboard tutorial and configure push notifications?',
+        a: 'Click **Begin Tutorial** (updates permanently to **Replay Tutorial** across sessions and sign-outs once completed) right next to **Invite Nora** on the Servers screen. Push notification permission prompts once upon opening Dashboard; if dismissed, enable or disable web push anytime inside Settings.',
+        tags: ['tutorial', 'replay', 'push', 'notifications', 'settings']
     }
 ];
 
@@ -203,31 +224,38 @@ const NORA_TRAINING_PAIRS = [
 ];
 
 function searchTrainedKnowledge(query) {
-    const clean = String(query || '').toLowerCase().trim();
-    if (!clean) return null;
+    const raw = String(query || '').toLowerCase().trim();
+    if (!raw) return null;
 
-    // Exact or direct command reference match (e.g. "/ban", "n!setup", "adaptiveslowmode")
-    const cmdTokenMatch = clean.match(/(?:\/|n!|n\?)([a-z0-9_-]+)/);
+    const { normalized: clean, tokens: fuzzyTokens } = normalizeFuzzyText(raw);
+
+    // Exact or fuzzy command reference match (e.g. "/ban", "n!setup", "/stting", "/mycrd")
+    const cmdTokenMatch = (clean || raw).match(/(?:\/|n!|n\?)([a-z0-9_-]+)/);
     if (cmdTokenMatch && Array.isArray(COMMANDS_CATALOG)) {
-        const hit = COMMANDS_CATALOG.find(c => c.name.toLowerCase() === cmdTokenMatch[1]);
+        const targetCmd = cmdTokenMatch[1];
+        const hit = COMMANDS_CATALOG.find(c => c.name.toLowerCase() === targetCmd)
+            || COMMANDS_CATALOG.find(c => damerauLevenshtein(c.name.toLowerCase(), targetCmd) <= 1);
         if (hit) {
             return `**/${hit.name}** (\`n!${hit.name}\`): ${hit.description} You can run this directly in Discord or configure its module inside the Server Dashboard.`;
         }
     }
 
-    // Score-based Unicode-aware keyword match across curated multilingual training corpus
-    const detectedLang = detectLanguageFromText(clean);
-    const tokens = clean.replace(/[^\p{L}\p{N}\s_-]+/gu, ' ').split(/\s+/).filter(w => w.length >= 2);
+    // Score-based Unicode & fuzzy-tolerant match across curated multilingual training corpus
+    const detectedLang = detectLanguageFromText(clean || raw);
+    const rawTokens = raw.replace(/[^\p{L}\p{N}\s_-]+/gu, ' ').split(/\s+/).filter(w => w.length >= 2);
+    const tokens = Array.from(new Set([...(fuzzyTokens || []), ...rawTokens]));
     if (tokens.length === 0) return null;
 
     let best = null;
     let bestScore = 0;
     for (const item of NORA_TRAINING_PAIRS) {
         const hay = `${item.q} ${item.a} ${(item.tags || []).join(' ')}`.toLowerCase();
-        let score = (detectedLang !== 'en' && (item.tags || []).includes(detectedLang)) ? 2 : 0;
+        const tagSet = new Set((item.tags || []).map(t => String(t).toLowerCase()));
+        let score = (detectedLang !== 'en' && tagSet.has(detectedLang)) ? 2 : 0;
         for (const t of tokens) {
-            if ((item.tags || []).includes(t)) score += 3;
-            else if (hay.includes(t)) score += 1;
+            if (tagSet.has(t)) score += 3;
+            else if (hay.includes(t)) score += 1.5;
+            else if (t.length >= 4 && fuzzyIncludes(hay, t, 1)) score += 1;
         }
         if (score > bestScore) {
             bestScore = score;

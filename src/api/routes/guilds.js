@@ -4827,7 +4827,9 @@ router.post('/ai-copilot', async (req, res) => {
         const cleanPrompt = String(prompt || '').trim();
         const imgList = Array.isArray(images) ? images.slice(0, 3) : [];
         const { detectLanguageFromText } = require('../../utils/noraTrainingData');
-        const detectedLang = preferredLanguage || detectLanguageFromText(cleanPrompt);
+        const { normalizeFuzzyText } = require('../../utils/noraFuzzyNlp');
+        const fuzzy = normalizeFuzzyText(cleanPrompt);
+        const detectedLang = preferredLanguage || detectLanguageFromText(cleanPrompt) || detectLanguageFromText(fuzzy.normalized);
 
         if (!cleanPrompt && imgList.length === 0) {
             return res.status(400).json({ error: 'A prompt or approved reference image is required.' });
@@ -4864,9 +4866,11 @@ router.post('/ai-copilot', async (req, res) => {
 
         const plannerDirective = [
             `You are NoraAI 1.0.0 inside the Nora Studio Server Manager for guild "${guildName || guildId}".`,
-            `Language Requirement: User language detected/selected is "${detectedLang}". Understand any language natively and write your response fluently in "${detectedLang}" (preserving exact slash commands like /setup, /mycard, /verify, /christmas).`,
-            `You can modify any setting box, text field, toggle, emoji, or card image across Setup, Analytics, Safety, Welcomer, Leveling, Tickets, Starboard, Verification, and Webhooks.`,
+            `Language Requirement: User language detected/selected is "${detectedLang}". Understand any language and misspelled words natively and write your response fluently in "${detectedLang}" (preserving exact slash commands like /setup, /mycard, /verify, /christmas).`,
+            `Site & Workspace Capabilities: You understand requests to open specific server managers (strictly when user has Administrator or Manage Server permission), filter servers/notifications, change UI/card/embed colors, launch or replay the dashboard tutorial, inspect or purge selective My Data categories, create Delayed Server Tasks, switch languages, or safely sign out.`,
+            `You can modify any setting box, text field, color field, toggle, emoji, or card image across Setup, Analytics, Safety, Welcomer, Leveling, Tickets, Starboard, Verification, and Webhooks.`,
             `If the user request lacks required details (e.g., missing text, missing emoji, or missing target card for an image), ask one clear concise follow-up question.`,
+            fuzzy.normalized && fuzzy.normalized !== cleanPrompt.toLowerCase() ? `Spell-normalized interpretation of user prompt: "${fuzzy.normalized}"` : '',
             pendingIntent ? `Pending clarification context: ${JSON.stringify(pendingIntent).slice(0, 300)}` : '',
             paletteHints ? `Extracted visual reference palette: ${paletteHints}.` : '',
             currentSettings ? `Active server snapshot keys: ${Object.keys(currentSettings).slice(0, 32).join(', ')}.` : ''
@@ -4889,6 +4893,7 @@ router.post('/ai-copilot', async (req, res) => {
             success: true,
             engine: 'NoraAI 1.0.0 • Gemini Multimodal',
             guildId,
+            normalizedPrompt: fuzzy.normalized,
             imagesReviewed: imageMap.size,
             reply: aiReply,
             latencyMs: Date.now() - t0

@@ -9,14 +9,17 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const { NORA_TRAINING_PAIRS, COMMANDS_CATALOG } = require(path.join(ROOT, 'src/utils/noraTrainingData'));
+const { normalizeFuzzyText } = require(path.join(ROOT, 'src/utils/noraFuzzyNlp'));
 
 function tokenize(text) {
-    return String(text || '')
+    const rawTokens = String(text || '')
         .toLowerCase()
         .replace(/[^\p{L}\p{N}/_-]+/gu, ' ')
         .trim()
         .split(/\s+/)
         .filter(w => w.length >= 2);
+    const fuzzyTokens = normalizeFuzzyText(text).tokens || [];
+    return Array.from(new Set([...rawTokens, ...fuzzyTokens]));
 }
 
 function buildVectors() {

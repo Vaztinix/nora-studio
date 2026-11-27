@@ -696,6 +696,10 @@ runPreSyncMigrations().then(() => {
         try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgOpacity` INTEGER DEFAULT 35;"); } catch (e) { }
         try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `dashboardBgBlur` INTEGER DEFAULT 8;"); } catch (e) { }
     } catch (e) { }
+    try { await sequelize.query("ALTER TABLE `Reminders` ADD COLUMN `taskType` VARCHAR(64) DEFAULT 'reminder';"); } catch (e) { }
+    try { await sequelize.query("ALTER TABLE `Reminders` ADD COLUMN `guildId` VARCHAR(64) DEFAULT NULL;"); } catch (e) { }
+    try { await sequelize.query("ALTER TABLE `Reminders` ADD COLUMN `actionType` VARCHAR(128) DEFAULT NULL;"); } catch (e) { }
+    try { await sequelize.query("ALTER TABLE `Reminders` ADD COLUMN `actionPayload` TEXT DEFAULT NULL;"); } catch (e) { }
 
 
     // 🛡️ Nora System Persistence (System Backup) - V17.2
@@ -3961,12 +3965,21 @@ app.get('/api/user/privacy/summary', async (req, res) => {
         const TicketHistory = require('./database/models/TicketHistory');
         const TopggConnection = require('./database/models/TopggConnection');
         const Session = require('./database/models/Session');
+        const HostedBot = require('./database/models/HostedBot');
         const Warning = require('./database/models/Warning');
         const Case = require('./database/models/Case');
         const Note = require('./database/models/Note');
         const RobloxVerify = require('./database/models/RobloxVerify');
         const UserMemory = require('./database/models/UserMemory');
         const Reminder = require('./database/models/Reminder');
+        const Notification = require('./database/models/Notification');
+        const PushSubscription = require('./database/models/PushSubscription');
+        const UserInventoryItem = require('./database/models/UserInventoryItem');
+        const UserVoteStreak = require('./database/models/UserVoteStreak');
+        const VoteReminder = require('./database/models/VoteReminder');
+        const AfkUser = require('./database/models/AfkUser');
+        const ApplicationSubmission = require('./database/models/ApplicationSubmission');
+        const { getUserTitleState } = require('./utils/titlesManager');
 
         const [
             prefs,
@@ -3975,12 +3988,21 @@ app.get('/api/user/privacy/summary', async (req, res) => {
             ticketHistory,
             topggConnections,
             sessions,
+            hostedBots,
             warnings,
             cases,
             notes,
             robloxAccounts,
             memories,
-            reminders
+            reminders,
+            notificationsList,
+            pushSubs,
+            inventoryItems,
+            voteStreaks,
+            voteReminders,
+            afkStatuses,
+            appSubmissions,
+            titleState
         ] = await Promise.all([
             UserPrefs.findOne({ where: { userId } }).catch(() => null),
             UserLevel.findAll({ where: { userId } }).catch(() => []),
@@ -3988,15 +4010,24 @@ app.get('/api/user/privacy/summary', async (req, res) => {
             TicketHistory.findAll({ where: { ownerId: userId } }).catch(() => []),
             TopggConnection.findAll({ where: { ownerId: userId } }).catch(() => []),
             Session.findAll({ where: { userId } }).catch(() => []),
+            HostedBot.findAll({ where: { ownerId: userId } }).catch(() => []),
             Warning.findAll({ where: { userId } }).catch(() => []),
             Case.findAll({ where: { userId } }).catch(() => []),
             Note.findAll({ where: { userId } }).catch(() => []),
             RobloxVerify.findAll({ where: { userId } }).catch(() => []),
             UserMemory.findAll({ where: { userId } }).catch(() => []),
-            Reminder.findAll({ where: { userId } }).catch(() => [])
+            Reminder.findAll({ where: { userId } }).catch(() => []),
+            Notification.findAll({ where: { userId }, order: [['createdAt', 'DESC']], limit: 100 }).catch(() => []),
+            PushSubscription.findAll({ where: { userId } }).catch(() => []),
+            UserInventoryItem.findAll({ where: { userId } }).catch(() => []),
+            UserVoteStreak.findAll({ where: { userId } }).catch(() => []),
+            VoteReminder.findAll({ where: { userId } }).catch(() => []),
+            AfkUser.findAll({ where: { userId } }).catch(() => []),
+            ApplicationSubmission.findAll({ where: { userId } }).catch(() => []),
+            getUserTitleState(userId).catch(() => ({ equippedTitle: null, unlockedIds: [] }))
         ]);
 
-        // Group per-server data
+        // Group per-server data across all guild-scoped nodes
         const serverMap = new Map();
         const ensureServer = (guildId) => {
             if (!serverMap.has(guildId)) {
@@ -4015,7 +4046,10 @@ app.get('/api/user/privacy/summary', async (req, res) => {
                     warnings: [],
                     cases: [],
                     notes: [],
-                    tickets: []
+                    tickets: [],
+                    afk: [],
+                    applications: [],
+                    inventory: []
                 });
             }
             return serverMap.get(guildId);
@@ -4025,11 +4059,13 @@ app.get('/api/user/privacy/summary', async (req, res) => {
             if (lvl.guildId) {
                 const s = ensureServer(lvl.guildId);
                 s.leveling = {
+                    id: lvl.id,
                     level: lvl.level,
                     xp: lvl.xp,
                     cardPreset: lvl.cardPreset,
                     cardAccentColor: lvl.cardAccentColor,
-                    customRankBg: lvl.customRankBg
+                    customRankBg: lvl.customRankBg,
+                    updatedAt: lvl.updatedAt
                 };
             }
         });
@@ -4069,20 +4105,29 @@ app.get('/api/user/privacy/summary', async (req, res) => {
             }
         });
 
-        const serversArray = Array.from(serverMap.values());
+        afkStatuses.forEach(a => {
+            if (a.guildId) {
+                const s = ensureServer(a.guildId);
+                s.afk.push({ id: a.id, reason: a.reason || 'AFK', expiresAt: a.expiresAt, createdAt: a.createdAt });
+            }
+        });
 
-        const totalRecords = (prefs ? 1 : 0) +
-            levels.length +
-            activeTickets.length +
-            ticketHistory.length +
-            topggConnections.length +
-            sessions.length +
-            warnings.length +
-            cases.length +
-            notes.length +
-            robloxAccounts.length +
-            memories.length +
-            reminders.length;
+        appSubmissions.forEach(sub => {
+            if (sub.guildId) {
+                const s = ensureServer(sub.guildId);
+                s.applications.push({ id: sub.id, applicationId: sub.applicationId, status: sub.status || 'pending', createdAt: sub.createdAt });
+            }
+        });
+
+        inventoryItems.forEach(inv => {
+            const gid = inv.redeemedGuildId || 'global';
+            if (gid !== 'global') {
+                const s = ensureServer(gid);
+                s.inventory.push({ id: inv.id, itemId: inv.itemId, redeemed: Boolean(inv.redeemedGuildId), createdAt: inv.createdAt });
+            }
+        });
+
+        const serversArray = Array.from(serverMap.values());
 
         const parsedMemories = [];
         memories.forEach(m => {
@@ -4115,6 +4160,116 @@ app.get('/api/user/privacy/summary', async (req, res) => {
             }
         });
 
+        const prefsJson = prefs ? prefs.toJSON() : null;
+        const trackedFields = prefsJson ? [
+            { fieldKey: 'displayName', label: 'Dashboard Display Name', location: 'UserPrefs.displayName', value: prefsJson.displayName || null, clearable: Boolean(prefsJson.displayName) },
+            { fieldKey: 'bio', label: 'Public Profile Bio', location: 'UserPrefs.bio', value: prefsJson.bio || null, clearable: Boolean(prefsJson.bio) },
+            { fieldKey: 'language', label: 'Language & Locale', location: 'UserPrefs.language', value: prefsJson.language || 'en', clearable: prefsJson.language && prefsJson.language !== 'en' },
+            { fieldKey: 'dashboardBgImage', label: 'Dashboard Custom Wallpaper', location: 'UserPrefs.dashboardBgImage', value: prefsJson.dashboardBgImage ? `Custom ${prefsJson.dashboardBgType || 'image'} (opacity ${prefsJson.dashboardBgOpacity ?? 35}%, blur ${prefsJson.dashboardBgBlur ?? 8}px)` : null, clearable: Boolean(prefsJson.dashboardBgImage) },
+            { fieldKey: 'rankCard', label: 'Rank Card Theme / Media', location: 'UserPrefs.rankCard*', value: (prefsJson.rankCardBackgroundImage || prefsJson.rankCardThemeMode !== 'default') ? `Mode: ${prefsJson.rankCardThemeMode || 'custom'} (${prefsJson.rankCardCustomColor || '#4f46e5'})` : 'Server Default', clearable: Boolean(prefsJson.rankCardBackgroundImage || (prefsJson.rankCardCustomColor && prefsJson.rankCardCustomColor !== '#4f46e5') || (prefsJson.rankCardThemeMode && prefsJson.rankCardThemeMode !== 'default')) },
+            { fieldKey: 'dmNotifications', label: 'Discord DM Notification Flags', location: 'UserPrefs.dmNotif*', value: `Master: ${prefsJson.dmNotificationsEnabled !== false ? 'On' : 'Off'} • Levels: ${prefsJson.dmNotifLevels !== false ? 'On' : 'Off'} • Mod: ${prefsJson.dmNotifModeration !== false ? 'On' : 'Off'} • Broadcasts: ${prefsJson.dmNotifBroadcasts !== false ? 'On' : 'Off'}`, clearable: true },
+            { fieldKey: 'visibility', label: 'Community Privacy Visibility', location: 'UserPrefs.profilePublic / robloxPublic', value: `Profile Public: ${prefsJson.profilePublic !== false ? 'Yes' : 'No'} • Roblox Public: ${prefsJson.robloxPublic !== false ? 'Yes' : 'No'} • JoinMe: ${prefsJson.joinMeEnabled ? 'On' : 'Off'}`, clearable: true },
+            { fieldKey: 'teamCard', label: 'Team Profile Card Metadata', location: 'UserPrefs.teamCard*', value: prefsJson.hasTeamCard ? (prefsJson.teamCardDisplayName || 'Configured') : null, clearable: Boolean(prefsJson.hasTeamCard) }
+        ] : [];
+
+        const mappedSessions = sessions.map(s => ({
+            id: s.id,
+            device: s.deviceName || s.userAgent || 'Web Session',
+            ipHint: s.ipAddress ? String(s.ipAddress).replace(/(\d+)\.\d+$/, '$1.*') : null,
+            createdAt: s.createdAt,
+            expiresAt: s.expiresAt
+        }));
+
+        const mappedPush = pushSubs.map(p => {
+            let host = 'Browser Endpoint';
+            try { host = new URL(p.endpoint).hostname; } catch (_) {}
+            return { id: p.id, endpointHost: host, createdAt: p.createdAt };
+        });
+
+        const mappedNotifications = notificationsList.map(n => ({
+            id: n.id,
+            title: n.title,
+            content: n.content,
+            type: n.type || 'info',
+            read: Boolean(n.read),
+            createdAt: n.createdAt
+        }));
+
+        const mappedReminders = reminders.map(r => {
+            const g = r.guildId && client?.guilds?.cache ? client.guilds.cache.get(r.guildId) : null;
+            return {
+                id: r.id,
+                taskType: r.taskType || 'reminder',
+                guildId: r.guildId || null,
+                guildName: g ? g.name : (r.guildId || null),
+                actionType: r.actionType || null,
+                message: r.message,
+                triggerTime: r.triggerTime,
+                isTriggered: Boolean(r.isTriggered),
+                createdAt: r.createdAt
+            };
+        });
+
+        const totalRecords = (prefs ? trackedFields.filter(f => f.value !== null && f.value !== 'Server Default').length : 0) +
+            levels.length +
+            activeTickets.length +
+            ticketHistory.length +
+            topggConnections.length +
+            hostedBots.length +
+            sessions.length +
+            pushSubs.length +
+            warnings.length +
+            cases.length +
+            notes.length +
+            robloxAccounts.length +
+            parsedMemories.length +
+            reminders.length +
+            notificationsList.length +
+            inventoryItems.length +
+            voteStreaks.length +
+            voteReminders.length +
+            afkStatuses.length +
+            appSubmissions.length;
+
+        const locationGroups = [
+            {
+                key: 'auth_devices',
+                title: 'Auth Sessions & Push Devices',
+                location: 'Tables: Sessions, PushSubscriptions',
+                count: mappedSessions.length + mappedPush.length
+            },
+            {
+                key: 'preferences',
+                title: 'Profile & Visual Customization',
+                location: 'Table: UserPrefs • Dashboard Settings & Rank Card',
+                count: trackedFields.filter(f => f.value !== null && f.value !== 'Server Default').length
+            },
+            {
+                key: 'roblox',
+                title: 'Roblox & External Integrations',
+                location: 'Tables: RobloxVerifies, TopggConnections, UserVoteStreaks, VoteReminders',
+                count: robloxAccounts.length + topggConnections.length + voteStreaks.length + voteReminders.length
+            },
+            {
+                key: 'servers',
+                title: 'Per-Server Communities (Auto-Grouped)',
+                location: `Tables: UserLevels, Warnings, Cases, Notes, Tickets, AfkUsers (${serversArray.length} Guilds)`,
+                count: levels.length + warnings.length + cases.length + notes.length + activeTickets.length + ticketHistory.length + afkStatuses.length + appSubmissions.length
+            },
+            {
+                key: 'automation_inbox',
+                title: 'Reminders, Delayed Tasks & Inbox',
+                location: 'Tables: Reminders, Notifications',
+                count: mappedReminders.length + mappedNotifications.length
+            },
+            {
+                key: 'ai_hosting',
+                title: 'NoraAI Memory & Hosted Instances',
+                location: 'Tables: UserMemories, HostedBots, UserInventoryItems',
+                count: parsedMemories.length + hostedBots.length + inventoryItems.length
+            }
+        ];
+
         res.json({
             success: true,
             user: {
@@ -4127,7 +4282,13 @@ app.get('/api/user/privacy/summary', async (req, res) => {
                 joinedAt: prefs?.createdAt || null
             },
             totalRecords,
-            preferences: prefs ? prefs.toJSON() : null,
+            locationGroups,
+            trackedFields,
+            preferences: prefsJson,
+            titles: titleState,
+            sessions: mappedSessions,
+            sessionsCount: mappedSessions.length,
+            pushSubscriptions: mappedPush,
             robloxAccounts: robloxAccounts.map(r => {
                 const isVerified = r.status === 'VERIFIED';
                 let robloxUser = r.robloxUsername;
@@ -4144,6 +4305,11 @@ app.get('/api/user/privacy/summary', async (req, res) => {
                     createdAt: r.createdAt
                 };
             }),
+            topggConnections: topggConnections.map(c => ({ id: c.id, guildId: c.guildId, botId: c.botId, createdAt: c.createdAt })),
+            voteStreaks: voteStreaks.map(v => ({ id: v.id, streak: v.streak, totalVotes: v.totalVotes, lastVoteAt: v.lastVoteAt })),
+            voteReminders: voteReminders.map(vr => ({ id: vr.id, guildId: vr.guildId, remindAt: vr.remindAt })),
+            hostedBots: hostedBots.map(b => ({ id: b.id, name: b.name || `Bot ${b.id}`, status: b.status || 'stopped', createdAt: b.createdAt })),
+            inventoryItems: inventoryItems.map(i => ({ id: i.id, itemId: i.itemId, redeemedGuildId: i.redeemedGuildId, createdAt: i.createdAt })),
             servers: serversArray,
             allTickets: [
                 ...activeTickets.map(t => ({ id: t.id, guildId: t.guildId, topic: t.topic, status: 'OPEN', createdAt: t.createdAt })),
@@ -4155,8 +4321,8 @@ app.get('/api/user/privacy/summary', async (req, res) => {
                 notes: notes.map(n => ({ id: n.id, guildId: n.guildId, content: n.content, createdAt: n.createdAt }))
             },
             memories: parsedMemories,
-            reminders: reminders.map(r => ({ id: r.id, message: r.message, expiresAt: r.expiresAt })),
-            sessionsCount: sessions.length
+            notifications: mappedNotifications,
+            reminders: mappedReminders
         });
     } catch (e) {
         handleRouteError(res, e, '/api/user/privacy/summary');
@@ -4187,6 +4353,13 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
         const RobloxVerify = require('./database/models/RobloxVerify');
         const UserMemory = require('./database/models/UserMemory');
         const Reminder = require('./database/models/Reminder');
+        const Notification = require('./database/models/Notification');
+        const PushSubscription = require('./database/models/PushSubscription');
+        const UserInventoryItem = require('./database/models/UserInventoryItem');
+        const UserVoteStreak = require('./database/models/UserVoteStreak');
+        const VoteReminder = require('./database/models/VoteReminder');
+        const AfkUser = require('./database/models/AfkUser');
+        const ApplicationSubmission = require('./database/models/ApplicationSubmission');
 
         if (scope === 'all') {
             const bots = await HostedBot.findAll({ where: { ownerId: userId } });
@@ -4208,7 +4381,14 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                 Session.destroy({ where: { userId } }),
                 RobloxVerify.destroy({ where: { userId } }),
                 UserMemory.destroy({ where: { userId } }),
-                Reminder.destroy({ where: { userId } })
+                Reminder.destroy({ where: { userId } }),
+                Notification.destroy({ where: { userId } }),
+                PushSubscription.destroy({ where: { userId } }),
+                UserInventoryItem.destroy({ where: { userId } }),
+                UserVoteStreak.destroy({ where: { userId } }),
+                VoteReminder.destroy({ where: { userId } }),
+                AfkUser.destroy({ where: { userId } }),
+                ApplicationSubmission.destroy({ where: { userId } })
             ]);
             return res.json({ success: true, message: 'All personal records permanently purged from Nora nodes.' });
         }
@@ -4220,18 +4400,54 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                 Case.destroy({ where: { userId, guildId } }),
                 Note.destroy({ where: { userId, guildId } }),
                 ActiveTicket.destroy({ where: { ownerId: userId, guildId } }),
-                TicketHistory.destroy({ where: { ownerId: userId, guildId } })
+                TicketHistory.destroy({ where: { ownerId: userId, guildId } }),
+                AfkUser.destroy({ where: { userId, guildId } }),
+                ApplicationSubmission.destroy({ where: { userId, guildId } }),
+                Reminder.destroy({ where: { userId, guildId } })
             ]);
             return res.json({ success: true, message: `All data for server ${guildId} successfully purged.` });
         }
 
+        if (scope === 'pref_field' && recordId) {
+            const prefs = await UserPrefs.findOne({ where: { userId } });
+            if (!prefs) return res.json({ success: true, message: 'Preference record already empty.' });
+            if (recordId === 'displayName') prefs.displayName = null;
+            else if (recordId === 'bio') prefs.bio = null;
+            else if (recordId === 'language') { prefs.language = 'en'; prefs.customTheme = 'default'; }
+            else if (recordId === 'dashboardBgImage') { prefs.dashboardBgImage = null; prefs.dashboardBgType = 'default'; prefs.dashboardBgOpacity = 35; prefs.dashboardBgBlur = 8; }
+            else if (recordId === 'rankCard') { prefs.rankCardThemeMode = 'default'; prefs.rankCardCustomColor = '#4f46e5'; prefs.rankCardBackgroundImage = null; }
+            else if (recordId === 'dmNotifications') { prefs.dmNotificationsEnabled = false; prefs.dmNotifLevels = false; prefs.dmNotifModeration = false; prefs.dmNotifBroadcasts = false; }
+            else if (recordId === 'visibility') { prefs.profilePublic = false; prefs.robloxPublic = false; prefs.joinMeEnabled = false; prefs.joinLink = null; }
+            else if (recordId === 'teamCard') { prefs.hasTeamCard = false; prefs.teamCardDisplayName = null; prefs.teamCardDescription = null; prefs.teamCardBadges = null; prefs.teamCardLinks = '{}'; }
+            else return res.status(400).json({ error: 'Unknown preference field key.' });
+            await prefs.save();
+            return res.json({ success: true, message: `Cleared tracked field "${recordId}".` });
+        }
+
         if (scope === 'category') {
             switch (category) {
+                case 'auth_devices':
+                    await Promise.all([
+                        Session.destroy({ where: { userId } }),
+                        PushSubscription.destroy({ where: { userId } })
+                    ]);
+                    break;
+                case 'sessions':
+                    await Session.destroy({ where: { userId } });
+                    break;
+                case 'push':
+                    await PushSubscription.destroy({ where: { userId } });
+                    break;
                 case 'leveling':
                     await UserLevel.destroy({ where: { userId } });
                     break;
                 case 'roblox':
-                    await RobloxVerify.destroy({ where: { userId } });
+                    await Promise.all([
+                        RobloxVerify.destroy({ where: { userId } }),
+                        TopggConnection.destroy({ where: { ownerId: userId } }),
+                        UserVoteStreak.destroy({ where: { userId } }),
+                        VoteReminder.destroy({ where: { userId } })
+                    ]);
                     break;
                 case 'moderation':
                     await Promise.all([
@@ -4252,8 +4468,41 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                 case 'memory':
                     await UserMemory.destroy({ where: { userId } });
                     break;
+                case 'ai_hosting': {
+                    const bots = await HostedBot.findAll({ where: { ownerId: userId } });
+                    const botIds = bots.map(b => b.id);
+                    if (botIds.length > 0) {
+                        const { Op } = require('sequelize');
+                        await CustomCommand.destroy({ where: { botId: { [Op.in]: botIds } } });
+                    }
+                    await Promise.all([
+                        UserMemory.destroy({ where: { userId } }),
+                        HostedBot.destroy({ where: { ownerId: userId } }),
+                        UserInventoryItem.destroy({ where: { userId } })
+                    ]);
+                    break;
+                }
                 case 'reminders':
-                    await Reminder.destroy({ where: { userId } });
+                case 'automation_inbox':
+                    await Promise.all([
+                        Reminder.destroy({ where: { userId } }),
+                        Notification.destroy({ where: { userId } })
+                    ]);
+                    break;
+                case 'notifications':
+                    await Notification.destroy({ where: { userId } });
+                    break;
+                case 'servers':
+                    await Promise.all([
+                        UserLevel.destroy({ where: { userId } }),
+                        Warning.destroy({ where: { userId } }),
+                        Case.destroy({ where: { userId } }),
+                        Note.destroy({ where: { userId } }),
+                        ActiveTicket.destroy({ where: { ownerId: userId } }),
+                        TicketHistory.destroy({ where: { ownerId: userId } }),
+                        AfkUser.destroy({ where: { userId } }),
+                        ApplicationSubmission.destroy({ where: { userId } })
+                    ]);
                     break;
                 default:
                     return res.status(400).json({ error: 'Unknown category' });
@@ -4264,12 +4513,54 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
         if (scope === 'item' && category && recordId) {
             if (category === 'warning') await Warning.destroy({ where: { id: recordId, userId } });
             else if (category === 'case') await Case.destroy({ where: { id: recordId, userId } });
+            else if (category === 'note') await Note.destroy({ where: { id: recordId, userId } });
+            else if (category === 'leveling') await UserLevel.destroy({ where: { id: recordId, userId } });
+            else if (category === 'afk') await AfkUser.destroy({ where: { id: recordId, userId } });
+            else if (category === 'application') await ApplicationSubmission.destroy({ where: { id: recordId, userId } });
             else if (category === 'ticket') {
                 await ActiveTicket.destroy({ where: { id: recordId, ownerId: userId } });
                 await TicketHistory.destroy({ where: { id: recordId, ownerId: userId } });
-            } else if (category === 'memory') await UserMemory.destroy({ where: { id: recordId, userId } });
+            } else if (category === 'memory') {
+                const rid = String(recordId);
+                const mem = await UserMemory.findOne({ where: { userId } });
+                if (mem) {
+                    if (rid.includes('-insight-')) {
+                        const idx = parseInt(rid.split('-insight-')[1], 10);
+                        let ins = [];
+                        try { ins = JSON.parse(mem.insights || '[]'); } catch (_) {}
+                        if (Array.isArray(ins) && idx >= 0 && idx < ins.length) {
+                            ins.splice(idx, 1);
+                            mem.insights = JSON.stringify(ins);
+                            await mem.save();
+                        }
+                    } else if (rid.includes('-interest-')) {
+                        const topic = rid.split('-interest-').slice(1).join('-interest-');
+                        let ints = {};
+                        try { ints = JSON.parse(mem.interests || '{}'); } catch (_) {}
+                        if (ints && typeof ints === 'object' && topic in ints) {
+                            delete ints[topic];
+                            mem.interests = JSON.stringify(ints);
+                            await mem.save();
+                        }
+                    } else {
+                        await UserMemory.destroy({ where: { id: recordId, userId } });
+                    }
+                }
+            }
             else if (category === 'reminder') await Reminder.destroy({ where: { id: recordId, userId } });
-            return res.json({ success: true, message: 'Record purged.' });
+            else if (category === 'notification') await Notification.destroy({ where: { id: recordId, userId } });
+            else if (category === 'session') await Session.destroy({ where: { id: recordId, userId } });
+            else if (category === 'push') await PushSubscription.destroy({ where: { id: recordId, userId } });
+            else if (category === 'roblox') await RobloxVerify.destroy({ where: { id: recordId, userId } });
+            else if (category === 'hosted_bot') {
+                await CustomCommand.destroy({ where: { botId: recordId } });
+                await HostedBot.destroy({ where: { id: recordId, ownerId: userId } });
+            }
+            else if (category === 'topgg') await TopggConnection.destroy({ where: { id: recordId, ownerId: userId } });
+            else if (category === 'vote_reminder') await VoteReminder.destroy({ where: { id: recordId, userId } });
+            else if (category === 'vote_streak') await UserVoteStreak.destroy({ where: { id: recordId, userId } });
+            else if (category === 'inventory') await UserInventoryItem.destroy({ where: { id: recordId, userId } });
+            return res.json({ success: true, message: 'Specific record permanently erased.' });
         }
 
         return res.status(400).json({ error: 'Invalid purge request parameters.' });
@@ -5690,6 +5981,21 @@ app.post('/api/user/roblox/bind-group', async (req, res) => {
 
 // Preloaded & auto-refreshed static i18n pack cache for /api/ai/translate (<1ms lookup for 5000+ strings)
 const WEB_I18N_PACK_CACHE = new Map();
+const AI_DYNAMIC_TRANS_CACHE = new Map();
+function getDynamicLangCache(lang) {
+    if (!AI_DYNAMIC_TRANS_CACHE.has(lang)) AI_DYNAMIC_TRANS_CACHE.set(lang, new Map());
+    return AI_DYNAMIC_TRANS_CACHE.get(lang);
+}
+function setDynamicLangCache(lang, src, translated) {
+    if (!lang || !src || !translated || src === translated) return;
+    const m = getDynamicLangCache(lang);
+    if (m.size >= 6000) {
+        const oldestKey = m.keys().next().value;
+        if (oldestKey) m.delete(oldestKey);
+    }
+    m.set(src, translated);
+}
+
 function getWebI18nPack(lang) {
     if (!lang || lang === 'en') return {};
     try {
@@ -5706,6 +6012,33 @@ function getWebI18nPack(lang) {
     } catch (_) { }
     return {};
 }
+
+app.locals.noraI18nCache = {
+    WEB_I18N_PACK_CACHE,
+    AI_DYNAMIC_TRANS_CACHE,
+    getStats() {
+        let totalDynamicKeys = 0;
+        const perLang = {};
+        for (const [lang, m] of AI_DYNAMIC_TRANS_CACHE.entries()) {
+            const count = m instanceof Map ? m.size : 0;
+            totalDynamicKeys += count;
+            perLang[lang] = count;
+        }
+        return {
+            packLangs: WEB_I18N_PACK_CACHE.size,
+            dynamicLangs: AI_DYNAMIC_TRANS_CACHE.size,
+            totalDynamicKeys,
+            perLang
+        };
+    },
+    clear() {
+        const prevDynamic = Array.from(AI_DYNAMIC_TRANS_CACHE.values()).reduce((acc, m) => acc + (m?.size || 0), 0);
+        const prevPacks = WEB_I18N_PACK_CACHE.size;
+        AI_DYNAMIC_TRANS_CACHE.clear();
+        WEB_I18N_PACK_CACHE.clear();
+        return { clearedDynamicKeys: prevDynamic, clearedPacks: prevPacks };
+    }
+};
 
 // POST /api/ai/translate - AI & Global Multi-Lingual Translation Proxy (supports single string & batch array across all 11+ languages)
 app.post('/api/ai/translate', async (req, res) => {
@@ -5732,31 +6065,46 @@ app.post('/api/ai/translate', async (req, res) => {
         const dict = Object.assign({}, extraTranslations[baseLang] || {}, staticPack);
 
         if (Array.isArray(texts)) {
-            const cleanItems = texts.slice(0, 75).map(s => String(s || '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+            const cleanItems = texts.slice(0, 100).map(s => String(s || '').replace(/\s+/g, ' ').trim()).filter(s => s && s.length <= 1500);
             const results = {};
             const uncached = [];
+            const dynCache = getDynamicLangCache(baseLang);
             for (const item of cleanItems) {
                 if (dict[item] && dict[item] !== item) results[item] = dict[item];
+                else if (dynCache.has(item)) results[item] = dynCache.get(item);
                 else uncached.push(item);
             }
             if (uncached.length > 0 && baseLang !== 'en') {
                 try {
                     const { getBuiltInResponse } = require('./utils/builtInBrain');
-                    const aiRes = await getBuiltInResponse(
-                        JSON.stringify(uncached),
-                        {
-                            strictRemoteOnly: true,
-                            preferredLanguage: baseLang,
-                            customSystemPrompt: `You are a strict JSON UI translator. Translate every English UI string key in the user's JSON array into ISO language "${baseLang}". Return ONLY valid JSON mapping original string -> translated string, preserving symbols like /, @, {user}, and Nora brand names.`
-                        }
-                    );
-                    const jsonMatch = String(aiRes || '').match(/\{[\s\S]*\}/);
-                    if (jsonMatch) {
-                        const parsed = JSON.parse(jsonMatch[0]);
-                        Object.keys(parsed).forEach(k => {
-                            if (typeof parsed[k] === 'string' && parsed[k].trim()) results[k] = parsed[k].trim();
-                        });
+                    const chunkSize = 30;
+                    const chunks = [];
+                    for (let idx = 0; idx < uncached.length; idx += chunkSize) {
+                        chunks.push(uncached.slice(idx, idx + chunkSize));
                     }
+                    await Promise.all(chunks.slice(0, 4).map(async (chunk) => {
+                        try {
+                            const aiRes = await getBuiltInResponse(
+                                JSON.stringify(chunk),
+                                {
+                                    strictRemoteOnly: true,
+                                    preferredLanguage: baseLang,
+                                    customSystemPrompt: `You are a comprehensive JSON translator for the Nora Studio website and Discord dashboard. Translate EVERY English UI label, user bio, community announcement, reminder note, command guide, alert message, and dynamic sentence in the user's JSON array into natural ISO language "${baseLang}". Return ONLY valid JSON mapping original string -> translated string. Preserve /commands, @mentions, #channels, URLs, {placeholders}, numbers, and brand names (Nora, Nora Studio, Vaztinix, Discord, Roblox).`
+                                }
+                            );
+                            const jsonMatch = String(aiRes || '').match(/\{[\s\S]*\}/);
+                            if (jsonMatch) {
+                                const parsed = JSON.parse(jsonMatch[0]);
+                                Object.keys(parsed).forEach(k => {
+                                    if (typeof parsed[k] === 'string' && parsed[k].trim()) {
+                                        const val = parsed[k].trim();
+                                        results[k] = val;
+                                        setDynamicLangCache(baseLang, k, val);
+                                    }
+                                });
+                            }
+                        } catch (_) { }
+                    }));
                 } catch (_) { }
             }
             cleanItems.forEach(k => { if (!results[k]) results[k] = k; });
@@ -5764,8 +6112,12 @@ app.post('/api/ai/translate', async (req, res) => {
         }
 
         const safeText = String(text).replace(/\s+/g, ' ').trim();
+        const dynSingle = getDynamicLangCache(baseLang);
         if (dict[safeText] && dict[safeText] !== safeText) {
             return res.json({ success: true, translation: dict[safeText], source: staticPack[safeText] ? 'pack' : 'dictionary' });
+        }
+        if (dynSingle.has(safeText)) {
+            return res.json({ success: true, translation: dynSingle.get(safeText), source: 'cache' });
         }
         if (baseLang !== 'en') {
             try {
@@ -5775,11 +6127,13 @@ app.post('/api/ai/translate', async (req, res) => {
                     {
                         strictRemoteOnly: true,
                         preferredLanguage: baseLang,
-                        customSystemPrompt: `Translate the user's UI label verbatim into ISO language "${baseLang}". Return ONLY the translated text without quotes or commentary.`
+                        customSystemPrompt: `Translate the user's text (UI label, user bio, reminder note, announcement, or guide text) naturally into ISO language "${baseLang}". Preserve /commands, @mentions, URLs, {variables}, and brand names (Nora, Nora Studio, Vaztinix, Discord, Roblox). Return ONLY the translated text without quotes or commentary.`
                     }
                 );
-                if (aiRes && aiRes.trim() && aiRes.trim().length < 500) {
-                    return res.json({ success: true, translation: aiRes.trim(), source: 'gemini' });
+                if (aiRes && aiRes.trim() && aiRes.trim().length < 1800) {
+                    const val = aiRes.trim();
+                    setDynamicLangCache(baseLang, safeText, val);
+                    return res.json({ success: true, translation: val, source: 'gemini' });
                 }
             } catch (_) { }
         }
