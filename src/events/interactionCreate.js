@@ -235,6 +235,39 @@ module.exports = {
             return noraTesterManager.handleButton(interaction, client);
         }
 
+        // 🔄 Player-to-Player Trade Accept / Decline in Discord DMs & Panels
+        if (interaction.isButton() && (interaction.customId.startsWith('trade_accept_') || interaction.customId.startsWith('trade_decline_'))) {
+            const tradeManager = require('../utils/tradeManager');
+            const isAccept = interaction.customId.startsWith('trade_accept_');
+            const tradeId = interaction.customId.replace(/^trade_(accept|decline)_/, '');
+            await interaction.deferReply({ ephemeral: true });
+            try {
+                if (isAccept) {
+                    const result = await tradeManager.acceptTrade({
+                        client,
+                        tradeId,
+                        actorUserId: interaction.user.id
+                    });
+                    return interaction.editReply({
+                        content: `✅ Trade accepted with **${result.trade.initiatorUsername}**! All offered items and titles have been transferred cleanly.`
+                    });
+                } else {
+                    const result = await tradeManager.declineTrade({
+                        client,
+                        tradeId,
+                        actorUserId: interaction.user.id
+                    });
+                    return interaction.editReply({
+                        content: `❌ Trade ${result.trade.status.toLowerCase()}. Both players have been notified in real time.`
+                    });
+                }
+            } catch (tradeErr) {
+                return interaction.editReply({
+                    content: `⚠️ Could not process trade: ${tradeErr.message}`
+                });
+            }
+        }
+
         // 📬 Nora Support DM Relay: Staff quick reply modal submit
         if (interaction.isModalSubmit() && interaction.customId.startsWith('dm_modal_reply_')) {
             const dmRelayManager = require('../utils/dmRelayManager');

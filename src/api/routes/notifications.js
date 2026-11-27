@@ -45,6 +45,9 @@ router.get('/', async (req, res) => {
         const classifyNotificationGroup = (item) => {
             const t = String(item.type || '').toLowerCase();
             const txt = `${item.title || ''} ${item.content || ''}`.toLowerCase();
+            if (t === 'trade' || item.tradeMeta?.tradeId || txt.includes('trade request') || txt.includes('accepted your trade') || txt.includes('declined your trade')) {
+                return { groupKey: 'trades', groupLabel: 'Player Trading' };
+            }
             if (txt.includes('noraai') || txt.includes('copilot') || t === 'ai') return { groupKey: 'ai', groupLabel: 'NoraAI & Automation' };
             if (t === 'security' || txt.includes('security') || txt.includes('anti-nuke') || txt.includes('audit') || txt.includes('warning')) return { groupKey: 'security', groupLabel: 'Security & Moderation' };
             if (t === 'billing' || txt.includes('studio pro') || txt.includes('premium') || txt.includes('vote')) return { groupKey: 'billing', groupLabel: 'Membership & Rewards' };
@@ -59,7 +62,16 @@ router.get('/', async (req, res) => {
             if (/7[- ]?day free trial|free premium trial|active trial/i.test(`${plain.title || ''} ${plain.content || ''}`)) {
                 continue;
             }
-            const key = `${plain.title}|${plain.content}|${plain.type}`;
+            let parsedMeta = null;
+            if (plain.metadata && typeof plain.metadata === 'string') {
+                try { parsedMeta = JSON.parse(plain.metadata); } catch (_) {}
+            } else if (plain.metadata && typeof plain.metadata === 'object') {
+                parsedMeta = plain.metadata;
+            }
+            if (parsedMeta) plain.tradeMeta = parsedMeta;
+
+            const dedupeSuffix = parsedMeta?.tradeId ? `|${parsedMeta.tradeId}|${plain.id}` : '';
+            const key = `${plain.title}|${plain.content}|${plain.type}${dedupeSuffix}`;
             if (seen.has(key)) continue;
             seen.add(key);
             const grp = classifyNotificationGroup(plain);

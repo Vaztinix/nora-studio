@@ -46,6 +46,10 @@ const Notification = sequelize.define('Notification', {
     cannotDismiss: {
         type: DataTypes.BOOLEAN,
         defaultValue: false
+    },
+    metadata: {
+        type: DataTypes.TEXT,
+        allowNull: true
     }
 });
 

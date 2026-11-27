@@ -1,10 +1,10 @@
 {
   "serverCount": 103,
-  "memberCount": 14500,
-  "commandCount": 71,
+  "memberCount": 14501,
+  "commandCount": 72,
   "ping": 38,
   "systemStatus": "online",
   "statusText": "Online",
-  "updatedAt": "2026-11-27T21:00:23.697Z",
+  "updatedAt": "2026-11-27T21:12:19.806Z",
   "nextUpdateInMs": 1800000
 }

@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 — Route Not Found | Nora 5.0</title>
+  <title>404 — Route Not Found | Nora 5.0 by Damien Adams</title>
   <meta name="author" content="Damien Adams (Vaztinix)">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/flux-ui.css?v=5.4">
   <script src="/flux-ui.js?v=5.4" defer></script>
 </head>
+
 <body style="min-height:100vh;display:flex;flex-direction:column;">
   <div class="linear-horizon" aria-hidden="true"></div>
   <div class="linear-grid-mask" aria-hidden="true"></div>
@@ -49,6 +53,7 @@
           <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
             <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Discord Store</span><span class="linear-dropdown-desc">Studio Pro &amp; subscription management</span></a>
             <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
             <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
             <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
@@ -84,9 +89,9 @@
       </nav>
       <div class="linear-header-actions">
         <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <i class="fas fa-search" style="font-size:0.74rem;"></i>
           <span class="cmdk-label">Search</span>
-          <span class="linear-kbd">Ctrl K</span>
+          <span class="linear-kbd">⌘K</span>
         </button>
         <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
         <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
@@ -98,35 +103,43 @@
     <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
     <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
     <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/billing" class="linear-nav-link">Billing &amp; Discord Store</a>
     <a href="/status" class="linear-nav-link">System Status</a>
     <a href="/team" class="linear-nav-link">Team Directory</a>
     <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
     <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
   </div>
 
-  
-  
-<main style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px;position:relative;z-index:2;">
+  <main
+    style="flex:1;display:flex;align-items:center;justify-content:center;padding:40px 24px;position:relative;z-index:2;">
     <div class="linear-card" style="max-width:520px;width:100%;padding:40px 32px;text-align:center;" data-reveal>
-      <div style="font-family:var(--nora-font-mono);font-size:0.78rem;color: #f7f8f8;margin-bottom:12px;">ERR_ROUTE_UNRESOLVED &bull; 404</div>
-      <h1 style="font-size:clamp(3.2rem,8vw,4.5rem);font-weight:600;letter-spacing:-0.05em;line-height:1;margin:0 0 12px 0;">404</h1>
+      <div style="font-family:var(--nora-font-mono);font-size:0.78rem;color:#38bdf8;margin-bottom:12px;">
+        ERR_ROUTE_UNRESOLVED &bull; 404</div>
+      <h1
+        style="font-size:clamp(3.2rem,8vw,4.5rem);font-weight:600;letter-spacing:-0.05em;line-height:1;margin:0 0 12px 0;">
+        404</h1>
       <h2 style="font-size:1.25rem;font-weight:600;margin:0 0 10px 0;">Page outside Nora workspace</h2>
       <p style="font-size:0.9rem;color:#8a8f98;margin:0 0 26px 0;line-height:1.55;">
-        The endpoint or page you navigated to could not be resolved. Press <span class="linear-kbd">⌘K</span> to jump directly to any module or head back to safety.
+        The endpoint or page you navigated to could not be resolved. Press <span class="linear-kbd">⌘K</span> to jump
+        directly to any module or head back to safety.
       </p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
         <a href="/" class="linear-btn linear-btn-primary"><i class="fas fa-arrow-left"></i> Back to Home</a>
         <a href="/support" class="linear-btn linear-btn-ghost"><i class="fas fa-life-ring"></i> Support Center</a>
-        <button type="button" onclick="openNoraCmdk()" class="linear-btn linear-btn-ghost"><span class="linear-kbd">⌘K</span> Search</button>
+        <button type="button" onclick="openNoraCmdk()" class="linear-btn linear-btn-ghost"><span
+            class="linear-kbd">⌘K</span> Search</button>
       </div>
     </div>
   </main>
 
   <footer class="linear-footer" style="padding:24px;">
     <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
-      <span>© 2026 Nora Studio &bull; Engineered by Nora Studio</span>
-      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support</a> &bull; <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
+      <span>© 2026 Nora Studio &bull; Engineered by Damien Adams (Vaztinix)</span>
+      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support</a> &bull; <a
+          href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener"
+          style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
     </div>
   </footer>
 </body>
+
 </html>

@@ -91,7 +91,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     { group: 'Nora Modules', label: 'Neural AI Studio Showcase', hint: 'G then A', chord: 'ga', icon: 'fa-microchip', action: () => location.href = '/ai' },
     { group: 'Nora Modules', label: 'Roblox Identity Portal', hint: 'G then V', chord: 'gv', icon: 'fa-cubes', action: () => location.href = '/verify' },
     { group: 'Nora Modules', label: 'Overdrive Arcade Activity', hint: '/arcade', chord: 'arcade', icon: 'fa-gamepad', action: () => location.href = '/arcade' },
-    { group: 'Nora Modules', label: 'Studio Pro FAQ', hint: 'G then B', chord: 'gb', icon: 'fa-gem', action: () => location.href = '/billing' },
+    { group: 'Nora Modules', label: 'Billing & Nora\'s Store', hint: 'G then B', chord: 'gb', icon: 'fa-gem', action: () => location.href = '/billing' },
     { group: 'Creator & Community', label: 'YouTube (@Vaztinix)', hint: 'External', chord: 'youtube', icon: 'fa-play', action: () => window.open('https://www.youtube.com/@Vaztinix', '_blank', 'noopener') },
     { group: 'Creator & Community', label: 'Join Nora Discord Community', hint: 'External', chord: 'discord', icon: 'fa-comments', action: () => window.open('https://discord.gg/m9WPYV287q', '_blank', 'noopener') },
     { group: 'Quick Actions', label: 'Copy Localhost Address', hint: 'Clipboard', chord: 'copy', icon: 'fa-copy', action: () => {

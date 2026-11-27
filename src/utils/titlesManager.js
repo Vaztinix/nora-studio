@@ -56,6 +56,78 @@ function writeTitlesDb(data) {
     }
 }
 
+function snapshotTitlesDb() {
+    return JSON.stringify(readTitlesDb());
+}
+
+function restoreTitlesDb(snapshotJson) {
+    try {
+        const parsed = JSON.parse(String(snapshotJson || '{}'));
+        return writeTitlesDb(parsed);
+    } catch (_) {
+        return false;
+    }
+}
+
+/**
+ * Atomically move a list of unlocked titles from one user to another.
+ * Automatically unequips any transferred title from the sender.
+ */
+function transferTitles({ fromUserId, toUserId, titleIds = [] }) {
+    const cleanIds = [...new Set((titleIds || []).map(x => String(x || '').trim()).filter(Boolean))];
+    if (!cleanIds.length) return { ok: true, moved: [] };
+
+    const fromUid = String(fromUserId || '').trim();
+    const toUid = String(toUserId || '').trim();
+    if (!fromUid || !toUid || fromUid === toUid) {
+        return { ok: false, error: 'Invalid trade participants for title transfer.' };
+    }
+
+    const db = readTitlesDb();
+    const fromRec = db[fromUid] || { unlocked: [], equipped: null };
+    const toRec = db[toUid] || { unlocked: [], equipped: null };
+    const fromUnlocked = Array.isArray(fromRec.unlocked) ? [...fromRec.unlocked] : [];
+    const toUnlocked = Array.isArray(toRec.unlocked) ? [...toRec.unlocked] : [];
+
+    for (const tid of cleanIds) {
+        if (!TITLES_CATALOG[tid]) {
+            return { ok: false, error: `Unknown title: ${tid}` };
+        }
+        if (!fromUnlocked.includes(tid)) {
+            return { ok: false, error: `User ${fromUid} no longer owns title "${TITLES_CATALOG[tid].label}".` };
+        }
+        if (toUnlocked.includes(tid)) {
+            return { ok: false, error: `Recipient already owns title "${TITLES_CATALOG[tid].label}".` };
+        }
+    }
+
+    const nowIso = new Date().toISOString();
+    const nextFromUnlocked = fromUnlocked.filter(id => !cleanIds.includes(id));
+    const nextFromEquipped = fromRec.equipped && cleanIds.includes(fromRec.equipped) ? null : (fromRec.equipped || null);
+    const nextToUnlocked = [...toUnlocked, ...cleanIds];
+
+    db[fromUid] = {
+        ...fromRec,
+        unlocked: nextFromUnlocked,
+        equipped: nextFromEquipped,
+        updatedAt: nowIso
+    };
+    db[toUid] = {
+        ...toRec,
+        unlocked: nextToUnlocked,
+        equipped: toRec.equipped || null,
+        updatedAt: nowIso
+    };
+
+    if (!writeTitlesDb(db)) {
+        return { ok: false, error: 'Failed to persist title transfer.' };
+    }
+    return {
+        ok: true,
+        moved: cleanIds.map(id => TITLES_CATALOG[id])
+    };
+}
+
 function getUserTitleState(userId) {
     const db = readTitlesDb();
     const record = db[String(userId)] || { unlocked: [], equipped: null };
@@ -124,5 +196,8 @@ module.exports = {
     TITLES_CATALOG,
     getUserTitleState,
     unlockTitle,
-    equipTitle
+    equipTitle,
+    snapshotTitlesDb,
+    restoreTitlesDb,
+    transferTitles
 };

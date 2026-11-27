@@ -1384,7 +1384,148 @@ app.get(['/kite/showcase', '/kite/showcase.html', '/kite/showcase/'], ipRateLimi
 });
 
 
-app.get(['/billing', '/billing-faq', '/billing-faq.html'], ipRateLimiter, (req, res) => {
+app.get('/api/premium/pricing', ipRateLimiter, (req, res) => {
+    const { getLocalizedStudioProPricing, DISCORD_LOCAL_PRICE_TABLE } = require('./utils/premiumManager');
+    const locale = String(req.query.locale || req.headers['accept-language'] || 'en-US');
+    const pricing = getLocalizedStudioProPricing(locale);
+    res.json({
+        success: true,
+        pricing,
+        supportedTiers: DISCORD_LOCAL_PRICE_TABLE,
+        storeLinks: {
+            storeUrl: 'https://discord.com/application-directory/1375943730951098549/store',
+            skuStoreUrl: 'https://discord.com/application-directory/1375943730951098549/store/1490857354609168534',
+            manageSubscriptionsUrl: 'https://discord.com/settings/subscriptions'
+        }
+    });
+});
+
+app.get(['/api/billing/overview', '/api/user/billing'], ipRateLimiter, async (req, res) => {
+    const token = extractBearerToken(req);
+    if (!token) {
+        return res.status(401).json({ error: 'Unauthorized: Missing Discord bearer token.' });
+    }
+    try {
+        const user = await getDiscordUser(token);
+        const UserPrefs = require('./database/models/UserPrefs');
+        const GuildSettings = require('./database/models/GuildSettings');
+        const premiumManager = require('./utils/premiumManager');
+        await premiumManager.ensurePremiumCacheWarm();
+
+        const prefs = await UserPrefs.findOne({ where: { userId: user.id } }).catch(() => null);
+        const now = Date.now();
+        const isOwner = premiumManager.APP_OWNER_IDS.includes(String(user.id));
+        const activePaidMs = prefs?.paidExpiresAt ? (new Date(prefs.paidExpiresAt).getTime() + Number(prefs.expandedTimeMs || 0)) : 0;
+        const hasPaidSub = activePaidMs > now;
+        const hasPermanentGrant = Boolean(prefs && (prefs.isManualPremium || prefs.isPremium));
+        const isPreHiatusUser = Boolean(prefs && premiumManager.isPreHiatusTimestamp(prefs.createdAt));
+        const userHasPro = Boolean(isOwner || hasPermanentGrant || hasPaidSub || premiumManager.isUserPremium(user.id));
+
+        let planLabel = 'Standard Free';
+        let planDetail = 'Upgrade anytime inside Discord via Nora\'s Store.';
+        if (isOwner) {
+            planLabel = 'Founder / System Unlimited';
+            planDetail = 'Full platform access enabled.';
+        } else if (hasPaidSub) {
+            planLabel = 'Studio Pro (Discord Store)';
+            planDetail = 'Active monthly Discord App Directory subscription.';
+        } else if (hasPermanentGrant && isPreHiatusUser) {
+            planLabel = 'Pre-Hiatus Permanent Pro';
+            planDetail = 'Permanent free Studio Pro granted in appreciation for pre-hiatus support.';
+        } else if (hasPermanentGrant) {
+            planLabel = 'Owner Granted Studio Pro';
+            planDetail = 'Permanent free Studio Pro granted by Bot Owner.';
+        }
+
+        const rawGuilds = await getDiscordGuilds(token).catch(() => []);
+        const manageable = Array.isArray(rawGuilds) ? rawGuilds.filter(g => {
+            if (g.owner) return true;
+            try {
+                const p = BigInt(g.permissions || '0');
+                return (p & 0x8n) === 0x8n || (p & 0x20n) === 0x20n;
+            } catch (_) { return false; }
+        }) : [];
+
+        const guildIds = manageable.map(g => g.id);
+        const allSettings = guildIds.length
+            ? await GuildSettings.findAll({ where: { guildId: guildIds } }).catch(() => [])
+            : [];
+        const settingsMap = new Map(allSettings.map(s => [String(s.guildId), s]));
+
+        const guilds = [];
+        for (const g of manageable) {
+            const liveGuild = client?.guilds?.cache?.get(g.id) || null;
+            const settings = settingsMap.get(g.id) || null;
+            if (!liveGuild && !settings) continue;
+            const prem = await premiumManager.resolveGuildPremiumStatus(liveGuild, settings, user);
+            const isPreHiatusGuild = Boolean(settings && premiumManager.isPreHiatusTimestamp(settings.installedAt || settings.createdAt));
+            let sourceLabel = 'Standard Free Tier';
+            if (prem.isPremium) {
+                if (isPreHiatusGuild && settings?.isManualPremium) sourceLabel = 'Pre-Hiatus Permanent Pro';
+                else if (settings?.isManualPremium) sourceLabel = 'Owner Granted Studio Pro';
+                else if (prem.sponsors && prem.sponsors.length > 0) sourceLabel = `Sponsored by ${prem.sponsors[0].displayName || prem.sponsors[0].username}`;
+                else sourceLabel = 'Active Discord Store Subscription';
+            }
+            guilds.push({
+                id: g.id,
+                name: g.name,
+                icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : '/nora.png',
+                isPremium: Boolean(prem.isPremium || isOwner),
+                tierTag: (prem.isPremium || isOwner) ? 'STUDIO PRO' : 'FREE',
+                sourceLabel
+            });
+        }
+
+        const avatarUrl = user.avatar
+            ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
+            : `https://cdn.discordapp.com/embed/avatars/${Number(BigInt(user.id) % 5n)}.png`;
+
+        res.json({
+            success: true,
+            user: {
+                id: user.id,
+                username: user.username,
+                globalName: user.global_name || user.username,
+                avatarUrl
+            },
+            accountPlan: {
+                isPremium: userHasPro,
+                label: planLabel,
+                detail: planDetail,
+                isPermanent: Boolean(hasPermanentGrant || isOwner),
+                isPreHiatus: isPreHiatusUser,
+                expiresAt: hasPaidSub ? new Date(activePaidMs).toISOString() : null
+            },
+            guilds,
+            storeLinks: {
+                storeUrl: 'https://discord.com/application-directory/1375943730951098549/store',
+                skuStoreUrl: 'https://discord.com/application-directory/1375943730951098549/store/1490857354609168534',
+                manageSubscriptionsUrl: 'https://discord.com/settings/subscriptions'
+            }
+        });
+    } catch (e) {
+        handleRouteError(res, e, '/api/billing/overview');
+    }
+});
+
+app.get(['/billing', '/billing.html'], ipRateLimiter, (req, res) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+
+    const distPath = path.join(__dirname, '../dist/billing.html');
+    const webPath = path.join(__dirname, 'web/billing.html');
+    const filePath = fs.existsSync(distPath) ? distPath : webPath;
+
+    if (fs.existsSync(filePath)) {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.sendFile(filePath);
+    } else {
+        res.status(404).send('Billing page not found.');
+    }
+});
+
+app.get(['/billing-faq', '/billing-faq.html'], ipRateLimiter, (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
@@ -1508,30 +1649,59 @@ app.use((req, res, next) => {
 const notificationsRouter = require('./api/routes/notifications');
 app.use('/api/notifications', notificationsRouter);
 
-// 📢 SSE Real-Time Announcement Stream
-const activeSseClients = new Set();
+const tradesRouter = require('./api/routes/trades');
+app.use('/api/trades', tradesRouter);
+
+// 📢 SSE Real-Time Announcement & Player Trade Stream
+const activeSseClients = new Map(); // res -> { userId: string | null }
 global.broadcastRealtimeAnnouncement = function (alert) {
     if (!alert) return;
     const payload = `data: ${JSON.stringify({ type: 'SITE_ALERT', alert })}\n\n`;
-    for (const client of activeSseClients) {
+    for (const clientRes of activeSseClients.keys()) {
         try {
-            client.write(payload);
+            clientRes.write(payload);
         } catch (_) {
-            activeSseClients.delete(client);
+            activeSseClients.delete(clientRes);
         }
     }
 };
 
-app.get('/api/notifications/stream', (req, res) => {
+global.broadcastRealtimeUserEvent = function (targetUserId, eventPayload) {
+    const targetId = String(targetUserId || '').trim();
+    if (!targetId || !eventPayload) return;
+    const frame = `data: ${JSON.stringify(eventPayload)}\n\n`;
+    for (const [clientRes, meta] of activeSseClients.entries()) {
+        if (!meta || meta.userId !== targetId) continue;
+        try {
+            clientRes.write(frame);
+        } catch (_) {
+            activeSseClients.delete(clientRes);
+        }
+    }
+};
+
+app.get('/api/notifications/stream', async (req, res) => {
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache, no-transform');
     res.setHeader('Connection', 'keep-alive');
     if (typeof res.flushHeaders === 'function') res.flushHeaders();
 
-    activeSseClients.add(res);
+    const meta = { userId: null };
+    activeSseClients.set(res, meta);
 
     // Initial keepalive comment
     res.write(': keepalive\n\n');
+
+    const tokenParam = String(req.query.token || '').trim() || extractBearerToken(req);
+    if (tokenParam && tokenParam !== 'nora_mock_token') {
+        try {
+            const authedUser = await getDiscordUser(tokenParam).catch(() => null);
+            if (authedUser && authedUser.id && activeSseClients.has(res)) {
+                meta.userId = String(authedUser.id);
+                res.write(`data: ${JSON.stringify({ type: 'STREAM_READY', userId: meta.userId })}\n\n`);
+            }
+        } catch (_) {}
+    }
 
     const keepAliveTimer = setInterval(() => {
         try {
@@ -2192,7 +2362,6 @@ app.post('/api/tester-portal/session', ipRateLimiter, async (req, res) => {
             allowed: true,
             token: sessionToken,
             communityLockActive: testerAccessGuard.isCommunityLockActive(),
-            allowedTesterIds: testerAccessGuard.getAllowedTesterIds(),
             user: {
                 id: user.id,
                 username: user.username,
@@ -2203,15 +2372,6 @@ app.post('/api/tester-portal/session', ipRateLimiter, async (req, res) => {
     } catch (e) {
         return res.status(e?.status || 500).json({ allowed: false, error: e?.message || 'Tester session failed.' });
     }
-});
-
-app.get('/api/tester-portal/allowlist', ipRateLimiter, (req, res) => {
-    const testerAccessGuard = require('./utils/testerAccessGuard');
-    res.json({
-        success: true,
-        communityLockActive: testerAccessGuard.isCommunityLockActive(),
-        allowedTesterIds: testerAccessGuard.getAllowedTesterIds()
-    });
 });
 
 app.get('/api/tester-portal/verify', ipRateLimiter, async (req, res) => {
@@ -2235,7 +2395,6 @@ app.get('/api/tester-portal/verify', ipRateLimiter, async (req, res) => {
             valid: true,
             allowed: true,
             communityLockActive: testerAccessGuard.isCommunityLockActive(),
-            allowedTesterIds: testerAccessGuard.getAllowedTesterIds(),
             user: {
                 id: user.id,
                 username: user.username,
@@ -3468,13 +3627,14 @@ app.post('/api/user/profile', async (req, res) => {
         if (overwriteServerPresets !== undefined) prefs.overwriteServerPresets = overwriteServerPresets;
         if (showAvatarInRankCard !== undefined) prefs.showAvatarInRankCard = showAvatarInRankCard;
 
-        // Custom GIF Rank Cards & Color Builder are strictly exclusive to Studio Plus
-        const { APP_OWNER_IDS } = require('./utils/premiumManager');
+        // Custom GIF Rank Cards & Color Builder are strictly exclusive to Studio Pro
+        const { APP_OWNER_IDS, getLocalizedStudioProPricing } = require('./utils/premiumManager');
         const isUserPrem = APP_OWNER_IDS.includes(user.id) ||
             Boolean(prefs.isPremium || prefs.isManualPremium || (prefs.paidExpiresAt && new Date(prefs.paidExpiresAt).getTime() > Date.now()));
 
         if ((rankCardBackgroundImage || (rankCardCustomColor && rankCardCustomColor !== '#7c3aed') || rankCardThemeMode === 'image' || rankCardThemeMode === 'custom') && !isUserPrem) {
-            return res.status(403).json({ error: 'Custom GIF Rank Cards & Color Builder are exclusive to Studio Pro ($1.99/mo).' });
+            const proPricing = getLocalizedStudioProPricing(prefs.language || req.headers['accept-language'] || 'en-US');
+            return res.status(403).json({ error: `Custom GIF Rank Cards & Color Builder are exclusive to Studio Pro (${proPricing.short}).` });
         }
 
         if (rankCardThemeMode !== undefined) prefs.rankCardThemeMode = rankCardThemeMode;
@@ -4907,7 +5067,7 @@ app.get('/api/user/guilds', async (req, res) => {
 
             const premiumStatus = await premiumManager.resolveGuildPremiumStatus(liveGuild, settings, user);
             const userHasDirectPremium = Boolean(isUserBotOwner || premiumManager.isUserPremium(user.id) || (prefs && (prefs.isPremium || prefs.isManualPremium || (prefs.paidExpiresAt && new Date(prefs.paidExpiresAt).getTime() > Date.now()))));
-            const isPremium = Boolean(premiumStatus.isPremium || isUserBotOwner);
+            const isPremium = Boolean(hasNora || premiumStatus.isPremium || isUserBotOwner || userHasDirectPremium);
 
             let memberCount = liveGuild ? (liveGuild.memberCount || liveGuild.approximateMemberCount || (liveGuild.members?.cache?.size || 0)) : 0;
             if (!memberCount && g.approximate_member_count) {

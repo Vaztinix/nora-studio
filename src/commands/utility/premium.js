@@ -70,13 +70,17 @@ module.exports = {
 
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
-                .setLabel(`⭐ Upgrade to Studio Pro (${pricing.short})`)
+                .setLabel(`🛒 Open Nora's Store (${pricing.short})`)
                 .setStyle(ButtonStyle.Link)
-                .setURL('https://vaztinix.dev/dashboard'),
+                .setURL('https://discord.com/application-directory/1375943730951098549/store/1490857354609168534'),
             new ButtonBuilder()
-                .setLabel('🌐 Explore Features')
+                .setLabel('💳 Manage Billing')
                 .setStyle(ButtonStyle.Link)
-                .setURL('https://vaztinix.dev')
+                .setURL('https://vaztinix.dev/billing'),
+            new ButtonBuilder()
+                .setLabel('⚙️ Discord Subscriptions')
+                .setStyle(ButtonStyle.Link)
+                .setURL('https://discord.com/settings/subscriptions')
         );
 
         await interaction.reply({ embeds: [embed], components: [row] });

@@ -5891,13 +5891,18 @@
                                     <i class="fas ${icon}"></i>
                                 </div>
                                 <div>
-                                    <div style="font-size: 0.88rem; font-weight: 700; color: #fff;">${escapeHtml(item.name)}</div>
+                                    <div style="font-size: 0.88rem; font-weight: 700; color: #fff;">${escapeHtml(item.name)}${(item.quantity || 1) > 1 ? ` <span style="font-size:0.74rem;color:#7dd3fc;">(x${item.quantity})</span>` : ''}</div>
                                     <div style="font-size: 0.74rem; color: var(--muted);">${escapeHtml(item.description || 'One-time usable perk voucher')}</div>
                                 </div>
                             </div>
-                            <button type="button" onclick="openRedeemModal('${item.id}', '${item.itemType}', '${escapeHtml(item.name)}', '${escapeHtml(item.description || '')}')" class="btn-primary" style="padding: 6px 14px; font-size: 0.78rem; font-weight: 700; border-radius: 8px; background: #5865F2; color: #fff; border: none; cursor: pointer; white-space: nowrap;">
-                                Use Perk
-                            </button>
+                            <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                                <button type="button" onclick="prefillTradeOffer('item', '${item.id}')" class="btn-outline" style="padding: 6px 11px; font-size: 0.76rem; font-weight: 600; border-radius: 8px; cursor: pointer; white-space: nowrap;">
+                                    <i class="fas fa-exchange-alt"></i> Trade
+                                </button>
+                                <button type="button" onclick="openRedeemModal('${item.id}', '${item.itemType}', '${escapeHtml(item.name)}', '${escapeHtml(item.description || '')}')" class="btn-primary" style="padding: 6px 14px; font-size: 0.78rem; font-weight: 700; border-radius: 8px; background: #5865F2; color: #fff; border: none; cursor: pointer; white-space: nowrap;">
+                                    Use Perk
+                                </button>
+                            </div>
                         </div>
                     `;
                 }).join('');
@@ -5985,6 +5990,365 @@
             }
         }
         window.executeRedeemItem = executeRedeemItem;
+
+        // =========================================================================
+        // 🔄 REAL-TIME PLAYER-TO-PLAYER TRADING (ITEMS + TITLES + SSE + DMs)
+        // =========================================================================
+        window._noraTradeState = {
+            incoming: [],
+            outgoing: [],
+            history: [],
+            myItems: [],
+            myTitles: [],
+            partnerUser: null,
+            partnerItems: [],
+            partnerTitles: [],
+            activeTab: 'incoming',
+            selectedOfferItems: new Set(),
+            selectedOfferTitles: new Set(),
+            selectedReqItems: new Set(),
+            selectedReqTitles: new Set()
+        };
+
+        window.loadTradePeers = async function() {
+            const sel = document.getElementById('trade-partner-select');
+            if (!sel) return;
+            const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('nora_auth_token');
+            if (!t) return;
+            try {
+                const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                const res = await fetch(`${apiBase}/api/trades/peers`, { headers: { Authorization: `Bearer ${t}` } });
+                if (!res.ok) return;
+                const data = await res.json();
+                const peers = Array.isArray(data.peers) ? data.peers : [];
+                sel.innerHTML = '<option value="">Quick select player with items/titles...</option>' +
+                    peers.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.username)} (${p.itemsCount} items, ${p.titlesCount} titles)</option>`).join('');
+            } catch (_) {}
+        };
+
+        window.onTradePartnerSelect = function(val) {
+            const input = document.getElementById('trade-partner-id');
+            if (input && val) input.value = val;
+            if (val) window.loadPartnerTradableAssets(val);
+        };
+
+        window.loadPartnerTradableAssets = async function(explicitId) {
+            const idInput = document.getElementById('trade-partner-id');
+            const targetId = String(explicitId || idInput?.value || '').trim();
+            const statusEl = document.getElementById('trade-partner-status');
+            if (!/^\d{15,22}$/.test(targetId)) {
+                if (typeof showToast === 'function') showToast('Enter a valid Discord User ID (15-22 digits) first.', 'warning');
+                return;
+            }
+            const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('nora_auth_token');
+            if (!t) return;
+            if (statusEl) statusEl.textContent = 'Checking partner inventory & titles...';
+            try {
+                const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                const res = await fetch(`${apiBase}/api/trades/partner/${encodeURIComponent(targetId)}`, {
+                    headers: { Authorization: `Bearer ${t}` }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not inspect partner assets');
+                window._noraTradeState.partnerUser = data.user || { id: targetId, username: targetId };
+                window._noraTradeState.partnerItems = data.items || [];
+                window._noraTradeState.partnerTitles = data.titles || [];
+                window._noraTradeState.selectedReqItems.clear();
+                window._noraTradeState.selectedReqTitles.clear();
+                if (statusEl) {
+                    statusEl.textContent = `${data.user?.username || targetId}: ${data.items?.length || 0} items, ${data.titles?.length || 0} titles`;
+                }
+                renderTradeAssetSelectors();
+            } catch (err) {
+                if (statusEl) statusEl.textContent = err.message;
+                if (typeof showToast === 'function') showToast(err.message, 'error');
+            }
+        };
+
+        window.toggleTradeSelection = function(bucket, assetId, checked) {
+            const setRef = window._noraTradeState[bucket];
+            if (!setRef) return;
+            if (checked) setRef.add(String(assetId));
+            else setRef.delete(String(assetId));
+        };
+
+        function renderTradeAssetSelectors() {
+            const st = window._noraTradeState;
+            const myItemsEl = document.getElementById('trade-offer-items-box');
+            const myTitlesEl = document.getElementById('trade-offer-titles-box');
+            const reqItemsEl = document.getElementById('trade-request-items-box');
+            const reqTitlesEl = document.getElementById('trade-request-titles-box');
+
+            if (myItemsEl) {
+                if (!st.myItems.length) {
+                    myItemsEl.innerHTML = '<div style="font-size:0.75rem;color:#71717a;">No tradable inventory items yet.</div>';
+                } else {
+                    myItemsEl.innerHTML = st.myItems.map(i => {
+                        const checked = st.selectedOfferItems.has(String(i.id)) ? 'checked' : '';
+                        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);font-size:0.77rem;cursor:pointer;">
+                            <span style="display:flex;align-items:center;gap:7px;"><input type="checkbox" ${checked} onchange="toggleTradeSelection('selectedOfferItems', '${i.id}', this.checked)"> <strong>${escapeHtml(i.name)}</strong></span>
+                            <span style="color:#7dd3fc;font-family:monospace;">x${i.quantity || 1}</span>
+                        </label>`;
+                    }).join('');
+                }
+            }
+            if (myTitlesEl) {
+                if (!st.myTitles.length) {
+                    myTitlesEl.innerHTML = '<div style="font-size:0.75rem;color:#71717a;">No unlocked titles to trade.</div>';
+                } else {
+                    myTitlesEl.innerHTML = st.myTitles.map(t => {
+                        const checked = st.selectedOfferTitles.has(String(t.id)) ? 'checked' : '';
+                        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);font-size:0.77rem;cursor:pointer;">
+                            <span style="display:flex;align-items:center;gap:7px;"><input type="checkbox" ${checked} onchange="toggleTradeSelection('selectedOfferTitles', '${t.id}', this.checked)"> <strong>${escapeHtml(t.label)}</strong></span>
+                            <span style="color:#a1a1aa;font-size:0.7rem;">${escapeHtml(t.category || 'Title')}</span>
+                        </label>`;
+                    }).join('');
+                }
+            }
+            if (reqItemsEl) {
+                if (!st.partnerUser) {
+                    reqItemsEl.innerHTML = '<div style="font-size:0.75rem;color:#71717a;">Enter partner ID &amp; click Inspect Partner to pick items, or send a 1-way gift.</div>';
+                } else if (!st.partnerItems.length) {
+                    reqItemsEl.innerHTML = '<div style="font-size:0.75rem;color:#71717a;">Partner has no tradable items.</div>';
+                } else {
+                    reqItemsEl.innerHTML = st.partnerItems.map(i => {
+                        const checked = st.selectedReqItems.has(String(i.id)) ? 'checked' : '';
+                        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);font-size:0.77rem;cursor:pointer;">
+                            <span style="display:flex;align-items:center;gap:7px;"><input type="checkbox" ${checked} onchange="toggleTradeSelection('selectedReqItems', '${i.id}', this.checked)"> <strong>${escapeHtml(i.name)}</strong></span>
+                            <span style="color:#7dd3fc;font-family:monospace;">x${i.quantity || 1}</span>
+                        </label>`;
+                    }).join('');
+                }
+            }
+            if (reqTitlesEl) {
+                if (!st.partnerUser) {
+                    reqTitlesEl.innerHTML = '<div style="font-size:0.75rem;color:#71717a;">Inspect partner to request their titles.</div>';
+                } else if (!st.partnerTitles.length) {
+                    reqTitlesEl.innerHTML = '<div style="font-size:0.75rem;color:#71717a;">Partner has no unlocked titles.</div>';
+                } else {
+                    reqTitlesEl.innerHTML = st.partnerTitles.map(t => {
+                        const checked = st.selectedReqTitles.has(String(t.id)) ? 'checked' : '';
+                        return `<label style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:7px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);font-size:0.77rem;cursor:pointer;">
+                            <span style="display:flex;align-items:center;gap:7px;"><input type="checkbox" ${checked} onchange="toggleTradeSelection('selectedReqTitles', '${t.id}', this.checked)"> <strong>${escapeHtml(t.label)}</strong></span>
+                            <span style="color:#a1a1aa;font-size:0.7rem;">${escapeHtml(t.category || 'Title')}</span>
+                        </label>`;
+                    }).join('');
+                }
+            }
+        }
+
+        window.prefillTradeOffer = async function(kind, assetId) {
+            await window.loadPlayerTrades();
+            if (kind === 'item') window._noraTradeState.selectedOfferItems.add(String(assetId));
+            else if (kind === 'title') window._noraTradeState.selectedOfferTitles.add(String(assetId));
+            renderTradeAssetSelectors();
+            const desk = document.getElementById('my-trades');
+            if (desk && typeof desk.scrollIntoView === 'function') {
+                desk.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            const idInput = document.getElementById('trade-partner-id');
+            if (idInput) idInput.focus();
+            if (typeof showToast === 'function') showToast('Added to Trade Desk! Pick a partner Discord User ID to send.', 'info');
+        };
+
+        window.switchPlayerTradeTab = function(tab) {
+            window._noraTradeState.activeTab = tab;
+            ['incoming', 'outgoing', 'history'].forEach(k => {
+                const btn = document.getElementById(`trade-tab-btn-${k}`);
+                if (!btn) return;
+                if (k === tab) {
+                    btn.style.background = '#ffffff';
+                    btn.style.color = '#08090a';
+                } else {
+                    btn.style.background = 'transparent';
+                    btn.style.color = '#9ca3af';
+                }
+            });
+            renderPlayerTradesList();
+        };
+
+        function formatTradeChips(items, titles) {
+            const chips = [];
+            (items || []).forEach(i => chips.push(`<span style="padding:2px 8px;border-radius:6px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.28);color:#bae6fd;font-size:0.72rem;">${(i.quantity || 1) > 1 ? `${i.quantity}x ` : ''}${escapeHtml(i.name)}</span>`));
+            (titles || []).forEach(t => chips.push(`<span style="padding:2px 8px;border-radius:6px;background:rgba(167,139,250,0.14);border:1px solid rgba(167,139,250,0.32);color:#ddd6fe;font-size:0.72rem;">Title: ${escapeHtml(t.label || t.id)}</span>`));
+            return chips.length ? chips.join(' ') : '<span style="font-size:0.72rem;color:#71717a;">None (1-Way Gift)</span>';
+        }
+
+        function renderPlayerTradesList() {
+            const host = document.getElementById('player-trades-list');
+            const st = window._noraTradeState;
+            const inCount = document.getElementById('trade-incoming-count');
+            const outCount = document.getElementById('trade-outgoing-count');
+            if (inCount) inCount.textContent = st.incoming.length;
+            if (outCount) outCount.textContent = st.outgoing.length;
+            if (!host) return;
+
+            const list = st[st.activeTab] || [];
+            if (!list.length) {
+                host.innerHTML = `<div style="padding:18px;text-align:center;font-size:0.8rem;color:#71717a;">No ${escapeHtml(st.activeTab)} trades right now.</div>`;
+                return;
+            }
+
+            host.innerHTML = list.map(tr => {
+                const isIncoming = st.activeTab === 'incoming';
+                const isOutgoing = st.activeTab === 'outgoing';
+                const statusColor = tr.status === 'ACCEPTED' ? '#4ade80' : (tr.status === 'PENDING' ? '#38bdf8' : '#f87171');
+                const actions = isIncoming
+                    ? `<button type="button" onclick="respondToTradeFromUi('${tr.id}', 'accept', this)" style="padding:6px 12px;border-radius:7px;background:#ffffff;color:#08090a;font-weight:700;font-size:0.76rem;border:none;cursor:pointer;">Accept Trade</button>
+                       <button type="button" onclick="respondToTradeFromUi('${tr.id}', 'decline', this)" class="btn-outline" style="padding:6px 12px;border-radius:7px;border-color:rgba(248,113,113,0.4);color:#fca5a5;font-size:0.76rem;cursor:pointer;">Decline</button>`
+                    : (isOutgoing
+                        ? `<button type="button" onclick="respondToTradeFromUi('${tr.id}', 'cancel', this)" class="btn-outline" style="padding:6px 12px;border-radius:7px;border-color:rgba(248,113,113,0.4);color:#fca5a5;font-size:0.76rem;cursor:pointer;">Cancel Request</button>`
+                        : `<span style="font-size:0.72rem;font-weight:700;color:${statusColor};">${escapeHtml(tr.status)}</span>`);
+                return `<div style="background:#0a0b0e;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <div style="font-size:0.82rem;color:#fff;font-weight:600;">
+                            ${escapeHtml(tr.initiatorUsername || tr.initiatorId)} &harr; ${escapeHtml(tr.recipientUsername || tr.recipientId)}
+                            <span style="margin-left:6px;font-size:0.7rem;color:#71717a;font-family:monospace;">#${escapeHtml(String(tr.id).slice(0, 8))}</span>
+                        </div>
+                        <div style="display:flex;gap:6px;align-items:center;">${actions}</div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;font-size:0.76rem;">
+                        <div><span style="color:#8a8f98;">From ${escapeHtml(tr.initiatorUsername || 'Sender')}:</span><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">${formatTradeChips(tr.initiatorItems, tr.initiatorTitles)}</div></div>
+                        <div><span style="color:#8a8f98;">From ${escapeHtml(tr.recipientUsername || 'Partner')}:</span><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;">${formatTradeChips(tr.recipientItems, tr.recipientTitles)}</div></div>
+                    </div>
+                    ${tr.note ? `<div style="font-size:0.74rem;color:#9ca3af;">Note: "${escapeHtml(tr.note)}"</div>` : ''}
+                </div>`;
+            }).join('');
+        }
+
+        window.loadPlayerTrades = async function() {
+            const tok = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('nora_auth_token');
+            if (!tok) return;
+            try {
+                const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                const res = await fetch(`${apiBase}/api/trades`, { headers: { Authorization: `Bearer ${tok}` } });
+                if (!res.ok) return;
+                const data = await res.json();
+                window._noraTradeState.incoming = data.incoming || [];
+                window._noraTradeState.outgoing = data.outgoing || [];
+                window._noraTradeState.history = data.history || [];
+                window._noraTradeState.myItems = data.assets?.items || [];
+                window._noraTradeState.myTitles = data.assets?.titles || [];
+                renderTradeAssetSelectors();
+                renderPlayerTradesList();
+                window.loadTradePeers();
+            } catch (_) {}
+        };
+
+        window.submitPlayerTrade = async function() {
+            const tok = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('nora_auth_token');
+            if (!tok) return;
+            const recipientId = String(document.getElementById('trade-partner-id')?.value || '').trim();
+            const note = String(document.getElementById('trade-note-input')?.value || '').trim();
+            const btn = document.getElementById('btn-send-player-trade');
+            const st = window._noraTradeState;
+            if (!/^\d{15,22}$/.test(recipientId)) {
+                if (typeof showToast === 'function') showToast('Please provide a valid recipient Discord User ID.', 'warning');
+                return;
+            }
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...'; }
+            try {
+                const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                const res = await fetch(`${apiBase}/api/trades`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+                    body: JSON.stringify({
+                        recipientId,
+                        offerItems: Array.from(st.selectedOfferItems).map(id => ({ id, quantity: 1 })),
+                        offerTitles: Array.from(st.selectedOfferTitles),
+                        requestItems: Array.from(st.selectedReqItems).map(id => ({ id, quantity: 1 })),
+                        requestTitles: Array.from(st.selectedReqTitles),
+                        note
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to send trade');
+                st.selectedOfferItems.clear();
+                st.selectedOfferTitles.clear();
+                st.selectedReqItems.clear();
+                st.selectedReqTitles.clear();
+                const noteEl = document.getElementById('trade-note-input');
+                if (noteEl) noteEl.value = '';
+                if (typeof showToast === 'function') {
+                    showToast(data.dmDelivered ? 'Trade sent to Notifications & Discord DMs!' : 'Trade sent to Notifications!', 'success');
+                }
+                window.switchPlayerTradeTab('outgoing');
+                await window.loadPlayerTrades();
+            } catch (err) {
+                if (typeof showToast === 'function') showToast(err.message, 'error');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Real-Time Trade'; }
+            }
+        };
+
+        window.respondToTradeFromUi = async function(tradeId, action, btn) {
+            const tok = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('nora_auth_token');
+            if (!tok || !tradeId) return;
+            const orig = btn ? btn.innerHTML : '';
+            if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; }
+            try {
+                const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                const ep = action === 'accept' ? 'accept' : (action === 'cancel' ? 'cancel' : 'decline');
+                const res = await fetch(`${apiBase}/api/trades/${encodeURIComponent(tradeId)}/${ep}`, {
+                    method: 'POST',
+                    headers: { Authorization: `Bearer ${tok}` }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Trade action failed');
+                if (typeof showToast === 'function') showToast(data.message || 'Trade updated!', 'success');
+                await Promise.all([
+                    window.loadPlayerTrades(),
+                    typeof loadUserInventory === 'function' ? loadUserInventory() : Promise.resolve(),
+                    typeof window.loadProfileTitles === 'function' ? window.loadProfileTitles() : Promise.resolve(),
+                    typeof loadNotifications === 'function' ? loadNotifications() : Promise.resolve()
+                ]);
+            } catch (err) {
+                if (typeof showToast === 'function') showToast(err.message, 'error');
+                if (btn) { btn.disabled = false; btn.innerHTML = orig; }
+            }
+        };
+
+        // Per-User Real-Time SSE Stream for Live Trade Requests & Accept/Decline Sync
+        window._noraUserSseSource = null;
+        window.initUserRealtimeStream = function(explicitToken) {
+            const tok = explicitToken || sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('nora_auth_token');
+            if (!tok || typeof EventSource === 'undefined') return;
+            if (window._noraUserSseSource) return;
+            try {
+                const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                const es = new EventSource(`${apiBase}/api/notifications/stream?token=${encodeURIComponent(tok)}`);
+                window._noraUserSseSource = es;
+                es.onmessage = function(ev) {
+                    try {
+                        const msg = JSON.parse(ev.data || '{}');
+                        if (msg.type === 'TRADE_REQUEST_CREATED') {
+                            if (typeof showToast === 'function') {
+                                showToast(`New trade request from ${msg.trade?.initiatorUsername || 'a player'}!`, 'info');
+                            }
+                            if (typeof loadNotifications === 'function') loadNotifications();
+                            if (typeof window.loadPlayerTrades === 'function') window.loadPlayerTrades();
+                        } else if (msg.type === 'TRADE_UPDATED') {
+                            const stWord = (msg.trade?.status || 'updated').toLowerCase();
+                            if (typeof showToast === 'function') {
+                                showToast(`Trade #${String(msg.trade?.id || '').slice(0, 8)} ${stWord}!`, stWord === 'accepted' ? 'success' : 'warning');
+                            }
+                            if (typeof loadNotifications === 'function') loadNotifications();
+                            if (typeof window.loadPlayerTrades === 'function') window.loadPlayerTrades();
+                            if (typeof loadUserInventory === 'function') loadUserInventory();
+                            if (typeof window.loadProfileTitles === 'function') window.loadProfileTitles();
+                        }
+                    } catch (_) {}
+                };
+                es.onerror = function() {
+                    try { es.close(); } catch (_) {}
+                    window._noraUserSseSource = null;
+                    setTimeout(() => {
+                        const t = sessionStorage.getItem('discord_token');
+                        if (t) window.initUserRealtimeStream(t);
+                    }, 8000);
+                };
+            } catch (_) {}
+        };
     </script>
 
     <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
@@ -8285,12 +8649,58 @@
                                 </div>
                             </div>
 
-                            <!-- Perk Trading Notice -->
-                            <div style="background: rgba(255, 255, 255, 0.02); border: 1px dashed rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 10px 14px; display: flex; align-items: center; gap: 10px;">
-                                <i class="fas fa-store" style="color: #f59e0b; font-size: 1.1rem;"></i>
-                                <span style="font-size: 0.75rem; color: rgba(255,255,255,0.7); line-height: 1.4;">
-                                    <strong>Perk Trading:</strong> Player-to-player item & perk trading between community members will be available in an upcoming Nora Marketplace update!
-                                </span>
+                            <!-- Real-Time Player-to-Player Trade Studio -->
+                            <div id="my-trades" data-section="my-trades" style="background: #0b0c10; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 18px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 12px;">
+                                    <div>
+                                        <h4 style="margin: 0; font-size: 0.98rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px;">
+                                            <i class="fas fa-exchange-alt" style="color: #7dd3fc;"></i> Real-Time Player Trading
+                                        </h4>
+                                        <p style="margin: 3px 0 0 0; font-size: 0.76rem; color: var(--muted);">Trade inventory items &amp; unlocked special profile titles. All requests sync live to Notifications and Discord DMs.</p>
+                                    </div>
+                                    <button type="button" onclick="loadPlayerTrades()" class="btn-outline" style="padding: 5px 10px; font-size: 0.74rem; border-radius: 7px;"><i class="fas fa-rotate"></i> Refresh Trades</button>
+                                </div>
+
+                                <!-- Partner Picker -->
+                                <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px;">
+                                    <select id="trade-partner-select" onchange="onTradePartnerSelect(this.value)" style="flex: 1; min-width: 190px; background: #12141b; border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 0.79rem;">
+                                        <option value="">Quick select player with items/titles...</option>
+                                    </select>
+                                    <input id="trade-partner-id" type="text" placeholder="Or enter partner Discord User ID" style="flex: 1; min-width: 195px; background: #12141b; border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 0.79rem; font-family: monospace;">
+                                    <button type="button" onclick="loadPartnerTradableAssets()" class="btn-outline" style="padding: 8px 12px; font-size: 0.78rem; border-radius: 8px; cursor: pointer;">Inspect Partner</button>
+                                </div>
+                                <div id="trade-partner-status" style="font-size: 0.74rem; color: #8a8f98; margin-bottom: 12px;"></div>
+
+                                <!-- Offer vs Request Columns -->
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 12px;">
+                                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px;">
+                                        <div style="font-size: 0.75rem; font-weight: 700; color: #f7f8f8; margin-bottom: 8px;">Your Offer (Items &amp; Titles)</div>
+                                        <div id="trade-offer-items-box" style="display:flex;flex-direction:column;gap:5px;max-height:130px;overflow-y:auto;margin-bottom:8px;"></div>
+                                        <div id="trade-offer-titles-box" style="display:flex;flex-direction:column;gap:5px;max-height:130px;overflow-y:auto;"></div>
+                                    </div>
+                                    <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 10px; padding: 12px;">
+                                        <div style="font-size: 0.75rem; font-weight: 700; color: #f7f8f8; margin-bottom: 8px;">Request from Partner (Optional)</div>
+                                        <div id="trade-request-items-box" style="display:flex;flex-direction:column;gap:5px;max-height:130px;overflow-y:auto;margin-bottom:8px;"></div>
+                                        <div id="trade-request-titles-box" style="display:flex;flex-direction:column;gap:5px;max-height:130px;overflow-y:auto;"></div>
+                                    </div>
+                                </div>
+
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 16px;">
+                                    <input id="trade-note-input" type="text" maxlength="250" placeholder="Optional trade note..." style="flex: 1; min-width: 200px; background: #12141b; border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 9px 11px; border-radius: 8px; font-size: 0.8rem;">
+                                    <button id="btn-send-player-trade" type="button" onclick="submitPlayerTrade()" style="padding: 9px 16px; border-radius: 8px; background: #ffffff; color: #08090a; font-weight: 700; font-size: 0.8rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                        <i class="fas fa-paper-plane"></i> Send Real-Time Trade
+                                    </button>
+                                </div>
+
+                                <!-- Active & Historical Trades -->
+                                <div style="display: flex; gap: 6px; padding: 4px; background: #08090a; border: 1px solid rgba(255,255,255,0.08); border-radius: 9px; margin-bottom: 10px; width: fit-content;">
+                                    <button id="trade-tab-btn-incoming" type="button" onclick="switchPlayerTradeTab('incoming')" style="padding: 5px 12px; border-radius: 6px; border: none; background: #ffffff; color: #08090a; font-size: 0.75rem; font-weight: 700; cursor: pointer;">Incoming (<span id="trade-incoming-count">0</span>)</button>
+                                    <button id="trade-tab-btn-outgoing" type="button" onclick="switchPlayerTradeTab('outgoing')" style="padding: 5px 12px; border-radius: 6px; border: none; background: transparent; color: #9ca3af; font-size: 0.75rem; font-weight: 600; cursor: pointer;">Outgoing (<span id="trade-outgoing-count">0</span>)</button>
+                                    <button id="trade-tab-btn-history" type="button" onclick="switchPlayerTradeTab('history')" style="padding: 5px 12px; border-radius: 6px; border: none; background: transparent; color: #9ca3af; font-size: 0.75rem; font-weight: 600; cursor: pointer;">History</button>
+                                </div>
+                                <div id="player-trades-list" style="display: flex; flex-direction: column; gap: 8px;">
+                                    <div style="padding: 16px; text-align: center; font-size: 0.78rem; color: #71717a;">Loading player trades...</div>
+                                </div>
                             </div>
                         </div>
 
@@ -8605,9 +9015,15 @@
                             <div id="premium-center-status" style="padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); font-size: 0.82rem; line-height: 1.4; color: #fff; font-weight: 600; margin-bottom: 12px;">Loading subscription details...</div>
                             
                             <div style="display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap;">
-                                <button class="save-btn" style="width: auto; padding: 8px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #ffd700 0%, #ffa502 100%); color: #000; font-weight: 700; border-radius: 6px; box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2); cursor: pointer;" onclick="window.open('https://discord.com/application-directory/1375943730951098549/store/1490857354609168534', '_blank')">Open Discord Shop</button>
-                                <button class="config-btn" style="width: auto; padding: 8px 12px; font-size: 0.78rem; border-radius: 6px; cursor: pointer;" onclick="navigator.clipboard.writeText('https://discord.com/application-directory/1375943730951098549/store/1490857354609168534'); showToast('Store link copied to clipboard!', 'success');">Copy Link</button>
-                                <a href="https://support.discord.com/hc/en-us/articles/360017693772-Managing-Subscriptions-and-Billing-FAQ" target="_blank" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); color: #fff;">
+                                <button class="save-btn" style="width: auto; padding: 8px 14px; font-size: 0.78rem; background: linear-gradient(135deg, #ffd700 0%, #ffa502 100%); color: #000; font-weight: 700; border-radius: 6px; box-shadow: 0 4px 12px rgba(255, 215, 0, 0.2); cursor: pointer;" onclick="window.open('https://discord.com/application-directory/1375943730951098549/store/1490857354609168534', '_blank')">Open Nora's Store</button>
+                                <a href="/billing" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); color: #fff;">
+                                    <i class="fas fa-receipt"></i> Billing Page
+                                </a>
+                                <a href="https://discord.com/settings/subscriptions" target="_blank" rel="noopener noreferrer" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); color: #fff;">
+                                    <i class="fab fa-discord"></i> Manage Billing in Discord
+                                </a>
+                                <button class="config-btn" style="width: auto; padding: 8px 12px; font-size: 0.78rem; border-radius: 6px; cursor: pointer;" onclick="navigator.clipboard.writeText('https://discord.com/application-directory/1375943730951098549/store'); showToast('Nora Store link copied to clipboard!', 'success');">Copy Store URL</button>
+                                <a href="/billing-faq" class="btn-outline" style="text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; padding: 8px 12px; border-radius: 6px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); color: #fff;">
                                     <i class="fas fa-question-circle"></i> Billing FAQ
                                 </a>
                             </div>
@@ -8770,6 +9186,7 @@
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 14px; flex-wrap: wrap; gap: 12px;">
                                 <div class="filter-bar" style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; align-items: center;">
                                     <button class="notif-filter-btn active" onclick="filterNotifs('all', this)">All Alerts</button>
+                                    <button class="notif-filter-btn" data-type="trade" onclick="filterNotifs('trade', this)">Trades</button>
                                     <button class="notif-filter-btn" data-type="info" onclick="filterNotifs('info', this)">Info</button>
                                     <button class="notif-filter-btn" data-type="success" onclick="filterNotifs('success', this)">Success</button>
                                     <button class="notif-filter-btn" data-type="warning" onclick="filterNotifs('warning', this)">Warnings</button>
@@ -19481,6 +19898,8 @@
                 }
                 if (typeof window.loadUserInventory === 'function') window.loadUserInventory();
                 if (typeof window.loadWeeklyRewards === 'function') window.loadWeeklyRewards();
+                if (typeof window.loadPlayerTrades === 'function') window.loadPlayerTrades();
+                if (typeof window.initUserRealtimeStream === 'function') window.initUserRealtimeStream();
             } catch (e) {
                 /* silent profile sync notice */
             }
@@ -21985,6 +22404,7 @@
             const type = String(n.type || n.severity || '').toLowerCase();
             const title = String(n.title || '').toLowerCase();
             const content = String(n.content || n.message || '').toLowerCase();
+            if (type === 'trade' || n.tradeMeta?.tradeId || title.includes('trade request') || title.includes('accepted your trade') || title.includes('declined your trade')) return 'trade';
             if (type === 'error' || type === 'danger' || type === 'critical' || type === 'outage' || title.includes('outage') || title.includes('offline') || title.includes('error') || content.includes('outage') || content.includes('offline')) return 'error';
             if (type === 'warning' || type === 'warn' || type === 'caution' || type === 'degraded' || title.includes('warning') || title.includes('degraded') || content.includes('warning') || content.includes('degraded')) return 'warning';
             if (type === 'success' || title.includes('success') || content.includes('successfully') || content.includes('resolved') || content.includes('restored')) return 'success';
@@ -23235,6 +23655,7 @@
         function getNotifGroupMeta(n) {
             if (n.groupKey && n.groupLabel) return { key: n.groupKey, label: n.groupLabel };
             const txt = `${n.title || ''} ${n.content || n.message || ''} ${n.server || ''}`.toLowerCase();
+            if (n.type === 'trade' || n.tradeMeta?.tradeId || txt.includes('trade request') || txt.includes('accepted your trade')) return { key: 'trades', label: 'Player Trading' };
             if (txt.includes('noraai') || txt.includes('copilot')) return { key: 'ai', label: 'NoraAI & Automation' };
             if (txt.includes('security') || txt.includes('anti-nuke') || txt.includes('audit') || n.type === 'error' || n.type === 'warning') return { key: 'security', label: 'Security & Moderation' };
             if (txt.includes('studio pro') || txt.includes('premium') || txt.includes('vote')) return { key: 'billing', label: 'Membership & Rewards' };
@@ -23418,6 +23839,16 @@
                 }
             }
 
+            const tradeMeta = n.tradeMeta || (() => { try { return n.metadata ? JSON.parse(n.metadata) : null; } catch (_) { return null; } })();
+            const canActTrade = tradeMeta && tradeMeta.tradeId && tradeMeta.kind === 'trade_request' && tradeMeta.status === 'PENDING';
+            const tradeButtonsHtml = canActTrade ? `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+                    <button type="button" onclick="respondToTradeFromUi('${escapeHtml(tradeMeta.tradeId)}', 'accept', this)" style="padding:6px 12px;border-radius:7px;background:#ffffff;color:#08090a;font-weight:700;font-size:0.76rem;border:none;cursor:pointer;">Accept Trade</button>
+                    <button type="button" onclick="respondToTradeFromUi('${escapeHtml(tradeMeta.tradeId)}', 'decline', this)" class="btn-outline" style="padding:6px 12px;border-radius:7px;border-color:rgba(248,113,113,0.4);color:#fca5a5;font-size:0.76rem;cursor:pointer;">Decline Trade</button>
+                    <button type="button" onclick="showTab('profile'); setTimeout(() => document.getElementById('my-trades')?.scrollIntoView({behavior:'smooth'}), 120);" class="btn-outline" style="padding:6px 10px;border-radius:7px;font-size:0.74rem;cursor:pointer;">View Trade Desk</button>
+                </div>
+            ` : '';
+
             return `
                 <div style="padding: 16px; border-radius: 12px; border: 1px solid ${cardBorder}; background: ${cardBg}; display: flex; gap: 14px; align-items: flex-start; transition: 0.2s;">
                     <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: ${iconColor}; font-size: 1.1rem; flex-shrink: 0;">
@@ -23429,6 +23860,7 @@
                             <span style="font-size: 0.72rem; color: var(--muted); white-space: nowrap;">${timeStr}</span>
                         </div>
                         <p style="font-size: 0.84rem; color: #dbdee1; margin: 4px 0 0 0; line-height: 1.45;">${escapeHtml(n.content || n.message || '')}</p>
+                        ${tradeButtonsHtml}
                     </div>
                     ${!isRead ? `<button onclick="markNotificationRead(${n.id || 0}, event)" class="btn-outline" style="padding: 5px 10px; font-size: 0.72rem; border-radius: 6px; white-space: nowrap;">Mark Read</button>` : ''}
                 </div>
@@ -23629,6 +24061,8 @@
                 if (viewId === 'profile') {
                     if (typeof loadWeeklyRewards === 'function') loadWeeklyRewards();
                     if (typeof loadUserInventory === 'function') loadUserInventory();
+                    if (typeof window.loadProfileTitles === 'function') window.loadProfileTitles();
+                    if (typeof window.loadPlayerTrades === 'function') window.loadPlayerTrades();
                 }
             }
             const sideEl = document.querySelector('.sidebar');
@@ -24915,6 +25349,12 @@
                 scrollToInView(document.getElementById('view-profile'), '#section-mycard-display');
                 return true;
             }
+            if (/^(my-?trades?|trades?|trading|perk-?trading)$/.test(norm)) {
+                showTab('profile');
+                if (typeof window.loadPlayerTrades === 'function') window.loadPlayerTrades();
+                scrollToInView(document.getElementById('view-profile'), '#my-trades');
+                return true;
+            }
             if (/^(special-?titles|titles|profile-?titles)$/.test(norm)) {
                 showTab('profile');
                 scrollToInView(document.getElementById('view-profile'), '#profile-titles-panel');
@@ -25231,6 +25671,7 @@
                         if (typeof fetchUserProfile === 'function') fetchUserProfile();
                         if (typeof window.loadUserInventory === 'function') window.loadUserInventory();
                         if (typeof window.loadWeeklyRewards === 'function') window.loadWeeklyRewards();
+                        if (typeof window.loadPlayerTrades === 'function') window.loadPlayerTrades();
                         const overwriteBox = document.getElementById('user-pref-overwriteServerPresets');
                         const wrap = document.getElementById('user-rankcard-server-select-wrap');
                         if (wrap && overwriteBox) {
@@ -36850,10 +37291,16 @@
             <p style="color: #7dd3fc; font-size: 0.82rem; margin: 0; font-weight: 600;" data-studio-pro-price="note">Managed natively via Discord App Subscriptions (adjusts to local currency at checkout) &bull; Cancel anytime</p>
         </div>
 
-        <div style="display: flex; gap: 10px;">
-            <button onclick="closePremiumModal()" style="flex: 1; padding: 12px; background: #161922; border: 1px solid rgba(255,255,255,0.12); color: #fff; font-weight: 600; border-radius: 10px; cursor: pointer;">Close</button>
-            <a id="premium-modal-upgrade-btn" href="https://discord.com/discovery/applications/1375943730951098549/store/1490857354609168534" target="_blank" style="flex: 2; padding: 12px; background: #ffffff !important; color: #08090a !important; font-weight: 700; text-align: center; text-decoration: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
-                <i class="fas fa-crown"></i> Upgrade to Studio Pro
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <button onclick="closePremiumModal()" style="padding: 12px 16px; background: #161922; border: 1px solid rgba(255,255,255,0.12); color: #fff; font-weight: 600; border-radius: 10px; cursor: pointer;">Close</button>
+            <a href="/billing" style="padding: 12px 16px; background: #161922; border: 1px solid rgba(255,255,255,0.14); color: #f7f8f8; font-weight: 600; text-decoration: none; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px;">
+                <i class="fas fa-receipt"></i> Billing Page
+            </a>
+            <a href="https://discord.com/settings/subscriptions" target="_blank" rel="noopener noreferrer" style="padding: 12px 16px; background: #161922; border: 1px solid rgba(255,255,255,0.14); color: #cbd5e1; font-weight: 600; text-decoration: none; border-radius: 10px; display: inline-flex; align-items: center; gap: 7px;">
+                <i class="fab fa-discord"></i> Manage in Discord
+            </a>
+            <a id="premium-modal-upgrade-btn" href="https://discord.com/application-directory/1375943730951098549/store/1490857354609168534" target="_blank" rel="noopener noreferrer" style="flex: 1; min-width: 190px; padding: 12px; background: #ffffff !important; color: #08090a !important; font-weight: 700; text-align: center; text-decoration: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <i class="fas fa-crown"></i> Open Nora's Store
             </a>
         </div>
 
@@ -41291,13 +41738,19 @@ window.fetchRobloxStatus = async function(t) {
                         : (isUnlocked
                             ? '<span style="font-size:0.68rem;font-weight:600;color:#ddd6fe;background:rgba(94,106,210,0.22);border:1px solid rgba(94,106,210,0.45);padding:2px 8px;border-radius:999px;">Equip</span>'
                             : '<span style="font-size:0.66rem;color:#8a8f98;">Locked</span>');
-                    return `<button type="button" class="nora-title-pill-btn ${isEq ? 'equipped' : ''}" ${btnAction}>
-                        <div>
-                            <div style="font-weight:700;color:#fff;">${t.label}</div>
-                            <div style="font-size:0.72rem;color:#8a8f98;">${t.description}</div>
-                        </div>
-                        ${rightBadge}
-                    </button>`;
+                    const tradeBtn = isUnlocked
+                        ? `<button type="button" onclick="prefillTradeOffer('title', '${t.id}')" class="btn-outline" style="padding:5px 10px;font-size:0.72rem;border-radius:7px;white-space:nowrap;cursor:pointer;"><i class="fas fa-exchange-alt"></i> Trade</button>`
+                        : '';
+                    return `<div style="display:flex;align-items:center;gap:8px;">
+                        <button type="button" class="nora-title-pill-btn ${isEq ? 'equipped' : ''}" style="flex:1;" ${btnAction}>
+                            <div>
+                                <div style="font-weight:700;color:#fff;">${t.label}</div>
+                                <div style="font-size:0.72rem;color:#8a8f98;">${t.description}</div>
+                            </div>
+                            ${rightBadge}
+                        </button>
+                        ${tradeBtn}
+                    </div>`;
                 }).join('');
             } catch (_) {}
         };
