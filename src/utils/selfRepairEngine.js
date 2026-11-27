@@ -456,15 +456,14 @@ async function runSelfRepairCycle(trigger = 'SCHEDULED', client = null) {
                 );
             }
 
-            // 4. Repair missing Early Adopter Premium on any server
-            if (!row.isPremium || !row.isManualPremium) {
+            // 4. Preserve existing Studio Pro entitlements without forcing free Pro onto post-hiatus guilds
+            if (row.isManualPremium && !row.isPremium) {
                 updates.isPremium = true;
-                updates.isManualPremium = true;
                 recordRepairEvent(
-                    'PREMIUM_ENTITLEMENT_RESTORED',
-                    'CRITICAL_REPAIR',
+                    'MANUAL_PRO_SYNC_RESTORED',
+                    'SELF_HEAL',
                     gid,
-                    `Restored Early Adopter Lifetime Premium on guild ${gid}.`
+                    `Re-synchronized manual Studio Pro flag on guild ${gid}.`
                 );
             }
 
@@ -525,8 +524,8 @@ async function runSelfRepairCycle(trigger = 'SCHEDULED', client = null) {
                             where: { guildId: String(guildId) },
                             defaults: {
                                 guildId: String(guildId),
-                                isPremium: true,
-                                isManualPremium: true,
+                                isPremium: false,
+                                isManualPremium: false,
                                 autoModActive: false,
                                 antiRaidEnabled: false,
                                 welcomerEnabled: false,

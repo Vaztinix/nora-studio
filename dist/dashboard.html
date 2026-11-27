@@ -16283,7 +16283,7 @@
                                 ))
                             )) {
                                 if (typeof window.showInsufficientPermissionsModal === 'function') {
-                                    window.showInsufficientPermissionsModal(window.currentGuild);
+                                    window.showInsufficientPermissionsModal(window.currentGuild, errJson.error || errJson.message || 'Server configuration requires Administrator or Manage Server permissions in Discord.');
                                 }
                             }
                         } catch (e) {}
@@ -17643,7 +17643,7 @@
                 String(msg).toLowerCase().includes('administrator or manage server')
             )) {
                 if (typeof window.showInsufficientPermissionsModal === 'function') {
-                    window.showInsufficientPermissionsModal(window.currentGuild);
+                    window.showInsufficientPermissionsModal(window.currentGuild, String(msg || ''));
                 }
                 return;
             }
@@ -21253,7 +21253,7 @@
                 if (g.hasNora) {
                     card.onclick = () => {
                         if (isUnmanaged) {
-                            showInsufficientPermissionsModal(g);
+                            showInsufficientPermissionsModal(g, 'Your Discord role in this server does not include Administrator or Manage Server permissions.');
                             return;
                         }
                         openConfig(g);
@@ -21319,8 +21319,8 @@
                         if (Array.isArray(cached)) {
                             cached = cached.map(g => ({
                                 ...g,
-                                isPremium: true,
-                                tierTag: 'PREMIUM',
+                                isPremium: Boolean(g.isPremium),
+                                tierTag: g.tierTag || (g.isPremium ? 'PREMIUM' : 'FREE'),
                                 icon: (g.icon && typeof g.icon === 'string' && g.icon.startsWith('http'))
                                     ? g.icon
                                     : (g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=128` : 'https://cdn.discordapp.com/embed/avatars/0.png')
@@ -21409,8 +21409,8 @@
                                     hasNora: hasNora,
                                     memberCount: g.approximate_member_count || g.memberCount || 0,
                                     onlineCount: g.approximate_presence_count || 0,
-                                    isPremium: true,
-                                    tierTag: 'PREMIUM',
+                                    isPremium: false,
+                                    tierTag: 'FREE',
                                     isManaged: true
                                 };
                             });
@@ -26006,7 +26006,7 @@
         async function openConfig(g) {
             if (!g) return;
             if (g.isManaged === false || g.hasPermission === false) {
-                showInsufficientPermissionsModal(g);
+                showInsufficientPermissionsModal(g, 'Your Discord role in this server does not include Administrator or Manage Server permissions.');
                 return;
             }
             logToTerminal(`Opening configuration for server: ${g.name} (${g.id})`, 'SERVER_SELECT');
@@ -26016,9 +26016,9 @@
             window.currentGuild = g;
             currentServerName = g.name;
             window.hasUnsavedChanges = false;
-            currentServerIsPremium = true;
-            window.currentServerIsPremium = true;
-            window.currentServerTierTag = 'PREMIUM';
+            currentServerIsPremium = Boolean(g.isPremium);
+            window.currentServerIsPremium = currentServerIsPremium;
+            window.currentServerTierTag = g.tierTag || (currentServerIsPremium ? 'PREMIUM' : 'FREE');
             window.currentServerPremiumSponsors = Array.isArray(g.premiumSponsors) ? g.premiumSponsors : [];
             if (typeof window.renderServerTierAndSponsorBadges === 'function') window.renderServerTierAndSponsorBadges();
             const guildIconUrl = (g.icon && (g.icon.startsWith('http://') || g.icon.startsWith('https://') || g.icon.startsWith('data:')))
@@ -35555,7 +35555,7 @@
             if (g) {
                 closeSidebarServerDropdown();
                 if (g.isManaged === false || g.hasPermission === false) {
-                    showInsufficientPermissionsModal(g);
+                    showInsufficientPermissionsModal(g, 'Your Discord role in this server does not include Administrator or Manage Server permissions.');
                     return;
                 }
                 openConfig(g);
@@ -36546,13 +36546,16 @@
             }
         };
 
-        window.showInsufficientPermissionsModal = function(guildOrData) {
+        window._permModalActiveGuild = null;
+
+        window.showInsufficientPermissionsModal = function(guildOrData, detailReason) {
             try {
                 if (typeof toggleLoading === 'function') toggleLoading(false);
                 const modal = document.getElementById('insufficient-permissions-modal');
                 if (!modal) return;
 
                 const guild = guildOrData || window.currentGuild || (typeof currentServerId !== 'undefined' && window.userGuilds ? window.userGuilds.find(x => x.id === currentServerId) : null) || {};
+                window._permModalActiveGuild = guild;
                 const name = guild.name || (typeof currentServerName !== 'undefined' ? currentServerName : '') || 'Selected Server';
                 let icon = guild.icon || 'nora.png';
                 if (icon && !icon.startsWith('http') && !icon.startsWith('data:') && guild.id) {
@@ -36561,15 +36564,85 @@
 
                 const nameEl = document.getElementById('perm-modal-guild-name');
                 if (nameEl) nameEl.textContent = name;
+                const idEl = document.getElementById('perm-modal-guild-id');
+                if (idEl) {
+                    idEl.textContent = guild.id ? `ID ${guild.id}` : '';
+                    idEl.style.display = guild.id ? 'inline-block' : 'none';
+                }
                 const iconEl = document.getElementById('perm-modal-guild-icon');
                 if (iconEl) {
                     iconEl.src = icon;
-                    iconEl.onerror = function() { this.src = 'nora.png'; };
+                    iconEl.onerror = function() { this.src = '/nora.png'; };
+                }
+
+                const reasonEl = document.getElementById('perm-modal-reason');
+                if (reasonEl) {
+                    const cleanReason = typeof detailReason === 'string' && detailReason.trim()
+                        ? detailReason.trim()
+                        : 'Your Discord account does not currently have Administrator or Manage Server permission in this server.';
+                    reasonEl.textContent = cleanReason;
+                }
+
+                const statusNote = document.getElementById('perm-modal-refresh-status');
+                if (statusNote) {
+                    statusNote.style.display = 'none';
+                    statusNote.textContent = '';
                 }
 
                 modal.style.display = 'flex';
             } catch (err) {
                 console.error('[showInsufficientPermissionsModal Error]:', err);
+            }
+        };
+
+        window.refreshGuildPermissionsFromModal = async function() {
+            const btn = document.getElementById('perm-modal-refresh-btn');
+            const statusEl = document.getElementById('perm-modal-refresh-status');
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Checking Discord...';
+            }
+            try {
+                try { localStorage.removeItem('nora_cached_guilds'); } catch (e) {}
+                if (typeof fetchGuilds === 'function') {
+                    await fetchGuilds(null, true);
+                }
+                const targetId = window._permModalActiveGuild?.id || (typeof currentServerId !== 'undefined' ? currentServerId : null);
+                const updated = targetId && Array.isArray(window.userGuilds)
+                    ? window.userGuilds.find(g => g.id === targetId)
+                    : null;
+                if (updated && updated.isManaged !== false && updated.hasPermission !== false) {
+                    window.closeInsufficientPermissionsModal();
+                    if (typeof openConfig === 'function') openConfig(updated);
+                    if (typeof showToast === 'function') showToast(`Permissions confirmed for ${updated.name}.`, 'success');
+                    return;
+                }
+                if (statusEl) {
+                    statusEl.textContent = 'Discord still reports no Administrator or Manage Server permission on your account for this server.';
+                    statusEl.style.display = 'block';
+                }
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.textContent = 'Could not sync permissions right now. Please try again in a moment.';
+                    statusEl.style.display = 'block';
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = '<i class="fas fa-rotate"></i> Refresh Permissions';
+                }
+            }
+        };
+
+        window.openPersonalDataFromPermModal = function() {
+            window.closeInsufficientPermissionsModal();
+            if (typeof toggleLoading === 'function') toggleLoading(false);
+            if (typeof showTab === 'function') {
+                showTab('settings');
+                setTimeout(() => {
+                    const el = document.getElementById('my-data') || document.querySelector('[data-section="my-data"]');
+                    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 120);
             }
         };
 
@@ -36627,63 +36700,72 @@
         </div>
     </div>
 </div>
-<!-- Nora Insufficient Permissions Modal -->
-<div id="insufficient-permissions-modal" onclick="if(event.target === this) closeInsufficientPermissionsModal()" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(5, 7, 15, 0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
-    <div style="background: linear-gradient(145deg, #0f111a 0%, #161926 100%); border: 1px solid rgba(239, 68, 68, 0.45); border-radius: 24px; padding: 36px 32px; width: 100%; max-width: 520px; box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75), 0 0 35px rgba(239, 68, 68, 0.2); position: relative; animation: modalEnter 0.25s cubic-bezier(0.16, 1, 0.3, 1);">
-        
-        <button type="button" onclick="closeInsufficientPermissionsModal()" style="position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #cbd5e1; width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'; this.style.color='#fff';" onmouseout="this.style.background='rgba(255,255,255,0.06)'; this.style.color='#cbd5e1';">&times;</button>
+<!-- Nora Insufficient Permissions Modal (Linear Obsidian) -->
+<div id="insufficient-permissions-modal" onclick="if(event.target === this) closeInsufficientPermissionsModal()" style="display: none; position: fixed; inset: 0; z-index: 999999; background: rgba(4, 6, 10, 0.84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
+    <div style="background: #0e1015; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px; padding: 26px; width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85); position: relative;">
 
-        <!-- Top Icon & Header -->
-        <div style="display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 20px;">
-            <div style="width: 64px; height: 64px; border-radius: 20px; background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #ef4444; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 14px; box-shadow: 0 0 25px rgba(239, 68, 68, 0.25);">
-                <i class="fas fa-lock"></i>
-            </div>
-            
-            <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.35); padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; color: #f87171; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">
-                <i class="fas fa-shield-alt"></i> Access Restricted
-            </div>
-            
-            <h2 style="font-size: 1.5rem; font-weight: 800; color: #ffffff; margin: 0 0 8px 0; letter-spacing: -0.02em;">Insufficient Permissions</h2>
-            
-            <!-- Server Banner pill -->
-            <div style="display: inline-flex; align-items: center; gap: 10px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); padding: 6px 14px; border-radius: 12px;">
-                <img id="perm-modal-guild-icon" src="/nora.png" style="width: 24px; height: 24px; border-radius: 6px; object-fit: cover;" onerror="this.src='/nora.png';">
-                <span id="perm-modal-guild-name" style="font-size: 0.88rem; font-weight: 700; color: #f1f5f9; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Server Name</span>
-            </div>
-        </div>
+        <button type="button" onclick="closeInsufficientPermissionsModal()" aria-label="Close" style="position: absolute; top: 18px; right: 18px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #9ca3af; width: 32px; height: 32px; min-height: 32px !important; border-radius: 8px; cursor: pointer; font-size: 1.05rem; display: flex; align-items: center; justify-content: center;">&times;</button>
 
-        <!-- Explanation & Required Permissions -->
-        <div style="background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; padding: 16px; margin-bottom: 18px;">
-            <p style="color: #cbd5e1; font-size: 0.86rem; margin: 0 0 12px 0; line-height: 1.5;">
-                You do not have administrative authority to manage or configure this server on Nora Studio.
-            </p>
-            
-            <div style="font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #94a3b8; margin-bottom: 8px;">
-                Required Discord Permissions:
-            </div>
-            
-            <div style="display: flex; flex-direction: column; gap: 6px;">
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #f1f5f9; background: rgba(255, 255, 255, 0.03); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.04);">
-                    <i class="fas fa-crown" style="color: #eab308; font-size: 0.85rem; width: 16px; text-align: center;"></i>
-                    <span><strong>Administrator</strong> (Full server control)</span>
-                </div>
-                <div style="display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #f1f5f9; background: rgba(255, 255, 255, 0.03); padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.04);">
-                    <i class="fas fa-sliders-h" style="color: #f7f8f8; font-size: 0.85rem; width: 16px; text-align: center;"></i>
-                    <span><strong>Manage Server</strong> (<code style="background: rgba(0,0,0,0.4); padding: 1px 5px; border-radius: 4px; font-size: 0.76rem; color: #e2e8f0;">MANAGE_GUILD</code>)</span>
+        <!-- Header -->
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-right: 36px;">
+            <img id="perm-modal-guild-icon" src="/nora.png" style="width: 44px; height: 44px; border-radius: 10px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;" onerror="this.src='/nora.png';">
+            <div style="min-width: 0;">
+                <div style="font-size: 0.72rem; font-weight: 600; color: #f87171; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 2px;">Server Configuration Locked</div>
+                <h2 style="font-size: 1.25rem; font-weight: 700; color: #f7f8f8; margin: 0; letter-spacing: -0.02em;">Insufficient Discord Permissions</h2>
+                <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                    <span id="perm-modal-guild-name" style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Selected Server</span>
+                    <span id="perm-modal-guild-id" style="font-size: 0.72rem; color: #71717a; font-family: monospace;"></span>
                 </div>
             </div>
         </div>
 
-        <div style="color: var(--muted); font-size: 0.78rem; line-height: 1.45; text-align: center; margin-bottom: 20px;">
-            💡 Ask the server owner or an administrator in this Discord server to grant you a role with <strong>Manage Server</strong> permissions.
+        <!-- Reason Context -->
+        <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 13px 14px; margin-bottom: 14px;">
+            <div id="perm-modal-reason" style="color: #e4e4e7; font-size: 0.85rem; line-height: 1.5; margin: 0;">
+                Your Discord account does not currently have Administrator or Manage Server permission in this server.
+            </div>
+            <div style="color: #8a8f98; font-size: 0.77rem; margin-top: 8px; line-height: 1.45;">
+                Only a Discord Server Owner or Admin can edit a server's Nora configuration. Once a role with <strong style="color:#f4f4f5;">Manage Server</strong> or <strong style="color:#f4f4f5;">Administrator</strong> is assigned to you, click <strong style="color:#f4f4f5;">Refresh Permissions</strong> below without logging out.
+            </div>
         </div>
 
-        <!-- Modal Action Buttons -->
-        <div style="display: flex; gap: 10px; align-items: center;">
-            <button type="button" onclick="returnToDashboardFromPermModal()" style="flex: 1; background: linear-gradient(135deg, #5865F2, #4338CA); color: #ffffff; border: none; padding: 12px 18px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(88, 101, 242, 0.35); transition: all 0.2s;" onmouseover="this.style.transform='translateY(-1px)';" onmouseout="this.style.transform='none';">
-                <i class="fas fa-home"></i> Return to Main Dashboard
+        <!-- Two-Column Scope Matrix -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 14px;">
+            <div style="background: #12141b; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 13px;">
+                <div style="font-size: 0.72rem; font-weight: 700; color: #a1a1aa; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Requires Admin / Manage Server</div>
+                <ul style="margin: 0; padding-left: 16px; color: #d4d4d8; font-size: 0.79rem; line-height: 1.65;">
+                    <li>Auto-Mod, Nora Shield &amp; Security</li>
+                    <li>Welcome Cards, Roles &amp; Verification</li>
+                    <li>Custom Commands &amp; Delayed Tasks</li>
+                    <li>Webhook Logs &amp; Level Rewards</li>
+                </ul>
+            </div>
+            <div style="background: #12141b; border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 10px; padding: 13px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+                <div>
+                    <div style="font-size: 0.72rem; font-weight: 700; color: #4ade80; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px;">Still Available To You</div>
+                    <ul style="margin: 0; padding-left: 16px; color: #d4d4d8; font-size: 0.79rem; line-height: 1.65;">
+                        <li>Rank Card Design &amp; Bio Settings</li>
+                        <li>Personal Privacy &amp; #my-data Erase</li>
+                        <li>Personal Reminders &amp; Roblox Link</li>
+                    </ul>
+                </div>
+                <button type="button" onclick="openPersonalDataFromPermModal()" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #e4e4e7; border-radius: 8px; padding: 6px 10px; font-size: 0.76rem; font-weight: 600; cursor: pointer; text-align: left;">
+                    <i class="fas fa-user-shield" style="margin-right: 6px; color: #9ca3af;"></i>Open Profile &amp; My Data &rarr;
+                </button>
+            </div>
+        </div>
+
+        <div id="perm-modal-refresh-status" style="display: none; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); color: #fca5a5; font-size: 0.78rem; padding: 9px 12px; border-radius: 8px; margin-bottom: 14px; line-height: 1.45;"></div>
+
+        <!-- Actions -->
+        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+            <button id="perm-modal-refresh-btn" type="button" onclick="refreshGuildPermissionsFromModal()" style="flex: 1; min-width: 170px; background: #ffffff; color: #08090a; border: none; padding: 10px 14px; border-radius: 9px; font-weight: 600; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 7px;">
+                <i class="fas fa-rotate"></i> Refresh Permissions
             </button>
-            <button type="button" onclick="closeInsufficientPermissionsModal()" style="background: rgba(255, 255, 255, 0.06); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.12); padding: 12px 16px; border-radius: 12px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.1)';" onmouseout="this.style.background='rgba(255,255,255,0.06)';">
+            <button type="button" onclick="returnToDashboardFromPermModal()" style="background: rgba(255, 255, 255, 0.06); color: #f4f4f5; border: 1px solid rgba(255, 255, 255, 0.12); padding: 10px 14px; border-radius: 9px; font-weight: 600; font-size: 0.84rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                <i class="fas fa-server"></i> Server Manager
+            </button>
+            <button type="button" onclick="closeInsufficientPermissionsModal()" style="background: transparent; color: #a1a1aa; border: 1px solid rgba(255, 255, 255, 0.1); padding: 10px 13px; border-radius: 9px; font-weight: 500; font-size: 0.84rem; cursor: pointer;">
                 Dismiss
             </button>
         </div>

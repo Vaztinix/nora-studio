@@ -4272,7 +4272,7 @@ router.post('/applications/submissions/:subId/deny', async (req, res) => {
 
 /**
  * GET /api/guilds/:guildId/insite-logs
- * Real-time forensic and verification logs for dedicated In-Site Security section
+ * Non-invasive user activity & verification logs (invasive IP/hardware fields redacted)
  */
 router.get('/insite-logs', async (req, res) => {
     try {
@@ -4283,7 +4283,14 @@ router.get('/insite-logs', async (req, res) => {
             order: [['createdAt', 'DESC']],
             limit: 50
         });
-        res.json({ success: true, logs });
+        const safeLogs = logs.map((entry) => {
+            const plain = typeof entry.toJSON === 'function' ? entry.toJSON() : { ...entry };
+            delete plain.ipAddress;
+            delete plain.locationData;
+            delete plain.browserFingerprint;
+            return plain;
+        });
+        res.json({ success: true, logs: safeLogs });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }

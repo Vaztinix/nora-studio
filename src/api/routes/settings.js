@@ -51,7 +51,7 @@ router.get('/', settingsRateLimiter, async (req, res) => {
             : null;
         const premiumManager = require('../../utils/premiumManager');
         const premiumStatus = await premiumManager.resolveGuildPremiumStatus(guild, settings, req.user);
-        const isPremium = true;
+        const isPremium = Boolean(premiumStatus.isPremium);
 
         const settingsData = typeof settings.toJSON === 'function' 
             ? settings.toJSON() 
@@ -59,12 +59,12 @@ router.get('/', settingsRateLimiter, async (req, res) => {
 
         res.json({
             ...settingsData,
-            isPremium: true,
-            isManualPremium: true,
-            tierTag: 'PREMIUM',
-            maxSavedWebhooks: 10,
+            isPremium,
+            isManualPremium: Boolean(settings.isManualPremium),
+            tierTag: premiumStatus.tierTag,
+            maxSavedWebhooks: premiumStatus.maxSavedWebhooks,
             premiumSponsors: premiumStatus.sponsors || [],
-            directServerPremium: true,
+            directServerPremium: Boolean(premiumStatus.directServerPremium),
             heartbeat,
             dbSync: Math.max(1, Math.round(Date.now() - t0))
         });

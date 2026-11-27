@@ -1,17 +1,100 @@
 /**
  * Nora Studio — Tester-Only Bot & Community Lock Guard
  * Ensures bot communities, background schedulers, and Discord events cannot run
- * unless the server is owned by one of the 3 authorized tester IDs OR an
- * authorized tester executes a command.
+ * unless the server is owned by an authorized tester ID OR an authorized tester
+ * executes a command. Dynamically backed by src/database/tester_allowlist.json.
  */
 
-const ALLOWED_TESTER_IDS = Object.freeze([
-    '1214048435632603137',
+const fs = require('fs');
+const path = require('path');
+
+const PROTECTED_FOUNDER_ID = '1214048435632603137';
+const DEFAULT_TESTER_IDS = [
+    PROTECTED_FOUNDER_ID,
     '930089787052916797',
     '1367049859114205234'
-]);
+];
 
+const ALLOWLIST_FILE = path.join(__dirname, '..', 'database', 'tester_allowlist.json');
+const ALLOWED_TESTER_IDS = [...DEFAULT_TESTER_IDS];
 const ALLOWED_TESTER_SET = new Set(ALLOWED_TESTER_IDS);
+
+function syncAllowlistArrays(ids = []) {
+    const cleanSet = new Set([PROTECTED_FOUNDER_ID]);
+    for (const raw of ids) {
+        const id = String(raw || '').trim();
+        if (/^\d{15,22}$/.test(id)) cleanSet.add(id);
+    }
+    const nextList = Array.from(cleanSet);
+    ALLOWED_TESTER_IDS.splice(0, ALLOWED_TESTER_IDS.length, ...nextList);
+    ALLOWED_TESTER_SET.clear();
+    for (const id of nextList) ALLOWED_TESTER_SET.add(id);
+    return nextList;
+}
+
+function loadTesterAllowlistFromDisk() {
+    try {
+        if (!fs.existsSync(ALLOWLIST_FILE)) {
+            fs.mkdirSync(path.dirname(ALLOWLIST_FILE), { recursive: true });
+            const seeded = syncAllowlistArrays(DEFAULT_TESTER_IDS);
+            fs.writeFileSync(ALLOWLIST_FILE, JSON.stringify({ testerIds: seeded, updatedAt: new Date().toISOString() }, null, 2), 'utf8');
+            return seeded;
+        }
+        const raw = fs.readFileSync(ALLOWLIST_FILE, 'utf8');
+        const parsed = JSON.parse(raw);
+        const ids = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.testerIds) ? parsed.testerIds : DEFAULT_TESTER_IDS);
+        return syncAllowlistArrays(ids);
+    } catch (_) {
+        return syncAllowlistArrays(DEFAULT_TESTER_IDS);
+    }
+}
+
+function saveTesterAllowlistToDisk(ids) {
+    const normalized = syncAllowlistArrays(ids);
+    try {
+        fs.mkdirSync(path.dirname(ALLOWLIST_FILE), { recursive: true });
+        fs.writeFileSync(ALLOWLIST_FILE, JSON.stringify({
+            testerIds: normalized,
+            updatedAt: new Date().toISOString()
+        }, null, 2), 'utf8');
+    } catch (err) {
+        console.error('[TesterAllowlist Save Error]:', err.message);
+    }
+    return normalized;
+}
+
+function getAllowedTesterIds() {
+    loadTesterAllowlistFromDisk();
+    return [...ALLOWED_TESTER_IDS];
+}
+
+function addAllowedTester(userId) {
+    const id = String(userId || '').trim();
+    if (!/^\d{15,22}$/.test(id)) {
+        return { ok: false, error: 'Please provide a valid Discord User ID (15-22 digits).', testerIds: getAllowedTesterIds() };
+    }
+    const current = loadTesterAllowlistFromDisk();
+    const alreadyPresent = current.includes(id);
+    const updated = saveTesterAllowlistToDisk([...current, id]);
+    return { ok: true, added: !alreadyPresent, userId: id, testerIds: updated };
+}
+
+function removeAllowedTester(userId) {
+    const id = String(userId || '').trim();
+    if (!id) {
+        return { ok: false, error: 'Missing Discord User ID.', testerIds: getAllowedTesterIds() };
+    }
+    if (id === PROTECTED_FOUNDER_ID) {
+        return { ok: false, error: 'Founder User ID cannot be removed from the bypass list.', testerIds: getAllowedTesterIds() };
+    }
+    const current = loadTesterAllowlistFromDisk();
+    const existed = current.includes(id);
+    const updated = saveTesterAllowlistToDisk(current.filter(x => x !== id));
+    return { ok: true, removed: existed, userId: id, testerIds: updated };
+}
+
+// Seed on module load
+loadTesterAllowlistFromDisk();
 
 function isCommunityLockActive() {
     return process.env.NORA_COMMUNITY_LOCK !== 'false';
@@ -142,8 +225,14 @@ function canExecuteCommandInContext(guild, userId, client = null) {
 }
 
 module.exports = {
+    PROTECTED_FOUNDER_ID,
+    DEFAULT_TESTER_IDS,
     ALLOWED_TESTER_IDS,
     ALLOWED_TESTER_SET,
+    getAllowedTesterIds,
+    addAllowedTester,
+    removeAllowedTester,
+    reloadTesterAllowlist: loadTesterAllowlistFromDisk,
     isCommunityLockActive,
     isAllowedTester,
     isAllowedGuild,

@@ -1384,17 +1384,6 @@ app.get(['/kite/showcase', '/kite/showcase.html', '/kite/showcase/'], ipRateLimi
 });
 
 
-app.get('/api/premium/pricing', ipRateLimiter, (req, res) => {
-    const { getLocalizedStudioProPricing, DISCORD_LOCAL_PRICE_TABLE } = require('./utils/premiumManager');
-    const locale = String(req.query.locale || req.headers['accept-language'] || 'en-US');
-    const pricing = getLocalizedStudioProPricing(locale);
-    res.json({
-        success: true,
-        pricing,
-        supportedTiers: DISCORD_LOCAL_PRICE_TABLE
-    });
-});
-
 app.get(['/billing', '/billing-faq', '/billing-faq.html'], ipRateLimiter, (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
@@ -2203,6 +2192,7 @@ app.post('/api/tester-portal/session', ipRateLimiter, async (req, res) => {
             allowed: true,
             token: sessionToken,
             communityLockActive: testerAccessGuard.isCommunityLockActive(),
+            allowedTesterIds: testerAccessGuard.getAllowedTesterIds(),
             user: {
                 id: user.id,
                 username: user.username,
@@ -2213,6 +2203,15 @@ app.post('/api/tester-portal/session', ipRateLimiter, async (req, res) => {
     } catch (e) {
         return res.status(e?.status || 500).json({ allowed: false, error: e?.message || 'Tester session failed.' });
     }
+});
+
+app.get('/api/tester-portal/allowlist', ipRateLimiter, (req, res) => {
+    const testerAccessGuard = require('./utils/testerAccessGuard');
+    res.json({
+        success: true,
+        communityLockActive: testerAccessGuard.isCommunityLockActive(),
+        allowedTesterIds: testerAccessGuard.getAllowedTesterIds()
+    });
 });
 
 app.get('/api/tester-portal/verify', ipRateLimiter, async (req, res) => {
@@ -2236,6 +2235,7 @@ app.get('/api/tester-portal/verify', ipRateLimiter, async (req, res) => {
             valid: true,
             allowed: true,
             communityLockActive: testerAccessGuard.isCommunityLockActive(),
+            allowedTesterIds: testerAccessGuard.getAllowedTesterIds(),
             user: {
                 id: user.id,
                 username: user.username,
@@ -3468,14 +3468,13 @@ app.post('/api/user/profile', async (req, res) => {
         if (overwriteServerPresets !== undefined) prefs.overwriteServerPresets = overwriteServerPresets;
         if (showAvatarInRankCard !== undefined) prefs.showAvatarInRankCard = showAvatarInRankCard;
 
-        // Custom GIF Rank Cards & Color Builder are strictly exclusive to Studio Pro
-        const { APP_OWNER_IDS, getLocalizedStudioProPricing } = require('./utils/premiumManager');
+        // Custom GIF Rank Cards & Color Builder are strictly exclusive to Studio Plus
+        const { APP_OWNER_IDS } = require('./utils/premiumManager');
         const isUserPrem = APP_OWNER_IDS.includes(user.id) ||
             Boolean(prefs.isPremium || prefs.isManualPremium || (prefs.paidExpiresAt && new Date(prefs.paidExpiresAt).getTime() > Date.now()));
 
         if ((rankCardBackgroundImage || (rankCardCustomColor && rankCardCustomColor !== '#7c3aed') || rankCardThemeMode === 'image' || rankCardThemeMode === 'custom') && !isUserPrem) {
-            const proPricing = getLocalizedStudioProPricing(prefs.language || req.headers['accept-language'] || 'en-US');
-            return res.status(403).json({ error: `Custom GIF Rank Cards & Color Builder are exclusive to Studio Pro (${proPricing.short}).` });
+            return res.status(403).json({ error: 'Custom GIF Rank Cards & Color Builder are exclusive to Studio Pro ($1.99/mo).' });
         }
 
         if (rankCardThemeMode !== undefined) prefs.rankCardThemeMode = rankCardThemeMode;
@@ -4908,7 +4907,7 @@ app.get('/api/user/guilds', async (req, res) => {
 
             const premiumStatus = await premiumManager.resolveGuildPremiumStatus(liveGuild, settings, user);
             const userHasDirectPremium = Boolean(isUserBotOwner || premiumManager.isUserPremium(user.id) || (prefs && (prefs.isPremium || prefs.isManualPremium || (prefs.paidExpiresAt && new Date(prefs.paidExpiresAt).getTime() > Date.now()))));
-            const isPremium = Boolean(hasNora || premiumStatus.isPremium || isUserBotOwner || userHasDirectPremium);
+            const isPremium = Boolean(premiumStatus.isPremium || isUserBotOwner);
 
             let memberCount = liveGuild ? (liveGuild.memberCount || liveGuild.approximateMemberCount || (liveGuild.members?.cache?.size || 0)) : 0;
             if (!memberCount && g.approximate_member_count) {

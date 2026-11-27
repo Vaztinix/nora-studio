@@ -1,11 +1,41 @@
 /**
  * Nora Premium Management System - V18.5
- * Handles SKU recognition, Studio Plus entitlements, and tier limit enforcement.
+ * Handles SKU recognition, Studio Pro entitlements, pre-hiatus grandfathering, and tier limit enforcement.
  */
+
+const fs = require('fs');
+const path = require('path');
 
 const PREMIUM_SKU_ID = '1490857354609168534';
 const APP_OWNER_IDS = ['1214048435632603137', '1366229304257544213'];
 const STUDIO_PRO_BASE_USD = 4.99;
+const HIATUS_CUTOFF_ISO = '2026-11-27T20:45:00.000Z';
+const HIATUS_CUTOFF_MS = Date.parse(HIATUS_CUTOFF_ISO);
+const POLICY_STATE_FILE = path.join(__dirname, '..', 'database', 'premium_policy_state.json');
+
+function isPreHiatusTimestamp(val) {
+    if (!val) return false;
+    const ms = val instanceof Date ? val.getTime() : Date.parse(String(val));
+    return Number.isFinite(ms) && ms <= HIATUS_CUTOFF_MS;
+}
+
+function readPremiumPolicyState() {
+    try {
+        if (fs.existsSync(POLICY_STATE_FILE)) {
+            return JSON.parse(fs.readFileSync(POLICY_STATE_FILE, 'utf8'));
+        }
+    } catch (_) {}
+    return {};
+}
+
+function writePremiumPolicyState(state) {
+    try {
+        fs.mkdirSync(path.dirname(POLICY_STATE_FILE), { recursive: true });
+        fs.writeFileSync(POLICY_STATE_FILE, JSON.stringify(state, null, 2), 'utf8');
+    } catch (err) {
+        console.warn('[Premium Policy] Failed to persist policy state:', err.message);
+    }
+}
 
 /**
  * Mirrors Discord App Directory localized regional pricing tiers for a $4.99 USD SKU.
@@ -139,6 +169,9 @@ module.exports = {
     PREMIUM_SKU_ID,
     APP_OWNER_IDS,
     STUDIO_PRO_BASE_USD,
+    HIATUS_CUTOFF_ISO,
+    HIATUS_CUTOFF_MS,
+    isPreHiatusTimestamp,
     DISCORD_LOCAL_PRICE_TABLE,
     getLocalizedStudioProPricing,
     ensurePremiumCacheWarm,
@@ -405,67 +438,118 @@ module.exports = {
     },
 
     /**
-     * Platform Migration & Startup Enforcer:
-     * 1. Permanently revokes all active and claimed free trials.
-     * 2. Grants permanent Nora Premium to all guilds and users.
+     * Platform Migration & Startup Enforcer (Idempotent Pre-Hiatus Gratitude Policy):
+     * 1. Permanently revokes legacy free trials.
+     * 2. Grants permanent free Studio Pro ONLY to pre-hiatus guilds and members (<= HIATUS_CUTOFF_ISO).
+     * 3. Runs once and records state so owner revocations stay respected and new post-hiatus guilds/members stay Free unless paid or manually granted.
      */
-    applyEarlyAdopterPremium: async () => {
+    applyEarlyAdopterPremium: async (options = {}) => {
         try {
             const sequelize = require('../database/db');
+            const existingState = readPremiumPolicyState();
+            if (existingState?.hiatusGrandfatherApplied && !options?.force) {
+                await ensurePremiumCacheWarm(true);
+                return { success: true, alreadyApplied: true, hiatusCutoffIso: HIATUS_CUTOFF_ISO };
+            }
 
-            // 1. Revoke all free trials platform-wide
+            // 1. Revoke legacy free trials platform-wide
             await sequelize.query('UPDATE UserPrefs SET freeTrialClaimed = 0, freeTrialExpiresAt = NULL;').catch(() => {});
 
-            // 2. Grant permanent Lifetime Nora Premium to ALL configured servers in GuildSettings
-            await sequelize.query(`
-                UPDATE GuildSettings 
-                SET isPremium = 1, isManualPremium = 1, paidExpiresAt = NULL 
+            // 2. Grant permanent Studio Pro ONLY to pre-hiatus configured servers in GuildSettings
+            const [allGuilds] = await sequelize.query(`
+                SELECT guildId, installedAt, createdAt, isPremium, isManualPremium
+                FROM GuildSettings
                 WHERE guildId IS NOT NULL AND guildId != '';
-            `).catch(() => {});
+            `).catch(() => [[]]);
 
-            try {
-                const settingsCache = require('./settingsCache');
-                const [allGuilds] = await sequelize.query(`SELECT guildId FROM GuildSettings;`).catch(() => [[]]);
-                for (const g of allGuilds) {
-                    const s = settingsCache.cache ? settingsCache.cache.get(g.guildId) : null;
+            const settingsCache = require('./settingsCache');
+            let grandfatheredGuildsCount = 0;
+            for (const g of allGuilds) {
+                if (!isPreHiatusTimestamp(g.installedAt || g.createdAt)) continue;
+                grandfatheredGuildsCount++;
+                if (!g.isPremium || !g.isManualPremium) {
+                    await sequelize.query(`
+                        UPDATE GuildSettings
+                        SET isPremium = 1, isManualPremium = 1, paidExpiresAt = NULL
+                        WHERE guildId = ?;
+                    `, { replacements: [String(g.guildId)] }).catch(() => {});
+                }
+                try {
+                    const s = settingsCache.cache ? settingsCache.cache.get(String(g.guildId)) : null;
                     if (s) {
                         s.isPremium = true;
                         s.isManualPremium = true;
                         s.paidExpiresAt = null;
                     }
-                }
-            } catch (e) {}
+                } catch (_) {}
+            }
 
-            // 3. Grant permanent Lifetime Nora Premium to ALL users in UserPrefs
-            await sequelize.query(`
-                UPDATE UserPrefs 
-                SET isPremium = 1, isManualPremium = 1, paidExpiresAt = NULL, freeTrialClaimed = 0, freeTrialExpiresAt = NULL 
+            // 3. Grant permanent Studio Pro ONLY to pre-hiatus members across UserPrefs & UserLevels
+            const [prefUsers] = await sequelize.query(`
+                SELECT userId, createdAt, isPremium, isManualPremium
+                FROM UserPrefs
                 WHERE userId IS NOT NULL AND userId != '';
-            `).catch(() => {});
+            `).catch(() => [[]]);
 
-            // 4. Ensure any users who have leveled up in UserLevels also have UserPrefs with Nora Premium
             const [levelUsers] = await sequelize.query(`
-                SELECT DISTINCT userId, MIN(createdAt) as joinedAt FROM UserLevels
-                WHERE userId NOT IN (SELECT userId FROM UserPrefs WHERE userId IS NOT NULL)
-                AND userId IS NOT NULL AND userId != ''
+                SELECT userId, MIN(createdAt) as joinedAt
+                FROM UserLevels
+                WHERE userId IS NOT NULL AND userId != ''
                 GROUP BY userId;
             `).catch(() => [[]]);
 
+            const prefById = new Map();
+            const earliestById = new Map();
+            for (const p of prefUsers) {
+                const uid = String(p.userId);
+                prefById.set(uid, p);
+                const ms = Date.parse(String(p.createdAt || ''));
+                if (Number.isFinite(ms)) earliestById.set(uid, ms);
+            }
+            for (const u of levelUsers) {
+                const uid = String(u.userId);
+                const ms = Date.parse(String(u.joinedAt || ''));
+                if (!Number.isFinite(ms)) continue;
+                const prev = earliestById.get(uid);
+                if (prev === undefined || ms < prev) earliestById.set(uid, ms);
+            }
+
             const nowIso = new Date().toISOString();
-            if (levelUsers && levelUsers.length > 0) {
-                for (const u of levelUsers) {
+            let grandfatheredUsersCount = 0;
+            for (const [uid, earliestMs] of earliestById.entries()) {
+                if (!Number.isFinite(earliestMs) || earliestMs > HIATUS_CUTOFF_MS) continue;
+                grandfatheredUsersCount++;
+                const existingPref = prefById.get(uid);
+                if (existingPref) {
+                    if (!existingPref.isPremium || !existingPref.isManualPremium) {
+                        await sequelize.query(`
+                            UPDATE UserPrefs
+                            SET isPremium = 1, isManualPremium = 1, paidExpiresAt = NULL, freeTrialClaimed = 0, freeTrialExpiresAt = NULL
+                            WHERE userId = ?;
+                        `, { replacements: [uid] }).catch(() => {});
+                    }
+                } else {
+                    const joinedIso = new Date(earliestMs).toISOString();
                     await sequelize.query(`
                         INSERT INTO UserPrefs (userId, isPremium, isManualPremium, paidExpiresAt, createdAt, updatedAt)
                         VALUES (?, 1, 1, NULL, ?, ?);
-                    `, { replacements: [String(u.userId), u.joinedAt || nowIso, nowIso] }).catch(() => {});
+                    `, { replacements: [uid, joinedIso, nowIso] }).catch(() => {});
                 }
             }
+
+            writePremiumPolicyState({
+                hiatusGrandfatherApplied: true,
+                hiatusCutoffIso: HIATUS_CUTOFF_ISO,
+                appliedAt: nowIso,
+                grandfatheredGuildsCount,
+                grandfatheredUsersCount
+            });
 
             // Warm the in-memory cache immediately
             await ensurePremiumCacheWarm(true);
 
-            console.log('[Premium System] Verified Lifetime Nora Premium applied to all members and all servers.');
-            return { success: true };
+            console.log(`[Premium System] Pre-hiatus permanent Studio Pro applied (${grandfatheredGuildsCount} servers, ${grandfatheredUsersCount} members <= ${HIATUS_CUTOFF_ISO}).`);
+            return { success: true, hiatusCutoffIso: HIATUS_CUTOFF_ISO, grandfatheredGuildsCount, grandfatheredUsersCount };
         } catch (err) {
             console.error('[Premium System] Failed to apply premium:', err.message);
             return null;

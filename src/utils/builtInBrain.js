@@ -116,7 +116,7 @@ function buildLocalFallbackResponse(promptText, contextInfo = '') {
     try {
         ({ detectLanguageFromText } = require('./noraTrainingData'));
         ({ normalizeFuzzyText } = require('./noraFuzzyNlp'));
-    } catch (_) {}
+    } catch (_) { }
     const lower = (typeof normalizeFuzzyText === 'function' ? normalizeFuzzyText(raw).normalized : '') || lowerRaw;
     const preferredLang = (typeof contextInfo === 'object' && contextInfo?.preferredLanguage)
         || (typeof detectLanguageFromText === 'function' ? detectLanguageFromText(lower || raw) : 'en');
@@ -143,7 +143,7 @@ function buildLocalFallbackResponse(promptText, contextInfo = '') {
         try {
             const trainedHit = searchTrainedKnowledge(raw);
             if (trainedHit) return trainedHit;
-        } catch (_) {}
+        } catch (_) { }
     }
 
     // 2. Check Fuse.js knowledge base
@@ -151,7 +151,7 @@ function buildLocalFallbackResponse(promptText, contextInfo = '') {
         try {
             const kbHit = predictLocal(raw);
             if (kbHit) return kbHit;
-        } catch (_) {}
+        } catch (_) { }
     }
 
     // 2b. Intent-specific multilingual/English intelligent offline handlers

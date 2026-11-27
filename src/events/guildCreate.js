@@ -64,7 +64,15 @@ module.exports = {
         
         // Write non-volatile timestamp boundary anchor for forward-only privacy
         try {
-            const [settings] = await GuildSettings.findOrCreate({ where: { guildId: guild.id } });
+            const [settings] = await GuildSettings.findOrCreate({
+                where: { guildId: guild.id },
+                defaults: {
+                    guildId: guild.id,
+                    isPremium: false,
+                    isManualPremium: false,
+                    installedAt: new Date()
+                }
+            });
             if (!settings.installedAt) {
                 await settings.update({ installedAt: new Date() });
                 console.log(`[Privacy Boundary] Initialized installedAt for server ${guild.name} (${guild.id})`);

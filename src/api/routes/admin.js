@@ -194,7 +194,16 @@ router.post('/premium/grant', requireOwner, async (req, res) => {
     try {
         if (type === 'server') {
             const [settings] = await GuildSettings.findOrCreate({ where: { guildId: id } });
-            await settings.update({ isPremium: true, isManualPremium: true });
+            await settings.update({ isPremium: true, isManualPremium: true, paidExpiresAt: null });
+
+            try {
+                const settingsCache = require('../../utils/settingsCache');
+                settingsCache.invalidate(id);
+            } catch (_) {}
+            try {
+                const premiumManager = require('../../utils/premiumManager');
+                await premiumManager.ensurePremiumCacheWarm(true);
+            } catch (_) {}
 
             // Sync automod rules if guild is active
             const { syncAllAutoModRules } = require('../../utils/automodSync');
@@ -202,18 +211,22 @@ router.post('/premium/grant', requireOwner, async (req, res) => {
             if (guild) {
                 await syncAllAutoModRules(guild, settings).catch(() => {});
             }
-            return res.json({ success: true, message: `Premium manual access successfully granted to server ${id}` });
+            return res.json({ success: true, message: `Permanent free Studio Pro granted to server ${id}` });
         } else if (type === 'user') {
             // Update global preferences
             const [prefs] = await UserPrefs.findOrCreate({ where: { userId: id } });
-            await prefs.update({ isPremium: true, isManualPremium: true });
+            await prefs.update({ isPremium: true, isManualPremium: true, paidExpiresAt: null });
 
             // Update all local guild user levels
             await UserLevel.update(
                 { isPremium: true, isManualPremium: true },
                 { where: { userId: id } }
             );
-            return res.json({ success: true, message: `Premium manual access successfully granted to user ${id}` });
+            try {
+                const premiumManager = require('../../utils/premiumManager');
+                await premiumManager.ensurePremiumCacheWarm(true);
+            } catch (_) {}
+            return res.json({ success: true, message: `Permanent free Studio Pro granted to user ${id}` });
         } else {
             return res.status(400).json({ error: 'Invalid type. Must be user or server.' });
         }
@@ -234,7 +247,16 @@ router.post('/premium/revoke', requireOwner, async (req, res) => {
         if (type === 'server') {
             const settings = await GuildSettings.findOne({ where: { guildId: id } });
             if (settings) {
-                await settings.update({ isPremium: false, isManualPremium: false });
+                await settings.update({ isPremium: false, isManualPremium: false, paidExpiresAt: null });
+
+                try {
+                    const settingsCache = require('../../utils/settingsCache');
+                    settingsCache.invalidate(id);
+                } catch (_) {}
+                try {
+                    const premiumManager = require('../../utils/premiumManager');
+                    await premiumManager.ensurePremiumCacheWarm(true);
+                } catch (_) {}
 
                 // Sync automod rules if guild is active
                 const { syncAllAutoModRules } = require('../../utils/automodSync');
@@ -243,12 +265,12 @@ router.post('/premium/revoke', requireOwner, async (req, res) => {
                     await syncAllAutoModRules(guild, settings).catch(() => {});
                 }
             }
-            return res.json({ success: true, message: `Premium access successfully revoked from server ${id}` });
+            return res.json({ success: true, message: `Studio Pro revoked from server ${id}` });
         } else if (type === 'user') {
             // Update global preferences
             const prefs = await UserPrefs.findOne({ where: { userId: id } });
             if (prefs) {
-                await prefs.update({ isPremium: false, isManualPremium: false });
+                await prefs.update({ isPremium: false, isManualPremium: false, paidExpiresAt: null });
             }
 
             // Update all local guild user levels
@@ -256,7 +278,11 @@ router.post('/premium/revoke', requireOwner, async (req, res) => {
                 { isPremium: false, isManualPremium: false },
                 { where: { userId: id } }
             );
-            return res.json({ success: true, message: `Premium access successfully revoked from user ${id}` });
+            try {
+                const premiumManager = require('../../utils/premiumManager');
+                await premiumManager.ensurePremiumCacheWarm(true);
+            } catch (_) {}
+            return res.json({ success: true, message: `Studio Pro revoked from user ${id}` });
         } else {
             return res.status(400).json({ error: 'Invalid type. Must be user or server.' });
         }
@@ -1502,18 +1528,164 @@ router.get('/system-diagnostics', requireOwner, async (req, res) => {
 });
 
 
-// GET /api/admin/insite-verifications - Fetch In-Site verifications & Alt Intelligence (Owner Only)
-router.get('/insite-verifications', requireOwner, async (req, res) => {
+// Sanitize legacy or current activity records so raw IP, geolocation, and invasive device telemetry are never exposed
+function sanitizeUserActivityRecord(entry) {
+    const plain = typeof entry.toJSON === 'function' ? entry.toJSON() : { ...entry };
+    let safeMeta = {};
+    try {
+        if (plain.browserFingerprint) {
+            const parsed = JSON.parse(plain.browserFingerprint);
+            safeMeta = {
+                activityType: parsed.activityType || (parsed.addedByOwner ? 'owner_manual_entry' : 'discord_verification'),
+                authMethod: parsed.authMethod || plain.method || 'Discord OAuth2',
+                guildName: parsed.guildName || null,
+                accountCreatedAt: parsed.accountCreatedAt || null,
+                accountAgeDays: parsed.accountAgeDays ?? null,
+                memberJoinedAt: parsed.memberJoinedAt || null,
+                verifiedRoleGranted: parsed.verifiedRoleGranted ?? null,
+                addedByOwner: Boolean(parsed.addedByOwner),
+                note: parsed.note || null,
+                category: parsed.category || null
+            };
+        }
+    } catch (_) {}
+
+    let sources = [];
+    let evidence = [];
+    try { if (plain.sourcesData) sources = JSON.parse(plain.sourcesData); } catch (_) {}
+    try { if (plain.evidenceData) evidence = JSON.parse(plain.evidenceData); } catch (_) {}
+
+    // Scrub IP strings from legacy rationale/summary text
+    const scrubIps = (txt) => String(txt || '').replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '[redacted]');
+
+    delete plain.ipAddress;
+    delete plain.locationData;
+    delete plain.browserFingerprint;
+
+    return {
+        ...plain,
+        findingsSummary: scrubIps(plain.findingsSummary),
+        correlationRationale: scrubIps(plain.correlationRationale),
+        safeMeta,
+        sources,
+        evidence
+    };
+}
+
+// GET /api/admin/insite-verifications & /api/admin/user-logs - Non-Invasive User Activity Logs (Owner Only)
+router.get(['/insite-verifications', '/user-logs'], requireOwner, async (req, res) => {
     try {
         const logs = await VerificationLog.findAll({
             order: [['createdAt', 'DESC']],
             limit: 5000
         });
 
-        res.json({ success: true, verifications: logs });
+        const cleanLogs = logs.map(sanitizeUserActivityRecord);
+        res.json({ success: true, verifications: cleanLogs, logs: cleanLogs });
     } catch (e) {
-        console.error('Error fetching insite verifications:', e);
+        console.error('Error fetching user activity logs:', e);
         res.status(500).json({ success: false, error: e.message });
+    }
+});
+
+// POST /api/admin/user-logs/add - Manually add a user entry to the non-invasive User Activity Log
+router.post('/user-logs/add', requireOwner, async (req, res) => {
+    try {
+        const userId = String(req.body?.userId || '').trim();
+        const guildId = String(req.body?.guildId || '1515800329889779954').trim() || '1515800329889779954';
+        const status = ['VERIFIED', 'FLAGGED', 'BLOCKED', 'WATCH'].includes(String(req.body?.status || '').toUpperCase())
+            ? String(req.body.status).toUpperCase()
+            : 'VERIFIED';
+        const note = String(req.body?.note || '').trim().slice(0, 500) || 'Added manually from Owner Portal.';
+        const category = String(req.body?.category || 'owner_note').trim().slice(0, 64);
+
+        if (!/^\d{15,22}$/.test(userId)) {
+            return res.status(400).json({ error: 'Please provide a valid Discord User ID (15-22 digits).' });
+        }
+
+        let username = `User (${userId})`;
+        let userAvatar = `https://cdn.discordapp.com/embed/avatars/${parseInt(userId.slice(-1), 10) % 5}.png`;
+        if (req.client && req.client.users) {
+            const u = await req.client.users.fetch(userId).catch(() => null);
+            if (u) {
+                username = u.username || u.tag || username;
+                userAvatar = u.displayAvatarURL({ extension: 'webp', size: 128 }) || userAvatar;
+            }
+        }
+
+        const liveGuild = req.client?.guilds?.cache?.get(guildId) || null;
+        const guildName = liveGuild?.name || (guildId === '1487342521133830174' ? "Milo's World" : "Nora's Hub");
+        const serverSlug = guildId === '1487342521133830174' ? 'milos-world' : (guildId === '1515800329889779954' ? 'noras-hub' : guildId);
+
+        const created = await VerificationLog.create({
+            guildId,
+            serverSlug,
+            userId,
+            username,
+            userAvatar,
+            method: 'Owner Activity Entry',
+            status,
+            riskScore: status === 'BLOCKED' ? 85 : (status === 'FLAGGED' || status === 'WATCH' ? 40 : 0),
+            riskLevel: status === 'BLOCKED' ? 'High' : (status === 'FLAGGED' || status === 'WATCH' ? 'Medium' : 'Low'),
+            ipAddress: null,
+            locationData: null,
+            browserFingerprint: JSON.stringify({
+                activityType: 'owner_manual_entry',
+                authMethod: 'Owner Portal',
+                guildName,
+                addedByOwner: true,
+                category,
+                note
+            }),
+            sourcesData: JSON.stringify([
+                { name: 'Owner Portal', status: 'Manual Activity Entry', icon: 'fas fa-user-edit' },
+                { name: 'Discord Profile', status: username, icon: 'fab fa-discord' }
+            ]),
+            evidenceData: JSON.stringify([
+                note,
+                'Added manually without device, network, or biometric tracking.'
+            ]),
+            altDetected: false,
+            vpnDetected: false,
+            findingsSummary: note,
+            correlationRationale: `Manual owner log entry (${status}) for ${username} in ${guildName}: ${note}`,
+            confidenceScore: 'Owner Entry'
+        });
+
+        res.json({
+            success: true,
+            message: `Added ${username} (${userId}) to User Activity Logs.`,
+            entry: sanitizeUserActivityRecord(created)
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// DELETE /api/admin/user-logs/by-user/:userId - Remove all activity log entries for a user
+router.delete('/user-logs/by-user/:userId', requireOwner, async (req, res) => {
+    try {
+        const userId = String(req.params.userId || '').trim();
+        if (!userId) return res.status(400).json({ error: 'Missing userId.' });
+        const removed = await VerificationLog.destroy({ where: { userId } });
+        res.json({ success: true, removedCount: removed, message: `Removed ${removed} log entry(ies) for user ${userId}.` });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// DELETE /api/admin/user-logs/:id - Remove single activity log entry
+router.delete('/user-logs/:id', requireOwner, async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        if (!Number.isFinite(id) || id <= 0) {
+            return res.status(400).json({ error: 'Invalid log entry ID.' });
+        }
+        const deleted = await VerificationLog.destroy({ where: { id } });
+        if (!deleted) return res.status(404).json({ error: 'Activity log entry not found.' });
+        res.json({ success: true, deletedId: id, message: `Removed activity log #${id}.` });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
     }
 });
 
@@ -1563,71 +1735,92 @@ router.post('/insite-verifications/revoke-role', requireOwner, async (req, res) 
 });
 
 
-// GET /api/admin/early-adopters - Fetch all early adopter guilds and users
+// GET /api/admin/early-adopters - Fetch pre-hiatus grandfathered & owner-granted Studio Pro servers and members
 router.get('/early-adopters', requireOwner, async (req, res) => {
     try {
         const sequelize = require('../../database/db');
         const GuildSettings = require('../../database/models/GuildSettings');
+        const premiumManager = require('../../utils/premiumManager');
         const { Op } = require('sequelize');
+        const now = Date.now();
 
-        // All configured guilds
-        const earlyGuildsRows = await GuildSettings.findAll({
+        const entitledGuildRows = await GuildSettings.findAll({
             where: {
-                guildId: { [Op.ne]: null }
+                guildId: { [Op.ne]: null },
+                [Op.or]: [
+                    { isPremium: true },
+                    { isManualPremium: true },
+                    { paidExpiresAt: { [Op.gt]: new Date(now) } }
+                ]
             },
             order: [['createdAt', 'ASC']]
         });
 
         const client = req.client || require('../../index').client;
         const guilds = [];
-        for (const g of earlyGuildsRows) {
+        for (const g of entitledGuildRows) {
             const liveGuild = (client && client.guilds && client.guilds.cache) ? client.guilds.cache.get(g.guildId) : null;
+            const anchorDate = g.installedAt || g.createdAt;
+            const isPreHiatus = premiumManager.isPreHiatusTimestamp(anchorDate);
+            const tierLabel = isPreHiatus
+                ? 'PRE-HIATUS PERMANENT PRO'
+                : (g.isManualPremium ? 'OWNER GRANTED PRO' : 'STUDIO PRO (PAID)');
             guilds.push({
                 id: g.guildId,
                 name: liveGuild ? liveGuild.name : (g.guildName || `Server (${g.guildId})`),
                 icon: liveGuild ? (liveGuild.iconURL({ dynamic: true }) || '/nora.png') : '/nora.png',
                 memberCount: liveGuild ? liveGuild.memberCount : 0,
                 ownerId: liveGuild ? liveGuild.ownerId : null,
-                joinedAt: g.createdAt,
-                isEarlyAdopter: true,
-                tierTag: 'PREMIUM (EARLY ADOPTER)'
+                joinedAt: anchorDate,
+                isPreHiatus,
+                isEarlyAdopter: isPreHiatus,
+                isManualPremium: Boolean(g.isManualPremium),
+                tierTag: tierLabel
             });
         }
 
-        // All users
-        const [earlyUsersRows] = await sequelize.query(`
-            SELECT userId, MIN(createdAt) as joinedAt FROM (
-                SELECT userId, createdAt FROM UserPrefs
-                UNION ALL 
-                SELECT userId, createdAt FROM UserLevels
-            )
+        const [entitledUsersRows] = await sequelize.query(`
+            SELECT userId, isPremium, isManualPremium, paidExpiresAt, createdAt
+            FROM UserPrefs
             WHERE userId IS NOT NULL AND userId != ''
-            GROUP BY userId
-            ORDER BY joinedAt ASC;
+            AND (isPremium = 1 OR isManualPremium = 1 OR paidExpiresAt IS NOT NULL)
+            ORDER BY createdAt ASC;
         `).catch(() => [[]]);
 
         const users = [];
-        for (const u of earlyUsersRows) {
+        for (const u of entitledUsersRows) {
+            const activePaid = u.paidExpiresAt && new Date(u.paidExpiresAt).getTime() > now;
+            if (!u.isPremium && !u.isManualPremium && !activePaid) continue;
             const liveUser = (client && client.users && client.users.cache) ? client.users.cache.get(u.userId) : null;
+            const isPreHiatus = premiumManager.isPreHiatusTimestamp(u.createdAt);
+            const tierLabel = isPreHiatus
+                ? 'PRE-HIATUS PERMANENT PRO'
+                : (u.isManualPremium ? 'OWNER GRANTED PRO' : 'STUDIO PRO (PAID)');
             users.push({
+                id: u.userId,
                 userId: u.userId,
                 username: liveUser ? (liveUser.tag || liveUser.username) : `User (${u.userId})`,
                 avatar: liveUser ? liveUser.displayAvatarURL({ dynamic: true, size: 64 }) : `https://cdn.discordapp.com/embed/avatars/0.png`,
-                joinedAt: u.joinedAt,
-                isEarlyAdopter: true,
-                tierTag: 'PREMIUM (EARLY ADOPTER)'
+                joinedAt: u.createdAt,
+                isPreHiatus,
+                isEarlyAdopter: isPreHiatus,
+                isManualPremium: Boolean(u.isManualPremium),
+                tierTag: tierLabel
             });
         }
 
         res.json({
             success: true,
+            hiatusCutoffIso: premiumManager.HIATUS_CUTOFF_ISO,
+            countGuilds: guilds.length,
+            countUsers: users.length,
             guildsCount: guilds.length,
             usersCount: users.length,
             guilds,
             users
         });
     } catch (e) {
-        console.error('Error fetching early adopters:', e);
+        console.error('Error fetching pre-hiatus & premium entitlements:', e);
         res.status(500).json({ success: false, error: e.message });
     }
 });
@@ -1790,7 +1983,8 @@ router.get('/operations-overview', requireOwner, async (req, res) => {
             success: true,
             communityLock: {
                 active: testerAccessGuard.isCommunityLockActive(),
-                allowedTesterIds: testerAccessGuard.ALLOWED_TESTER_IDS,
+                allowedTesterIds: testerAccessGuard.getAllowedTesterIds(),
+                protectedFounderId: testerAccessGuard.PROTECTED_FOUNDER_ID,
                 totalConnectedGuilds,
                 permittedGuildsCount
             },
@@ -1802,6 +1996,48 @@ router.get('/operations-overview', requireOwner, async (req, res) => {
             },
             i18n: i18nStats,
             aiBrain
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// Add an Authorized Tester ID to Hiatus & Command Bypass Allowlist
+router.post('/testers/add', requireOwner, async (req, res) => {
+    try {
+        const testerAccessGuard = require('../../utils/testerAccessGuard');
+        const userId = String(req.body?.userId || '').trim();
+        const result = testerAccessGuard.addAllowedTester(userId);
+        if (!result.ok) {
+            return res.status(400).json({ error: result.error, allowedTesterIds: result.testerIds });
+        }
+        res.json({
+            success: true,
+            message: result.added
+                ? `Added Discord User ID ${result.userId} to authorized testers.`
+                : `User ID ${result.userId} is already in authorized testers.`,
+            allowedTesterIds: result.testerIds
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+// Remove an Authorized Tester ID from Hiatus & Command Bypass Allowlist (Founder protected)
+router.post('/testers/remove', requireOwner, async (req, res) => {
+    try {
+        const testerAccessGuard = require('../../utils/testerAccessGuard');
+        const userId = String(req.body?.userId || '').trim();
+        const result = testerAccessGuard.removeAllowedTester(userId);
+        if (!result.ok) {
+            return res.status(400).json({ error: result.error, allowedTesterIds: result.testerIds });
+        }
+        res.json({
+            success: true,
+            message: result.removed
+                ? `Removed Discord User ID ${result.userId} from authorized testers.`
+                : `User ID ${result.userId} was not in the allowlist.`,
+            allowedTesterIds: result.testerIds
         });
     } catch (e) {
         res.status(500).json({ error: e.message });

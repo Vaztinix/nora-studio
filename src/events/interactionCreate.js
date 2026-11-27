@@ -1,15 +1,15 @@
-const { 
-    Events, 
-    ChannelType, 
-    PermissionFlagsBits, 
-    EmbedBuilder, 
-    ActionRowBuilder, 
-    ButtonBuilder, 
-    ButtonStyle, 
-    ModalBuilder, 
-    TextInputBuilder, 
+const {
+    Events,
+    ChannelType,
+    PermissionFlagsBits,
+    EmbedBuilder,
+    ActionRowBuilder,
+    ButtonBuilder,
+    ButtonStyle,
+    ModalBuilder,
+    TextInputBuilder,
     TextInputStyle,
-    MessageFlags 
+    MessageFlags
 } = require('discord.js');
 const GuildSettings = require('../database/models/GuildSettings');
 const UserPrefs = require('../database/models/UserPrefs');
@@ -53,12 +53,12 @@ function installGlobalInteractionI18n(interaction) {
         if (typeof rawFn === 'function') {
             const boundRaw = rawFn.bind(interaction);
             interaction[`_raw_${method}`] = boundRaw;
-            interaction[method] = async function(options) {
+            interaction[method] = async function (options) {
                 let loc = options;
                 try {
                     const lang = await interaction._getNoraLanguage();
                     loc = I18n.localizePayload(options, lang);
-                } catch (_) {}
+                } catch (_) { }
                 return await boundRaw(loc);
             };
         }
@@ -72,14 +72,14 @@ module.exports = {
         if (!testerAccessGuard.canExecuteCommandInContext(interaction.guild, interaction.user?.id, client)) {
             try {
                 if (typeof interaction.isAutocomplete === 'function' && interaction.isAutocomplete()) {
-                    await interaction.respond([]).catch(() => {});
+                    await interaction.respond([]).catch(() => { });
                 } else if (typeof interaction.isRepliable === 'function' && interaction.isRepliable() && !interaction.replied && !interaction.deferred) {
                     await interaction.reply({
                         content: '🔒 **Nora is temporarily in tester-only hiatus mode** until **January 5, 2027**. Communities, commands, and events are locked to authorized testers only.',
                         flags: 64
-                    }).catch(() => {});
+                    }).catch(() => { });
                 }
-            } catch (_) {}
+            } catch (_) { }
             return;
         }
 
@@ -100,14 +100,14 @@ module.exports = {
                     const UserLevel = require('../database/models/UserLevel');
                     const userLevels = await UserLevel.findAll({ where: { userId: interaction.user.id } }).catch(() => []);
                     const hasManualPremium = userLevels.some(ul => ul.isManualPremium);
-                    
+
                     if (!hasManualPremium) {
                         await UserLevel.update(
                             { isPremium: currentUserIsPremium },
                             { where: { userId: interaction.user.id } }
-                        ).catch(() => {});
+                        ).catch(() => { });
                     }
-                } catch (e) {}
+                } catch (e) { }
             })();
         }
 
@@ -125,7 +125,7 @@ module.exports = {
                                 await afkManager.clearUserAfk(interaction.guild, interaction.member || interaction.user.id, {
                                     reason: 'User executed a command or interaction on Nora'
                                 });
-                            } catch (e) {}
+                            } catch (e) { }
                         })();
                     }
                 }
@@ -179,7 +179,7 @@ module.exports = {
             let links = 'None provided';
             try {
                 links = interaction.fields.getTextInputValue('appeal_links') || 'None provided';
-            } catch (e) {}
+            } catch (e) { }
             const dmRelayManager = require('../utils/dmRelayManager');
             return dmRelayManager.forwardModalAppealToDeveloper(interaction, client, { explanation, proof, links });
         }
@@ -243,15 +243,15 @@ module.exports = {
 
         // ---- Application Builder Interaction Handlers ----
         // 1. Handle Application Start button or Select menu selection
-        if ((interaction.isButton() && interaction.customId.startsWith('app_start_')) || 
+        if ((interaction.isButton() && interaction.customId.startsWith('app_start_')) ||
             (interaction.isStringSelectMenu() && interaction.customId === 'app_select')) {
             const Application = require('../database/models/Application');
             const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require('discord.js');
-            
-            const appId = interaction.isButton() 
+
+            const appId = interaction.isButton()
                 ? interaction.customId.replace('app_start_', '')
                 : interaction.values[0];
-            
+
             const app = await Application.findByPk(appId);
             if (!app || !app.isActive) {
                 return interaction.reply({ content: '❌ This application is no longer active or could not be found.', ephemeral: true });
@@ -375,7 +375,7 @@ module.exports = {
             let reviewChannel = null;
             if (app.reviewChannelId) {
                 reviewChannel = interaction.guild.channels.cache.get(app.reviewChannelId) ||
-                                await interaction.guild.channels.fetch(app.reviewChannelId).catch(() => null);
+                    await interaction.guild.channels.fetch(app.reviewChannelId).catch(() => null);
             }
             // Fallback to system channel if none specified
             if (!reviewChannel) {
@@ -444,7 +444,7 @@ module.exports = {
         // 3. Handle Application Decision Buttons (Accept/Deny/Ask)
         if (interaction.isButton() && (interaction.customId.startsWith('app_accept_') || interaction.customId.startsWith('app_deny_') || interaction.customId.startsWith('app_ask_'))) {
             // Check permissions
-            if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator) && 
+            if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator) &&
                 !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
                 return interaction.reply({ content: '❌ You must have Administrator or Manage Server permissions to review applications.', ephemeral: true });
             }
@@ -453,7 +453,7 @@ module.exports = {
             const { EmbedBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require('discord.js');
 
             const customId = interaction.customId;
-            
+
             if (customId.startsWith('app_ask_')) {
                 const submissionId = customId.replace('app_ask_', '');
                 const modal = new ModalBuilder()
@@ -474,7 +474,7 @@ module.exports = {
             }
 
             const isAccept = customId.startsWith('app_accept_');
-            const submissionId = isAccept 
+            const submissionId = isAccept
                 ? customId.replace('app_accept_', '')
                 : customId.replace('app_deny_', '');
 
@@ -508,9 +508,9 @@ module.exports = {
                     const statusMsg = customMsg || (isAccept
                         ? `🎉 Congratulations! Your application for **${submission.appName}** in **${interaction.guild.name}** has been **APPROVED**!`
                         : `Thank you for applying. Unfortunately, your application for **${submission.appName}** in **${interaction.guild.name}** has been **REJECTED** at this time.`);
-                    await applicant.send({ content: statusMsg }).catch(() => {});
+                    await applicant.send({ content: statusMsg }).catch(() => { });
                 }
-            } catch (dmErr) {}
+            } catch (dmErr) { }
 
             // Update review message embed to show decision
             const oldEmbed = interaction.message.embeds[0];
@@ -538,7 +538,7 @@ module.exports = {
             }
 
             const question = interaction.fields.getTextInputValue('question_content');
-            
+
             // Try to DM the user
             try {
                 const applicant = await interaction.client.users.fetch(submission.userId).catch(() => null);
@@ -696,9 +696,9 @@ module.exports = {
             } catch (err) {
                 console.error('[Verify InSite Start Error]:', err);
                 if (interaction.deferred && !interaction.replied) {
-                    return await interaction.editReply({ content: '❌ An error occurred while generating your verification pass. Please try again.' }).catch(() => {});
+                    return await interaction.editReply({ content: '❌ An error occurred while generating your verification pass. Please try again.' }).catch(() => { });
                 } else if (!interaction.replied && !interaction.deferred) {
-                    return await interaction.reply({ content: '❌ An error occurred while generating your verification pass. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+                    return await interaction.reply({ content: '❌ An error occurred while generating your verification pass. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => { });
                 }
             }
         }
@@ -745,17 +745,17 @@ module.exports = {
             } catch (err) {
                 console.error('[Verify InSite Help Error]:', err);
                 if (interaction.deferred && !interaction.replied) {
-                    return await interaction.editReply({ content: '❌ An error occurred displaying help. Please try again.' }).catch(() => {});
+                    return await interaction.editReply({ content: '❌ An error occurred displaying help. Please try again.' }).catch(() => { });
                 } else if (!interaction.replied && !interaction.deferred) {
-                    return await interaction.reply({ content: '❌ An error occurred displaying help. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => {});
+                    return await interaction.reply({ content: '❌ An error occurred displaying help. Please try again.', flags: MessageFlags.Ephemeral }).catch(() => { });
                 }
             }
         }
 
         // Handle Security Alert Quick-Actions (Staff Buttons on Flagged Incident Embeds)
         if (interaction.isButton() && (
-            interaction.customId.startsWith('security_ban_') || 
-            interaction.customId.startsWith('security_kick_') || 
+            interaction.customId.startsWith('security_ban_') ||
+            interaction.customId.startsWith('security_kick_') ||
             interaction.customId.startsWith('security_override_')
         )) {
             const isBan = interaction.customId.startsWith('security_ban_');
@@ -869,7 +869,14 @@ module.exports = {
             let guildResult = '';
 
             if (targetUserId) {
+                const UserPrefs = require('../database/models/UserPrefs');
                 const UserLevel = require('../database/models/UserLevel');
+                const [prefs] = await UserPrefs.findOrCreate({
+                    where: { userId: targetUserId },
+                    defaults: { userId: targetUserId, isPremium: isAdd, isManualPremium: !isRemove }
+                });
+                await prefs.update({ isPremium: isAdd, isManualPremium: !isRemove });
+
                 const updatedCount = await UserLevel.update(
                     { isPremium: isAdd, isManualPremium: !isRemove },
                     { where: { userId: targetUserId } }
@@ -881,7 +888,7 @@ module.exports = {
                         defaults: { isPremium: isAdd, isManualPremium: !isRemove }
                     });
                 }
-                userResult = `User <@${targetUserId}> (ID: ${targetUserId}) premium status updated to **${isAdd ? 'Enabled' : isRemove ? 'Removed/Reset' : 'Disabled'}** (updated ${updatedCount} records).`;
+                userResult = `User <@${targetUserId}> (ID: ${targetUserId}) Studio Pro status updated to **${isAdd ? 'Permanent Pro' : isRemove ? 'Removed/Reset' : 'Free'}** (updated ${Array.isArray(updatedCount) ? updatedCount[0] : updatedCount} server records).`;
             }
 
             if (targetGuildId) {
@@ -891,8 +898,15 @@ module.exports = {
                 });
                 await guildSettings.update({ isPremium: isAdd, isManualPremium: !isRemove });
                 settingsCache.invalidate(targetGuildId);
-                guildResult = `Guild \`${targetGuildId}\` premium status updated to **${isAdd ? 'Enabled' : isRemove ? 'Removed/Reset' : 'Disabled'}**.`;
+                guildResult = `Guild \`${targetGuildId}\` Studio Pro status updated to **${isAdd ? 'Permanent Pro' : isRemove ? 'Removed/Reset' : 'Free'}**.`;
             }
+
+            try {
+                const premiumManager = require('../utils/premiumManager');
+                if (typeof premiumManager.ensurePremiumCacheWarm === 'function') {
+                    await premiumManager.ensurePremiumCacheWarm(true);
+                }
+            } catch (_) {}
 
             const { EmbedBuilder } = require('discord.js');
             const embed = new EmbedBuilder()
@@ -915,9 +929,9 @@ module.exports = {
 
         // Handle Dynamic Self Roles List
         if (interaction.isButton() && interaction.customId.startsWith('selfrole_assign_')) {
-            await interaction.deferReply({ ephemeral: true }).catch(() => {});
+            await interaction.deferReply({ ephemeral: true }).catch(() => { });
             const targetRoleId = interaction.customId.replace('selfrole_assign_', '');
-            
+
             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
             if (!member) {
                 return interaction.editReply({ content: 'Failed to access your member profile.' });
@@ -970,7 +984,7 @@ module.exports = {
             // Find which group this role belongs to
             const group = GROUPS.find(g => g.includes(targetRoleId));
             if (!group) return interaction.reply({ content: 'I cannot find the configuration group for this role. Physical setup error.', ephemeral: true });
-            
+
             try {
                 if (member.roles.cache.has(targetRoleId)) {
                     // Already has it, so remove it securely
@@ -988,7 +1002,7 @@ module.exports = {
                     if (rolesToRemove.length > 0) {
                         await member.roles.remove(rolesToRemove);
                     }
-                    
+
                     await member.roles.add(targetRoleId);
                     return interaction.reply({ content: 'Role successfully added!', ephemeral: true });
                 }
@@ -1044,10 +1058,10 @@ module.exports = {
 
             // Permission Verification (Must have moderation or admin perms)
             const canMod = member.permissions.has(PermissionFlagsBits.Administrator) ||
-                           member.permissions.has(PermissionFlagsBits.BanMembers) ||
-                           member.permissions.has(PermissionFlagsBits.KickMembers) ||
-                           member.id === guild.ownerId ||
-                           member.id === '1214048435632603137';
+                member.permissions.has(PermissionFlagsBits.BanMembers) ||
+                member.permissions.has(PermissionFlagsBits.KickMembers) ||
+                member.id === guild.ownerId ||
+                member.id === '1214048435632603137';
 
             if (!canMod) {
                 return interaction.reply({
@@ -1123,7 +1137,7 @@ module.exports = {
                 settings = await settingsCache.get(interaction.guildId);
             }
             if (!settings) return interaction.reply({ content: 'Could not access server configuration.', ephemeral: true });
-            
+
             if (interaction.customId === 'switch_ai_builtin') {
                 settings.aiPreference = 'BUILT_IN';
                 await settings.save();
@@ -1145,14 +1159,14 @@ module.exports = {
             const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
             if (interaction.user.id !== targetId) {
                 const denyV2 = buildEmbedV2Container({ title: 'Title Selection Denied', description: 'You can only change titles equipped on your own `/mycard` profile.', color: COLORS.ERROR });
-                return await interaction.reply({ ...denyV2, ephemeral: true }).catch(() => {});
+                return await interaction.reply({ ...denyV2, ephemeral: true }).catch(() => { });
             }
             const selectedTitle = interaction.values?.[0] || 'none';
             const { equipTitle } = require('../utils/titlesManager');
             const eqRes = await equipTitle(targetId, selectedTitle);
             if (!eqRes.ok) {
                 const errV2 = buildEmbedV2Container({ title: 'Title Not Unlocked', description: eqRes.error || 'Complete seasonal events or discover secrets to unlock this title.', color: COLORS.ERROR });
-                return await interaction.reply({ ...errV2, ephemeral: true }).catch(() => {});
+                return await interaction.reply({ ...errV2, ephemeral: true }).catch(() => { });
             }
             try {
                 const { buildMyCardPayload } = require('../commands/utility/mycard');
@@ -1160,7 +1174,7 @@ module.exports = {
                 return await interaction.update(updatedPayload);
             } catch (e) {
                 const okV2 = buildEmbedV2Container({ title: 'Profile Title Updated', description: eqRes.equipped ? `Equipped **${eqRes.equipped.label}** on your \`/mycard\`.` : 'Cleared special title back to Standard Member.', color: COLORS.SUCCESS });
-                return await interaction.reply({ ...okV2, ephemeral: true }).catch(() => {});
+                return await interaction.reply({ ...okV2, ephemeral: true }).catch(() => { });
             }
         }
 
@@ -1174,14 +1188,14 @@ module.exports = {
 
             if (interaction.user.id === ownerId && typeof buildChristmasPayload === 'function') {
                 const updatedPayload = await buildChristmasPayload(ownerId);
-                return await interaction.update(updatedPayload).catch(() => {});
+                return await interaction.update(updatedPayload).catch(() => { });
             } else {
                 const v2 = buildEmbedV2Container({
                     title: 'Winter Vanguard Title Claimed',
                     description: `Unlocked & equipped **\`Winter Vanguard\`** for your account! Run \`/mycard\` to inspect or swap titles.`,
                     color: COLORS.SUCCESS
                 });
-                return await interaction.reply({ ...v2, ephemeral: true }).catch(() => {});
+                return await interaction.reply({ ...v2, ephemeral: true }).catch(() => { });
             }
         }
 
@@ -1196,7 +1210,7 @@ module.exports = {
                     : 'Your secret **`Frost Champion`** title is verified and equipped on `/mycard`.',
                 color: COLORS.INFO
             });
-            return await interaction.reply({ ...v2, ephemeral: true }).catch(() => {});
+            return await interaction.reply({ ...v2, ephemeral: true }).catch(() => { });
         }
 
         // Data erasure moved directly to Settings -> My Data on the web dashboard
@@ -1221,7 +1235,7 @@ module.exports = {
         if (interaction.isButton() && interaction.customId.startsWith('mycard_refresh_')) {
             const targetId = interaction.customId.replace('mycard_refresh_', '');
             try {
-                await interaction.deferUpdate().catch(() => {});
+                await interaction.deferUpdate().catch(() => { });
                 const targetUser = await interaction.client.users.fetch(targetId).catch(() => interaction.user);
                 const { buildMyCardPayload } = require('../commands/utility/mycard');
                 const payload = await buildMyCardPayload({ interaction, targetUser });
@@ -1233,7 +1247,7 @@ module.exports = {
 
         if (false) {
             const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
-            
+
             let targetId = interaction.customId.replace('confirm_delete_levels_', '');
             if (targetId === 'confirm_delete_levels') {
                 // Fallback: extract ID from footer or message
@@ -1249,7 +1263,7 @@ module.exports = {
                 .setTitle('Delete Leveling Data')
                 .setDescription('This will permanently delete your leveling progression, rank, and XP in this server.\n\nAre you sure you want to proceed?')
                 .setColor(0xEF4444);
-            
+
             const row = new ActionRowBuilder().addComponents(
                 new ButtonBuilder()
                     .setCustomId(`execute_delete_levels_${interaction.user.id}`)
@@ -1266,14 +1280,14 @@ module.exports = {
 
         if (interaction.isButton() && interaction.customId.startsWith('execute_delete_levels_')) {
             const targetId = interaction.customId.replace('execute_delete_levels_', '');
-            
+
             if (interaction.user.id !== targetId) {
                 return interaction.reply({ content: 'Action denied: identity mismatch.', ephemeral: true });
             }
 
             const UserLevel = require('../database/models/UserLevel');
             await UserLevel.destroy({ where: { userId: interaction.user.id, guildId: interaction.guild.id } });
-            
+
             const { handleSuccess } = require('../utils/embeds');
             return handleSuccess(interaction, 'Data Deleted', 'Your server leveling progression has been deleted from our database.');
         }
@@ -1285,7 +1299,7 @@ module.exports = {
                 description: 'Your leveling and profile card data remain unchanged.',
                 color: COLORS.DEFAULT
             });
-            return interaction.reply({ ...cancelV2, ephemeral: true }).catch(() => {});
+            return interaction.reply({ ...cancelV2, ephemeral: true }).catch(() => { });
         }
 
         // Giveaway Manager Panel Refresh
@@ -1295,7 +1309,7 @@ module.exports = {
                 const panelData = await buildGiveawayManagerPanel(interaction.guild);
                 return await interaction.update(panelData);
             } catch (e) {
-                return await interaction.reply({ content: 'Failed to refresh panel.', ephemeral: true }).catch(() => {});
+                return await interaction.reply({ content: 'Failed to refresh panel.', ephemeral: true }).catch(() => { });
             }
         }
 
@@ -1304,7 +1318,7 @@ module.exports = {
             try {
                 const Giveaway = require('../database/models/Giveaway');
                 const { buildGiveawayComponents } = require('../utils/giveawayManager');
-                
+
                 const g = await Giveaway.findOne({ where: { messageId: interaction.message.id, ended: false } });
                 const replySafely = async (content) => {
                     if (interaction.deferred || interaction.replied) return await interaction.editReply({ content });
@@ -1343,7 +1357,7 @@ module.exports = {
 
                 // Dynamically update the giveaway button label with current entry count
                 const updatedComponents = buildGiveawayComponents(false, participants.length);
-                await interaction.message.edit({ components: updatedComponents }).catch(() => {});
+                await interaction.message.edit({ components: updatedComponents }).catch(() => { });
 
                 if (isEntering) {
                     return await replySafely(`🎉 You have entered the giveaway for **${g.title}**! Good luck! (Total Entries: ${participants.length})`);
@@ -1353,8 +1367,8 @@ module.exports = {
             } catch (err) {
                 console.error('[Giveaway Handler Error]:', err);
                 const msg = '⚠️ Failed to process giveaway entry. Please try again.';
-                if (interaction.deferred || interaction.replied) await interaction.editReply({ content: msg }).catch(() => {});
-                else await interaction.reply({ content: msg, ephemeral: true }).catch(() => {});
+                if (interaction.deferred || interaction.replied) await interaction.editReply({ content: msg }).catch(() => { });
+                else await interaction.reply({ content: msg, ephemeral: true }).catch(() => { });
                 return;
             }
         }
@@ -1416,8 +1430,8 @@ module.exports = {
                             .setStyle(ButtonStyle.Secondary)
                             .setDisabled(true)
                     );
-                    await interaction.message.edit({ components: [disabledRow] }).catch(() => {});
-                } catch (e) {}
+                    await interaction.message.edit({ components: [disabledRow] }).catch(() => { });
+                } catch (e) { }
 
                 return await interaction.reply({ embeds: [endEmbed] });
             } catch (err) {
@@ -1425,7 +1439,7 @@ module.exports = {
                 return await interaction.reply({
                     content: '⚠️ An error occurred while ending the story game.',
                     ephemeral: true
-                }).catch(() => {});
+                }).catch(() => { });
             }
         }
 
@@ -1453,9 +1467,9 @@ module.exports = {
         const originalDeferReply = interaction.deferReply.bind(interaction);
         const originalEditReply = interaction.editReply.bind(interaction);
 
-        const isEphemeralCmd = command.ephemeral === true || 
-                               ['moderation', 'setup'].includes(command.category) || 
-                               ['ask', 'mycard', 'setjoinlink', 'poll-end', 'nora-admin', 'apply', 'verify'].includes(interaction.commandName);
+        const isEphemeralCmd = command.ephemeral === true ||
+            ['moderation', 'setup'].includes(command.category) ||
+            ['ask', 'mycard', 'setjoinlink', 'poll-end', 'nora-admin', 'apply', 'verify'].includes(interaction.commandName);
 
         let activeDeferPromise = null;
 
@@ -1466,13 +1480,13 @@ module.exports = {
             if (activeDeferPromise) {
                 try {
                     await activeDeferPromise;
-                } catch (e) {}
+                } catch (e) { }
             }
             if (!interaction.deferred && !interaction.replied) {
                 try {
                     activeDeferPromise = originalDeferReply(options);
                     return await activeDeferPromise;
-                } catch (e) {}
+                } catch (e) { }
             }
         };
 
@@ -1480,7 +1494,7 @@ module.exports = {
             if (activeDeferPromise) {
                 try {
                     await activeDeferPromise;
-                } catch (e) {}
+                } catch (e) { }
             }
             if (interaction.deferred || interaction.replied) {
                 return await originalEditReply(options);
@@ -1496,7 +1510,7 @@ module.exports = {
             if (activeDeferPromise) {
                 try {
                     await activeDeferPromise;
-                } catch (e) {}
+                } catch (e) { }
             }
             if (interaction.deferred || interaction.replied) {
                 return await originalEditReply(options);
@@ -1514,7 +1528,7 @@ module.exports = {
         // ⚡ INSTANT DEFERRAL (<10ms) to beat Discord's 3-second Gateway interaction timeout
         if (!command.showModal && !command.noAutoDefer && !interaction.deferred && !interaction.replied) {
             const { MessageFlags } = require('discord.js');
-            activeDeferPromise = originalDeferReply(isEphemeralCmd ? { flags: MessageFlags.Ephemeral } : {}).catch(() => {});
+            activeDeferPromise = originalDeferReply(isEphemeralCmd ? { flags: MessageFlags.Ephemeral } : {}).catch(() => { });
         }
 
         // 💎 Early Access Command Check
@@ -1548,7 +1562,7 @@ module.exports = {
             'info': 6,
             'rank': 9
         };
-        
+
         if (eggMap[interaction.commandName]) {
             checkAndAwardEgg(interaction, eggMap[interaction.commandName]);
         }
@@ -1570,7 +1584,7 @@ module.exports = {
                     let localDisabled = [];
                     try {
                         localDisabled = JSON.parse(settings.disabledCommands || '[]');
-                    } catch (e) {}
+                    } catch (e) { }
                     if (localDisabled.includes(interaction.commandName.toLowerCase())) {
                         return handleError(interaction, 'Command Disabled', `The command \`/${interaction.commandName}\` has been disabled on this server by an administrator.`);
                     }
@@ -1593,7 +1607,7 @@ module.exports = {
                 // 2. Dynamic Bot Permissions Engine based on Command Name/Category
                 let requiredBotPerms = [];
                 const cmdName = interaction.commandName.toLowerCase();
-                
+
                 // Hardcoded intelligent permission tracking
                 if (['ban', 'kick', 'mute', 'purge', 'role'].includes(cmdName)) {
                     if (cmdName === 'ban') requiredBotPerms.push(PermissionFlagsBits.BanMembers);
@@ -1605,7 +1619,7 @@ module.exports = {
                 if (cmdName === 'setup') {
                     requiredBotPerms.push(PermissionFlagsBits.ManageGuild, PermissionFlagsBits.ManageRoles, PermissionFlagsBits.ManageChannels);
                 }
-                
+
                 if (command.botPermissions) requiredBotPerms.push(...command.botPermissions);
 
                 if (requiredBotPerms.length > 0) {
@@ -1619,7 +1633,7 @@ module.exports = {
                             missing.push(missingStr);
                         }
                     }
-                    
+
                     if (missing.length > 0) {
                         return handleError(interaction, 'Nora Access Error', `I cannot physically execute this command. Please update my roles to fix my permissions!\n\n**I am missing:** \`${missing.join(', ')}\``);
                     }
@@ -1633,26 +1647,26 @@ module.exports = {
             const category = command.category;
             const restrictedCats = ['setup', 'moderation'];
             const restrictedCmds = ['giveaway-start'];
-            
+
             // 🛡️ Nora System Security (V10.5 Security Matrix) - Layer 1
-            const isStaff = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) || 
-                            interaction.memberPermissions?.has(PermissionFlagsBits.BanMembers) || 
-                            interaction.memberPermissions?.has(PermissionFlagsBits.KickMembers) ||
-                            interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers) ||
-                            interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages);
+            const isStaff = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ||
+                interaction.memberPermissions?.has(PermissionFlagsBits.BanMembers) ||
+                interaction.memberPermissions?.has(PermissionFlagsBits.KickMembers) ||
+                interaction.memberPermissions?.has(PermissionFlagsBits.ModerateMembers) ||
+                interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages);
 
             // 🔐 HARDENING: Layer 2 Redundant Permission Check (Double-Verify)
             // Even if Discord allowed the command, Nora re-probes the member locally.
             if ((category === 'setup' || category === 'moderation') && !isSocialCmd) {
                 const member = interaction.member || (interaction.guild ? (interaction.guild.members.cache.get(interaction.user.id) || await interaction.guild.members.fetch(interaction.user.id).catch(() => null)) : null);
                 if (!member) return handleError(interaction, 'Security Violation', 'Could not verify your identity on this server.');
-                
-                const hasStaffPerms = member.permissions.has(PermissionFlagsBits.ManageGuild) || 
-                                      member.permissions.has(PermissionFlagsBits.BanMembers) || 
-                                      member.permissions.has(PermissionFlagsBits.KickMembers) ||
-                                      member.permissions.has(PermissionFlagsBits.ModerateMembers) ||
-                                      member.permissions.has(PermissionFlagsBits.ManageMessages);
-                
+
+                const hasStaffPerms = member.permissions.has(PermissionFlagsBits.ManageGuild) ||
+                    member.permissions.has(PermissionFlagsBits.BanMembers) ||
+                    member.permissions.has(PermissionFlagsBits.KickMembers) ||
+                    member.permissions.has(PermissionFlagsBits.ModerateMembers) ||
+                    member.permissions.has(PermissionFlagsBits.ManageMessages);
+
                 if (!hasStaffPerms) {
                     console.warn(`[System Security] BLOCKED unauthorized execution attempt for /${interaction.commandName} by ${interaction.user.tag} (${interaction.user.id})`);
                     return handleError(interaction, 'System Security Blocked', 'Identity check failed. You do not have the physical permissions required to trigger this system.');
@@ -1742,7 +1756,7 @@ module.exports = {
 
                 const origReply = interaction.reply;
                 if (typeof origReply === 'function') {
-                    interaction.reply = async function(options) {
+                    interaction.reply = async function (options) {
                         const v2Options = wrapPayload(options);
                         try {
                             return await origReply.call(this, v2Options);
@@ -1754,7 +1768,7 @@ module.exports = {
 
                 const origEditReply = interaction.editReply;
                 if (typeof origEditReply === 'function') {
-                    interaction.editReply = async function(options) {
+                    interaction.editReply = async function (options) {
                         const v2Options = wrapPayload(options);
                         try {
                             return await origEditReply.call(this, v2Options);
@@ -1766,7 +1780,7 @@ module.exports = {
 
                 const origFollowUp = interaction.followUp;
                 if (typeof origFollowUp === 'function') {
-                    interaction.followUp = async function(options) {
+                    interaction.followUp = async function (options) {
                         const v2Options = wrapPayload(options);
                         try {
                             return await origFollowUp.call(this, v2Options);
@@ -1778,7 +1792,7 @@ module.exports = {
 
                 const origUpdate = interaction.update;
                 if (typeof origUpdate === 'function') {
-                    interaction.update = async function(options) {
+                    interaction.update = async function (options) {
                         const v2Options = wrapPayload(options);
                         try {
                             return await origUpdate.call(this, v2Options);
@@ -1802,7 +1816,7 @@ module.exports = {
                     activeCommand = require(cmdPath);
                     activeCommand.filePath = cmdPath;
                 }
-            } catch (_) {}
+            } catch (_) { }
 
             try {
                 await activeCommand.execute(interaction, settings);
@@ -1818,15 +1832,15 @@ module.exports = {
                 }
                 const logger = require('../utils/logger');
                 await logger.logCommandError(interaction, error);
-                
+
                 // Fallback for native Discord 50013 API faults mid-execution
                 if (error.code === 50013 || (error.message && error.message.includes('Missing Permissions'))) {
                     const replyData = { content: '❌ **I lack the physical permissions to do this!**\n\nThe most common cause is that my **Bot Role is lower** in the Server Roles list than the user/role I am trying to modify, or I am missing `Manage Roles`/`Manage Channels`.', ephemeral: true };
-                    
+
                     try {
                         if (!interaction.deferred && !interaction.replied) await interaction.reply(replyData);
                         else await interaction.followUp(replyData);
-                    } catch (e) {}
+                    } catch (e) { }
                     return;
                 }
 
@@ -1835,7 +1849,7 @@ module.exports = {
                 } else if (interaction.deferred && !interaction.replied) {
                     await handleError(interaction, 'Nora hit a snag', `Something went slightly wrong in her brain. I've sent a quick note to the team to take a look!\n\n**Error details:** \`${error.message || error}\``);
                 } else {
-                    await interaction.followUp({ content: '❌ **Nora tripped up**: Something went wrong, but the team has been notified!', ephemeral: true }).catch(() => {});
+                    await interaction.followUp({ content: '❌ **Nora tripped up**: Something went wrong, but the team has been notified!', ephemeral: true }).catch(() => { });
                 }
             }
         } catch (error) {

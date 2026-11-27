@@ -12,6 +12,25 @@
         '1367049859114205234'
     ]);
 
+    function mergeDynamicTesterIds(ids) {
+        if (!Array.isArray(ids)) return;
+        for (const id of ids) {
+            const clean = String(id || '').trim();
+            if (/^\d{15,22}$/.test(clean)) ALLOWED_TESTER_IDS.add(clean);
+        }
+    }
+
+    async function syncDynamicTesterAllowlist() {
+        try {
+            const res = await fetch(getApiBase() + '/api/tester-portal/allowlist');
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && Array.isArray(data.allowedTesterIds)) {
+                ALLOWED_TESTER_IDS.clear();
+                mergeDynamicTesterIds(data.allowedTesterIds);
+            }
+        } catch (_) {}
+    }
+
     function getApiBase() {
         if (typeof window.getApiBaseUrl === 'function') return window.getApiBaseUrl();
         const host = window.location.hostname;
@@ -33,7 +52,7 @@
             const rawUser = localStorage.getItem('nora_tester_user');
             if (!tok || !rawUser) return null;
             const parsed = JSON.parse(rawUser);
-            if (!parsed || !parsed.id || !ALLOWED_TESTER_IDS.has(String(parsed.id))) return null;
+            if (!parsed || !parsed.id) return null;
             return { token: tok, user: parsed };
         } catch (_) {
             return null;
@@ -64,7 +83,12 @@
                 headers: { 'Authorization': 'Bearer ' + token }
             });
             const data = await res.json().catch(() => ({}));
-            if (res.ok && data.allowed && data.user && ALLOWED_TESTER_IDS.has(String(data.user.id))) {
+            if (Array.isArray(data.allowedTesterIds)) {
+                ALLOWED_TESTER_IDS.clear();
+                mergeDynamicTesterIds(data.allowedTesterIds);
+            }
+            if (res.ok && data.allowed && data.user) {
+                ALLOWED_TESTER_IDS.add(String(data.user.id));
                 verifiedTesterSession = true;
                 try { localStorage.setItem('nora_tester_user', JSON.stringify(data.user)); } catch (_) {}
                 window.noraRemoveLockoutOverlay();
