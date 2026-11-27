@@ -168,7 +168,7 @@ function buildLocalFallbackResponse(promptText, contextInfo = '') {
         return "For diagnostics, permission checks, and issue escalation, open the official **Support Hub** at `/support` (https://vaztinix.dev/support) or run `/setup` inside Discord.";
     }
     if (lower.includes('premium') || lower.includes('plus') || lower.includes('pro') || lower.includes('price') || lower.includes('trial') || lower.includes('cost')) {
-        return "**Nora Studio Pro** is flat **$1.99/mo** per server with zero hidden fees or free-trial traps — unlocking Roblox Open Cloud rank sync, **NoraAI 1.0.0** image-to-config vision analysis, 200 autoresponders, 10x XP multipliers, and custom GIF rank cards. Look for the `PRO` tag across modules or check `/billing-faq`.";
+        return "**Nora Studio Pro** is **$4.99/mo** USD base per server (automatically adjusted to local regional pricing in Discord) with zero hidden fees or free-trial traps — unlocking Roblox Open Cloud rank sync, **NoraAI 1.0.0** image-to-config vision analysis, 200 autoresponders, 10x XP multipliers, and custom GIF rank cards. Look for the `PRO` tag across modules or check `/billing-faq`.";
     }
     if (lower.includes('automod') || lower.includes('raid') || lower.includes('nuke') || lower.includes('security') || lower.includes('slowmode')) {
         return "Use `/setup automod` or `/setup adaptiveslowmode` to enable sub-4ms spam/phishing screening, Anti-Nuke staff quarantine, and velocity-triggered channel cooldowns.";

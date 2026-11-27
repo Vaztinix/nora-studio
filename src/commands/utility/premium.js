@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const GuildSettings = require('../../database/models/GuildSettings');
 const UserPrefs = require('../../database/models/UserPrefs');
+const { getLocalizedStudioProPricing } = require('../../utils/premiumManager');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -19,11 +20,17 @@ module.exports = {
         const userPref = await UserPrefs.findOne({ where: { userId: interaction.user.id } });
         const userIsPremium = userPref && (userPref.isPremium || userPref.isManualPremium || (userPref.paidExpiresAt && new Date(userPref.paidExpiresAt).getTime() > Date.now()));
 
+        const pricing = getLocalizedStudioProPricing(interaction.locale);
+        const priceNote = pricing.isRegional
+            ? `• **Price:** ${pricing.monthlyLabel} (Discord localized from $4.99 USD)`
+            : `• **Price:** ${pricing.monthlyLabel} (automatically localized by Discord at checkout)`;
+
         const embed = new EmbedBuilder()
-            .setTitle('💎 Nora Studio Premium — Supercharge Your Server')
+            .setTitle('💎 Nora Studio Pro — Supercharge Your Server')
             .setDescription(
                 `Unlock maximum speed, unlimited automation rules, AI Co-Pilot, and custom branding for your community!\n\n` +
-                `**Current Status:** ${isPremium ? '🟢 **PREMIUM ACTIVE ON THIS SERVER**' : (userIsPremium ? '⭐ **PREMIUM ACTIVE ON YOUR ACCOUNT**' : '⚪ **FREE TIER**')}`
+                `**Current Status:** ${isPremium ? '🟢 **STUDIO PRO ACTIVE ON THIS SERVER**' : (userIsPremium ? '⭐ **STUDIO PRO ACTIVE ON YOUR ACCOUNT**' : '⚪ **FREE TIER**')}\n` +
+                priceNote
             )
             .setColor(isPremium || userIsPremium ? 0x10B981 : 0x7C3AED)
             .addFields(
@@ -63,7 +70,7 @@ module.exports = {
 
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder()
-                .setLabel('⭐ Upgrade to Premium ($1.99/mo)')
+                .setLabel(`⭐ Upgrade to Studio Pro (${pricing.short})`)
                 .setStyle(ButtonStyle.Link)
                 .setURL('https://vaztinix.dev/dashboard'),
             new ButtonBuilder()

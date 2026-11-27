@@ -2590,6 +2590,144 @@
         } finally {
             window.isTranslating = wasTranslating;
         }
+        if (typeof window.noraApplyLocalizedProPrices === 'function') {
+            window.noraApplyLocalizedProPrices(lang);
+        }
+    };
+
+    // =========================================================================
+    // DISCORD-STYLE STUDIO PRO REGIONAL PRICE ADJUSTMENT ($4.99 USD BASE)
+    // =========================================================================
+    const NORA_DISCORD_LOCAL_PRICING = {
+        USD: { currency: 'USD', formatted: '$4.99', short: '$4.99/mo', isRegional: false },
+        EUR: { currency: 'EUR', formatted: '€4.99', short: '€4.99/mo', isRegional: true },
+        GBP: { currency: 'GBP', formatted: '£4.29', short: '£4.29/mo', isRegional: true },
+        AUD: { currency: 'AUD', formatted: 'A$6.99', short: 'A$6.99/mo', isRegional: true },
+        CAD: { currency: 'CAD', formatted: 'CA$6.99', short: 'CA$6.99/mo', isRegional: true },
+        JPY: { currency: 'JPY', formatted: '¥639', short: '¥639/mo', isRegional: true },
+        KRW: { currency: 'KRW', formatted: '₩6,650', short: '₩6,650/mo', isRegional: true },
+        BRL: { currency: 'BRL', formatted: 'R$25.99', short: 'R$25.99/mo', isRegional: true },
+        PLN: { currency: 'PLN', formatted: '23,78 zł', short: '23,78 zł/mo', isRegional: true },
+        MXN: { currency: 'MXN', formatted: 'MX$89.00', short: 'MX$89.00/mo', isRegional: true },
+        TWD: { currency: 'TWD', formatted: 'NT$150', short: 'NT$150/mo', isRegional: true }
+    };
+
+    function resolveDiscordCurrencyForClient(explicitLangOrLocale) {
+        const navLocale = (typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || '';
+        let tz = '';
+        try {
+            tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+        } catch (_) {}
+
+        const raw = String(explicitLangOrLocale || getActiveLanguage() || 'en').trim().toLowerCase().replace(/_/g, '-');
+        const nav = String(navLocale).trim().toLowerCase().replace(/_/g, '-');
+
+        // Full locale override (e.g. en-GB, en-AU, pt-BR, es-MX, zh-TW)
+        const checkTag = (tag) => {
+            if (!tag) return null;
+            if (tag === 'en-gb') return 'GBP';
+            if (tag === 'en-au') return 'AUD';
+            if (tag === 'en-ca' || tag === 'fr-ca') return 'CAD';
+            if (tag === 'pt-br') return 'BRL';
+            if (tag === 'es-mx' || tag === 'es-419') return 'MXN';
+            if (tag === 'zh-tw' || tag === 'zh-hk' || tag === 'zh-hant') return 'TWD';
+            if (tag === 'pl' || tag.startsWith('pl-')) return 'PLN';
+            if (tag === 'ja' || tag.startsWith('ja-')) return 'JPY';
+            if (tag === 'ko' || tag.startsWith('ko-')) return 'KRW';
+            if (tag === 'de' || tag.startsWith('de-') || tag === 'fr' || tag.startsWith('fr-') || tag === 'it' || tag.startsWith('it-') || tag === 'es-es' || tag === 'pt-pt' || tag.startsWith('nl') || tag.startsWith('fi') || tag.startsWith('el')) return 'EUR';
+            return null;
+        };
+
+        if (raw.includes('-')) {
+            const exact = checkTag(raw);
+            if (exact) return exact;
+        }
+
+        // If site language selector switched explicitly, reflect Discord's corresponding regional tier
+        if (raw === 'ja') return 'JPY';
+        if (raw === 'ko') return 'KRW';
+        if (raw === 'pt') return (nav === 'pt-pt') ? 'EUR' : 'BRL';
+        if (raw === 'es') return (nav === 'es-mx' || tz === 'America/Mexico_City') ? 'MXN' : 'EUR';
+        if (raw === 'fr') return (nav === 'fr-ca' || tz.startsWith('America/')) ? 'CAD' : 'EUR';
+        if (raw === 'de' || raw === 'it') return 'EUR';
+        if (raw === 'zh') return (nav === 'zh-tw' || nav === 'zh-hk' || tz === 'Asia/Taipei' || tz === 'Asia/Hong_Kong') ? 'TWD' : 'USD';
+        if (raw === 'hi' || raw === 'ru') return 'USD'; // Discord settles INR/RUB in USD
+
+        // Default 'en': honor OS/browser regional locale & timezone like Discord desktop/web
+        const byNav = checkTag(nav);
+        if (byNav) return byNav;
+        if (tz === 'Europe/London') return 'GBP';
+        if (tz.startsWith('Australia/')) return 'AUD';
+        if (tz === 'Asia/Tokyo') return 'JPY';
+        if (tz === 'Asia/Seoul') return 'KRW';
+        if (tz === 'America/Sao_Paulo') return 'BRL';
+        if (tz === 'America/Mexico_City') return 'MXN';
+        if (tz === 'Europe/Warsaw') return 'PLN';
+        if (tz === 'America/Toronto' || tz === 'America/Vancouver') return 'CAD';
+        if (tz.startsWith('Europe/') && !tz.includes('Moscow') && !tz.includes('Minsk')) return 'EUR';
+        return 'USD';
+    }
+
+    window.noraGetLocalizedProPrice = function(explicitLangOrLocale) {
+        const cur = resolveDiscordCurrencyForClient(explicitLangOrLocale);
+        const tier = NORA_DISCORD_LOCAL_PRICING[cur] || NORA_DISCORD_LOCAL_PRICING.USD;
+        return {
+            ...tier,
+            baseUsd: 4.99,
+            baseFormatted: '$4.99',
+            monthlyLabel: tier.formatted + ' / month',
+            note: tier.isRegional
+                ? ('Discord App Store local price (' + tier.currency + ' • $4.99 USD base)')
+                : 'Adjusted locally by Discord App Directory ($4.99 USD base)'
+        };
+    };
+
+    window.noraApplyLocalizedProPrices = function(explicitLangOrLocale) {
+        if (typeof document === 'undefined' || !document.body) return;
+        const pricing = window.noraGetLocalizedProPrice(explicitLangOrLocale);
+        const wasTranslating = window.isTranslating;
+        window.isTranslating = true;
+        try {
+            document.querySelectorAll('[data-studio-pro-price]').forEach((el) => {
+                const kind = el.getAttribute('data-studio-pro-price');
+                if (kind === 'amount') {
+                    el.setAttribute('data-no-translate', 'true');
+                    if (el.textContent !== pricing.formatted) el.textContent = pricing.formatted;
+                } else if (kind === 'short') {
+                    el.setAttribute('data-no-translate', 'true');
+                    if (el.textContent !== pricing.short) el.textContent = pricing.short;
+                } else if (kind === 'note') {
+                    el.textContent = pricing.note;
+                }
+            });
+
+            // Also adjust "$4.99" / "4,99 $" price strings inside banners, nav descriptions, and modals
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+            let curNode;
+            while ((curNode = walker.nextNode())) {
+                const pEl = curNode.parentElement;
+                if (!pEl || pEl.closest('[data-studio-pro-price="amount"],[data-studio-pro-price="short"],[data-studio-pro-price="note"],script,style,code,pre,textarea,input')) continue;
+                const val = curNode.nodeValue;
+                if (!val || (!val.includes('4.99') && !val.includes('4,99'))) continue;
+                if (!/(Studio Pro|tier|mo|month|mes|Monat|mois|mês|mese|мес|月|월|माह|\$4\.99|4,99\s*\$)/i.test(val)) continue;
+                if (val.includes('USD base') || val.includes('$4.99 USD')) continue;
+
+                let entry = ORIG_TEXT_MAP.get(curNode);
+                if (!entry) {
+                    entry = { orig: val, lastApplied: val };
+                    ORIG_TEXT_MAP.set(curNode, entry);
+                }
+                const nextVal = val
+                    .replace(/\$4\.99\b/g, pricing.formatted)
+                    .replace(/\b4[.,]99\s*\$/g, pricing.formatted);
+                if (nextVal !== val) {
+                    curNode.nodeValue = nextVal;
+                    entry.lastApplied = nextVal;
+                }
+            }
+        } finally {
+            window.isTranslating = wasTranslating;
+        }
     };
 
     function syncSelectorWidgets(lang) {
@@ -2868,6 +3006,9 @@
             window.applyLanguageTranslations(activeLang);
         } else {
             syncSelectorWidgets('en');
+            if (typeof window.noraApplyLocalizedProPrices === 'function') {
+                window.noraApplyLocalizedProPrices('en');
+            }
         }
         const prefSelect = document.getElementById('pref-language');
         if (prefSelect && activeLang) {

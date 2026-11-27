@@ -1384,6 +1384,17 @@ app.get(['/kite/showcase', '/kite/showcase.html', '/kite/showcase/'], ipRateLimi
 });
 
 
+app.get('/api/premium/pricing', ipRateLimiter, (req, res) => {
+    const { getLocalizedStudioProPricing, DISCORD_LOCAL_PRICE_TABLE } = require('./utils/premiumManager');
+    const locale = String(req.query.locale || req.headers['accept-language'] || 'en-US');
+    const pricing = getLocalizedStudioProPricing(locale);
+    res.json({
+        success: true,
+        pricing,
+        supportedTiers: DISCORD_LOCAL_PRICE_TABLE
+    });
+});
+
 app.get(['/billing', '/billing-faq', '/billing-faq.html'], ipRateLimiter, (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
@@ -3457,13 +3468,14 @@ app.post('/api/user/profile', async (req, res) => {
         if (overwriteServerPresets !== undefined) prefs.overwriteServerPresets = overwriteServerPresets;
         if (showAvatarInRankCard !== undefined) prefs.showAvatarInRankCard = showAvatarInRankCard;
 
-        // Custom GIF Rank Cards & Color Builder are strictly exclusive to Studio Plus
-        const { APP_OWNER_IDS } = require('./utils/premiumManager');
+        // Custom GIF Rank Cards & Color Builder are strictly exclusive to Studio Pro
+        const { APP_OWNER_IDS, getLocalizedStudioProPricing } = require('./utils/premiumManager');
         const isUserPrem = APP_OWNER_IDS.includes(user.id) ||
             Boolean(prefs.isPremium || prefs.isManualPremium || (prefs.paidExpiresAt && new Date(prefs.paidExpiresAt).getTime() > Date.now()));
 
         if ((rankCardBackgroundImage || (rankCardCustomColor && rankCardCustomColor !== '#7c3aed') || rankCardThemeMode === 'image' || rankCardThemeMode === 'custom') && !isUserPrem) {
-            return res.status(403).json({ error: 'Custom GIF Rank Cards & Color Builder are exclusive to Studio Pro ($1.99/mo).' });
+            const proPricing = getLocalizedStudioProPricing(prefs.language || req.headers['accept-language'] || 'en-US');
+            return res.status(403).json({ error: `Custom GIF Rank Cards & Color Builder are exclusive to Studio Pro (${proPricing.short}).` });
         }
 
         if (rankCardThemeMode !== undefined) prefs.rankCardThemeMode = rankCardThemeMode;

@@ -1528,17 +1528,18 @@ module.exports = {
                         try { currentMap = JSON.parse(settings.loggingChannels); } catch (e) { currentMap = {}; }
                     }
 
-                    // Enforce log channel limit (Studio Plus: 15+ channels, Free: 3)
-                    const { isPremium, getBenefits } = require('../../utils/premiumManager');
+                    // Enforce log channel limit (Studio Pro: 15+ channels, Free: 3)
+                    const { isPremium, getBenefits, getLocalizedStudioProPricing } = require('../../utils/premiumManager');
                     const hasPremium = isPremium({ guildId: guild.id });
-                    const benefits = getBenefits(hasPremium);
+                    const benefits = getBenefits(hasPremium, i.locale);
+                    const proPricing = getLocalizedStudioProPricing(i.locale);
 
                     const distinctChannels = new Set(Object.values(currentMap).filter(Boolean));
                     if (targetChannelId) distinctChannels.add(targetChannelId);
 
                     if (distinctChannels.size > benefits.maxLogChannels && !hasPremium) {
                         return await i.reply({
-                            content: `🛡️ **Dedicated Log Stream Limit**: Free servers are capped at **${benefits.maxLogChannels} distinct log channels**.\nUpgrade to **Studio Plus ($1.99/mo)** to unlock **15+ dedicated audit streams**!`,
+                            content: `🛡️ **Dedicated Log Stream Limit**: Free servers are capped at **${benefits.maxLogChannels} distinct log channels**.\nUpgrade to **Studio Pro (${proPricing.short})** to unlock **15+ dedicated audit streams**!`,
                             ephemeral: true
                         });
                     }

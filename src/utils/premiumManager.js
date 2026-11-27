@@ -5,6 +5,61 @@
 
 const PREMIUM_SKU_ID = '1490857354609168534';
 const APP_OWNER_IDS = ['1214048435632603137', '1366229304257544213'];
+const STUDIO_PRO_BASE_USD = 4.99;
+
+/**
+ * Mirrors Discord App Directory localized regional pricing tiers for a $4.99 USD SKU.
+ * Unsupported billing currencies (e.g., INR, RUB, CNY) settle in USD at checkout.
+ */
+const DISCORD_LOCAL_PRICE_TABLE = {
+    USD: { currency: 'USD', symbol: '$', amount: 4.99, decimals: 2, formatted: '$4.99', short: '$4.99/mo', isRegional: false },
+    EUR: { currency: 'EUR', symbol: '€', amount: 4.99, decimals: 2, formatted: '€4.99', short: '€4.99/mo', isRegional: true },
+    GBP: { currency: 'GBP', symbol: '£', amount: 4.29, decimals: 2, formatted: '£4.29', short: '£4.29/mo', isRegional: true },
+    AUD: { currency: 'AUD', symbol: 'A$', amount: 6.99, decimals: 2, formatted: 'A$6.99', short: 'A$6.99/mo', isRegional: true },
+    CAD: { currency: 'CAD', symbol: 'CA$', amount: 6.99, decimals: 2, formatted: 'CA$6.99', short: 'CA$6.99/mo', isRegional: true },
+    JPY: { currency: 'JPY', symbol: '¥', amount: 639, decimals: 0, formatted: '¥639', short: '¥639/mo', isRegional: true },
+    KRW: { currency: 'KRW', symbol: '₩', amount: 6650, decimals: 0, formatted: '₩6,650', short: '₩6,650/mo', isRegional: true },
+    BRL: { currency: 'BRL', symbol: 'R$', amount: 25.99, decimals: 2, formatted: 'R$25.99', short: 'R$25.99/mo', isRegional: true },
+    PLN: { currency: 'PLN', symbol: 'zł', amount: 23.78, decimals: 2, formatted: '23,78 zł', short: '23,78 zł/mo', isRegional: true },
+    MXN: { currency: 'MXN', symbol: 'MX$', amount: 89.00, decimals: 2, formatted: 'MX$89.00', short: 'MX$89.00/mo', isRegional: true },
+    TWD: { currency: 'TWD', symbol: 'NT$', amount: 150, decimals: 0, formatted: 'NT$150', short: 'NT$150/mo', isRegional: true }
+};
+
+function resolveDiscordPricingCurrency(localeOrLang) {
+    const raw = String(localeOrLang || 'en-US').trim();
+    const first = raw.split(',')[0].split(';')[0].trim().toLowerCase().replace(/_/g, '-');
+    if (!first || first === 'en' || first === 'en-us') return 'USD';
+    if (first === 'en-gb') return 'GBP';
+    if (first === 'en-au') return 'AUD';
+    if (first === 'en-ca' || first === 'fr-ca') return 'CAD';
+    if (first === 'ja' || first.startsWith('ja-')) return 'JPY';
+    if (first === 'ko' || first.startsWith('ko-')) return 'KRW';
+    if (first === 'pt-br' || first === 'pt') return 'BRL';
+    if (first === 'pl' || first.startsWith('pl-')) return 'PLN';
+    if (first === 'es-mx' || first === 'es-419') return 'MXN';
+    if (first === 'zh-tw' || first === 'zh-hk' || first === 'zh-hant') return 'TWD';
+    if (first === 'de' || first.startsWith('de-') ||
+        first === 'fr' || first.startsWith('fr-') ||
+        first === 'it' || first.startsWith('it-') ||
+        first === 'es' || first.startsWith('es-') ||
+        first === 'pt-pt' || first.startsWith('nl') ||
+        first.startsWith('fi') || first.startsWith('el') ||
+        first.startsWith('sv-fi')) return 'EUR';
+    return 'USD';
+}
+
+function getLocalizedStudioProPricing(localeOrLang = 'en-US') {
+    const code = resolveDiscordPricingCurrency(localeOrLang);
+    const tier = DISCORD_LOCAL_PRICE_TABLE[code] || DISCORD_LOCAL_PRICE_TABLE.USD;
+    return {
+        ...tier,
+        baseUsd: STUDIO_PRO_BASE_USD,
+        baseFormatted: '$4.99',
+        locale: String(localeOrLang || 'en-US'),
+        monthlyLabel: `${tier.formatted} / Month`,
+        source: 'discord_app_directory_localized'
+    };
+}
 
 // Lightweight in-memory cache to prevent N+1 full-table scans & OOM crashes
 let _premUsersCache = {
@@ -83,6 +138,9 @@ async function ensurePremiumCacheWarm(force = false) {
 module.exports = {
     PREMIUM_SKU_ID,
     APP_OWNER_IDS,
+    STUDIO_PRO_BASE_USD,
+    DISCORD_LOCAL_PRICE_TABLE,
+    getLocalizedStudioProPricing,
     ensurePremiumCacheWarm,
     invalidatePremiumCache: () => {
         _premUsersCache.timestamp = 0;
@@ -147,14 +205,17 @@ module.exports = {
 
     /**
      * Get benefits configuration and feature limits based on premium status.
-     * Matches the official Discord App Directory "Studio Pro" ($1.99/mo) specification.
+     * Matches the official Discord App Directory "Studio Pro" ($4.99/mo USD base, localized regionally by Discord) specification.
      * @param {Boolean} isPremium 
+     * @param {String} locale
      * @returns {Object}
      */
-    getBenefits: (isPremium) => {
+    getBenefits: (isPremium, locale = 'en-US') => {
+        const pricing = getLocalizedStudioProPricing(locale);
         return {
             tierName: isPremium ? 'Studio Pro' : 'Standard Free',
-            tierPrice: isPremium ? '$1.99 / Month' : '$0.00',
+            tierPrice: isPremium ? pricing.monthlyLabel : '$0.00',
+            pricing,
             // 1. Autoresponders: Free 5, Studio Pro 200
             autoresponderLimit: isPremium ? 200 : 5,
             regexAutoresponder: !!isPremium,

@@ -203,11 +203,13 @@ router.post('/autoresponders', requireAuth, async (req, res) => {
         }
 
         // 1. Capacity limit check (Studio Pro: 200, Free: 5)
+        const { getLocalizedStudioProPricing } = require('../../utils/premiumManager');
+        const proPricing = getLocalizedStudioProPricing(req.headers['accept-language'] || 'en-US');
         if (!record) {
             const currentCount = await Autoresponder.count({ where: { guildId } });
             const cap = isPremium ? 200 : 5;
             if (currentCount >= cap) {
-                return res.status(400).json({ error: `Limit exceeded: Free servers are capped at 5 triggers, while Studio Pro servers get up to 200. Please upgrade to Studio Pro ($1.99/mo) to unlock 200 slots.` });
+                return res.status(400).json({ error: `Limit exceeded: Free servers are capped at 5 triggers, while Studio Pro servers get up to 200. Please upgrade to Studio Pro (${proPricing.short}) to unlock 200 slots.` });
             }
         }
 
@@ -220,12 +222,12 @@ router.post('/autoresponders', requireAuth, async (req, res) => {
         } catch (_) {}
 
         if (!isPremium && hasRoleFilters) {
-            return res.status(400).json({ error: 'Studio Pro Exclusive: Granular Role Ignored/Allowed Filters require Studio Pro ($1.99/mo).' });
+            return res.status(400).json({ error: `Studio Pro Exclusive: Granular Role Ignored/Allowed Filters require Studio Pro (${proPricing.short}).` });
         }
 
         // 3. Regex matching check
         if (matchType === 'regex' && !isPremium) {
-            return res.status(400).json({ error: 'Studio Pro Exclusive: Regular Expression (Regex) matching requires Studio Pro ($1.99/mo).' });
+            return res.status(400).json({ error: `Studio Pro Exclusive: Regular Expression (Regex) matching requires Studio Pro (${proPricing.short}).` });
         }
         
         const payload = {

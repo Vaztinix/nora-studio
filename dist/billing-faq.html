@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Studio Pro &amp; Billing FAQ — Nora 5.0</title>
-  <meta name="description" content="Transparent billing FAQ and Studio Pro ($1.99/mo) Sponsor Tier comparison for Nora 5.0 by Damien Adams (Vaztinix).">
+  <meta name="description" content="Transparent billing FAQ and Studio Pro ($4.99/mo USD base, localized via Discord) Sponsor Tier comparison for Nora 5.0 by Damien Adams (Vaztinix).">
   <meta name="author" content="Damien Adams (Vaztinix)">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/translate.js?v=5.6" defer></script>
   <script src="/flux-ui.js?v=5.4" defer></script>
 </head>
 <body style="min-height:100vh;display:flex;flex-direction:column;">
@@ -50,7 +51,7 @@
           <a href="/support" class="linear-nav-trigger active">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
             <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
-            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $1.99/mo tier details</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
             <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
             <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
           </div>
@@ -131,7 +132,8 @@
           <span style="font-size:0.82rem;color: #f7f8f8;font-weight:600;">Studio Pro <span style="display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;background:rgba(94,106,210,0.22);border:1px solid rgba(167,139,250,0.5);color:#ddd6fe;font-size:0.65rem;font-weight:800;letter-spacing:0.06em;margin-left:6px;">PRO</span></span>
           <span style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#5e6ad2;">DISCORD NATIVE SKU</span>
         </div>
-        <div style="font-size:1.85rem;font-weight:600;margin:6px 0 14px;">$1.99 <span style="font-size:0.82rem;color:#62666d;font-weight:400;">/ month</span></div>
+        <div style="font-size:1.85rem;font-weight:600;margin:6px 0 4px;"><span data-studio-pro-price="amount">$4.99</span> <span style="font-size:0.82rem;color:#62666d;font-weight:400;">/ month</span></div>
+        <div style="font-size:0.75rem;color:#8a8f98;margin-bottom:14px;" data-studio-pro-price="note">Adjusted to your local currency at checkout via Discord App Subscriptions ($4.99 USD base).</div>
         <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:#cbd5e1;">
           <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>NoraAI 1.0.0 Multimodal Image-to-Config Vision, Typo Parser &amp; Audit Rollbacks</li>
           <li><i class="fas fa-check" style="color: #f7f8f8;margin-right:8px;"></i>50 Automated Delayed Tasks per Server (Timed Setting &amp; Lockdown Runs)</li>
@@ -148,6 +150,7 @@
     <div class="linear-card" style="padding:28px;" data-reveal>
       <h2 style="font-size:1.15rem;font-weight:600;margin:0 0 14px 0;">Common Billing Questions</h2>
       <div style="display:flex;flex-direction:column;gap:14px;font-size:0.88rem;color:#8a8f98;line-height:1.6;">
+        <div><strong style="color:#f7f8f8;">How does local currency pricing work?</strong><br>Nora Studio Pro uses Discord's official App Directory regional pricing from a <strong>$4.99 USD</strong> base tier. In supported regions (such as EUR, GBP, AUD, CAD, JPY, KRW, BRL, PLN, MXN), Discord adjusts the price locally in your currency; unsupported billing regions settle cleanly in USD.</div>
         <div><strong style="color:#f7f8f8;">How are payments processed safely?</strong><br>All Studio Pro purchases run natively through Discord's official App Directory Storefront. Nora never handles or stores raw payment cards.</div>
         <div><strong style="color:#f7f8f8;">Does Studio Pro cover my sponsored server automatically?</strong><br>Yes — Server Owners or Dashboard Staff with active Studio Pro automatically sponsor linked guild ceilings without requiring double billing.</div>
         <div><strong style="color:#f7f8f8;">Need billing support?</strong><br>Open a ticket through our on-site <a href="/support" style="color: #f7f8f8;">Support Hub</a> or the official Discord server.</div>

@@ -88,7 +88,7 @@ const CORE_SYSTEM_TRAINING = [
     },
     {
         q: 'What does Nora Studio Pro cost and what do Pro tags unlock?',
-        a: 'Nora Studio Pro is $1.99/mo per server with zero free-trial traps. Modules marked with a PRO tag unlock NoraAI 1.0.0 multimodal image-to-config vision, 200 autoresponders, animated GIF rank cards, 25 role rewards, 10x XP multipliers, instant Roblox sync, and 20 split audit log channels.',
+        a: 'Nora Studio Pro is $4.99/mo USD base per server (localized regionally via Discord App Directory) with zero free-trial traps. Modules marked with a PRO tag unlock NoraAI 1.0.0 multimodal image-to-config vision, 200 autoresponders, animated GIF rank cards, 25 role rewards, 10x XP multipliers, instant Roblox sync, and 20 split audit log channels.',
         tags: ['pro', 'premium', 'billing', 'price', 'trial', 'tags']
     },
     {

@@ -53,16 +53,17 @@ module.exports = {
             const ignoredRoles = ignoredRole ? JSON.stringify([ignoredRole.id]) : '[]';
             const allowedRoles = allowedRole ? JSON.stringify([allowedRole.id]) : '[]';
 
-            const { isPremium, getBenefits } = require('../../utils/premiumManager');
+            const { isPremium, getBenefits, getLocalizedStudioProPricing } = require('../../utils/premiumManager');
             const premium = isPremium(interaction);
-            const benefits = getBenefits(premium);
+            const benefits = getBenefits(premium, interaction.locale);
+            const proPricing = getLocalizedStudioProPricing(interaction.locale);
 
             // 1. Role Filter check for Free tier
             if (!premium && (ignoredRole || allowedRole)) {
                 return await handleError(
                     interaction,
-                    'Studio Plus Exclusive',
-                    '🛡️ **Granular Role Ignored/Allowed Filters** are exclusive to **Studio Plus ($1.99/mo)**.\nUpgrade in the Discord App Store to unlock role filters and 200 trigger slots!'
+                    'Studio Pro Exclusive',
+                    `🛡️ **Granular Role Ignored/Allowed Filters** are exclusive to **Studio Pro (${proPricing.short})**.\nUpgrade in the Discord App Store to unlock role filters and 200 trigger slots!`
                 );
             }
 
@@ -70,8 +71,8 @@ module.exports = {
             if (matchType === 'regex' && !premium) {
                 return await handleError(
                     interaction,
-                    'Studio Plus Exclusive',
-                    '⚡ **Regular Expression (Regex) Matching** is exclusive to **Studio Plus ($1.99/mo)**.\nUpgrade in the Discord App Store to unlock advanced regex pattern matching!'
+                    'Studio Pro Exclusive',
+                    `⚡ **Regular Expression (Regex) Matching** is exclusive to **Studio Pro (${proPricing.short})**.\nUpgrade in the Discord App Store to unlock advanced regex pattern matching!`
                 );
             }
 
@@ -83,7 +84,7 @@ module.exports = {
                     return await handleError(
                         interaction,
                         'Autoresponder Limit Reached',
-                        `This server has reached its cap of **${benefits.autoresponderLimit}** autoresponder triggers.\n\n${!premium ? '🚀 **Upgrade to Studio Plus ($1.99/mo)** in the Discord App Store to expand your limit to **200 triggers**, unlock regex matching, and role filters!' : ''}`
+                        `This server has reached its cap of **${benefits.autoresponderLimit}** autoresponder triggers.\n\n${!premium ? `🚀 **Upgrade to Studio Pro (${proPricing.short})** in the Discord App Store to expand your limit to **200 triggers**, unlock regex matching, and role filters!` : ''}`
                     );
                 }
 

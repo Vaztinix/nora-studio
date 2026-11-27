@@ -22,6 +22,8 @@
         if (oldStyle) oldStyle.remove();
         const oldOverlay = document.getElementById('nora-sentinel-overlay');
         if (oldOverlay) oldOverlay.remove();
+        const oldLegacyApiOverlay = document.getElementById('api-offline-overlay');
+        if (oldLegacyApiOverlay) oldLegacyApiOverlay.remove();
         const oldToast = document.getElementById('nora-sentinel-online-toast');
         if (oldToast) oldToast.remove();
 
@@ -37,9 +39,9 @@
                 justify-content: center;
                 padding: 20px;
                 box-sizing: border-box;
-                background: rgba(6, 7, 10, 0.84);
-                backdrop-filter: blur(10px);
-                -webkit-backdrop-filter: blur(10px);
+                background: rgba(6, 7, 10, 0.94);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
                 opacity: 0;
                 visibility: hidden;
                 pointer-events: none;

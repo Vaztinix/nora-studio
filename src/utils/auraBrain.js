@@ -95,7 +95,7 @@ const KNOWLEDGE_BASE = [
     { q: "Who is the best bot?", a: "I might be slightly biased, but you're chatting with her right now! 😉" },
     { q: "Are you sentient?", a: "I'm a fusion of advanced code, neural weights, and a lot of personality crafted by Vaztinix." },
     { q: "Can you play music?", a: "I focus on security, leveling, and AI chat! For music, pair me with your favorite dedicated music bot." },
-    { q: "How do I get premium?", a: "Nora Studio Pro is **$1.99/mo** per server (no free trial tricks) — unlock Roblox Open Cloud rank sync, NoraAI 1.0.0 multimodal image-to-config tools, custom animated rank card themes, 200 autoresponders, and 10x XP multipliers via `/premium` or `/billing-faq`!" }
+    { q: "How do I get premium?", a: "Nora Studio Pro is **$4.99/mo** USD base per server (adjusted to your local currency by Discord, no free trial tricks) — unlock Roblox Open Cloud rank sync, NoraAI 1.0.0 multimodal image-to-config tools, custom animated rank card themes, 200 autoresponders, and 10x XP multipliers via `/premium` or `/billing-faq`!" }
 ];
 
 const COMBINED_KNOWLEDGE = [...KNOWLEDGE_BASE, ...(Array.isArray(trainedCorpus) ? trainedCorpus : [])];
