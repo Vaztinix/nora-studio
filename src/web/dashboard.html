@@ -6319,16 +6319,17 @@
         .nora-tour-backdrop {
             position: absolute;
             inset: 0;
-            background: rgba(3, 7, 18, 0.82);
+            background: rgba(3, 7, 18, 0.78);
             backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
         }
         #nora-tour-spotlight-box {
             position: absolute;
             border-radius: 16px;
-            box-shadow: 0 0 0 9999px rgba(3, 7, 18, 0.82), 0 0 35px rgba(56, 189, 248, 0.65);
+            box-shadow: 0 0 32px rgba(56, 189, 248, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
             border: 2px solid #38bdf8;
+            background: transparent;
             pointer-events: none;
-            transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
             z-index: 999992;
         }
         #nora-tour-arrow {
@@ -39713,7 +39714,14 @@ window.fetchRobloxStatus = async function(t) {
         window.endNoraDashboardTour = function() {
             localStorage.setItem('nora_dashboard_tour_completed', 'true');
             const overlay = document.getElementById('nora-tour-overlay');
-            if (overlay) overlay.classList.remove('active');
+            if (overlay) {
+                overlay.classList.remove('active');
+                const backdropEl = overlay.querySelector('.nora-tour-backdrop');
+                if (backdropEl) {
+                    backdropEl.style.clipPath = '';
+                    backdropEl.style.webkitClipPath = '';
+                }
+            }
         };
 
         window.nextNoraTourStep = function() {
@@ -39743,6 +39751,7 @@ window.fetchRobloxStatus = async function(t) {
             if (!overlay || !overlay.classList.contains('active')) return;
             const targetEl = window._activeTourTargetEl;
             const spotlightBox = document.getElementById('nora-tour-spotlight-box');
+            const backdropEl = overlay.querySelector('.nora-tour-backdrop');
             const tourCard = document.getElementById('nora-tour-card');
             const arrowEl = document.getElementById('nora-tour-arrow');
             if (!targetEl || !spotlightBox || !tourCard) return;
@@ -39758,6 +39767,17 @@ window.fetchRobloxStatus = async function(t) {
             spotlightBox.style.left = sLeft + 'px';
             spotlightBox.style.width = sWidth + 'px';
             spotlightBox.style.height = sHeight + 'px';
+
+            if (backdropEl) {
+                const L = Math.round(sLeft);
+                const T = Math.round(sTop);
+                const R = Math.round(sLeft + sWidth);
+                const B = Math.round(sTop + sHeight);
+                const c = Math.max(0, Math.min(12, Math.floor(Math.min(sWidth, sHeight) / 4)));
+                const clipPoly = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L + c}px ${T}px, ${R - c}px ${T}px, ${R}px ${T + c}px, ${R}px ${B - c}px, ${R - c}px ${B}px, ${L + c}px ${B}px, ${L}px ${B - c}px, ${L}px ${T + c}px, ${L + c}px ${T}px)`;
+                backdropEl.style.clipPath = clipPoly;
+                backdropEl.style.webkitClipPath = clipPoly;
+            }
 
             const cardWidth = Math.min(390, window.innerWidth - 28);
             const cardHeight = Math.max(200, tourCard.offsetHeight || 220);
@@ -39824,6 +39844,7 @@ window.fetchRobloxStatus = async function(t) {
             if (targetEl) {
                 window._activeTourTargetEl = targetEl;
                 targetEl.scrollIntoView({ behavior: 'auto', block: 'center', inline: 'nearest' });
+                positionTourOverlayToTarget();
                 requestAnimationFrame(() => positionTourOverlayToTarget());
             }
         }
