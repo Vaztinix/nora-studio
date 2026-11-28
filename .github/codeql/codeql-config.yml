@@ -1,0 +1,14 @@
+name: "Nora Studio CodeQL Configuration"
+
+paths-ignore:
+  - dist
+  - dist/**
+  - node_modules
+  - node_modules/**
+  - scratch
+  - scratch/**
+  - backups
+  - backups/**
+  - logs
+  - logs/**
+  - "*.min.js"

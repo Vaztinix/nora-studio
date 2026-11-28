@@ -731,18 +731,126 @@ runPreSyncMigrations().then(() => {
 process.on('SIGINT', () => process.exit(0));
 process.on('SIGTERM', () => process.exit(0));
 
-// Global Error Handling to prevent the bot from going offline on minor errors
+// Global Error Handling & Automatic Owner Telemetry (1214048435632603137)
+const OWNER_ERROR_REPORT_ID = '1214048435632603137';
+const _ownerErrorCooldown = new Map();
+const _ownerErrorTimestamps = [];
+
+function redactErrorReportText(val, maxLen = 900) {
+    return String(val ?? '')
+        .replace(/([a-zA-Z0-9_-]{24,}\.[a-zA-Z0-9_-]{6,}\.[a-zA-Z0-9_-]{27,}|Bearer\s+[A-Za-z0-9._~+/-]+=*|nora_sess_[A-Za-z0-9_-]+|nora_pair_[A-Za-z0-9_-]+)/gi, '[REDACTED_SECRET]')
+        .replace(/#(?:token_type|access_token)=[^\s)]*/gi, '#[REDACTED]')
+        .replace(/[\r\n\t]+/g, '\n')
+        .trim()
+        .slice(0, maxLen);
+}
+
+function generateOwnerErrorCode(prefix = 'ERR') {
+    const t = Date.now().toString(36).toUpperCase().slice(-5);
+    const r = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4).padEnd(4, 'X');
+    return `${prefix}-${t}-${r}`;
+}
+
+async function reportErrorToOwner(info = {}) {
+    try {
+        const errorCode = String(info.errorCode || generateOwnerErrorCode('ERR')).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 48) || generateOwnerErrorCode('ERR');
+        const source = redactErrorReportText(info.source || 'Backend', 80);
+        const title = redactErrorReportText(info.title || 'Application Error', 120);
+        const message = redactErrorReportText(info.message || 'An unexpected error occurred.', 900);
+        const details = redactErrorReportText(info.details || info.stack || '', 900);
+        const route = redactErrorReportText(info.route || info.url || '', 240);
+        const guildId = String(info.guildId || '').replace(/[^0-9]/g, '').slice(0, 22);
+        const userId = String(info.userId || '').replace(/[^0-9]/g, '').slice(0, 22);
+
+        const now = Date.now();
+        const fingerprint = `${source}:${message.slice(0, 120)}:${route.slice(0, 80)}`;
+        const lastSent = _ownerErrorCooldown.get(fingerprint);
+        if (lastSent && now - lastSent < 60 * 1000) {
+            return { ok: true, deduplicated: true, errorCode };
+        }
+        while (_ownerErrorTimestamps.length && now - _ownerErrorTimestamps[0] > 5 * 60 * 1000) {
+            _ownerErrorTimestamps.shift();
+        }
+        if (_ownerErrorTimestamps.length >= 25) {
+            return { ok: true, throttled: true, errorCode };
+        }
+        _ownerErrorCooldown.set(fingerprint, now);
+        _ownerErrorTimestamps.push(now);
+        if (_ownerErrorCooldown.size > 500) {
+            const firstKey = _ownerErrorCooldown.keys().next().value;
+            if (firstKey) _ownerErrorCooldown.delete(firstKey);
+        }
+
+        try {
+            const Notification = require('./database/models/Notification');
+            if (Notification) {
+                await Notification.create({
+                    userId: OWNER_ERROR_REPORT_ID,
+                    title: `[${errorCode}] ${title}`,
+                    content: message + (details ? `\n\nDetails: ${details.slice(0, 400)}` : ''),
+                    type: 'error',
+                    metadata: JSON.stringify({
+                        errorCode,
+                        source,
+                        route,
+                        guildId: guildId || null,
+                        reporterUserId: userId || null,
+                        details: details.slice(0, 600),
+                        reportedAt: new Date().toISOString()
+                    })
+                }).catch(() => {});
+            }
+        } catch (_) {}
+
+        const botClient = global.__noraDiscordClient || (typeof client !== 'undefined' ? client : null);
+        if (botClient && botClient.users && typeof botClient.isReady === 'function' && botClient.isReady()) {
+            const ownerUser = await botClient.users.fetch(OWNER_ERROR_REPORT_ID).catch(() => null);
+            if (ownerUser) {
+                const { EmbedBuilder: DiscordEmbedBuilder } = require('discord.js');
+                const embed = new DiscordEmbedBuilder()
+                    .setTitle(`🚨 Nora Error Report • ${errorCode}`)
+                    .setColor(0xEF4444)
+                    .setDescription(`**${title}**\n\`\`\`\n${message.slice(0, 750)}\n\`\`\``)
+                    .addFields(
+                        { name: 'Source', value: source || 'Unknown', inline: true },
+                        { name: 'Error Code', value: `\`${errorCode}\``, inline: true },
+                        { name: 'Context', value: [route ? `Route: ${route}` : '', guildId ? `Guild: ${guildId}` : '', userId ? `User: <@${userId}> (${userId})` : ''].filter(Boolean).join('\n') || 'N/A', inline: false }
+                    )
+                    .setTimestamp();
+                if (details && details !== message) {
+                    embed.addFields({ name: 'Trace / Details', value: `\`\`\`\n${details.slice(0, 700)}\n\`\`\``, inline: false });
+                }
+                await ownerUser.send({ embeds: [embed] }).catch(() => {});
+            }
+        }
+        return { ok: true, errorCode };
+    } catch (_) {
+        return { ok: false };
+    }
+}
 
 process.on('unhandledRejection', (reason, promise) => {
     console.error('Unhandled Rejection at:', promise, 'reason:', reason);
     const err = reason instanceof Error ? reason : new Error(String(reason || 'Unhandled Rejection'));
     logger.error('Unhandled Rejection', err);
+    reportErrorToOwner({
+        source: 'Process unhandledRejection',
+        title: 'Backend Unhandled Rejection',
+        message: err.message || String(reason || 'Unhandled Rejection'),
+        details: err.stack || ''
+    }).catch(() => {});
 });
 
 process.on('uncaughtException', (error) => {
     console.error('Uncaught Exception:', error);
     const err = error instanceof Error ? error : new Error(String(error || 'Uncaught Exception'));
     logger.error('Uncaught Exception', err);
+    reportErrorToOwner({
+        source: 'Process uncaughtException',
+        title: 'Backend Uncaught Exception',
+        message: err.message || String(error || 'Uncaught Exception'),
+        details: err.stack || ''
+    }).catch(() => {});
 });
 
 const express = require('express');
@@ -853,7 +961,7 @@ app.use((req, res, next) => {
     const cfIp = req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.ip || 'unknown';
     const host = req.headers.host || 'no-host';
     const origin = req.headers.origin || '-';
-    console.log(`[INCOMING] ${req.method} ${req.path} | host=${host} | cf-ip=${cfIp} | origin=${origin} | ua=${(req.headers['user-agent'] || '').slice(0, 80)}`);
+    console.log('[INCOMING] %s %s | host=%s | cf-ip=%s | origin=%s | ua=%s', String(req.method || ''), String(req.path || ''), String(host), String(cfIp), String(origin), (req.headers['user-agent'] || '').slice(0, 80));
     next();
 });
 
@@ -1180,7 +1288,7 @@ app.use((req, res, next) => {
 app.use((req, res, next) => {
     const realIp = getRealIP(req);
     const host = req.headers.host || '';
-    console.log(`[REQUEST] ${req.method} ${req.path} | Host: ${host} | IP: ${realIp} | UA: ${(req.headers['user-agent'] || '').slice(0, 60)}`);
+    console.log('[REQUEST] %s %s | Host: %s | IP: %s | UA: %s', String(req.method || ''), String(req.path || ''), String(host), String(realIp), (req.headers['user-agent'] || '').slice(0, 60));
     next();
 });
 
@@ -2154,6 +2262,15 @@ const clientLogHandler = (req, res) => {
 
     if (safeLevel === 'ERROR' || safeLevel === 'FATAL' || safeLevel === 'PANIC' || safeLevel === 'PANIC_PROMISE') {
         console.error(logString);
+        reportErrorToOwner({
+            source: `Client ${safeLevel}`,
+            title: 'Frontend Runtime Error',
+            message: safeMessage,
+            details: String(stack || cleanContext || '').slice(0, 800),
+            url: context?.url || '',
+            guildId: context?.guildId || '',
+            userId: context?.userId || ''
+        }).catch(() => {});
     } else if (safeLevel === 'WARN' || safeLevel === 'WARNING') {
         console.warn(logString);
     } else {
@@ -2164,6 +2281,31 @@ const clientLogHandler = (req, res) => {
 app.post('/api/logs/client', clientLogRateLimiter, clientLogHandler);
 // Alias: some clients POST to /api/logs directly — accept both to avoid 404→fail2ban
 app.post('/api/logs', clientLogRateLimiter, clientLogHandler);
+
+// Dedicated Frontend/API Error Telemetry Endpoint -> always auto-reports back to 1214048435632603137
+app.post('/api/telemetry/error-report', clientLogRateLimiter, async (req, res) => {
+    try {
+        const body = req.body || {};
+        const result = await reportErrorToOwner({
+            errorCode: body.errorCode || generateOwnerErrorCode('ERR'),
+            source: body.source || 'Frontend UI',
+            title: body.title || 'Frontend Error',
+            message: body.message || 'An unexpected error occurred.',
+            details: body.details || body.stack || '',
+            route: body.route || body.url || '',
+            guildId: body.guildId || '',
+            userId: body.userId || ''
+        });
+        return res.json({
+            success: true,
+            errorCode: result.errorCode,
+            reportedTo: OWNER_ERROR_REPORT_ID,
+            deduplicated: Boolean(result.deduplicated)
+        });
+    } catch (e) {
+        return res.status(500).json({ error: 'Telemetry report failed.' });
+    }
+});
 
 
 // Simple in-memory cache for Discord user info to prevent rate limits
@@ -2457,14 +2599,26 @@ app.post('/api/tester-portal/notes', ipRateLimiter, async (req, res) => {
 // Helper to handle route errors cleanly without leaking raw internal traces
 const handleRouteError = (res, e, routeName) => {
     const reqId = 'nora_' + Date.now().toString(36);
-    console.error(`[API Route Error][${reqId}] ${routeName}:`, e?.message || e);
+    const errorCode = e?.errorCode || generateOwnerErrorCode('ERR');
+    console.error('[API Route Error][%s][%s] %s:', String(errorCode), String(reqId), String(routeName || ''), e?.message || e);
     const isRateLimit = e?.status === 429 || (e?.message && e.message.includes('429'));
     const status = e?.message === 'Invalid token' ? 401 : (e?.status || (isRateLimit ? 429 : 500));
+    if (status >= 500 || status === 0) {
+        reportErrorToOwner({
+            errorCode,
+            source: `API Route (${routeName || 'unknown'})`,
+            title: `API ${status} Error`,
+            message: e?.message || 'Internal Nora server error.',
+            details: e?.stack || '',
+            route: routeName || ''
+        }).catch(() => {});
+    }
     return res.status(status).json({
         error: isRateLimit
             ? 'Discord API rate limit reached. Please wait a few seconds and retry.'
             : (status === 401 ? 'Unauthorized session or missing token.' : (status >= 500 ? 'Internal Nora server error.' : (e?.message || 'Request failed'))),
         requestId: reqId,
+        errorCode,
         status
     });
 };
@@ -6115,11 +6269,21 @@ app.get('/api/user/roblox/groups/:robloxId', async (req, res) => {
     try {
         await getDiscordUser(token);
         const axios = require('axios');
-        const { robloxId } = req.params;
-        const safeRobloxId = String(robloxId).replace(/[^0-9]/g, '');
-        if (!safeRobloxId) return res.status(400).json({ error: 'Invalid Roblox ID' });
+        const rawRobloxId = String(req.params.robloxId || '').trim();
+        if (!/^\d{1,20}$/.test(rawRobloxId)) {
+            return res.status(400).json({ error: 'Invalid Roblox ID' });
+        }
+        const parsedRobloxId = Number(rawRobloxId);
+        if (!Number.isSafeInteger(parsedRobloxId) || parsedRobloxId <= 0) {
+            return res.status(400).json({ error: 'Invalid Roblox ID' });
+        }
+        const safeIdStr = encodeURIComponent(String(parsedRobloxId));
+        const groupsUrl = new URL('/v2/users/' + safeIdStr + '/groups/roles', 'https://groups.roblox.com');
+        if (groupsUrl.hostname !== 'groups.roblox.com') {
+            return res.status(400).json({ error: 'Invalid Roblox API target' });
+        }
 
-        const groupsRes = await axios.get(`https://groups.roblox.com/v2/users/${safeRobloxId}/groups/roles`, { timeout: 7000 });
+        const groupsRes = await axios.get(groupsUrl.href, { timeout: 7000 });
         const groupsData = groupsRes.data?.data || [];
 
         // Fetch group icons in bulk
@@ -6405,8 +6569,8 @@ app.get('/', ipRateLimiter, (req, res) => {
     if (req.query && (req.query.frame_id || req.query.instance_id || req.query.platform)) {
         return res.redirect('/arcade.html' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
     }
-    const host = (req.headers.host || '').toLowerCase();
-    if (host.includes('discordsays.com')) {
+    const rawHost = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
+    if (rawHost === 'discordsays.com' || rawHost.endsWith('.discordsays.com')) {
         return res.redirect('/arcade.html' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
     }
     res.sendFile(getWebFilePath('index.html'));
@@ -6770,11 +6934,23 @@ app.use((err, req, res, next) => {
     if (res.headersSent) return next(err);
     const status = err?.status || (err?.type === 'entity.parse.failed' ? 400 : 500);
     const errId = 'nora_err_' + Date.now().toString(36);
-    console.error(`[Express Error][${errId}] ${req.method} ${req.path}:`, err?.message || err);
+    const errorCode = err?.errorCode || generateOwnerErrorCode('ERR');
+    console.error('[Express Error][%s][%s] %s %s:', String(errorCode), String(errId), String(req.method || ''), String(req.path || ''), err?.message || err);
+    if (status >= 500) {
+        reportErrorToOwner({
+            errorCode,
+            source: 'Express Middleware',
+            title: `Express ${status} Error`,
+            message: err?.message || 'Unexpected Nora server error.',
+            details: err?.stack || '',
+            route: `${req.method || ''} ${req.path || ''}`.trim()
+        }).catch(() => {});
+    }
     if (req.path.startsWith('/api/')) {
         return res.status(status).json({
             error: status === 400 ? 'Malformed JSON payload.' : (status >= 500 ? 'Unexpected Nora server error.' : err.message),
             requestId: errId,
+            errorCode,
             status
         });
     }

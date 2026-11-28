@@ -16,6 +16,7 @@ console.log(`Build files copied to: ${distDir}`);
 const nodeBin = process.execPath || 'node';
 try {
     execSync(`"${nodeBin}" scripts/safety_filter.js`, { stdio: 'inherit' });
+    execSync(`"${nodeBin}" scripts/security_guard.js`, { stdio: 'inherit' });
     console.log(`Build complete: ${distDir}`);
 } catch (e) {
     console.error("Build failed validation.");

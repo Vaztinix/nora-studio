@@ -724,7 +724,7 @@ router.post('/leave-server', requireOwner, async (req, res) => {
 
         // Leave the guild
         await guild.leave();
-        console.log(`[Developer Panel] Bot left guild ${guildName} (${guildId}). Reason: ${cleanReason}`);
+        console.log('[Developer Panel] Bot left guild %s (%s). Reason: %s', String(guildName || ''), String(guildId || ''), String(cleanReason || ''));
 
         // Write a persistent notification to the server owner
         const Notification = require('../../database/models/Notification');
@@ -825,7 +825,7 @@ router.post('/perm-revoke-server', requireOwner, async (req, res) => {
         if (guild) {
             try {
                 await guild.leave();
-                console.log(`[Developer Panel] Bot permanently revoked and left guild ${guildName} (${guildId}).`);
+                console.log('[Developer Panel] Bot permanently revoked and left guild %s (%s).', String(guildName || ''), String(guildId || ''));
             } catch (leaveErr) {
                 console.warn(`[PermRevoke] Guild leave error:`, leaveErr.message);
             }

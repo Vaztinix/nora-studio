@@ -122,7 +122,7 @@ async function createGuildBackup(guildId, options = {}) {
 
         return record;
     } catch (err) {
-        console.warn(`[SettingsBackup] Failed to create backup for guild ${guildId}:`, err.message);
+        console.warn('[SettingsBackup] Failed to create backup for guild %s:', String(guildId || ''), err.message);
         return null;
     }
 }
@@ -263,7 +263,7 @@ async function listGuildBackups(guildId, limit = 20) {
 
         return formatted;
     } catch (err) {
-        console.warn(`[SettingsBackup] Failed to list backups for guild ${guildId}:`, err.message);
+        console.warn('[SettingsBackup] Failed to list backups for guild %s:', String(guildId || ''), err.message);
         return [];
     }
 }

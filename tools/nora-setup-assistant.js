@@ -19,7 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
-const { execSync, spawn } = require('child_process');
+const { execSync, execFileSync, spawn } = require('child_process');
 
 const ASSISTANT_I18N = {
   en: {
@@ -197,15 +197,27 @@ function getFreeDiskMB(probePath) {
 
   try {
     if (process.platform === 'win32') {
-      const drive = path.parse(safePath).root.replace(/\\+$/, '').replace(':', '') || 'C';
-      const out = execSync(`powershell -NoProfile -Command "(Get-PSDrive -Name '${drive}').Free"`, {
-        encoding: 'utf8',
-        timeout: 4000
-      }).trim();
+      let driveRoot = path.parse(safePath).root || 'C';
+      while (driveRoot.endsWith('\\') || driveRoot.endsWith('/')) {
+        driveRoot = driveRoot.slice(0, -1);
+      }
+      const rawDrive = driveRoot.replace(':', '') || 'C';
+      const drive = /^[A-Za-z]$/.test(rawDrive) ? rawDrive.toUpperCase() : 'C';
+      const out = execFileSync(
+        'powershell',
+        ['-NoProfile', '-NonInteractive', '-Command', '(Get-PSDrive -Name $env:NORA_CHECK_DRIVE).Free'],
+        {
+          encoding: 'utf8',
+          timeout: 4000,
+          env: { ...process.env, NORA_CHECK_DRIVE: drive }
+        }
+      ).trim();
       const bytes = Number(out);
       if (Number.isFinite(bytes) && bytes > 0) return Math.floor(bytes / (1024 * 1024));
     } else {
-      const out = execSync(`df -Pm "${safePath}" | tail -n 1`, { encoding: 'utf8', timeout: 4000 }).trim();
+      const dfOut = execFileSync('df', ['-Pm', safePath], { encoding: 'utf8', timeout: 4000 }).trim();
+      const lines = dfOut.split(/\r?\n/).filter(Boolean);
+      const out = lines.length > 0 ? lines[lines.length - 1] : '';
       const parts = out.split(/\s+/);
       const avail = Number(parts[3]);
       if (Number.isFinite(avail) && avail >= 0) return avail;
@@ -589,12 +601,24 @@ function browseFolderDialog(initialDir) {
   const startDir = resolveExistingAncestor(initialDir);
   try {
     if (process.platform === 'win32') {
-      const psScript = `Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Choose folder where Nora Studio will be installed'; $d.SelectedPath = '${startDir.replace(/'/g, "''")}'; if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.SelectedPath }`;
-      const picked = execSync(`powershell -NoProfile -STA -Command "${psScript}"`, { encoding: 'utf8', timeout: 60000 }).trim();
+      const psScript = "Add-Type -AssemblyName System.Windows.Forms; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Choose folder where Nora Studio will be installed'; if ($env:NORA_INIT_DIR) { $d.SelectedPath = $env:NORA_INIT_DIR }; if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $d.SelectedPath }";
+      const picked = execFileSync(
+        'powershell',
+        ['-NoProfile', '-STA', '-NonInteractive', '-Command', psScript],
+        {
+          encoding: 'utf8',
+          timeout: 60000,
+          env: { ...process.env, NORA_INIT_DIR: startDir }
+        }
+      ).trim();
       return picked || null;
     }
     if (process.platform === 'darwin') {
-      return execSync(`osascript -e 'POSIX path of (choose folder with prompt "Choose Nora installation directory")'`, { encoding: 'utf8', timeout: 60000 }).trim() || null;
+      return execFileSync(
+        'osascript',
+        ['-e', 'POSIX path of (choose folder with prompt "Choose Nora installation directory")'],
+        { encoding: 'utf8', timeout: 60000 }
+      ).trim() || null;
     }
     return execSync(`zenity --file-selection --directory --title="Choose Nora installation folder"`, { encoding: 'utf8', timeout: 60000 }).trim() || null;
   } catch (_) {
@@ -1225,8 +1249,9 @@ function startAssistantServer(port = 4190, autoOpen = true) {
   const jobs = new Map();
 
   function hasBinary(binName) {
+    if (typeof binName !== 'string' || !/^[A-Za-z0-9._-]+$/.test(binName)) return false;
     try {
-      execSync(process.platform === 'win32' ? `where ${binName}` : `command -v ${binName}`, { stdio: 'ignore' });
+      execFileSync(process.platform === 'win32' ? 'where.exe' : 'which', [binName], { stdio: 'ignore' });
       return true;
     } catch (_) {
       return false;

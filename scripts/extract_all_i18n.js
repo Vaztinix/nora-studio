@@ -15,23 +15,28 @@ const EVT_DIR = path.join(ROOT, 'src', 'events');
 const OUT_DIR = path.join(ROOT, 'src', 'web', 'i18n');
 if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 
+const HTML_ENTITIES_MAP = {
+    amp: '&',
+    bull: '•',
+    ndash: '–',
+    mdash: '—',
+    rsquo: '’',
+    lsquo: '’',
+    ldquo: '"',
+    rdquo: '"',
+    nbsp: ' ',
+    rarr: '→',
+    larr: '←',
+    times: '×',
+    nearr: '↗',
+    gt: '>',
+    lt: '<',
+    '#39': "'",
+    quot: '"'
+};
+
 function decodeEntities(str) {
-    return String(str || '')
-        .replace(/&amp;/g, '&')
-        .replace(/&bull;/g, '•')
-        .replace(/&ndash;/g, '–')
-        .replace(/&mdash;/g, '—')
-        .replace(/&rsquo;|&lsquo;/g, '’')
-        .replace(/&ldquo;|&rdquo;/g, '"')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&rarr;/g, '→')
-        .replace(/&larr;/g, '←')
-        .replace(/&times;/g, '×')
-        .replace(/&nearr;/g, '↗')
-        .replace(/&gt;/g, '>')
-        .replace(/&lt;/g, '<')
-        .replace(/&#39;/g, "'")
-        .replace(/&quot;/g, '"');
+    return String(str || '').replace(/&(amp|bull|ndash|mdash|rsquo|lsquo|ldquo|rdquo|nbsp|rarr|larr|times|nearr|gt|lt|#39|quot);/g, (_, name) => HTML_ENTITIES_MAP[name]);
 }
 
 function cleanNorm(s) {
@@ -76,14 +81,22 @@ for (const file of htmlFiles) {
         }
     }
 
-    // Strip scripts/styles/svg/code/pre blocks so we only extract UI prose/labels
-    let bodyOnly = raw
-        .replace(/<!--[\s\S]*?-->/g, ' ')
-        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
-        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
-        .replace(/<svg[\s\S]*?<\/svg>/gi, ' ')
-        .replace(/<code[\s\S]*?<\/code>/gi, ' ')
-        .replace(/<pre[\s\S]*?<\/pre>/gi, ' ');
+    // Strip scripts/styles/svg/code/pre blocks repeatedly so nested/malformed closing tags cannot bypass
+    let bodyOnly = raw.replace(/<!--[\s\S]*?-->/g, ' ');
+    const stripBlockTags = [
+        /<script\b[^>]*>[\s\S]*?<\/script[^>]*>/gi,
+        /<style\b[^>]*>[\s\S]*?<\/style[^>]*>/gi,
+        /<svg\b[^>]*>[\s\S]*?<\/svg[^>]*>/gi,
+        /<code\b[^>]*>[\s\S]*?<\/code[^>]*>/gi,
+        /<pre\b[^>]*>[\s\S]*?<\/pre[^>]*>/gi
+    ];
+    for (const tagRe of stripBlockTags) {
+        let prev;
+        do {
+            prev = bodyOnly;
+            bodyOnly = bodyOnly.replace(tagRe, ' ');
+        } while (bodyOnly !== prev);
+    }
 
     // Also pull static <option> texts (except currency/code symbols)
     const optRe = /<option[^>]*>([\s\S]*?)<\/option>/gi;

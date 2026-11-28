@@ -24,7 +24,7 @@ const settingsCache = require('./settingsCache');
  */
 async function performCascadingErasure(guildId) {
     if (!guildId) return false;
-    console.log(`[Cascading Erasure] Initiating absolute erasure sequence for guild ${guildId}...`);
+    console.log('[Cascading Erasure] Initiating absolute erasure sequence for guild %s...', String(guildId));
 
     try {
         // 1. Delete all configuration indices and invalidate cache

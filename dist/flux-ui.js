@@ -1291,4 +1291,36 @@ window.applyDeviceSearchShortcuts = function() {
       window.noraNavigateToDestination(window.location.hash);
     }
   });
+
+  // Auto-report uncaught runtime errors across public pages to Nora owner telemetry (1214048435632603137)
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && !/\/dashboard/i.test((window.location && window.location.pathname) || '')) {
+    const _reportedPublicErr = new Set();
+    const reportPublicErr = (title, msg, details) => {
+      try {
+        const cleanMsg = String(msg || 'Unexpected error').slice(0, 400);
+        if (_reportedPublicErr.has(cleanMsg)) return;
+        _reportedPublicErr.add(cleanMsg);
+        const code = 'ERR-' + Date.now().toString(36).toUpperCase().slice(-5) + '-WEB';
+        const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '').replace(/\/$/, '');
+        fetch(apiBase + '/api/telemetry/error-report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            errorCode: code,
+            title,
+            message: cleanMsg,
+            source: 'Public Page Runtime',
+            details: String(details || '').slice(0, 800),
+            route: window.location.pathname
+          })
+        }).catch(() => {});
+      } catch (_) {}
+    };
+    window.addEventListener('error', (ev) => {
+      reportPublicErr('Public Page Error', ev?.error?.message || ev?.message, ev?.error?.stack || '');
+    });
+    window.addEventListener('unhandledrejection', (ev) => {
+      reportPublicErr('Public Promise Error', ev?.reason?.message || ev?.reason, ev?.reason?.stack || '');
+    });
+  }
 })();

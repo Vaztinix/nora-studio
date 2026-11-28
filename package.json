@@ -13,9 +13,17 @@
     "restart": "node --max-old-space-size=4096 src/index.js",
     "shutdown": "node scripts/shutdown.js",
     "build": "node build.js",
-    "test": "node scripts/safety_filter.js"
+    "test": "node scripts/safety_filter.js && node scripts/security_guard.js"
   },
-  "keywords": ["discord-bot", "privacy-first", "nora", "damien-adams", "vaztinix", "components-v2", "automod"],
+  "keywords": [
+    "discord-bot",
+    "privacy-first",
+    "nora",
+    "damien-adams",
+    "vaztinix",
+    "components-v2",
+    "automod"
+  ],
   "author": "Damien Adams (Vaztinix)",
   "license": "ISC",
   "type": "commonjs",
@@ -79,7 +87,10 @@
     "proxy-addr": "^2.0.8",
     "postcss-selector-parser": "^7.1.6",
     "braces": "^3.0.3",
-    "micromatch": "^4.0.8"
+    "micromatch": "^4.0.8",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.9",
+    "rimraf": "^6.1.4"
   },
   "devDependencies": {
     "autoprefixer": "^10.6.1",

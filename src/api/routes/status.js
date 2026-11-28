@@ -1,8 +1,17 @@
 const express = require('express');
 const router = express.Router();
+const rateLimit = require('express-rate-limit');
 const os = require('os');
 const fs = require('fs');
 const path = require('path');
+
+const statusPublicRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many status telemetry requests. Please slow down.' }
+});
 const StatusFlag = require('../../database/models/StatusFlag');
 let GuildSettings = null;
 try { GuildSettings = require('../../database/models/GuildSettings'); } catch (_) {}
@@ -1007,7 +1016,7 @@ module.exports = function(client) {
      * GET /api/status/report
      * Full machine-readable health & offline persistence diagnostic report
      */
-    router.get('/report', async (req, res) => {
+    router.get('/report', statusPublicRateLimiter, async (req, res) => {
         try {
             const evaluation = await evaluateSystemSector();
             const mem = process.memoryUsage();
@@ -1056,7 +1065,7 @@ module.exports = function(client) {
      * GET /api/status/updates
      * Chronological sector transitions, incidents, and waking-up event logs
      */
-    router.get('/updates', async (req, res) => {
+    router.get('/updates', statusPublicRateLimiter, async (req, res) => {
         try {
             const evalResult = await evaluateSystemSector();
             res.json({

@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const net = require('net');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 const PID_FILE = path.join(__dirname, '../../.nora.pid');
 const LOCK_PORT = parseInt(process.env.NORA_LOCK_PORT || '48291', 10);
@@ -67,7 +67,10 @@ function killPid(pid, reason = 'Duplicate instance termination') {
 
         if (process.platform === 'win32') {
             try {
-                execSync(`taskkill /F /PID ${pid} 2>nul`, { stdio: 'ignore', timeout: 3000 });
+                const safePid = parseInt(pid, 10);
+                if (Number.isInteger(safePid) && safePid > 0) {
+                    execFileSync('taskkill', ['/F', '/PID', String(safePid)], { stdio: 'ignore', timeout: 3000 });
+                }
             } catch (_) {}
         }
     } catch (err) {
@@ -84,11 +87,12 @@ function findDuplicateProcessPids() {
 
     if (process.platform === 'win32') {
         try {
-            const psScript = `Get-CimInstance Win32_Process -Filter "Name = 'node.exe'" | Where-Object { ($_.CommandLine -like '*src/index.js*' -or $_.CommandLine -like '*src\\\\index.js*') -and $_.ProcessId -ne ${process.pid} } | Select-Object -ExpandProperty ProcessId`;
-            const output = execSync(`powershell -NoProfile -NonInteractive -Command "${psScript}"`, {
+            const psScript = "Get-CimInstance Win32_Process -Filter \"Name = 'node.exe'\" | Where-Object { ($_.CommandLine -like '*src/index.js*' -or $_.CommandLine -like '*src\\index.js*') -and $_.ProcessId -ne ([int]$env:NORA_SELF_PID) } | Select-Object -ExpandProperty ProcessId";
+            const output = execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
                 encoding: 'utf8',
                 stdio: ['ignore', 'pipe', 'ignore'],
-                timeout: 4500
+                timeout: 4500,
+                env: { ...process.env, NORA_SELF_PID: String(process.pid) }
             }).trim();
 
             if (output) {
@@ -128,16 +132,19 @@ function findDuplicateProcessPids() {
 function findPidByPort(port) {
     if (process.platform === 'win32') {
         try {
-            const output = execSync(`netstat -ano | findstr :${port}`, {
+            const safePort = parseInt(port, 10);
+            if (!Number.isInteger(safePort) || safePort <= 0) return null;
+            const output = execFileSync('netstat', ['-ano'], {
                 encoding: 'utf8',
                 stdio: ['ignore', 'pipe', 'ignore'],
                 timeout: 2000
             }).trim();
 
             if (output) {
+                const portToken = ':' + safePort;
                 const lines = output.split(/\r?\n/);
                 for (const line of lines) {
-                    if (line.includes('LISTENING')) {
+                    if (line.includes('LISTENING') && line.includes(portToken)) {
                         const parts = line.trim().split(/\s+/);
                         const pid = parseInt(parts[parts.length - 1], 10);
                         if (!isNaN(pid) && pid > 0 && pid !== process.pid) {

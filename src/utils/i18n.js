@@ -2220,7 +2220,7 @@ class I18n {
             }
 
             // Preserve leading emoji/bullet marker if the rest of the text matches
-            const prefixMatch = trimmed.match(/^((?:[\p{Extended_Pictographic}\uFE0F\u20E3]+|[•\-*>⛔✅❌⚠️🛡️🔥🎉🪙🎁❄️🎄🛑💡📊⚙️🔒🔓📌⏱️📜👤🎮🏆🤝])+[\s]+)(.+)$/u);
+            const prefixMatch = trimmed.match(/^([\p{Extended_Pictographic}\uFE0F\u20E3\u2600-\u27BF•\-*>]+\s+)(.+)$/u);
             if (prefixMatch) {
                 const bodyHit = I18n.lookupRaw(prefixMatch[2].trim(), normLang);
                 if (bodyHit) {

@@ -2528,13 +2528,16 @@
         function sanitizeUrl(url) {
             if (!url || typeof url !== 'string') return '';
             const u = url.trim();
-            if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(u)) return u;
-            if (/^\/(?!\/)[a-zA-Z0-9_\-./]+$/.test(u) || /^[a-zA-Z0-9_\-.]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(u)) return u;
+            if (!u || /[\u0000-\u001F\u007F"'<>\\]/.test(u)) return '';
+            const b64Match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(u);
+            if (b64Match) {
+                return 'data:image/' + b64Match[1].toLowerCase() + ';base64,' + b64Match[2];
+            }
             try {
                 const base = (typeof window !== 'undefined' && window.location && window.location.origin) ? window.location.origin : 'https://vaztinix.dev';
                 const parsed = new URL(u, base);
                 if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-                    return encodeURI(decodeURI(parsed.href));
+                    return parsed.href;
                 }
             } catch (e) {}
             return '';
@@ -3814,7 +3817,8 @@
             const customUsername = document.getElementById('edit-username')?.value.trim().replace(/^@+/, '') || currentStaffCard.username || currentStaffUser?.username || 'member';
             const customUid = document.getElementById('edit-user-id')?.value.trim() || currentStaffCard.displayUserId || currentStaffCard.id || '';
             const rawAvatar = document.getElementById('edit-avatar-url')?.value.trim() || currentStaffUser?.avatar || currentStaffCard.image || 'nora.png';
-            const avatarUrl = sanitizeUrl(rawAvatar) || 'nora.png';
+            const safeAvatarUrl = sanitizeUrl(rawAvatar);
+            const avatarUrl = (safeAvatarUrl && (safeAvatarUrl.startsWith('http://') || safeAvatarUrl.startsWith('https://') || safeAvatarUrl.startsWith('data:image/'))) ? safeAvatarUrl : 'nora.png';
             const bannerUrl = document.getElementById('edit-banner-url')?.value.trim() || currentStaffCard.banner || '';
             const textColor = document.getElementById('edit-text-color-hex')?.value.trim() || null;
             const glowColor = document.getElementById('edit-glow-color-hex')?.value.trim() || null;
@@ -3874,7 +3878,7 @@
             avatarWrap.className = 'avatar-wrap';
             const img = document.createElement('img');
             img.className = 'avatar-img';
-            img.src = avatarUrl;
+            img.src = (avatarUrl && (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://') || avatarUrl.startsWith('data:image/') || avatarUrl === 'nora.png')) ? avatarUrl : 'nora.png';
             img.alt = '';
             img.onerror = function() { this.onerror = null; this.src = 'nora.png'; };
             const statusDot = document.createElement('span');
@@ -4222,13 +4226,13 @@
                         } else {
                             myCardEl.style.display = '';
                             const avatarEl = myCardEl.querySelector('.member-avatar, .avatar-img');
-                            if (avatarEl && (data.card?.image || payload.image)) {
+                            if (avatarEl instanceof HTMLImageElement && (data.card?.image || payload.image)) {
                                 const rawImg = data.card?.image || payload.image;
                                 const safeImg = sanitizeUrl(rawImg);
                                 if (safeImg && (safeImg.startsWith('https://') || safeImg.startsWith('http://') || safeImg.startsWith('data:image/'))) {
-                                    avatarEl.setAttribute('src', safeImg);
+                                    avatarEl.src = safeImg;
                                 } else {
-                                    avatarEl.setAttribute('src', 'nora.png');
+                                    avatarEl.src = 'nora.png';
                                 }
                             }
                             const nameEl = myCardEl.querySelector('.member-name');
@@ -4614,7 +4618,14 @@
   document.querySelectorAll('.team-card .member-handle').forEach(el => {
     const rawHandle = (el.textContent || '').trim();
     if (!rawHandle) return;
-    el.innerHTML = '<span>' + rawHandle + '</span>' + copySvg;
+    const handleSpan = document.createElement('span');
+    handleSpan.textContent = rawHandle;
+    const svgDoc = new DOMParser().parseFromString(copySvg, 'image/svg+xml');
+    el.textContent = '';
+    el.appendChild(handleSpan);
+    if (svgDoc && svgDoc.documentElement && svgDoc.documentElement.tagName.toLowerCase() === 'svg') {
+      el.appendChild(document.importNode(svgDoc.documentElement, true));
+    }
     el.setAttribute('title', 'Copy ' + rawHandle);
     el.addEventListener('click', (e) => {
       e.preventDefault();

@@ -119,7 +119,21 @@
                 const raw = localStorage.getItem('nora_user_dashboard_bg');
                 if (raw) {
                     const data = JSON.parse(raw);
-                    if (data && data.url) {
+                    if (data && typeof data.url === 'string' && data.url.trim()) {
+                        const rawBgUrl = data.url.trim();
+                        let safeBgUrl = '';
+                        const b64Match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(rawBgUrl);
+                        if (b64Match) {
+                            safeBgUrl = 'data:image/' + b64Match[1].toLowerCase() + ';base64,' + b64Match[2];
+                        } else {
+                            try {
+                                const parsed = new URL(rawBgUrl, window.location.origin);
+                                if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+                                    safeBgUrl = parsed.href;
+                                }
+                            } catch (_) {}
+                        }
+                        if (!safeBgUrl) return;
                         const style = document.createElement('style');
                         style.id = 'nora-user-dashboard-bg-early-style';
                         const op = Math.max(5, Math.min(90, parseInt(data.opacity, 10) || 35)) / 100;
@@ -145,10 +159,17 @@
                                 layer = document.createElement('div');
                                 layer.id = 'nora-user-dashboard-bg-layer';
                                 layer.className = 'has-custom-bg';
-                                layer.innerHTML = `
-                                    <img id="nora-user-dashboard-bg-media" src="${data.url}" alt="" style="display: block; opacity: ${op}; filter: ${bl > 0 ? `blur(${bl}px)` : 'none'};">
-                                    <div id="nora-user-dashboard-bg-scrim"></div>
-                                `;
+                                const img = document.createElement('img');
+                                img.id = 'nora-user-dashboard-bg-media';
+                                img.alt = '';
+                                img.src = safeBgUrl;
+                                img.style.display = 'block';
+                                img.style.opacity = String(op);
+                                img.style.filter = bl > 0 ? `blur(${bl}px)` : 'none';
+                                const scrim = document.createElement('div');
+                                scrim.id = 'nora-user-dashboard-bg-scrim';
+                                layer.appendChild(img);
+                                layer.appendChild(scrim);
                                 document.body.insertBefore(layer, document.body.firstChild);
                             }
                         };
@@ -960,6 +981,46 @@
         .toast.error { border-left-color: #ff5555 !important; }
         .toast.warning { border-left-color: #f59e0b !important; }
         .toast.info { border-left-color: #ffffff !important; }
+        .toast.nora-toast-clickable {
+            cursor: pointer;
+            align-items: flex-start !important;
+        }
+        .toast.nora-toast-clickable:hover {
+            border-color: rgba(255, 255, 255, 0.28) !important;
+        }
+        .toast-error-code-pill {
+            font-family: var(--nora-font-mono, monospace);
+            font-size: 0.7rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.42);
+            color: #fca5a5;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .toast-copy-code-btn {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fecaca;
+            border-radius: 7px;
+            padding: 3px 9px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+            min-height: 24px !important;
+        }
+        .toast-copy-code-btn:hover {
+            background: rgba(239, 68, 68, 0.28);
+            border-color: rgba(248, 113, 113, 0.65);
+        }
+        .notif-card-focused {
+            box-shadow: 0 0 0 2px rgba(94, 106, 210, 0.9), 0 12px 32px rgba(0, 0, 0, 0.45) !important;
+        }
 
         .toast[style*="--index: 3"],
         .toast[style*="--index: 4"],
@@ -4227,12 +4288,15 @@
             function sanitizeUrl(url) {
                 if (!url || typeof url !== 'string') return '';
                 const u = url.trim();
-                if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(u)) return u;
-                if (/^\/(?!\/)[a-zA-Z0-9_\-./]+$/.test(u) || /^[a-zA-Z0-9_\-.]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(u)) return u;
+                if (!u || /[\u0000-\u001F\u007F"'<>\\]/.test(u)) return '';
+                const b64Match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(u);
+                if (b64Match) {
+                    return 'data:image/' + b64Match[1].toLowerCase() + ';base64,' + b64Match[2];
+                }
                 try {
                     const parsed = new URL(u, window.location.origin);
                     if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-                        return encodeURI(decodeURI(parsed.href));
+                        return parsed.href;
                     }
                 } catch (e) {}
                 return '';
@@ -12762,8 +12826,9 @@
                             const showPfp = document.getElementById('setting-levelingPfpEnabled')?.checked !== false;
 
                             // 🖼️ Apply Background (Custom Image or Theme Palette)
-                            if (bgImg && (bgImg.startsWith('data:image/') || bgImg.startsWith('http://') || bgImg.startsWith('https://') || bgImg.startsWith('/') || bgImg.startsWith('./'))) {
-                                const cleanUrl = bgImg.replace(/[\r\n]/g, '').replace(/"/g, '\\"');
+                            const safeLevelingBg = sanitizeUrl(bgImg);
+                            if (safeLevelingBg && (safeLevelingBg.startsWith('data:image/') || safeLevelingBg.startsWith('http://') || safeLevelingBg.startsWith('https://'))) {
+                                const cleanUrl = safeLevelingBg.replace(/[\\"'\r\n()]/g, '');
                                 previewBox.style.backgroundImage = `linear-gradient(rgba(17, 18, 23, 0.72), rgba(17, 18, 23, 0.85)), url("${cleanUrl}")`;
                                 previewBox.style.backgroundSize = 'cover';
                                 previewBox.style.backgroundPosition = 'center';
@@ -16744,15 +16809,30 @@
         function sanitizeUrl(url) {
             if (!url || typeof url !== 'string') return '';
             const u = url.trim();
-            if (/^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(u)) return u;
-            if (/^\/(?!\/)[a-zA-Z0-9_\-./]+$/.test(u) || /^[a-zA-Z0-9_\-.]+\.(?:png|jpe?g|webp|gif|svg)$/i.test(u)) return u;
+            if (!u || /[\u0000-\u001F\u007F"'<>\\]/.test(u)) return '';
+            const b64Match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(u);
+            if (b64Match) {
+                return 'data:image/' + b64Match[1].toLowerCase() + ';base64,' + b64Match[2];
+            }
             try {
                 const parsed = new URL(u, window.location.origin);
                 if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-                    return encodeURI(decodeURI(parsed.href));
+                    return parsed.href;
                 }
             } catch (e) {}
             return '';
+        }
+
+        function setSafeImageSrc(el, rawUrl, fallbackUrl = 'nora.png') {
+            if (!(el instanceof HTMLImageElement)) return;
+            const safe = sanitizeUrl(rawUrl);
+            if (safe) {
+                el.src = safe;
+            } else if (fallbackUrl) {
+                el.src = fallbackUrl;
+            } else {
+                el.removeAttribute('src');
+            }
         }
 
         function escapeHtml(str) {
@@ -17507,24 +17587,41 @@
 
 
 
-        // ⚠️ Premium Global Client-Side Error Interceptor
+        // ⚠️ Global Client-Side Error Interceptor (creates clickable error code popup + auto-reports to 1214048435632603137)
         window.addEventListener('error', function(event) {
-            const errMsg = event.error ? event.error.message : event.message;
-            console.error('Captured Uncaught Client Error:', event.error || event.message);
+            if (!event || event._noraHandled) return;
+            event._noraHandled = true;
+            const errObj = event.error;
+            const errMsg = errObj ? (errObj.message || String(errObj)) : (event.message || 'Unexpected runtime error');
+            const detailText = [
+                event.filename ? `File: ${event.filename}${event.lineno ? ':' + event.lineno : ''}${event.colno ? ':' + event.colno : ''}` : '',
+                errObj && errObj.stack ? errObj.stack : ''
+            ].filter(Boolean).join('\n');
+            console.error('Captured Uncaught Client Error:', errObj || event.message);
             if (typeof showToast === 'function') {
-                showToast(`⚠️ [Client Error] ${errMsg}`, 'error');
-            } else {
-                alert(`⚠️ [Client Error] ${errMsg}`);
+                showToast(errMsg, 'error', {
+                    title: 'Application Runtime Error',
+                    source: 'Client Runtime',
+                    details: detailText || errMsg,
+                    stack: errObj?.stack || ''
+                });
             }
         });
 
         window.addEventListener('unhandledrejection', function(event) {
-            const errMsg = event.reason ? (event.reason.message || event.reason) : 'Unhandled promise rejection';
-            console.error('Captured Unhandled Promise Rejection:', event.reason);
+            if (!event || event._noraHandled) return;
+            event._noraHandled = true;
+            const reason = event.reason;
+            const errMsg = reason ? (reason.message || String(reason)) : 'Unhandled promise rejection';
+            console.error('Captured Unhandled Promise Rejection:', reason);
             if (typeof showToast === 'function') {
-                showToast(`⚠️ [Promise Error] ${errMsg}`, 'error');
-            } else {
-                alert(`⚠️ [Promise Error] ${errMsg}`);
+                showToast(errMsg, 'error', {
+                    title: 'Async Request / Promise Error',
+                    source: 'Promise Rejection',
+                    details: (reason && reason.stack) ? reason.stack : errMsg,
+                    stack: reason?.stack || '',
+                    errorCode: reason?.errorCode || ''
+                });
             }
         });
 
@@ -18216,18 +18313,139 @@
             window.open(`https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&permissions=1102464543799&integration_type=0&scope=identify+guilds+bot+applications.commands&redirect_uri=${REDIRECT_URI}`, '_blank');
         }
 
-        // Global Error Handling & Telemetry
+        // Global Error Handling & Automatic Owner Telemetry (1214048435632603137)
+        const _noraReportedErrorKeys = new Set();
+
+        function generateNoraErrorCode(seed = '') {
+            const s = String(seed || '');
+            let hash = 2166136261;
+            for (let i = 0; i < s.length; i++) {
+                hash ^= s.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            const ts = Date.now().toString(36).toUpperCase().slice(-5);
+            const hex4 = (hash >>> 0).toString(16).toUpperCase().padStart(4, '0').slice(0, 4);
+            return `ERR-${ts}-${hex4}`;
+        }
+
+        function extractNoraErrorCode(msg) {
+            const m = String(msg || '').match(/\b(?:ERR-[A-Z0-9]{4,}-[A-Z0-9]{3,}|nora_(?:err_)?[a-z0-9]{5,})\b/i);
+            return m ? m[0].toUpperCase() : '';
+        }
+
+        function copyTextSafe(text) {
+            const str = String(text || '');
+            if (!str) return Promise.resolve(false);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                return navigator.clipboard.writeText(str).then(() => true).catch(() => fallbackCopyText(str));
+            }
+            return Promise.resolve(fallbackCopyText(str));
+        }
+
+        function fallbackCopyText(str) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = str;
+                ta.setAttribute('readonly', '');
+                ta.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                ta.remove();
+                return ok;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        window.copyNoraErrorCode = async function(code, event, btnEl) {
+            if (event) event.stopPropagation();
+            const cleanCode = String(code || '').trim();
+            if (!cleanCode) return;
+            await copyTextSafe(cleanCode);
+            if (btnEl) {
+                const prevText = btnEl.getAttribute('data-orig-label') || btnEl.textContent.trim();
+                btnEl.setAttribute('data-orig-label', prevText);
+                btnEl.textContent = '';
+                const ic = document.createElement('i');
+                ic.className = 'fas fa-check';
+                btnEl.appendChild(ic);
+                btnEl.appendChild(document.createTextNode(' Copied!'));
+                setTimeout(() => {
+                    if (!btnEl.isConnected) return;
+                    btnEl.textContent = '';
+                    const ic2 = document.createElement('i');
+                    ic2.className = 'fas fa-copy';
+                    btnEl.appendChild(ic2);
+                    btnEl.appendChild(document.createTextNode(' ' + (prevText || 'Copy Code')));
+                }, 1800);
+            }
+        };
+
+        async function sendNoraErrorTelemetry(payload = {}) {
+            try {
+                const code = String(payload.errorCode || generateNoraErrorCode(payload.message || '')).trim();
+                const dedupKey = `${code}:${String(payload.message || '').slice(0, 80)}`;
+                if (_noraReportedErrorKeys.has(dedupKey)) return code;
+                _noraReportedErrorKeys.add(dedupKey);
+                if (_noraReportedErrorKeys.size > 300) {
+                    const first = _noraReportedErrorKeys.values().next().value;
+                    if (first) _noraReportedErrorKeys.delete(first);
+                }
+
+                const redact = (val) => String(val ?? '')
+                    .replace(/([a-zA-Z0-9_-]{24,}\.[a-zA-Z0-9_-]{6,}\.[a-zA-Z0-9_-]{27,}|Bearer\s+[A-Za-z0-9._~+/-]+=*|nora_sess_[A-Za-z0-9_-]+)/gi, '[REDACTED_SECRET]')
+                    .replace(/#(?:token_type|access_token)=[^\s)]*/gi, '#[REDACTED]');
+
+                const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '').replace(/\/$/, '');
+                const uid = (typeof getDashboardUserId === 'function' ? getDashboardUserId() : null) || (window.currentUser?.id || '');
+                const gid = window.currentServerId || window.currentGuild?.id || '';
+
+                await fetch(apiBase + '/api/telemetry/error-report', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        errorCode: code,
+                        title: redact(payload.title || 'Dashboard Error').slice(0, 120),
+                        message: redact(payload.message || 'An unexpected error occurred.').slice(0, 900),
+                        source: redact(payload.source || 'Frontend UI').slice(0, 80),
+                        details: redact(payload.details || payload.stack || '').slice(0, 900),
+                        route: redact(payload.route || window.location.pathname).slice(0, 200),
+                        url: redact(window.location.href).slice(0, 240),
+                        guildId: gid,
+                        userId: uid
+                    })
+                }).catch(() => {});
+                return code;
+            } catch (_) {
+                return payload.errorCode || '';
+            }
+        }
+
         window.onerror = function(msg, url, lineNo, columnNo, error) {
+            const details = `File: ${url || ''} Line: ${lineNo || 0}:${columnNo || 0}\n${error?.stack || ''}`.trim();
             logErrorToTerminal(`Uncaught Error: ${msg}`, 'PANIC', { url, lineNo, columnNo, stack: error?.stack });
+            sendNoraErrorTelemetry({
+                title: 'Uncaught Window Error',
+                message: String(msg || 'Uncaught error'),
+                source: 'window.onerror',
+                details
+            });
             return false;
         };
 
         window.onunhandledrejection = function(event) {
-            logErrorToTerminal(`Unhandled Promise Rejection: ${event.reason}`, 'PANIC_PROMISE');
+            const reasonMsg = event?.reason ? (event.reason.message || String(event.reason)) : 'Unhandled promise rejection';
+            logErrorToTerminal(`Unhandled Promise Rejection: ${reasonMsg}`, 'PANIC_PROMISE', { stack: event?.reason?.stack || '' });
+            sendNoraErrorTelemetry({
+                title: 'Unhandled Promise Rejection',
+                message: reasonMsg,
+                source: 'window.onunhandledrejection',
+                details: event?.reason?.stack || ''
+            });
         };
 
         async function logErrorToTerminal(message, level = 'ERROR', context = {}) {
-            const t = sessionStorage.getItem('discord_token');
             try {
                 let safeUrl = window.location.href;
                 if (safeUrl.includes('#token_type=')) {
@@ -18245,7 +18463,7 @@
                     body: JSON.stringify({ 
                         level, 
                         message, 
-                        context: { ...context, userAgent: navigator.userAgent, url: safeUrl },
+                        context: { ...context, userAgent: navigator.userAgent, url: safeUrl, guildId: window.currentServerId || '', userId: (typeof getDashboardUserId === 'function' ? getDashboardUserId() : '') || '' },
                         stack: safeStack
                     })
                 });
@@ -18286,48 +18504,160 @@
             updateToastStack();
         }
 
-        function showToast(msg, type = 'info') {
+        function showToast(msg, type = 'info', opts = {}) {
+            const rawMsg = String(msg || '');
             if (type === 'error' && (
-                String(msg).toLowerCase().includes('insufficient permissions') ||
-                String(msg).toLowerCase().includes('missing permissions') ||
-                String(msg).toLowerCase().includes('server returned 403') ||
-                String(msg).toLowerCase().includes('administrator or manage server')
+                rawMsg.toLowerCase().includes('insufficient permissions') ||
+                rawMsg.toLowerCase().includes('missing permissions') ||
+                rawMsg.toLowerCase().includes('server returned 403') ||
+                rawMsg.toLowerCase().includes('administrator or manage server')
             )) {
                 if (typeof window.showInsufficientPermissionsModal === 'function') {
-                    window.showInsufficientPermissionsModal(window.currentGuild, String(msg || ''));
+                    window.showInsufficientPermissionsModal(window.currentGuild, rawMsg);
                 }
                 return;
             }
 
+            const isError = (type === 'error');
+            let errorCode = isError ? (opts.errorCode || extractNoraErrorCode(rawMsg) || generateNoraErrorCode(rawMsg)) : (opts.errorCode || '');
+
+            // Record notification so clicking the popup goes straight to its exact Notifications detail card
+            let notifId = opts.notifId || null;
+            if (!notifId && !opts.skipNotification && typeof addNotification === 'function') {
+                notifId = addNotification(
+                    isError ? (opts.title || 'An error occurred') : (opts.title || 'Notification'),
+                    rawMsg,
+                    type,
+                    opts.server || '',
+                    {
+                        silentToast: true,
+                        errorCode,
+                        details: opts.details || rawMsg,
+                        source: opts.source || (isError ? 'Dashboard Action' : 'Live Activity'),
+                        stack: opts.stack || '',
+                        route: opts.route || window.location.pathname,
+                        reportedToOwner: isError
+                    }
+                );
+            }
+
+            // Auto-report ALL errors back to owner Discord user 1214048435632603137
+            if (isError && !opts.skipTelemetry && typeof sendNoraErrorTelemetry === 'function') {
+                sendNoraErrorTelemetry({
+                    errorCode,
+                    title: opts.title || 'An error occurred',
+                    message: rawMsg,
+                    details: opts.details || rawMsg,
+                    source: opts.source || 'Dashboard Error Popup',
+                    stack: opts.stack || '',
+                    route: opts.route || window.location.pathname
+                });
+            }
+
             const container = document.getElementById('toast-container');
-            if (!container) return;
+            if (!container) return notifId;
 
             const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
+            toast.className = `toast ${type}` + (notifId ? ' nora-toast-clickable' : '');
+            if (notifId) toast.dataset.notifId = String(notifId);
+            if (errorCode) toast.dataset.errorCode = String(errorCode);
+            if (notifId) toast.title = 'Click to view full details in Notifications';
 
             const inner = document.createElement('div');
-            inner.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%;';
+            inner.style.cssText = 'display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; width: 100%;';
 
             const left = document.createElement('div');
-            left.style.cssText = 'display: flex; align-items: center; gap: 10px;';
+            left.style.cssText = 'display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0;';
 
             const icon = document.createElement('i');
-            icon.className = `fas ${type === 'error' ? 'fa-exclamation-triangle' : (type === 'success' ? 'fa-check-circle' : 'fa-info-circle')}`;
+            icon.style.marginTop = '3px';
+            icon.className = `fas ${isError ? 'fa-exclamation-triangle' : (type === 'success' ? 'fa-check-circle' : (type === 'warning' ? 'fa-exclamation-circle' : 'fa-bell'))}`;
 
-            const textSpan = document.createElement('span');
-            textSpan.textContent = String(msg || '');
+            const bodyCol = document.createElement('div');
+            bodyCol.style.cssText = 'display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0;';
+
+            if (isError) {
+                const topLine = document.createElement('div');
+                topLine.style.cssText = 'display: flex; align-items: center; gap: 6px; flex-wrap: wrap;';
+                const titleEl = document.createElement('span');
+                titleEl.style.cssText = 'font-weight: 700; color: #ffffff;';
+                titleEl.textContent = 'An error occurred';
+                const codePill = document.createElement('span');
+                codePill.className = 'toast-error-code-pill';
+                codePill.textContent = errorCode;
+                topLine.appendChild(titleEl);
+                topLine.appendChild(codePill);
+
+                const descEl = document.createElement('div');
+                descEl.style.cssText = 'font-size: 0.78rem; font-weight: 400; color: rgba(255,255,255,0.78); line-height: 1.35; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;';
+                descEl.textContent = rawMsg || 'An unexpected issue interrupted this action.';
+
+                const actionsRow = document.createElement('div');
+                actionsRow.style.cssText = 'display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap;';
+
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.className = 'toast-copy-code-btn';
+                const cpIcon = document.createElement('i');
+                cpIcon.className = 'fas fa-copy';
+                copyBtn.appendChild(cpIcon);
+                copyBtn.appendChild(document.createTextNode(' Copy Error Code'));
+                copyBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (typeof window.copyNoraErrorCode === 'function') {
+                        window.copyNoraErrorCode(errorCode, e, copyBtn);
+                    }
+                });
+
+                const infoHint = document.createElement('span');
+                infoHint.style.cssText = 'font-size: 0.7rem; color: rgba(255,255,255,0.52);';
+                infoHint.textContent = 'Press for more info →';
+
+                actionsRow.appendChild(copyBtn);
+                actionsRow.appendChild(infoHint);
+
+                bodyCol.appendChild(topLine);
+                bodyCol.appendChild(descEl);
+                bodyCol.appendChild(actionsRow);
+            } else {
+                const textSpan = document.createElement('div');
+                textSpan.style.cssText = 'line-height: 1.35; word-break: break-word;';
+                textSpan.textContent = (opts.title && opts.isNotificationPopup) ? `${opts.title}: ${rawMsg}` : rawMsg;
+                bodyCol.appendChild(textSpan);
+
+                if (notifId) {
+                    const hint = document.createElement('div');
+                    hint.style.cssText = 'font-size: 0.7rem; font-weight: 500; color: rgba(255,255,255,0.55);';
+                    hint.textContent = 'Click to view details in Notifications →';
+                    bodyCol.appendChild(hint);
+                }
+            }
 
             left.appendChild(icon);
-            left.appendChild(textSpan);
+            left.appendChild(bodyCol);
 
             const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
             closeBtn.className = 'toast-close-btn';
-            closeBtn.style.cssText = 'background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; padding: 2px 5px; font-size: 0.8rem; transition: color 0.2s;';
-            closeBtn.innerHTML = '<i class="fas fa-times"></i>';
+            closeBtn.style.cssText = 'background: none; border: none; color: rgba(255,255,255,0.45); cursor: pointer; padding: 2px 5px; font-size: 0.8rem; transition: color 0.2s; flex-shrink: 0;';
+            const closeIc = document.createElement('i');
+            closeIc.className = 'fas fa-times';
+            closeBtn.appendChild(closeIc);
             closeBtn.onclick = function(e) {
                 e.stopPropagation();
                 dismissToast(toast);
             };
+
+            if (notifId) {
+                toast.addEventListener('click', (e) => {
+                    if (e.target.closest('.toast-close-btn, .toast-copy-code-btn')) return;
+                    e.stopPropagation();
+                    dismissToast(toast);
+                    if (typeof window.openNotificationDetail === 'function') {
+                        window.openNotificationDetail(notifId, e);
+                    }
+                });
+            }
 
             inner.appendChild(left);
             inner.appendChild(closeBtn);
@@ -18349,16 +18679,20 @@
                 });
             });
 
-            if (type !== 'error' && typeof window.playNoraChime === 'function') {
+            if (!isError && typeof window.playNoraChime === 'function') {
                 window.playNoraChime(false);
             }
 
             const timeout = setTimeout(() => {
                 dismissToast(toast);
-            }, 6000);
+            }, isError ? 9000 : 6000);
 
             toast._removeTimeout = timeout;
+            return notifId;
         }
+        window.showNotification = function(msg, type = 'info', opts = {}) {
+            return showToast(msg, type, opts);
+        };
 
 
         let refreshSecondsRemaining = 60;
@@ -18505,7 +18839,7 @@
             const container = document.getElementById('toast-container');
             if (container) {
                 container.addEventListener('click', (e) => {
-                    if (e.target.closest('.toast-close-btn')) return;
+                    if (e.target.closest('.toast-close-btn, .toast-copy-code-btn, .toast[data-notif-id]')) return;
                     container.classList.toggle('expanded');
                 });
                 document.addEventListener('click', (e) => {
@@ -18690,14 +19024,36 @@
         async function safeFetch(url, options = {}) {
             const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : 'https://api.vaztinix.dev').replace(/\/$/, '');
             const targetUrl = url.startsWith('http') ? url : (apiBase + (url.startsWith('/') ? '' : '/') + url);
-            const res = await fetch(targetUrl, options);
+            const isTelemetryCall = /\/api\/(?:telemetry\/error-report|logs(?:\/client)?)\b/i.test(targetUrl);
+            let res;
+            try {
+                res = await fetch(targetUrl, options);
+            } catch (netErr) {
+                const errCode = typeof generateNoraErrorCode === 'function' ? generateNoraErrorCode(targetUrl) : ('ERR-' + Date.now().toString(36).toUpperCase());
+                netErr.errorCode = errCode;
+                if (!isTelemetryCall && typeof sendNoraErrorTelemetry === 'function') {
+                    sendNoraErrorTelemetry({
+                        errorCode: errCode,
+                        title: 'Network Request Error',
+                        message: netErr.message || 'Network connection failed',
+                        source: 'safeFetch Network',
+                        route: url,
+                        details: `URL: ${targetUrl}\n${netErr.stack || ''}`
+                    });
+                }
+                throw netErr;
+            }
             const text = await res.text();
             
             if (!res.ok) {
                 let errorMsg = `HTTP Error ${res.status}: ${res.statusText}`;
+                let serverCode = '';
                 try {
                     const errData = JSON.parse(text);
                     if (errData && errData.error) errorMsg = errData.error;
+                    if (errData && (errData.errorCode || errData.requestId)) {
+                        serverCode = String(errData.errorCode || errData.requestId);
+                    }
                 } catch (e) {
                     if (res.status === 429) {
                         errorMsg = 'You are being rate limited by the API. Please wait a few seconds and try again.';
@@ -18707,8 +19063,20 @@
                         errorMsg = 'Internal server error occurred on the bot backend.';
                     }
                 }
+                const finalCode = serverCode || (typeof generateNoraErrorCode === 'function' ? generateNoraErrorCode(errorMsg) : ('ERR-' + Date.now().toString(36).toUpperCase()));
                 const err = new Error(errorMsg);
                 err.status = res.status;
+                err.errorCode = finalCode;
+                if (!isTelemetryCall && res.status >= 500 && typeof sendNoraErrorTelemetry === 'function') {
+                    sendNoraErrorTelemetry({
+                        errorCode: finalCode,
+                        title: `API HTTP ${res.status} Error`,
+                        message: errorMsg,
+                        source: 'safeFetch HTTP',
+                        route: url,
+                        details: `URL: ${targetUrl}\nHTTP Status: ${res.status}`
+                    });
+                }
                 throw err;
             }
 
@@ -18717,7 +19085,18 @@
                 data = JSON.parse(text);
             } catch (e) {
                 console.error(`[Fetch Error] Non-JSON response from ${url}:`, text.substring(0, 500));
-                throw new Error(`Server returned an invalid response (HTML instead of data). Check the bot terminal for errors.`);
+                const err = new Error(`Server returned an invalid response (HTML instead of data). Check the bot terminal for errors.`);
+                err.errorCode = typeof generateNoraErrorCode === 'function' ? generateNoraErrorCode(url) : '';
+                if (!isTelemetryCall && typeof sendNoraErrorTelemetry === 'function') {
+                    sendNoraErrorTelemetry({
+                        errorCode: err.errorCode,
+                        title: 'Invalid Server Response',
+                        message: err.message,
+                        source: 'safeFetch Parse',
+                        route: url
+                    });
+                }
+                throw err;
             }
             return { data, status: res.status, ok: res.ok };
         }
@@ -20586,8 +20965,8 @@
                         bgLayer.appendChild(bgImg);
                     }
                     const safeCustomBg = sanitizeUrl(customBgUrl);
-                    if (safeCustomBg && (safeCustomBg.startsWith('http://') || safeCustomBg.startsWith('https://') || safeCustomBg.startsWith('data:image/')) && bgImg.src !== safeCustomBg) {
-                        bgImg.src = safeCustomBg;
+                    if (bgImg instanceof HTMLImageElement && safeCustomBg && bgImg.src !== safeCustomBg) {
+                        setSafeImageSrc(bgImg, safeCustomBg, '');
                     }
 
                     const updateImgFraming = function() {
@@ -21847,6 +22226,16 @@
                 const c = document.getElementById(cid);
                 if (c) c.classList.toggle('compact-list-view', window._guildViewMode === 'list');
             });
+            const showingEl = document.getElementById('nora-sm-showing-label');
+            if (showingEl) {
+                const modeLabel = window._guildViewMode === 'list' ? 'List view' : 'Grid view';
+                if (/(?:Grid|List) view/i.test(showingEl.textContent)) {
+                    showingEl.textContent = showingEl.textContent.replace(/(?:Grid|List) view/i, modeLabel);
+                } else {
+                    const total = Array.isArray(window.userGuilds) ? window.userGuilds.length : 0;
+                    showingEl.textContent = `Showing ${total} of ${total} server(s) • ${modeLabel}`;
+                }
+            }
         };
 
         // Sync initial Grid/List button active state
@@ -22741,6 +23130,9 @@
         }
 
         let isFetchingNotifications = false;
+        let _notifBaselineLoaded = false;
+        const _seenServerNotifIds = new Set();
+
         async function loadNotifications() {
             try {
                 const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('token');
@@ -22753,6 +23145,26 @@
                 const res = await safeFetch('/api/notifications' + query, { headers });
                 if (res && res.ok && res.data) {
                     const data = res.data.notifications ? res.data.notifications : res.data;
+                    const arr = Array.isArray(data) ? data : (Array.isArray(data?.notifications) ? data.notifications : []);
+                    if (!_notifBaselineLoaded) {
+                        _notifBaselineLoaded = true;
+                        arr.forEach(n => { if (n && n.id !== undefined) _seenServerNotifIds.add(String(n.id)); });
+                    } else if (typeof showToast === 'function') {
+                        const newlyArrived = arr.filter(n => n && n.id !== undefined && !_seenServerNotifIds.has(String(n.id)) && n.read !== true);
+                        arr.forEach(n => { if (n && n.id !== undefined) _seenServerNotifIds.add(String(n.id)); });
+                        newlyArrived.slice(0, 2).forEach(n => {
+                            let meta = {};
+                            try { meta = n.metadata ? (typeof n.metadata === 'string' ? JSON.parse(n.metadata) : n.metadata) : {}; } catch (_) {}
+                            showToast(n.content || n.message || n.title || 'New notification received', n.type || 'info', {
+                                notifId: n.id,
+                                title: n.title || 'Notification',
+                                isNotificationPopup: true,
+                                skipNotification: true,
+                                skipTelemetry: true,
+                                errorCode: meta.errorCode || n.errorCode || ''
+                            });
+                        });
+                    }
                     renderNotifications(data);
                 }
             } catch (e) {
@@ -24028,7 +24440,7 @@
                             const dotColor = cat === 'error' ? '#ef4444' : (cat === 'warning' ? '#f59e0b' : (cat === 'success' ? '#22c55e' : '#38bdf8'));
 
                             return `
-                                <div class="notif-item ${n.read ? 'read' : 'unread'}" style="padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; gap: 12px; align-items: flex-start; cursor: pointer;" onclick="markNotificationRead('${n.id || 0}', event)">
+                                <div class="notif-item ${n.read ? 'read' : 'unread'}" style="padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; gap: 12px; align-items: flex-start; cursor: pointer;" onclick="openNotificationDetail('${escapeHtml(String(n.id || 0))}', event)">
                                     <span style="width: 8px; height: 8px; border-radius: 50%; background: ${dotColor}; margin-top: 6px; flex-shrink: 0;"></span>
                                     <div style="flex: 1; min-width: 0;">
                                         <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
@@ -24037,7 +24449,7 @@
                                         </div>
                                         <div style="font-size: 0.8rem; color: var(--muted); margin-top: 3px; word-break: break-word;">${escapeHtml(n.content || n.message || '')}</div>
                                     </div>
-                                    <button onclick="deleteNotification('${n.id || 0}', event)" style="background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 4px; font-size: 0.75rem;" title="Dismiss">&times;</button>
+                                    <button onclick="deleteNotification('${escapeHtml(String(n.id || 0))}', event)" style="background: transparent; border: none; color: var(--muted); cursor: pointer; padding: 4px; font-size: 0.75rem;" title="Dismiss">&times;</button>
                                 </div>
                             `;
                         }).join('');
@@ -24082,9 +24494,52 @@
             }
         }
 
+        window.openNotificationDetail = function(notifId, event) {
+            if (event) event.stopPropagation();
+            const targetId = String(notifId || '');
+            window._activeNotifDetailId = targetId;
+            if (typeof filterNotifs === 'function') {
+                filterNotifs('all');
+            }
+            if (typeof showTab === 'function') {
+                showTab('notifications');
+            }
+            setTimeout(() => {
+                renderNotifications();
+                if (!targetId) return;
+                const escId = targetId.replace(/[^a-zA-Z0-9_-]/g, '_');
+                const card = document.getElementById('notif-card-' + escId) || document.querySelector(`[data-notif-id="${CSS.escape(targetId)}"]`);
+                if (card) {
+                    const grpBody = card.closest('[id^="notif-group-body-"]');
+                    if (grpBody && grpBody.style.display === 'none') {
+                        grpBody.style.display = 'flex';
+                        const chevId = grpBody.id.replace('notif-group-body-', 'notif-group-chev-');
+                        const chev = document.getElementById(chevId);
+                        if (chev) chev.style.transform = 'rotate(0deg)';
+                    }
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    card.classList.add('notif-card-focused');
+                    setTimeout(() => card.classList.remove('notif-card-focused'), 2400);
+                }
+            }, 60);
+        };
+
+        window.toggleNotifDetail = function(notifId, event) {
+            if (event && event.target && event.target.closest('button, a')) return;
+            const targetId = String(notifId || '');
+            window._activeNotifDetailId = (window._activeNotifDetailId === targetId) ? '' : targetId;
+            renderNotifications();
+        };
+
         function renderNotifCardHtml(n, isRead) {
             const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString() : (n.timestamp ? new Date(n.timestamp).toLocaleString() : 'Recent');
             const cat = getNotifCategory(n);
+            const rawMeta = n.metadata ? (() => { try { return typeof n.metadata === 'string' ? JSON.parse(n.metadata) : n.metadata; } catch (_) { return {}; } })() : {};
+            const meta = (rawMeta && typeof rawMeta === 'object') ? rawMeta : {};
+            const errorCode = String(n.errorCode || meta.errorCode || '').trim();
+            const safeId = escapeHtml(String(n.id || ''));
+            const safeDomId = 'notif-card-' + String(n.id || '').replace(/[^a-zA-Z0-9_-]/g, '_');
+            const isExpanded = Boolean(window._activeNotifDetailId && String(window._activeNotifDetailId) === String(n.id));
             
             let icon = 'fas fa-bell';
             let iconColor = 'var(--primary, #5865f2)';
@@ -24114,7 +24569,11 @@
                 }
             }
 
-            const tradeMeta = n.tradeMeta || (() => { try { return n.metadata ? JSON.parse(n.metadata) : null; } catch (_) { return null; } })();
+            if (isExpanded) {
+                cardBorder = cat === 'error' ? 'rgba(239, 68, 68, 0.7)' : 'rgba(94, 106, 210, 0.75)';
+            }
+
+            const tradeMeta = n.tradeMeta || meta;
             const canActTrade = tradeMeta && tradeMeta.tradeId && tradeMeta.kind === 'trade_request' && tradeMeta.status === 'PENDING';
             const tradeButtonsHtml = canActTrade ? `
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
@@ -24124,8 +24583,35 @@
                 </div>
             ` : '';
 
+            const errorActionsHtml = errorCode ? `
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <span class="toast-error-code-pill">${escapeHtml(errorCode)}</span>
+                    <button type="button" onclick="copyNoraErrorCode('${escapeHtml(errorCode)}', event, this)" class="toast-copy-code-btn"><i class="fas fa-copy"></i> Copy Error Code</button>
+                </div>
+            ` : '';
+
+            const detailSource = meta.source || (cat === 'error' ? 'Nora Studio Diagnostics' : 'Nora System');
+            const detailRoute = meta.route || '';
+            const detailBody = meta.details || meta.stack || n.content || n.message || '';
+            const detailDrawerHtml = isExpanded ? `
+                <div style="margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem; color: #cbd5e1;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
+                        <span style="font-weight: 700; color: #fff;"><i class="fas fa-info-circle" style="margin-right: 5px; color: ${iconColor};"></i>Detailed Event Information</span>
+                        <span style="font-size: 0.72rem; color: var(--muted);">Source: ${escapeHtml(detailSource)}${n.server ? ' • ' + escapeHtml(n.server) : ''}</span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; font-size: 0.74rem;">
+                        <div><span style="color: var(--muted);">Category:</span> <strong style="color:#fff;text-transform:uppercase;">${escapeHtml(cat)}</strong></div>
+                        <div><span style="color: var(--muted);">Recorded:</span> <strong style="color:#fff;">${escapeHtml(timeStr)}</strong></div>
+                        ${errorCode ? `<div><span style="color: var(--muted);">Error Code:</span> <code style="color:#fca5a5;">${escapeHtml(errorCode)}</code></div>` : ''}
+                        ${detailRoute ? `<div><span style="color: var(--muted);">Location:</span> <code style="color:#93c5fd;">${escapeHtml(detailRoute)}</code></div>` : ''}
+                    </div>
+                    ${detailBody ? `<div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06); border-radius: 8px; padding: 8px 10px; font-family: var(--nora-font-mono, monospace); font-size: 0.73rem; color: #e2e8f0; white-space: pre-wrap; word-break: break-word; max-height: 180px; overflow-y: auto;">${escapeHtml(String(detailBody))}</div>` : ''}
+                    ${cat === 'error' ? `<div style="font-size: 0.72rem; color: #86efac;"><i class="fas fa-shield-check" style="margin-right: 4px;"></i>Diagnostic report automatically forwarded to Nora Developer Telemetry (1214048435632603137).</div>` : ''}
+                </div>
+            ` : '';
+
             return `
-                <div style="padding: 16px; border-radius: 12px; border: 1px solid ${cardBorder}; background: ${cardBg}; display: flex; gap: 14px; align-items: flex-start; transition: 0.2s;">
+                <div id="${safeDomId}" data-notif-id="${safeId}" onclick="toggleNotifDetail('${safeId}', event)" style="padding: 16px; border-radius: 12px; border: 1px solid ${cardBorder}; background: ${cardBg}; display: flex; gap: 14px; align-items: flex-start; transition: 0.2s; cursor: pointer;">
                     <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: ${iconColor}; font-size: 1.1rem; flex-shrink: 0;">
                         <i class="${icon}"></i>
                     </div>
@@ -24135,9 +24621,12 @@
                             <span style="font-size: 0.72rem; color: var(--muted); white-space: nowrap;">${timeStr}</span>
                         </div>
                         <p style="font-size: 0.84rem; color: #dbdee1; margin: 4px 0 0 0; line-height: 1.45;">${escapeHtml(n.content || n.message || '')}</p>
+                        ${errorActionsHtml}
                         ${tradeButtonsHtml}
+                        ${detailDrawerHtml}
+                        <div style="font-size: 0.7rem; color: rgba(255,255,255,0.42); margin-top: 6px;">${isExpanded ? 'Click card to collapse details' : 'Click card for full details'}</div>
                     </div>
-                    ${!isRead ? `<button onclick="markNotificationRead(${n.id || 0}, event)" class="btn-outline" style="padding: 5px 10px; font-size: 0.72rem; border-radius: 6px; white-space: nowrap;">Mark Read</button>` : ''}
+                    ${!isRead ? `<button onclick="markNotificationRead('${safeId}', event)" class="btn-outline" style="padding: 5px 10px; font-size: 0.72rem; border-radius: 6px; white-space: nowrap;">Mark Read</button>` : ''}
                 </div>
             `;
         }
@@ -24148,10 +24637,17 @@
             } catch (e) {}
         }
 
-        function addNotification(title, content, type = 'info', server = "") {
+        function addNotification(title, content, type = 'info', server = "", meta = {}) {
             const normalizedTitle = String(title || '').trim();
             const normalizedContent = String(content || '').trim();
             const targetServer = server || currentServerName || 'System';
+            const cleanMeta = (meta && typeof meta === 'object') ? { ...meta } : {};
+            delete cleanMeta.silentToast;
+            if (type === 'error' && !cleanMeta.errorCode) {
+                cleanMeta.errorCode = (typeof generateNoraErrorCode === 'function')
+                    ? generateNoraErrorCode(normalizedContent || normalizedTitle)
+                    : ('ERR-' + Date.now().toString(36).toUpperCase().slice(-5) + '-ERR');
+            }
             const now = Date.now();
             const existing = notifications.find(n =>
                 !n.read &&
@@ -24165,17 +24661,33 @@
                 existing.count = (existing.count || 1) + 1;
                 existing.timestamp = new Date().toISOString();
                 existing.read = false;
+                if (cleanMeta.errorCode && !existing.errorCode) existing.errorCode = cleanMeta.errorCode;
+                if (Object.keys(cleanMeta).length > 0) existing.metadata = { ...(typeof existing.metadata === 'object' ? existing.metadata : {}), ...cleanMeta };
                 saveNotifications();
                 renderNotifications();
-                return;
+                if (!meta?.silentToast && typeof showToast === 'function') {
+                    showToast(normalizedContent || normalizedTitle, type, {
+                        notifId: existing.id,
+                        title: normalizedTitle,
+                        isNotificationPopup: true,
+                        skipNotification: true,
+                        errorCode: existing.errorCode || cleanMeta.errorCode || '',
+                        details: cleanMeta.details || normalizedContent,
+                        source: cleanMeta.source || ''
+                    });
+                }
+                return existing.id;
             }
 
+            const newId = 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             notifications.unshift({
-                id: Date.now(),
+                id: newId,
                 title: normalizedTitle,
                 content: normalizedContent,
                 type,
                 server: targetServer,
+                errorCode: cleanMeta.errorCode || '',
+                metadata: Object.keys(cleanMeta).length > 0 ? cleanMeta : undefined,
                 timestamp: new Date().toISOString(),
                 read: false,
                 count: 1
@@ -24183,6 +24695,18 @@
             if (notifications.length > 50) notifications.pop();
             saveNotifications();
             renderNotifications();
+            if (!meta?.silentToast && typeof showToast === 'function') {
+                showToast(normalizedContent || normalizedTitle, type, {
+                    notifId: newId,
+                    title: normalizedTitle,
+                    isNotificationPopup: true,
+                    skipNotification: true,
+                    errorCode: cleanMeta.errorCode || '',
+                    details: cleanMeta.details || normalizedContent,
+                    source: cleanMeta.source || ''
+                });
+            }
+            return newId;
         }
 
         async function clearNotifications() {
@@ -25084,165 +25608,266 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function generateGreetingCardSvg({ isExit, customMessage, customAccent, customBgUrl, serverShape, guildName, memberCount }) {
-            const width = 860;
-            const height = 340;
-            const centerX = 430;
-            const shape = serverShape || 'rounded-rect';
-            const accent = customAccent || (isExit ? '#f43f5e' : '#6366f1');
-            const totalMembers = memberCount || (isExit ? 141 : 142);
-            const safeGuild = String(guildName || "This Server").toUpperCase();
-            const statusText = isExit ? 'DEPARTURE' : 'NEW MEMBER';
-            const bannerTitle = isExit 
-                ? `FAREWELL FROM ${escapeXml(safeGuild)} • ${totalMembers} MEMBERS`
-                : `WELCOME TO ${escapeXml(safeGuild)} • MEMBER #${totalMembers}`;
-            const displayName = isExit ? 'DepartedUser' : 'NewMember';
-            const username = isExit ? 'departeduser' : 'newmember';
-            const defaultSubtext = isExit ? 'We will miss you! Safe travels.' : 'We are delighted to have you in our community!';
-            const rawSubtext = customMessage ? customMessage.substring(0, 65) : defaultSubtext;
-            const safeSubtext = escapeXml(rawSubtext);
+        const _NORA_GREETING_SVG_SKELETON = `
+        <svg viewBox="0 0 860 340" style="width: 100%; max-width: 580px; height: auto; display: block; border-radius: 12px; filter: drop-shadow(0 6px 20px rgba(0,0,0,0.5));" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient class="svg-bg-grad" id="bgGrad_g" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#080a12" />
+                    <stop offset="50%" stop-color="#0c101c" />
+                    <stop offset="100%" stop-color="#05070c" />
+                </linearGradient>
+                <radialGradient class="svg-avatar-glow" id="avatarGlow_g" cx="50%" cy="50%" r="50%">
+                    <stop class="accent-stop" offset="0%" stop-color="#6366f1" stop-opacity="0.65" />
+                    <stop class="accent-stop" offset="65%" stop-color="#6366f1" stop-opacity="0.18" />
+                    <stop class="accent-stop" offset="100%" stop-color="#6366f1" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient class="svg-border-grad" id="borderGrad_g" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop class="accent-stop" offset="0%" stop-color="#6366f1" stop-opacity="0.9" />
+                    <stop offset="50%" stop-color="#ffffff" stop-opacity="0.35" />
+                    <stop class="accent-stop" offset="100%" stop-color="#6366f1" stop-opacity="0.75" />
+                </linearGradient>
+                <linearGradient class="svg-pill-grad" id="pillGrad_g" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop class="accent-stop" offset="0%" stop-color="#6366f1" stop-opacity="0.32" />
+                    <stop class="accent-stop" offset="100%" stop-color="#6366f1" stop-opacity="0.14" />
+                </linearGradient>
+                <pattern class="svg-grid" id="grid_g" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="0" x2="40" y2="0" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1"/>
+                    <line x1="0" y1="0" x2="0" y2="40" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1"/>
+                </pattern>
+                <clipPath class="svg-card-clip" id="cardClip_g"><rect class="svg-mask-rect" width="860" height="340" rx="24" fill="#fff" /></clipPath>
+                <clipPath class="svg-avatar-clip" id="avatarClip_g"><circle cx="430" cy="116" r="54" /></clipPath>
+            </defs>
+            <g class="svg-root-group" clip-path="url(#cardClip_g)">
+                <rect class="svg-bg-base" width="860" height="340" fill="url(#bgGrad_g)" />
+                <image class="svg-bg-image" href="" x="0" y="0" width="860" height="340" preserveAspectRatio="xMidYMid slice" opacity="0.65" style="display:none;" />
+                <rect class="svg-bg-scrim" width="860" height="340" fill="rgba(6, 8, 14, 0.45)" style="display:none;" />
+                <rect class="svg-grid-overlay" width="860" height="340" fill="url(#grid_g)" />
+                <rect class="svg-status-pill" x="360" y="20" width="140" height="24" rx="12" fill="rgba(255, 255, 255, 0.08)" stroke="#6366f1" stroke-width="1" />
+                <text class="svg-status-text" x="430" y="36" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="11" font-weight="700" fill="#6366f1" letter-spacing="1.5"></text>
+                <circle class="svg-glow-circle" cx="430" cy="116" r="88" fill="url(#avatarGlow_g)" />
+                <circle class="svg-ring-outer" cx="430" cy="116" r="62" fill="none" stroke="#6366f1" stroke-width="2.5" />
+                <circle cx="430" cy="116" r="58" fill="none" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1" />
+                <circle cx="430" cy="116" r="54" fill="#1e2438" />
+                <image class="svg-avatar-img" href="https://cdn.discordapp.com/embed/avatars/0.png" x="376" y="62" width="108" height="108" clip-path="url(#avatarClip_g)" />
+                <rect class="svg-banner-pill" x="180" y="196" width="500" height="32" rx="16" fill="url(#pillGrad_g)" stroke="#6366f1" stroke-width="1" stroke-opacity="0.6" />
+                <text class="svg-banner-text" x="430" y="217" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="0.8"></text>
+                <text class="svg-display-name" x="430" y="260" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="24" font-weight="800" fill="#ffffff"></text>
+                <text class="svg-handle-text" x="430" y="278" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="13" font-weight="500" fill="#94a3b8"></text>
+                <text class="svg-subtext" x="430" y="306" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="13" font-weight="400" fill="#cbd5e1" font-style="italic"></text>
+                <rect class="svg-border-shape" x="1.5" y="1.5" width="857" height="337" rx="23" fill="none" stroke="url(#borderGrad_g)" stroke-width="2" />
+            </g>
+        </svg>`;
 
-            let maskSvg = `<rect width="${width}" height="${height}" rx="24" fill="#fff" />`;
-            let borderSvg = `<rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="23" fill="none" stroke="url(#borderGrad_${isExit ? 'exit' : 'join'})" stroke-width="2" />`;
-
-            if (shape === 'capsule') {
-                maskSvg = `<rect width="${width}" height="${height}" rx="54" fill="#fff" />`;
-                borderSvg = `<rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="53" fill="none" stroke="url(#borderGrad_${isExit ? 'exit' : 'join'})" stroke-width="2" />`;
-            } else if (shape === 'hexagon') {
-                maskSvg = `<polygon points="50,0 ${width - 50},0 ${width},170 ${width - 50},${height} 50,${height} 0,170" fill="#fff" />`;
-                borderSvg = `<polygon points="50,1.5 ${width - 50},1.5 ${width - 1.5},170 ${width - 50},${height - 1.5} 50,${height - 1.5} 1.5,170" fill="none" stroke="url(#borderGrad_${isExit ? 'exit' : 'join'})" stroke-width="2" />`;
-            } else if (shape === 'classic') {
-                maskSvg = `<rect width="${width}" height="${height}" rx="8" fill="#fff" />`;
-                borderSvg = `<rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="7" fill="none" stroke="url(#borderGrad_${isExit ? 'exit' : 'join'})" stroke-width="2" />`;
-            } else if (shape === 'diamond') {
-                maskSvg = `<rect width="${width}" height="${height}" rx="32" fill="#fff" />`;
-                borderSvg = `<rect x="1.5" y="1.5" width="${width - 3}" height="${height - 3}" rx="31" fill="none" stroke="url(#borderGrad_${isExit ? 'exit' : 'join'})" stroke-width="2.2" />`;
-            }
-
-            const gradId = isExit ? 'exit' : 'join';
-            const bgImageTag = customBgUrl ? `
-                <image href="${escapeXml(customBgUrl)}" x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice" opacity="0.65" />
-                <rect width="${width}" height="${height}" fill="rgba(6, 8, 14, 0.45)" />
-            ` : '';
-
-            return `
-            <svg viewBox="0 0 ${width} ${height}" style="width: 100%; max-width: 580px; height: auto; display: block; border-radius: 12px; filter: drop-shadow(0 6px 20px rgba(0,0,0,0.5));" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="bgGrad_${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#080a12" />
-                        <stop offset="50%" stop-color="#0c101c" />
-                        <stop offset="100%" stop-color="#05070c" />
-                    </linearGradient>
-                    <radialGradient id="avatarGlow_${gradId}" cx="50%" cy="50%" r="50%">
-                        <stop offset="0%" stop-color="${accent}" stop-opacity="0.65" />
-                        <stop offset="65%" stop-color="${accent}" stop-opacity="0.18" />
-                        <stop offset="100%" stop-color="${accent}" stop-opacity="0" />
-                    </radialGradient>
-                    <linearGradient id="borderGrad_${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="${accent}" stop-opacity="0.9" />
-                        <stop offset="50%" stop-color="#ffffff" stop-opacity="0.35" />
-                        <stop offset="100%" stop-color="${accent}" stop-opacity="0.75" />
-                    </linearGradient>
-                    <linearGradient id="pillGrad_${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stop-color="${accent}" stop-opacity="0.32" />
-                        <stop offset="100%" stop-color="${accent}" stop-opacity="0.14" />
-                    </linearGradient>
-                    <pattern id="grid_${gradId}" width="40" height="40" patternUnits="userSpaceOnUse">
-                        <line x1="0" y1="0" x2="40" y2="0" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1"/>
-                        <line x1="0" y1="0" x2="0" y2="40" stroke="rgba(255, 255, 255, 0.03)" stroke-width="1"/>
-                    </pattern>
-                    <clipPath id="cardClip_${gradId}">${maskSvg}</clipPath>
-                    <clipPath id="avatarClip_${gradId}"><circle cx="${centerX}" cy="116" r="54" /></clipPath>
-                </defs>
-
-                <g clip-path="url(#cardClip_${gradId})">
-                    <!-- Background base -->
-                    <rect width="${width}" height="${height}" fill="url(#bgGrad_${gradId})" />
-                    ${bgImageTag}
-                    <rect width="${width}" height="${height}" fill="url(#grid_${gradId})" />
-
-                    <!-- Status Pill -->
-                    <rect x="360" y="20" width="140" height="24" rx="12" fill="rgba(255, 255, 255, 0.08)" stroke="${accent}" stroke-width="1" />
-                    <text x="${centerX}" y="36" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="11" font-weight="700" fill="${accent}" letter-spacing="1.5">${statusText}</text>
-
-                    <!-- Centered Circular Avatar & Specular Rings -->
-                    <circle cx="${centerX}" cy="116" r="88" fill="url(#avatarGlow_${gradId})" />
-                    <circle cx="${centerX}" cy="116" r="62" fill="none" stroke="${accent}" stroke-width="2.5" />
-                    <circle cx="${centerX}" cy="116" r="58" fill="none" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1" />
-
-                    <!-- PFP Placeholder/Image -->
-                    <circle cx="${centerX}" cy="116" r="54" fill="#1e2438" />
-                    <image href="https://cdn.discordapp.com/embed/avatars/0.png" x="${centerX - 54}" y="62" width="108" height="108" clip-path="url(#avatarClip_${gradId})" />
-
-                    <!-- Banner Pill -->
-                    <rect x="180" y="196" width="500" height="32" rx="16" fill="url(#pillGrad_${gradId})" stroke="${accent}" stroke-width="1" stroke-opacity="0.6" />
-                    <text x="${centerX}" y="217" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="0.8">${escapeXml(bannerTitle)}</text>
-
-                    <!-- Display Name & Handle -->
-                    <text x="${centerX}" y="260" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="24" font-weight="800" fill="#ffffff">${displayName}</text>
-                    <text x="${centerX}" y="278" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="13" font-weight="500" fill="#94a3b8">@${username}</text>
-
-                    <!-- Custom Subtext -->
-                    <text x="${centerX}" y="306" text-anchor="middle" font-family="'Segoe UI', -apple-system, sans-serif" font-size="13" font-weight="400" fill="#cbd5e1" font-style="italic">"${safeSubtext}"</text>
-
-                    <!-- Shape Border -->
-                    ${borderSvg}
-                </g>
-            </svg>
-            `;
-        }
-
-        
-        function renderSvgIntoContainer(container, svgString) {
+        function renderGreetingCardSvg(container, { isExit, customMessage, customAccent, customBgUrl, serverShape, guildName, memberCount }) {
             if (!container) return;
             try {
+                const gradId = isExit ? 'exit' : 'join';
+                const shape = serverShape || 'rounded-rect';
+                const accentRaw = String(customAccent || '').trim();
+                const accent = /^#[0-9a-f]{3,8}$/i.test(accentRaw) ? accentRaw : (isExit ? '#f43f5e' : '#6366f1');
+                const totalMembers = memberCount || (isExit ? 141 : 142);
+                const safeGuild = String(guildName || 'This Server').toUpperCase();
+                const statusText = isExit ? 'DEPARTURE' : 'NEW MEMBER';
+                const bannerTitle = isExit
+                    ? `FAREWELL FROM ${safeGuild} • ${totalMembers} MEMBERS`
+                    : `WELCOME TO ${safeGuild} • MEMBER #${totalMembers}`;
+                const displayName = isExit ? 'DepartedUser' : 'NewMember';
+                const username = isExit ? '@departeduser' : '@newmember';
+                const defaultSubtext = isExit ? 'We will miss you! Safe travels.' : 'We are delighted to have you in our community!';
+                const rawSubtext = customMessage ? String(customMessage).substring(0, 65) : defaultSubtext;
+
                 const parser = new DOMParser();
-                const doc = parser.parseFromString(svgString, 'image/svg+xml');
+                const doc = parser.parseFromString(_NORA_GREETING_SVG_SKELETON, 'image/svg+xml');
                 const svgEl = doc.documentElement;
+
+                const mapIds = ['bgGrad', 'avatarGlow', 'borderGrad', 'pillGrad', 'grid', 'cardClip', 'avatarClip'];
+                mapIds.forEach(prefix => {
+                    const el = svgEl.querySelector(`#${prefix}_g`);
+                    if (el) el.setAttribute('id', `${prefix}_${gradId}`);
+                });
+                svgEl.querySelector('.svg-root-group')?.setAttribute('clip-path', `url(#cardClip_${gradId})`);
+                svgEl.querySelector('.svg-bg-base')?.setAttribute('fill', `url(#bgGrad_${gradId})`);
+                svgEl.querySelector('.svg-grid-overlay')?.setAttribute('fill', `url(#grid_${gradId})`);
+                svgEl.querySelector('.svg-glow-circle')?.setAttribute('fill', `url(#avatarGlow_${gradId})`);
+                svgEl.querySelector('.svg-avatar-img')?.setAttribute('clip-path', `url(#avatarClip_${gradId})`);
+
+                svgEl.querySelectorAll('.accent-stop').forEach(st => st.setAttribute('stop-color', accent));
+                svgEl.querySelector('.svg-status-pill')?.setAttribute('stroke', accent);
+                svgEl.querySelector('.svg-ring-outer')?.setAttribute('stroke', accent);
+                const statusTextEl = svgEl.querySelector('.svg-status-text');
+                if (statusTextEl) {
+                    statusTextEl.setAttribute('fill', accent);
+                    statusTextEl.textContent = statusText;
+                }
+                const bannerPill = svgEl.querySelector('.svg-banner-pill');
+                if (bannerPill) {
+                    bannerPill.setAttribute('fill', `url(#pillGrad_${gradId})`);
+                    bannerPill.setAttribute('stroke', accent);
+                }
+                const bannerEl = svgEl.querySelector('.svg-banner-text');
+                if (bannerEl) bannerEl.textContent = bannerTitle;
+                const dispEl = svgEl.querySelector('.svg-display-name');
+                if (dispEl) dispEl.textContent = displayName;
+                const handleEl = svgEl.querySelector('.svg-handle-text');
+                if (handleEl) handleEl.textContent = username;
+                const subEl = svgEl.querySelector('.svg-subtext');
+                if (subEl) subEl.textContent = `"${rawSubtext}"`;
+
+                const safeBg = customBgUrl ? sanitizeUrl(customBgUrl) : '';
+                const bgImgEl = svgEl.querySelector('.svg-bg-image');
+                const scrimEl = svgEl.querySelector('.svg-bg-scrim');
+                if (safeBg && bgImgEl && scrimEl) {
+                    bgImgEl.setAttribute('href', safeBg);
+                    bgImgEl.style.display = '';
+                    scrimEl.style.display = '';
+                }
+
+                const cardClip = svgEl.querySelector(`#cardClip_${gradId}`);
+                const borderShape = svgEl.querySelector('.svg-border-shape');
+                if (borderShape) borderShape.setAttribute('stroke', `url(#borderGrad_${gradId})`);
+                if (shape === 'hexagon' && cardClip && borderShape) {
+                    const polyMask = doc.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    polyMask.setAttribute('points', '50,0 810,0 860,170 810,340 50,340 0,170');
+                    polyMask.setAttribute('fill', '#fff');
+                    cardClip.textContent = '';
+                    cardClip.appendChild(polyMask);
+                    const polyBorder = doc.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+                    polyBorder.setAttribute('points', '50,1.5 810,1.5 858.5,170 810,338.5 50,338.5 1.5,170');
+                    polyBorder.setAttribute('fill', 'none');
+                    polyBorder.setAttribute('stroke', `url(#borderGrad_${gradId})`);
+                    polyBorder.setAttribute('stroke-width', '2');
+                    borderShape.replaceWith(polyBorder);
+                } else {
+                    const rxMap = { capsule: 54, classic: 8, diamond: 32 };
+                    const rx = rxMap[shape] || 24;
+                    svgEl.querySelector('.svg-mask-rect')?.setAttribute('rx', String(rx));
+                    if (borderShape) {
+                        borderShape.setAttribute('rx', String(Math.max(1, rx - 1)));
+                        if (shape === 'diamond') borderShape.setAttribute('stroke-width', '2.2');
+                    }
+                }
+
                 container.textContent = '';
                 container.appendChild(document.importNode(svgEl, true));
             } catch (_) {
                 container.textContent = '';
             }
         }
-        function renderHtmlIntoContainer(container, htmlString) {
-            if (!container) return;
-            try {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(htmlString, 'text/html');
-                container.textContent = '';
-                while (doc.body.firstChild) {
-                    container.appendChild(doc.body.firstChild);
+
+        function renderGreetingTemplateInto(targetEl, rawTemplate, guildName, isExit) {
+            if (!targetEl) return;
+            const frag = document.createDocumentFragment();
+            const parts = String(rawTemplate || '').split(/(\{(?:user|username|id|guild|membercount|inviter|code|invites_count|created_ago)\})/g);
+            parts.forEach(part => {
+                if (part === '{user}') {
+                    const el = document.createElement('strong');
+                    el.style.color = isExit ? '#ffffff' : '#f7f8f8';
+                    el.textContent = isExit ? '@DepartedUser' : '@NewMember';
+                    frag.appendChild(el);
+                } else if (part === '{username}') {
+                    const el = document.createElement('strong');
+                    el.textContent = isExit ? 'DepartedUser' : 'NewMember';
+                    frag.appendChild(el);
+                } else if (part === '{id}') {
+                    const el = document.createElement('code');
+                    el.textContent = '987654321012345678';
+                    frag.appendChild(el);
+                } else if (part === '{guild}') {
+                    const el = document.createElement('strong');
+                    el.textContent = String(guildName || 'Nora Community');
+                    frag.appendChild(el);
+                } else if (part === '{membercount}') {
+                    const el = document.createElement('strong');
+                    el.textContent = isExit ? '141' : '#142';
+                    frag.appendChild(el);
+                } else if (part === '{inviter}') {
+                    const el = document.createElement('strong');
+                    el.style.color = '#a78bfa';
+                    el.textContent = '@CommunityMod';
+                    frag.appendChild(el);
+                } else if (part === '{code}') {
+                    const el = document.createElement('code');
+                    el.textContent = 'discord.gg/welcome';
+                    frag.appendChild(el);
+                } else if (part === '{invites_count}') {
+                    const el = document.createElement('strong');
+                    el.textContent = '12';
+                    frag.appendChild(el);
+                } else if (part === '{created_ago}') {
+                    const el = document.createElement('em');
+                    el.textContent = '3 days ago';
+                    frag.appendChild(el);
+                } else if (part) {
+                    frag.appendChild(document.createTextNode(part));
                 }
-            } catch (_) {
-                container.textContent = '';
-            }
+            });
+            targetEl.textContent = '';
+            targetEl.appendChild(frag);
         }
 
-        function generateGreetingEmbedHtml({ isExit, customMessage, customAccent, guildName, memberCount }) {
-            const accent = customAccent || (isExit ? '#f43f5e' : '#5865F2');
+        function renderGreetingEmbedCard(container, { isExit, rawTemplate, customAccent, guildName, memberCount }) {
+            if (!container) return;
+            const accentRaw = String(customAccent || '').trim();
+            const accent = /^#[0-9a-f]{3,8}$/i.test(accentRaw) ? accentRaw : (isExit ? '#f43f5e' : '#5865F2');
             const totalMembers = memberCount || (isExit ? 141 : 142);
-            const title = isExit ? `Goodbye from ${escapeHtml(guildName || 'This Server')}!` : `Welcome to ${escapeHtml(guildName || 'This Server')}!`;
-            const defaultDesc = isExit 
-                ? `**DepartedUser** has left the server. We will miss you!`
-                : `Welcome to the community, <strong style="color: #f7f8f8;">@NewMember</strong>! Please make yourself at home.`;
-            const desc = customMessage || defaultDesc;
 
-            return `
-            <div style="max-width: 500px; background: #2b2d31; border-left: 4px solid ${accent}; border-radius: 4px; padding: 12px 16px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
-                    <div style="flex: 1; min-width: 0;">
-                        <div style="font-weight: 700; color: #ffffff; font-size: 0.95rem; margin-bottom: 6px;">${title}</div>
-                        <div style="font-size: 0.85rem; color: #dbdee1; line-height: 1.4;">${desc}</div>
-                    </div>
-                    <img src="https://cdn.discordapp.com/embed/avatars/0.png" style="width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;" alt="">
-                </div>
-                <div style="font-size: 0.72rem; color: #949ba4; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px; display: flex; align-items: center; gap: 6px;">
-                    <img src="/nora.png" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'" style="width: 16px; height: 16px; border-radius: 50%;" alt="">
-                    <span>Member #${totalMembers} • Today at 4:30 PM</span>
-                </div>
-            </div>
-            `;
+            const wrap = document.createElement('div');
+            wrap.style.cssText = `max-width: 500px; background: #2b2d31; border-left: 4px solid ${accent}; border-radius: 4px; padding: 12px 16px; margin-top: 8px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);`;
+
+            const topRow = document.createElement('div');
+            topRow.style.cssText = 'display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;';
+
+            const textCol = document.createElement('div');
+            textCol.style.cssText = 'flex: 1; min-width: 0;';
+
+            const titleDiv = document.createElement('div');
+            titleDiv.style.cssText = 'font-weight: 700; color: #ffffff; font-size: 0.95rem; margin-bottom: 6px;';
+            titleDiv.textContent = isExit ? `Goodbye from ${guildName || 'This Server'}!` : `Welcome to ${guildName || 'This Server'}!`;
+
+            const descDiv = document.createElement('div');
+            descDiv.style.cssText = 'font-size: 0.85rem; color: #dbdee1; line-height: 1.4;';
+            if (rawTemplate) {
+                renderGreetingTemplateInto(descDiv, rawTemplate, guildName, isExit);
+            } else if (isExit) {
+                descDiv.textContent = 'DepartedUser has left the server. We will miss you!';
+            } else {
+                descDiv.appendChild(document.createTextNode('Welcome to the community, '));
+                const mSpan = document.createElement('strong');
+                mSpan.style.color = '#f7f8f8';
+                mSpan.textContent = '@NewMember';
+                descDiv.appendChild(mSpan);
+                descDiv.appendChild(document.createTextNode('! Please make yourself at home.'));
+            }
+
+            textCol.appendChild(titleDiv);
+            textCol.appendChild(descDiv);
+
+            const avatar = document.createElement('img');
+            avatar.src = 'https://cdn.discordapp.com/embed/avatars/0.png';
+            avatar.style.cssText = 'width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;';
+            avatar.alt = '';
+
+            topRow.appendChild(textCol);
+            topRow.appendChild(avatar);
+
+            const footRow = document.createElement('div');
+            footRow.style.cssText = 'font-size: 0.72rem; color: #949ba4; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px; display: flex; align-items: center; gap: 6px;';
+            const footImg = document.createElement('img');
+            footImg.src = '/nora.png';
+            footImg.alt = '';
+            footImg.style.cssText = 'width: 16px; height: 16px; border-radius: 50%;';
+            footImg.addEventListener('error', function() { this.src = 'https://cdn.discordapp.com/embed/avatars/0.png'; });
+            const footText = document.createElement('span');
+            footText.textContent = `Member #${totalMembers} • Today at 4:30 PM`;
+
+            footRow.appendChild(footImg);
+            footRow.appendChild(footText);
+
+            wrap.appendChild(topRow);
+            wrap.appendChild(footRow);
+
+            container.textContent = '';
+            container.appendChild(wrap);
         }
 
         function updateWelcomerLivePreview() {
@@ -25260,23 +25885,16 @@
 
             const rawTemplate = (inputEl && inputEl.value.trim()) ? inputEl.value : 'Welcome {user} to {guild}! You are our {membercount}th member 🎉';
             const guildName = currentServerName || 'Nora Community';
-            
-            let formatted = escapeHtml(rawTemplate)
-                .replace(/\{user\}/g, '<strong style="color: #f7f8f8;">@NewMember</strong>')
-                .replace(/\{username\}/g, '<strong>NewMember</strong>')
-                .replace(/\{id\}/g, '<code>987654321012345678</code>')
-                .replace(/\{guild\}/g, `<strong>${escapeHtml(guildName)}</strong>`)
-                .replace(/\{membercount\}/g, '<strong>#142</strong>')
-                .replace(/\{inviter\}/g, '<strong style="color: #a78bfa;">@CommunityMod</strong>')
-                .replace(/\{code\}/g, '<code>discord.gg/welcome</code>')
-                .replace(/\{invites_count\}/g, '<strong>12</strong>')
-                .replace(/\{created_ago\}/g, '<em>3 days ago</em>');
 
             if (previewEl) {
                 if (welcomerEnabled === false) {
-                    previewEl.innerHTML = `<span style="opacity: 0.6; font-style: italic;">Welcomer is currently disabled. Toggle the switch above to activate greeting announcements.</span>`;
+                    previewEl.textContent = '';
+                    const sp = document.createElement('span');
+                    sp.style.cssText = 'opacity: 0.6; font-style: italic;';
+                    sp.textContent = 'Welcomer is currently disabled. Toggle the switch above to activate greeting announcements.';
+                    previewEl.appendChild(sp);
                 } else {
-                    previewEl.innerHTML = formatted;
+                    renderGreetingTemplateInto(previewEl, rawTemplate, guildName, false);
                 }
             }
 
@@ -25292,9 +25910,9 @@
             const shape = document.getElementById('setting-serverCardShape')?.value || 'rounded-rect';
 
             if (welcomerEnabled === false) {
-                cardContainer.innerHTML = '';
+                cardContainer.textContent = '';
             } else if (format === 'image') {
-                renderSvgIntoContainer(cardContainer, generateGreetingCardSvg({
+                renderGreetingCardSvg(cardContainer, {
                     isExit: false,
                     customMessage: rawTemplate.replace(/\{[^{}]+\}/g, '').trim(),
                     customAccent: accent,
@@ -25302,17 +25920,17 @@
                     serverShape: shape,
                     guildName: guildName,
                     memberCount: 142
-                }));
+                });
             } else if (format === 'embed') {
-                renderHtmlIntoContainer(cardContainer, generateGreetingEmbedHtml({
+                renderGreetingEmbedCard(cardContainer, {
                     isExit: false,
-                    customMessage: formatted,
+                    rawTemplate: rawTemplate,
                     customAccent: accent,
                     guildName: guildName,
                     memberCount: 142
-                }));
+                });
             } else {
-                cardContainer.innerHTML = '';
+                cardContainer.textContent = '';
             }
         }
         window.updateWelcomerLivePreview = updateWelcomerLivePreview;
@@ -25332,19 +25950,16 @@
 
             const rawTemplate = (inputEl && inputEl.value.trim()) ? inputEl.value : '{username} has left the server. We now have {membercount} members.';
             const guildName = currentServerName || 'Nora Community';
-            
-            let formatted = escapeHtml(rawTemplate)
-                .replace(/\{user\}/g, '<strong style="color: #ffffff;">@DepartedUser</strong>')
-                .replace(/\{username\}/g, '<strong>DepartedUser</strong>')
-                .replace(/\{id\}/g, '<code>987654321012345678</code>')
-                .replace(/\{guild\}/g, `<strong>${escapeHtml(guildName)}</strong>`)
-                .replace(/\{membercount\}/g, '<strong>141</strong>');
 
             if (previewEl) {
                 if (goodbyeEnabled === false) {
-                    previewEl.innerHTML = `<span style="opacity: 0.6; font-style: italic;">Goodbye notices are currently disabled. Toggle the switch above to activate departure announcements.</span>`;
+                    previewEl.textContent = '';
+                    const sp = document.createElement('span');
+                    sp.style.cssText = 'opacity: 0.6; font-style: italic;';
+                    sp.textContent = 'Goodbye notices are currently disabled. Toggle the switch above to activate departure announcements.';
+                    previewEl.appendChild(sp);
                 } else {
-                    previewEl.innerHTML = formatted;
+                    renderGreetingTemplateInto(previewEl, rawTemplate, guildName, true);
                 }
             }
 
@@ -25360,9 +25975,9 @@
             const shape = document.getElementById('setting-serverCardShape')?.value || 'rounded-rect';
 
             if (goodbyeEnabled === false) {
-                cardContainer.innerHTML = '';
+                cardContainer.textContent = '';
             } else if (format === 'image') {
-                renderSvgIntoContainer(cardContainer, generateGreetingCardSvg({
+                renderGreetingCardSvg(cardContainer, {
                     isExit: true,
                     customMessage: rawTemplate.replace(/\{[^{}]+\}/g, '').trim(),
                     customAccent: accent,
@@ -25370,17 +25985,17 @@
                     serverShape: shape,
                     guildName: guildName,
                     memberCount: 141
-                }));
+                });
             } else if (format === 'embed') {
-                renderHtmlIntoContainer(cardContainer, generateGreetingEmbedHtml({
+                renderGreetingEmbedCard(cardContainer, {
                     isExit: true,
-                    customMessage: formatted,
+                    rawTemplate: rawTemplate,
                     customAccent: accent,
                     guildName: guildName,
                     memberCount: 141
-                }));
+                });
             } else {
-                cardContainer.innerHTML = '';
+                cardContainer.textContent = '';
             }
         }
         window.updateGoodbyeLivePreview = updateGoodbyeLivePreview;
@@ -25815,6 +26430,9 @@
                     if (content) {
                         content.classList.add('active');
                         content.style.setProperty('display', 'block', 'important');
+                        if (typeof window.noraEnsureContainerLanguage === 'function') {
+                            window.noraEnsureContainerLanguage(content);
+                        }
                         void content.offsetWidth; // Trigger reflow for animation
                         content.classList.add('view-transition');
                     }
@@ -25879,7 +26497,12 @@
                     const targetNotifs = viewNotifications || document.getElementById('view-notifications');
                     const targetProfile = viewProfile || document.getElementById('view-profile');
                     [targetConfig, targetPrefs, targetNotifs, targetProfile].forEach(v => { if (v && v.style) v.style.display = 'none'; });
-                    if (targetServers && targetServers.style) targetServers.style.display = 'block';
+                    if (targetServers && targetServers.style) {
+                        targetServers.style.display = 'block';
+                        if (typeof window.noraEnsureContainerLanguage === 'function') {
+                            window.noraEnsureContainerLanguage(targetServers);
+                        }
+                    }
                     document.querySelectorAll('.right-server-item').forEach(item => item.classList.remove('selected'));
                     
                     // Highlight active global nav topbar tab
@@ -25927,6 +26550,9 @@
                     const content = document.getElementById(tabId === 'members' ? 'view-config' : 'view-' + tabId);
                     if (content && content.style) {
                         content.style.display = 'block';
+                        if (typeof window.noraEnsureContainerLanguage === 'function') {
+                            window.noraEnsureContainerLanguage(content);
+                        }
                         void content.offsetWidth; // Trigger reflow
                         content.classList.add('view-transition');
                     }
@@ -28409,9 +29035,8 @@
             const textEl = document.getElementById('preview-text');
 
             if (nameEl) nameEl.textContent = name;
-            if (avatarEl) {
-                const safeAv = sanitizeUrl(avatar);
-                avatarEl.src = (safeAv && (safeAv.startsWith('http://') || safeAv.startsWith('https://') || safeAv.startsWith('data:image/'))) ? safeAv : 'nora.png';
+            if (avatarEl instanceof HTMLImageElement) {
+                setSafeImageSrc(avatarEl, avatar, 'nora.png');
             }
             if (textEl) {
                 textEl.textContent = content || (embedTitle || embedDesc || embedAuthorName || window.broadcastEmbedFields.length > 0 ? '' : 'Message content will appear here...');
@@ -28463,15 +29088,11 @@
                     if (embedAuthorName) {
                         authorBox.style.display = 'flex';
                         if (authorName) authorName.textContent = embedAuthorName;
-                        if (authorIcon) {
-                            if (embedAuthorIcon) {
-                                const safeAuth = sanitizeUrl(embedAuthorIcon);
-                                if (safeAuth && (safeAuth.startsWith('http://') || safeAuth.startsWith('https://') || safeAuth.startsWith('data:image/'))) {
-                                    authorIcon.src = safeAuth;
-                                    authorIcon.style.display = 'block';
-                                } else {
-                                    authorIcon.style.display = 'none';
-                                }
+                        if (authorIcon instanceof HTMLImageElement) {
+                            const safeAuth = embedAuthorIcon ? sanitizeUrl(embedAuthorIcon) : '';
+                            if (safeAuth) {
+                                setSafeImageSrc(authorIcon, safeAuth, '');
+                                authorIcon.style.display = 'block';
                             } else {
                                 authorIcon.style.display = 'none';
                             }
@@ -28518,28 +29139,20 @@
                 }
 
                 // Thumbnail & Image
-                if (thumbEl) {
-                    if (embedThumbnail) {
-                        const safeThumb = sanitizeUrl(embedThumbnail);
-                        if (safeThumb && (safeThumb.startsWith('http://') || safeThumb.startsWith('https://') || safeThumb.startsWith('data:image/'))) {
-                            thumbEl.src = safeThumb;
-                            thumbEl.style.display = 'block';
-                        } else {
-                            thumbEl.style.display = 'none';
-                        }
+                if (thumbEl instanceof HTMLImageElement) {
+                    const safeThumb = embedThumbnail ? sanitizeUrl(embedThumbnail) : '';
+                    if (safeThumb) {
+                        setSafeImageSrc(thumbEl, safeThumb, '');
+                        thumbEl.style.display = 'block';
                     } else {
                         thumbEl.style.display = 'none';
                     }
                 }
-                if (imgEl) {
-                    if (embedImage) {
-                        const safeImg = sanitizeUrl(embedImage);
-                        if (safeImg && (safeImg.startsWith('http://') || safeImg.startsWith('https://') || safeImg.startsWith('data:image/'))) {
-                            imgEl.src = safeImg;
-                            imgEl.style.display = 'block';
-                        } else {
-                            imgEl.style.display = 'none';
-                        }
+                if (imgEl instanceof HTMLImageElement) {
+                    const safeImg = embedImage ? sanitizeUrl(embedImage) : '';
+                    if (safeImg) {
+                        setSafeImageSrc(imgEl, safeImg, '');
+                        imgEl.style.display = 'block';
                     } else {
                         imgEl.style.display = 'none';
                     }
@@ -28553,15 +29166,11 @@
                             footText.textContent = embedFooter || '';
                             footText.style.display = embedFooter ? 'inline' : 'none';
                         }
-                        if (footIcon) {
-                            if (embedFooterIcon) {
-                                const safeFoot = sanitizeUrl(embedFooterIcon);
-                                if (safeFoot && (safeFoot.startsWith('http://') || safeFoot.startsWith('https://') || safeFoot.startsWith('data:image/'))) {
-                                    footIcon.src = safeFoot;
-                                    footIcon.style.display = 'inline-block';
-                                } else {
-                                    footIcon.style.display = 'none';
-                                }
+                        if (footIcon instanceof HTMLImageElement) {
+                            const safeFoot = embedFooterIcon ? sanitizeUrl(embedFooterIcon) : '';
+                            if (safeFoot) {
+                                setSafeImageSrc(footIcon, safeFoot, '');
+                                footIcon.style.display = 'inline-block';
                             } else {
                                 footIcon.style.display = 'none';
                             }
@@ -30472,9 +31081,15 @@
             if (titleEl) titleEl.textContent = titleVal || 'Support Center';
             if (descEl) descEl.textContent = descVal || 'Need assistance? Please select the category that best matches your issue below to open a private channel with the Staff team.';
             if (embedEl) embedEl.style.borderLeftColor = colorVal;
-            if (imgEl) {
-                if (imageVal) { imgEl.src = imageVal; imgEl.style.display = 'block'; }
-                else { imgEl.style.display = 'none'; imgEl.removeAttribute('src'); }
+            if (imgEl instanceof HTMLImageElement) {
+                const safeTicketImg = imageVal ? sanitizeUrl(imageVal) : '';
+                if (safeTicketImg) {
+                    setSafeImageSrc(imgEl, safeTicketImg, '');
+                    imgEl.style.display = 'block';
+                } else {
+                    imgEl.style.display = 'none';
+                    imgEl.removeAttribute('src');
+                }
             }
 
             const btnData = [
@@ -30864,9 +31479,9 @@
                 const isWebhook = webhookEnabled ? webhookEnabled.checked : false;
                 if (isWebhook) {
                     if (botnameEl) botnameEl.textContent = (webhookName && webhookName.value) ? webhookName.value : 'Nora Starboard';
-                    if (avatarEl) {
+                    if (avatarEl instanceof HTMLImageElement) {
                         const rawAv = (webhookAvatar && webhookAvatar.value) ? sanitizeUrl(webhookAvatar.value) : '';
-                        avatarEl.src = (rawAv && (rawAv.startsWith('http://') || rawAv.startsWith('https://') || rawAv.startsWith('data:image/'))) ? rawAv : 'nora.png';
+                        setSafeImageSrc(avatarEl, rawAv, 'nora.png');
                     }
                 } else {
                     if (botnameEl) botnameEl.textContent = 'Nora';
@@ -31690,15 +32305,15 @@
             embedEl.style.borderColor = colorVal;
 
             const imgEl = document.getElementById('rr-preview-image');
-            if (imgVal.trim()) {
+            if (imgEl instanceof HTMLImageElement && imgVal.trim()) {
                 const safeImg = sanitizeUrl(imgVal.trim());
-                if (safeImg && (safeImg.startsWith('http://') || safeImg.startsWith('https://') || safeImg.startsWith('data:image/'))) {
-                    imgEl.src = safeImg;
+                if (safeImg) {
+                    setSafeImageSrc(imgEl, safeImg, '');
                     imgEl.style.display = 'block';
                 } else {
                     imgEl.style.display = 'none';
                 }
-            } else {
+            } else if (imgEl) {
                 imgEl.style.display = 'none';
             }
 
@@ -32812,11 +33427,12 @@
                 const reader = new FileReader();
                 reader.onload = function(e) {
                     const result = e.target ? e.target.result : null;
-                    if (typeof result === 'string' && result.startsWith('data:image/')) {
+                    const safeData = sanitizeUrl(typeof result === 'string' ? result : '');
+                    if (safeData && safeData.startsWith('data:image/')) {
                         const el = document.getElementById('setting-topggWebhookAvatar');
-                        if (el) el.value = result;
+                        if (el) el.value = safeData;
                         const preview = document.getElementById('topgg-avatar-preview');
-                        if (preview) preview.src = result;
+                        setSafeImageSrc(preview, safeData, 'https://cdn.discordapp.com/embed/avatars/0.png');
                         showToast('Avatar uploaded! Save settings to apply.', 'info');
                     }
                 };
@@ -32828,7 +33444,7 @@
             const el = document.getElementById('setting-topggWebhookAvatar');
             const val = el ? el.value : '';
             const preview = document.getElementById('topgg-avatar-preview');
-            if (preview) preview.src = sanitizeUrl(val) || 'https://cdn.discordapp.com/embed/avatars/0.png';
+            setSafeImageSrc(preview, val, 'https://cdn.discordapp.com/embed/avatars/0.png');
         }
 
         function _applyRoles(roles) {
@@ -33113,9 +33729,15 @@
 
             const imgUrl = (document.getElementById('setting-verifyEmbedImage') || {}).value?.trim() || '';
             const previewImg = document.getElementById('verify-preview-image');
-            if (previewImg) {
-                if (imgUrl) { previewImg.src = imgUrl; previewImg.style.display = 'block'; }
-                else { previewImg.style.display = 'none'; previewImg.removeAttribute('src'); }
+            if (previewImg instanceof HTMLImageElement) {
+                const safeVerifyImg = imgUrl ? sanitizeUrl(imgUrl) : '';
+                if (safeVerifyImg) {
+                    setSafeImageSrc(previewImg, safeVerifyImg, '');
+                    previewImg.style.display = 'block';
+                } else {
+                    previewImg.style.display = 'none';
+                    previewImg.removeAttribute('src');
+                }
             }
 
             const previewBtnEmoji = document.getElementById('verify-preview-btn-emoji');
@@ -33168,25 +33790,53 @@
                 return;
             }
 
-            listEl.innerHTML = '';
+            listEl.textContent = '';
             stickies.forEach((s, idx) => {
                 const channelName = (window.guildChannels && window.guildChannels.find(c => c.id === s.channelId)?.name) || s.channelId;
                 const row = document.createElement('div');
                 row.style.cssText = 'display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); padding: 10px 14px; border-radius: 10px;';
-                row.innerHTML = `
-                    <div style="min-width: 0; flex: 1; text-align: left;">
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                            <span style="font-weight: 700; color: #fff; font-size: 0.86rem;"><i class="fas fa-hashtag" style="color: #f7f8f8; margin-right: 4px;"></i>${escapeHtml(channelName)}</span>
-                            <span style="font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(139, 92, 246, 0.2); color: #ffffff; font-weight: 700;">Every ${s.frequency || 1} msg${(s.frequency || 1) === 1 ? '' : 's'}</span>
-                        </div>
-                        <div style="font-size: 0.78rem; color: rgba(255, 255, 255, 0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                            ${s.content ? escapeHtml(s.content) : (s.embedTitle ? 'Embed: ' + escapeHtml(s.embedTitle) : '*No text*')}
-                        </div>
-                    </div>
-                    <button type="button" class="config-btn" onclick="deleteStickyMessageRule(${idx})" style="width: auto; padding: 6px 12px; font-size: 0.75rem; border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; background: rgba(239, 68, 68, 0.1);" title="Delete Sticky Message">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                `;
+
+                const leftWrap = document.createElement('div');
+                leftWrap.style.cssText = 'min-width: 0; flex: 1; text-align: left;';
+
+                const topRow = document.createElement('div');
+                topRow.style.cssText = 'display: flex; align-items: center; gap: 8px; margin-bottom: 4px;';
+
+                const chanSpan = document.createElement('span');
+                chanSpan.style.cssText = 'font-weight: 700; color: #fff; font-size: 0.86rem;';
+                const hashIcon = document.createElement('i');
+                hashIcon.className = 'fas fa-hashtag';
+                hashIcon.style.cssText = 'color: #f7f8f8; margin-right: 4px;';
+                chanSpan.appendChild(hashIcon);
+                chanSpan.appendChild(document.createTextNode(String(channelName || '')));
+
+                const freqSpan = document.createElement('span');
+                const freqNum = parseInt(s.frequency, 10) || 1;
+                freqSpan.style.cssText = 'font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(139, 92, 246, 0.2); color: #ffffff; font-weight: 700;';
+                freqSpan.textContent = `Every ${freqNum} msg${freqNum === 1 ? '' : 's'}`;
+
+                topRow.appendChild(chanSpan);
+                topRow.appendChild(freqSpan);
+
+                const previewLine = document.createElement('div');
+                previewLine.style.cssText = 'font-size: 0.78rem; color: rgba(255, 255, 255, 0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;';
+                previewLine.textContent = s.content ? String(s.content) : (s.embedTitle ? 'Embed: ' + String(s.embedTitle) : '*No text*');
+
+                leftWrap.appendChild(topRow);
+                leftWrap.appendChild(previewLine);
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'config-btn';
+                delBtn.style.cssText = 'width: auto; padding: 6px 12px; font-size: 0.75rem; border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; background: rgba(239, 68, 68, 0.1);';
+                delBtn.title = 'Delete Sticky Message';
+                const trashIcon = document.createElement('i');
+                trashIcon.className = 'fas fa-trash';
+                delBtn.appendChild(trashIcon);
+                delBtn.addEventListener('click', () => deleteStickyMessageRule(idx));
+
+                row.appendChild(leftWrap);
+                row.appendChild(delBtn);
                 listEl.appendChild(row);
             });
         };
@@ -38262,30 +38912,52 @@ window.updateTopggPreview = function() {
     const roleEl = document.getElementById('setting-topggRewardRoleId');
     const wkEl = document.getElementById('setting-topggWeekendMultiplier');
 
-    const xpVal = xpEl?.value || '150';
+    const xpVal = String(xpEl?.value || '150');
     const rawTemplate = (msgEl && msgEl.value.trim()) ? msgEl.value : 'Thank you {user} for upvoting {bot}! You gained {rewards}.';
-    const guildName = (typeof currentServerName !== 'undefined' && currentServerName) ? currentServerName : 'Nora Community';
-    const roleText = (roleEl && roleEl.value && roleEl.options[roleEl.selectedIndex]?.text && !roleEl.options[roleEl.selectedIndex].text.includes('No role'))
-        ? ` & <span style="background: rgba(88, 101, 242, 0.2); color: #818cf8; padding: 1px 6px; border-radius: 4px;">@${escapeHtml(roleEl.options[roleEl.selectedIndex].text)}</span>`
+    const guildName = (typeof currentServerName !== 'undefined' && currentServerName) ? String(currentServerName) : 'Nora Community';
+    const selectedRoleText = (roleEl && roleEl.value && roleEl.options[roleEl.selectedIndex]?.text && !roleEl.options[roleEl.selectedIndex].text.includes('No role'))
+        ? roleEl.options[roleEl.selectedIndex].text
         : '';
-    const rewardsText = `+${xpVal} XP${roleText}`;
 
-    const safeRawTemplate = escapeHtml(rawTemplate);
-    const safeXpVal = escapeHtml(xpVal);
-
-    let formatted = safeRawTemplate
-        .replace(/\{user\}/g, '<strong style="color: #f7f8f8;">@TopVoter</strong>')
-        .replace(/\{username\}/g, '<strong>TopVoter</strong>')
-        .replace(/\{server\}/g, `<strong>${escapeHtml(guildName)}</strong>`)
-        .replace(/\{guild\}/g, `<strong>${escapeHtml(guildName)}</strong>`)
-        .replace(/\{bot\}/g, '<strong>Nora Assistant</strong>')
-        .replace(/\{channel\}/g, '<code>#general</code>')
-        .replace(/\{streak\}/g, '<strong style="color: #FF3366;">3</strong>')
-        .replace(/\{rewards\}/g, `<strong>${rewardsText}</strong>`)
-        .replace(/\{xp\}/g, `<strong>${safeXpVal}</strong>`)
-        .replace(/\{multiplier\}/g, wkEl?.checked ? '<strong style="color: #FFD166;">2x Weekend</strong>' : '<strong>1x Standard</strong>');
-
-    previewEl.innerHTML = formatted;
+    const frag = document.createDocumentFragment();
+    const parts = rawTemplate.split(/(\{(?:user|username|server|guild|bot|channel|streak|rewards|xp|multiplier)\})/g);
+    parts.forEach(part => {
+        if (part === '{user}') {
+            const el = document.createElement('strong'); el.style.color = '#f7f8f8'; el.textContent = '@TopVoter'; frag.appendChild(el);
+        } else if (part === '{username}') {
+            const el = document.createElement('strong'); el.textContent = 'TopVoter'; frag.appendChild(el);
+        } else if (part === '{server}' || part === '{guild}') {
+            const el = document.createElement('strong'); el.textContent = guildName; frag.appendChild(el);
+        } else if (part === '{bot}') {
+            const el = document.createElement('strong'); el.textContent = 'Nora Assistant'; frag.appendChild(el);
+        } else if (part === '{channel}') {
+            const el = document.createElement('code'); el.textContent = '#general'; frag.appendChild(el);
+        } else if (part === '{streak}') {
+            const el = document.createElement('strong'); el.style.color = '#FF3366'; el.textContent = '3'; frag.appendChild(el);
+        } else if (part === '{rewards}') {
+            const el = document.createElement('strong');
+            el.appendChild(document.createTextNode(`+${xpVal} XP`));
+            if (selectedRoleText) {
+                el.appendChild(document.createTextNode(' & '));
+                const rBadge = document.createElement('span');
+                rBadge.style.cssText = 'background: rgba(88, 101, 242, 0.2); color: #818cf8; padding: 1px 6px; border-radius: 4px;';
+                rBadge.textContent = `@${selectedRoleText}`;
+                el.appendChild(rBadge);
+            }
+            frag.appendChild(el);
+        } else if (part === '{xp}') {
+            const el = document.createElement('strong'); el.textContent = xpVal; frag.appendChild(el);
+        } else if (part === '{multiplier}') {
+            const el = document.createElement('strong');
+            if (wkEl?.checked) { el.style.color = '#FFD166'; el.textContent = '2x Weekend'; }
+            else { el.textContent = '1x Standard'; }
+            frag.appendChild(el);
+        } else if (part) {
+            frag.appendChild(document.createTextNode(part));
+        }
+    });
+    previewEl.textContent = '';
+    previewEl.appendChild(frag);
 };
 
 window.applyTopggPreset = function(presetKey) {
@@ -40118,7 +40790,7 @@ window.renderDataSovereigntyRecords = function() {
                             </div>
                             <div style="color:#cbd5e1;font-size:0.75rem;margin-top:2px;word-break:break-word;">${f.value ? escapeHtml(f.value) : '<span style="color:#6b7280;">Not set</span>'}</div>
                         </div>
-                        ${f.clearable ? `<button type="button" data-field-key="${escapeHtml(f.fieldKey)}" data-field-label="${escapeHtml(f.label)}" onclick="purgePreferenceField(this.dataset.fieldKey, this.dataset.fieldLabel)" style="padding:4px 10px;font-size:0.7rem;color:#f87171;background:transparent;border:1px solid rgba(239,68,68,0.25);border-radius:6px;cursor:pointer;white-space:nowrap;">Clear Field</button>` : ''}
+                        ${f.clearable ? `<button type="button" onclick="purgePreferenceField('${escapeHtml(f.fieldKey)}', '${escapeHtml(f.label)}')" style="padding:4px 10px;font-size:0.7rem;color:#f87171;background:transparent;border:1px solid rgba(239,68,68,0.25);border-radius:6px;cursor:pointer;white-space:nowrap;">Clear Field</button>` : ''}
                     </div>
                 `;
             });
@@ -40211,7 +40883,7 @@ window.renderDataSovereigntyRecords = function() {
                                     <div style="font-size:0.68rem;color:#8a8f98;font-family:monospace;">Location: Guild ${escapeHtml(s.guildId)}</div>
                                 </div>
                             </div>
-                            <button type="button" data-guild-id="${escapeHtml(s.guildId)}" data-guild-name="${escapeHtml(s.guildName || '')}" onclick="purgeServerData(this.dataset.guildId, this.dataset.guildName)" style="padding:4px 11px;font-size:0.72rem;color:#f87171;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);border-radius:7px;cursor:pointer;font-weight:600;">
+                            <button type="button" onclick="purgeServerData('${escapeHtml(s.guildId)}', '${escapeHtml(s.guildName || '')}')" style="padding:4px 11px;font-size:0.72rem;color:#f87171;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);border-radius:7px;cursor:pointer;font-weight:600;">
                                 <i class="fas fa-trash-can"></i> Erase This Server
                             </button>
                         </div>
@@ -40532,7 +41204,7 @@ window.renderRobloxGroups = function(groups) {
                             Rank ${rank}: ${roleName}
                         </span>
                     </div>
-                    <button type="button" class="btn-primary" onclick="openRobloxBindModal('${g.id}', '${g.name.replace(/'/g, "\\'")}', '${rank}', '${g.icon || ''}')" style="padding: 4px 10px; font-size: 0.72rem; font-weight: 700; border-radius: 6px; background: #6366f1; color: #fff; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
+                    <button type="button" class="btn-primary" data-group-id="${escapeHtml(g.id)}" data-group-name="${escapeHtml(g.name)}" data-rank="${escapeHtml(rank)}" data-icon="${escapeHtml(sanitizeUrl(g.icon || ''))}" onclick="openRobloxBindModalFromBtn(this)" style="padding: 4px 10px; font-size: 0.72rem; font-weight: 700; border-radius: 6px; background: #6366f1; color: #fff; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;">
                         <i class="fas fa-link"></i> Link to Server
                     </button>
                 </div>
@@ -40541,6 +41213,11 @@ window.renderRobloxGroups = function(groups) {
     });
 
     container.innerHTML = html;
+};
+
+window.openRobloxBindModalFromBtn = function(btn) {
+    if (!btn || !btn.dataset) return;
+    window.openRobloxBindModal(btn.dataset.groupId || '', btn.dataset.groupName || '', btn.dataset.rank || '', btn.dataset.icon || '');
 };
 
 window.openRobloxBindModal = function(groupId, groupName, userRank, iconUrl) {
@@ -40552,10 +41229,18 @@ window.openRobloxBindModal = function(groupId, groupName, userRank, iconUrl) {
     document.getElementById('bind-group-role').textContent = `Group ID: ${groupId} • Your Rank: ${userRank}`;
     
     const iconContainer = document.getElementById('bind-group-icon');
-    if (iconUrl) {
-        iconContainer.innerHTML = `<img src="${iconUrl}" style="width: 100%; height: 100%; object-fit: cover;">`;
+    const safeIconUrl = sanitizeUrl(iconUrl);
+    iconContainer.textContent = '';
+    if (safeIconUrl) {
+        const iconImg = document.createElement('img');
+        iconImg.style.cssText = 'width: 100%; height: 100%; object-fit: cover;';
+        iconImg.alt = '';
+        setSafeImageSrc(iconImg, safeIconUrl, '');
+        iconContainer.appendChild(iconImg);
     } else {
-        iconContainer.innerHTML = '<i class="fas fa-users"></i>';
+        const iconEl = document.createElement('i');
+        iconEl.className = 'fas fa-users';
+        iconContainer.appendChild(iconEl);
     }
 
     // Populate guild select
@@ -42568,16 +43253,27 @@ window.fetchRobloxStatus = async function(t) {
             const aiLogs = typeof window.readLocalGuildAiLogs === 'function' ? window.readLocalGuildAiLogs() : [];
 
             if (kpiHost) {
-                kpiHost.innerHTML = [
+                const kpiItems = [
                     { k: 'Members Tracked', v: members },
                     { k: '7d Message Volume', v: weeklyMsgs },
                     { k: 'Active Voice', v: voiceNow },
                     { k: 'Moderation Events', v: modCount },
                     { k: 'AI / Setup Changes', v: String(aiLogs.length) }
-                ].map(item => `<div style="background:#0a0c10;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;">
-                    <div style="font-size:0.7rem;color:#8a8f98;text-transform:uppercase;">${item.k}</div>
-                    <div style="font-size:1.35rem;font-weight:700;color:#fff;margin-top:4px;">${item.v}</div>
-                </div>`).join('');
+                ];
+                kpiHost.textContent = '';
+                kpiItems.forEach(item => {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'background:#0a0c10;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;';
+                    const kDiv = document.createElement('div');
+                    kDiv.style.cssText = 'font-size:0.7rem;color:#8a8f98;text-transform:uppercase;';
+                    kDiv.textContent = String(item.k);
+                    const vDiv = document.createElement('div');
+                    vDiv.style.cssText = 'font-size:1.35rem;font-weight:700;color:#fff;margin-top:4px;';
+                    vDiv.textContent = String(item.v);
+                    card.appendChild(kDiv);
+                    card.appendChild(vDiv);
+                    kpiHost.appendChild(card);
+                });
             }
             if (chartHost) {
                 const rawWeekly = parseInt(String(weeklyMsgs).replace(/,/g, ''), 10) || 140;
@@ -42906,6 +43602,16 @@ window.fetchRobloxStatus = async function(t) {
         }
 
         window.executeCopilotPrompt = function(skipImageConsent = false) {
+            const safeEscHtml = typeof escapeHtml === 'function'
+                ? escapeHtml
+                : (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;').replace(/`/g, '&#096;');
+            const safeBindImgSrc = (el, raw) => {
+                if (typeof setSafeImageSrc === 'function') return setSafeImageSrc(el, raw, '');
+                const u = String(raw || '').trim();
+                if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(u) || /^https?:\/\//i.test(u)) {
+                    el.src = u;
+                }
+            };
             const input = document.getElementById('nora-copilot-query-input');
             const outputArea = document.getElementById('nora-copilot-output-area');
             if (!input || !outputArea) return;
@@ -42932,9 +43638,27 @@ window.fetchRobloxStatus = async function(t) {
 
             const userRow = document.createElement('div');
             userRow.style.cssText = 'align-self:flex-end;background:#1b1d26;border:1px solid rgba(255,255,255,0.1);color:#ffffff;padding:8px 12px;border-radius:10px;font-size:0.82rem;max-width:92%;line-height:1.45;';
-            userRow.innerHTML = (attachedImages.length
-                ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' + attachedImages.map(im => `<img src="${im.dataUrl}" title="Click to preview full screen" onclick="openCopilotImageLightbox(this.src, '${escapeHtml(im.name || 'Attached Reference').replace(/'/g, '')}', 'Sent to NoraAI 1.0.0')" style="width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.16);cursor:zoom-in;">`).join('') + '</div>'
-                : '') + '<div>' + query.replace(/</g, '&lt;') + '</div>';
+            if (attachedImages.length > 0) {
+                const imgStrip = document.createElement('div');
+                imgStrip.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;';
+                attachedImages.forEach(im => {
+                    const thumb = document.createElement('img');
+                    thumb.title = 'Click to preview full screen';
+                    thumb.alt = im.name || 'Attached Reference';
+                    thumb.style.cssText = 'width:52px;height:52px;border-radius:6px;object-fit:cover;border:1px solid rgba(255,255,255,0.16);cursor:zoom-in;';
+                    safeBindImgSrc(thumb, im.dataUrl);
+                    thumb.addEventListener('click', () => {
+                        if (typeof openCopilotImageLightbox === 'function') {
+                            openCopilotImageLightbox(thumb.src, im.name || 'Attached Reference', 'Sent to NoraAI 1.0.0');
+                        }
+                    });
+                    imgStrip.appendChild(thumb);
+                });
+                userRow.appendChild(imgStrip);
+            }
+            const userMsgEl = document.createElement('div');
+            userMsgEl.textContent = query;
+            userRow.appendChild(userMsgEl);
             outputArea.appendChild(userRow);
             outputArea.scrollTop = outputArea.scrollHeight;
 
@@ -42985,7 +43709,7 @@ window.fetchRobloxStatus = async function(t) {
                             if (typeof pending.refresh === 'function') pending.refresh();
                             _copilotUndoStack.push(undoSnap);
                             window.recordGuildAiLog({ prompt: query, summary: 'Updated ' + pending.label, contexts: ['TEXT-EDIT'], changes: [{ label: pending.label, next: query }], status: 'applied', durationMs: 3 });
-                            appendReply('TEXT-EDIT', 'Updated ' + pending.label, 'Applied your text <code>' + query.replace(/</g, '&lt;') + '</code> into the box and updated live preview.', [pending.label + ': ' + query], snapIdx, 3);
+                            appendReply('TEXT-EDIT', 'Updated ' + pending.label, 'Applied your text <code>' + safeEscHtml(query) + '</code> into the box and updated live preview.', [pending.label + ': ' + query], snapIdx, 3);
                             return;
                         }
                     } else if (pending.kind === 'pick_emoji_target') {
@@ -43046,8 +43770,7 @@ window.fetchRobloxStatus = async function(t) {
 
                 // 0a. Logout with Confirmation (spell-tolerant)
                 if (/\b(log\s*out|logout|sign\s*out)\b/.test(lcQuery) || /\b(log\s*me\s*out)\b/.test(lowerFull)) {
-                    const confirmId = 'copilot-logout-' + Date.now();
-                    appendReply('AUTH-GATE', 'Confirm Sign Out?', 'Signing out clears local OAuth session tokens and unsaved draft edits.<div style="display:flex;gap:8px;margin-top:10px;" id="' + confirmId + '"><button type="button" onclick="performLogout()" style="background:#eb5757;color:#ffffff;border:none;border-radius:7px;padding:6px 12px;font-size:0.76rem;font-weight:600;cursor:pointer;min-height:28px !important;">Confirm Sign Out</button><button type="button" onclick="document.getElementById(\'' + confirmId + '\').innerHTML=\'<span style=&quot;color:#4cb782;&quot;>Sign out cancelled. Session preserved.</span>\'" style="background:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.14);border-radius:7px;padding:6px 12px;font-size:0.76rem;cursor:pointer;min-height:28px !important;">Cancel</button></div>', [], snapIdx, 3);
+                    appendReply('AUTH-GATE', 'Confirm Sign Out?', 'Signing out clears local OAuth session tokens and unsaved draft edits.', [], snapIdx, 3, { confirmLogout: true });
                     return;
                 }
 
@@ -43094,7 +43817,7 @@ window.fetchRobloxStatus = async function(t) {
                     if (typeof showTab === 'function') showTab('servers');
                     const sInp = document.getElementById('server-search');
                     if (sInp) { sInp.value = sTerm; if (typeof filterServers === 'function') filterServers(); }
-                    appendReply('SEARCH-SRV', 'Searched Servers', sTerm ? `Filtered servers matching <code>${sTerm.replace(/</g, '&lt;')}</code>.` : 'Cleared server search filter.', [], snapIdx, 2);
+                    appendReply('SEARCH-SRV', 'Searched Servers', sTerm ? `Filtered servers matching <code>${safeEscHtml(sTerm)}</code>.` : 'Cleared server search filter.', [], snapIdx, 2);
                     return;
                 }
                 if (/\b(filter|show|only|group|ungroup)\b/.test(lcQuery) && /\b(notification|notifications|alert|alerts|warning|warnings|error|errors|info|success)\b/.test(lcQuery)) {
@@ -43318,8 +44041,9 @@ window.fetchRobloxStatus = async function(t) {
                     }
                     if (!cardTarget && resolvedImage && /\b(card|banner|image|background|thumbnail|put|add|use)\b/i.test(lowerFull)) {
                         window._noraPendingAiTask = { kind: 'pick_card_for_image', imageUrl: resolvedImage };
-                        const chips = NORA_CARD_IMAGE_TARGETS.slice(0, 6).map(c => `<button type="button" onclick="answerCopilotClarification('${c.label}')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:4px 10px;border-radius:6px;font-size:0.74rem;cursor:pointer;">${c.label}</button>`).join('');
-                        appendReply('NEEDS-INFO', 'Which Card Should Receive This Image?', 'Pick a card below (or type its name) to attach your image:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + chips + '</div>', [], snapIdx, 3);
+                        appendReply('NEEDS-INFO', 'Which Card Should Receive This Image?', 'Pick a card below (or type its name) to attach your image:', [], snapIdx, 3, {
+                            buttons: NORA_CARD_IMAGE_TARGETS.slice(0, 6).map(c => ({ label: c.label, value: c.label }))
+                        });
                         return;
                     }
                     if (cardTarget && !resolvedImage) {
@@ -43359,14 +44083,16 @@ window.fetchRobloxStatus = async function(t) {
                     }
                     if (emojiTarget && !parsedEmoji) {
                         window._noraPendingAiTask = { kind: 'set_emoji', ...emojiTarget };
-                        const quickEmojis = ['⭐', '🔥', '🛡️', '🎫', '❄️', '✅', '💎', '🎉'].map(e => `<button type="button" onclick="answerCopilotClarification('${e}')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:4px 9px;border-radius:6px;font-size:0.85rem;cursor:pointer;">${e}</button>`).join('');
-                        appendReply('NEEDS-INFO', 'Which Emoji for ' + emojiTarget.label + '?', 'Choose a quick emoji below or type any Unicode / custom Discord emoji:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + quickEmojis + '</div>', [], snapIdx, 3);
+                        appendReply('NEEDS-INFO', 'Which Emoji for ' + emojiTarget.label + '?', 'Choose a quick emoji below or type any Unicode / custom Discord emoji:', [], snapIdx, 3, {
+                            buttons: ['⭐', '🔥', '🛡️', '🎫', '❄️', '✅', '💎', '🎉'].map(e => ({ label: e, value: e, fontSize: '0.85rem' }))
+                        });
                         return;
                     }
                     if (!emojiTarget && parsedEmoji) {
                         window._noraPendingAiTask = { kind: 'pick_emoji_target', emoji: parsedEmoji };
-                        const targetBtns = NORA_EMOJI_TARGETS.slice(0, 5).map(t => `<button type="button" onclick="answerCopilotClarification('${t.label}')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:4px 9px;border-radius:6px;font-size:0.74rem;cursor:pointer;">${t.label}</button>`).join('');
-                        appendReply('NEEDS-INFO', 'Where Should I Put ' + parsedEmoji + '?', 'Select the emoji field to update:<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">' + targetBtns + '</div>', [], snapIdx, 3);
+                        appendReply('NEEDS-INFO', 'Where Should I Put ' + parsedEmoji + '?', 'Select the emoji field to update:', [], snapIdx, 3, {
+                            buttons: NORA_EMOJI_TARGETS.slice(0, 5).map(t => ({ label: t.label, value: t.label }))
+                        });
                         return;
                     }
                 }
@@ -43391,7 +44117,7 @@ window.fetchRobloxStatus = async function(t) {
                                 if (typeof hit.refresh === 'function') hit.refresh();
                                 _copilotUndoStack.push(undoSnap);
                                 window.recordGuildAiLog({ prompt: query, summary: 'Updated ' + hit.label, contexts: ['TEXT-EDIT'], changes: [{ label: hit.label, next: String(finalVal) }], status: 'applied', durationMs: 3 });
-                                appendReply('TEXT-EDIT', 'Updated ' + hit.label, 'Wrote <code>' + String(finalVal).replace(/</g, '&lt;') + '</code> into <strong>' + hit.label + '</strong>.', [hit.label + ': ' + finalVal], snapIdx, 3);
+                                appendReply('TEXT-EDIT', 'Updated ' + hit.label, 'Wrote <code>' + safeEscHtml(String(finalVal)) + '</code> into <strong>' + safeEscHtml(hit.label) + '</strong>.', [hit.label + ': ' + finalVal], snapIdx, 3);
                                 return;
                             }
                         }
@@ -43605,31 +44331,133 @@ window.fetchRobloxStatus = async function(t) {
                 }
             };
 
-            function appendReply(ctx, title, bodyHtml, diffLines, snapIdx, msElapsed) {
+            function appendSafeCopilotBody(targetEl, rawHtml, opts) {
+                const decodeMap = { amp: '&', lt: '<', gt: '>', quot: '"', '#039': "'", '#39': "'", '#096': '`' };
+                const decodeTxt = (s) => String(s || '').replace(/&(amp|lt|gt|quot|#039|#39|#096);/g, (_, k) => decodeMap[k]);
+                const mkText = (s) => (typeof document.createTextNode === 'function'
+                    ? document.createTextNode(s)
+                    : (() => { const sp = document.createElement('span'); sp.textContent = s; return sp; })());
+                const tokens = String(rawHtml || '').split(/(<(?:code|strong|b|em)>[\s\S]*?<\/(?:code|strong|b|em)>|<br\s*\/?>)/gi);
+                tokens.forEach(tok => {
+                    if (!tok) return;
+                    if (/^<br\s*\/?>$/i.test(tok)) {
+                        targetEl.appendChild(document.createElement('br'));
+                        return;
+                    }
+                    const m = /^<(code|strong|b|em)>([\s\S]*?)<\/\1>$/i.exec(tok);
+                    if (m) {
+                        const tag = m[1].toLowerCase();
+                        const node = document.createElement(tag);
+                        node.textContent = decodeTxt(m[2]);
+                        targetEl.appendChild(node);
+                        return;
+                    }
+                    targetEl.appendChild(mkText(decodeTxt(tok)));
+                });
+
+                if (opts && opts.confirmLogout) {
+                    const row = document.createElement('div');
+                    row.style.cssText = 'display:flex;gap:8px;margin-top:10px;';
+                    const confirmBtn = document.createElement('button');
+                    confirmBtn.type = 'button';
+                    confirmBtn.textContent = 'Confirm Sign Out';
+                    confirmBtn.style.cssText = 'background:#eb5757;color:#ffffff;border:none;border-radius:7px;padding:6px 12px;font-size:0.76rem;font-weight:600;cursor:pointer;min-height:28px !important;';
+                    confirmBtn.addEventListener('click', () => { if (typeof performLogout === 'function') performLogout(); });
+                    const cancelBtn = document.createElement('button');
+                    cancelBtn.type = 'button';
+                    cancelBtn.textContent = 'Cancel';
+                    cancelBtn.style.cssText = 'background:rgba(255,255,255,0.08);color:#ffffff;border:1px solid rgba(255,255,255,0.14);border-radius:7px;padding:6px 12px;font-size:0.76rem;cursor:pointer;min-height:28px !important;';
+                    cancelBtn.addEventListener('click', () => {
+                        row.textContent = '';
+                        const sp = document.createElement('span');
+                        sp.style.color = '#4cb782';
+                        sp.textContent = 'Sign out cancelled. Session preserved.';
+                        row.appendChild(sp);
+                    });
+                    row.appendChild(confirmBtn);
+                    row.appendChild(cancelBtn);
+                    targetEl.appendChild(row);
+                }
+
+                if (opts && Array.isArray(opts.buttons) && opts.buttons.length > 0) {
+                    const wrap = document.createElement('div');
+                    wrap.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;';
+                    opts.buttons.forEach(b => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.textContent = String(b.label || '');
+                        btn.style.cssText = `background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;padding:4px 10px;border-radius:6px;font-size:${b.fontSize || '0.74rem'};cursor:pointer;`;
+                        btn.addEventListener('click', () => {
+                            if (typeof answerCopilotClarification === 'function') answerCopilotClarification(b.value);
+                        });
+                        wrap.appendChild(btn);
+                    });
+                    targetEl.appendChild(wrap);
+                }
+            }
+
+            function appendReply(ctx, title, bodyHtml, diffLines, snapIdx, msElapsed, opts) {
                 const replyCard = document.createElement('div');
                 replyCard.style.cssText = 'display:flex;flex-direction:column;gap:8px;font-size:0.8rem;color:#cbd5e1;';
-                const snap = _copilotUndoStack[snapIdx];
-                const diffHtml = snap && snap.changes && snap.changes.length > 0 ? `
-                    <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:9px;padding:10px 12px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
-                            <span style="font-weight:600;color:#ffffff;">${snap.changes.length} field(s) updated</span>
-                            <button type="button" onclick="revertCopilotPatch(${snapIdx}, this)" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ffffff;font-size:0.72rem;padding:3px 9px;border-radius:6px;cursor:pointer;min-height:24px !important;">Revert</button>
-                        </div>
-                        <div style="font-family:var(--nora-font-mono);font-size:0.71rem;color:#cbd5e1;line-height:1.45;">
-                            ${diffLines.slice(0, 12).map(l => '+ ' + String(l).replace(/</g,'&lt;')).join('<br>')}
-                        </div>
-                    </div>
-                ` : '';
 
-                replyCard.innerHTML = `
-                    <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.72rem;color:#8a8f98;">
-                        <span>${ctx} &bull; Server ${getActiveGuildIdSafe()}</span>
-                        <span style="font-family:var(--nora-font-mono);">${msElapsed}ms</span>
-                    </div>
-                    <div style="font-weight:600;color:#ffffff;">${title}</div>
-                    <div style="color:#cbd5e1;line-height:1.5;">${bodyHtml}</div>
-                    ${diffHtml}
-                `;
+                const headerRow = document.createElement('div');
+                headerRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;font-size:0.72rem;color:#8a8f98;';
+                const ctxSpan = document.createElement('span');
+                ctxSpan.textContent = `${ctx} • Server ${getActiveGuildIdSafe()}`;
+                const msSpan = document.createElement('span');
+                msSpan.style.fontFamily = 'var(--nora-font-mono)';
+                msSpan.textContent = `${msElapsed}ms`;
+                headerRow.appendChild(ctxSpan);
+                headerRow.appendChild(msSpan);
+
+                const titleDiv = document.createElement('div');
+                titleDiv.style.cssText = 'font-weight:600;color:#ffffff;';
+                titleDiv.textContent = String(title || '');
+
+                const bodyDiv = document.createElement('div');
+                bodyDiv.style.cssText = 'color:#cbd5e1;line-height:1.5;';
+                appendSafeCopilotBody(bodyDiv, bodyHtml, opts);
+
+                replyCard.appendChild(headerRow);
+                replyCard.appendChild(titleDiv);
+                replyCard.appendChild(bodyDiv);
+
+                const snap = _copilotUndoStack[snapIdx];
+                if (snap && snap.changes && snap.changes.length > 0) {
+                    const diffBox = document.createElement('div');
+                    diffBox.style.cssText = 'background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:9px;padding:10px 12px;';
+
+                    const diffHead = document.createElement('div');
+                    diffHead.style.cssText = 'display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;';
+                    const diffCount = document.createElement('span');
+                    diffCount.style.cssText = 'font-weight:600;color:#ffffff;';
+                    diffCount.textContent = `${snap.changes.length} field(s) updated`;
+
+                    const revertBtn = document.createElement('button');
+                    revertBtn.type = 'button';
+                    revertBtn.textContent = 'Revert';
+                    revertBtn.style.cssText = 'background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#ffffff;font-size:0.72rem;padding:3px 9px;border-radius:6px;cursor:pointer;min-height:24px !important;';
+                    revertBtn.addEventListener('click', () => revertCopilotPatch(snapIdx, revertBtn));
+
+                    diffHead.appendChild(diffCount);
+                    diffHead.appendChild(revertBtn);
+
+                    const diffBody = document.createElement('div');
+                    diffBody.style.cssText = 'font-family:var(--nora-font-mono);font-size:0.71rem;color:#cbd5e1;line-height:1.45;';
+                    const shownLines = (diffLines || []).slice(0, 12);
+                    shownLines.forEach((line, i) => {
+                        if (i > 0) diffBody.appendChild(document.createElement('br'));
+                        const tNode = typeof document.createTextNode === 'function'
+                            ? document.createTextNode('+ ' + String(line))
+                            : (() => { const sp = document.createElement('span'); sp.textContent = '+ ' + String(line); return sp; })();
+                        diffBody.appendChild(tNode);
+                    });
+
+                    diffBox.appendChild(diffHead);
+                    diffBox.appendChild(diffBody);
+                    replyCard.appendChild(diffBox);
+                }
+
                 outputArea.appendChild(replyCard);
                 outputArea.scrollTop = outputArea.scrollHeight;
                 if (typeof showNotification === 'function') showNotification('NoraAI 1.0.0: ' + title, ctx === 'NEEDS-INFO' ? 'info' : 'success');

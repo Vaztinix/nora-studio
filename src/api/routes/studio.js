@@ -905,7 +905,7 @@ router.post('/bind-target-server', requireAuth, async (req, res) => {
             serverName: targetGuildName
         }).catch(() => {});
 
-        console.log(`[Entitlement Manager] User ${req.user.id} (${req.user.username}) successfully bound premium slot to guild ${guildId} (${targetGuildName}).`);
+        console.log('[Entitlement Manager] User %s (%s) successfully bound premium slot to guild %s (%s).', String(req.user.id || ''), String(req.user.username || ''), String(guildId || ''), String(targetGuildName || ''));
 
         res.json({
             success: true,

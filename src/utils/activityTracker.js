@@ -203,7 +203,7 @@ class ActivityTracker {
                 hourlyActivity: JSON.stringify(existingHourly)
             });
         } catch (err) {
-            console.error(`[ActivityTracker] Failed to flush guild ${guildId}:`, err.message);
+            console.error('[ActivityTracker] Failed to flush guild %s:', String(guildId || ''), err.message);
         }
     }
 

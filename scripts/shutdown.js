@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync } = require('child_process');
 
 const PID_FILE = path.join(__dirname, '../.nora.pid');
 const TUNNEL_PID_FILE = path.join(__dirname, '../.nora_tunnel.pid');
@@ -38,7 +38,10 @@ function stopPid(pidFile, label) {
                     } catch (e) {}
                     if (process.platform === 'win32') {
                         try {
-                            execSync(`taskkill /F /PID ${pid} 2>nul`, { stdio: 'ignore' });
+                            const safePid = parseInt(pid, 10);
+                            if (Number.isInteger(safePid) && safePid > 0) {
+                                execFileSync('taskkill', ['/F', '/PID', String(safePid)], { stdio: 'ignore' });
+                            }
                         } catch (e) {}
                     }
                 }
@@ -52,8 +55,11 @@ function cleanupOrphanedProcesses() {
     if (process.platform === 'win32') {
         try {
             console.log('[System] Sweeping for any orphaned Nora bot or cloudflared instances...');
-            const psScript = `Get-CimInstance Win32_Process -Filter "Name = 'node.exe' or Name = 'cloudflared.exe'" | Where-Object { ($_.CommandLine -like '*src/index.js*' -or $_.CommandLine -like '*src\\\\index.js*' -or $_.CommandLine -like '*cloudflared tunnel*') -and $_.ProcessId -ne ${process.pid} } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }`;
-            execSync(`powershell -NoProfile -NonInteractive -Command "${psScript}"`, { stdio: 'ignore' });
+            const psScript = "Get-CimInstance Win32_Process -Filter \"Name = 'node.exe' or Name = 'cloudflared.exe'\" | Where-Object { ($_.CommandLine -like '*src/index.js*' -or $_.CommandLine -like '*src\\index.js*' -or $_.CommandLine -like '*cloudflared tunnel*') -and $_.ProcessId -ne ([int]$env:NORA_SELF_PID) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }";
+            execFileSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', psScript], {
+                stdio: 'ignore',
+                env: { ...process.env, NORA_SELF_PID: String(process.pid) }
+            });
         } catch (e) {}
     }
 }

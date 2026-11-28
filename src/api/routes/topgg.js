@@ -314,7 +314,7 @@ module.exports = (client) => {
                             rewardStatus.push(`Role Retained`);
                         }
                     } catch (roleErr) {
-                        console.error(`[Top.gg Role Error in ${guildId}]`, roleErr.message);
+                        console.error('[Top.gg Role Error in %s]', String(guildId || ''), roleErr.message);
                     }
                 }
 
@@ -334,7 +334,7 @@ module.exports = (client) => {
                             await userXpRecord.save();
                         }
                     } catch (xpErr) {
-                        console.error(`[Top.gg XP Error in ${guildId}]`, xpErr.message);
+                        console.error('[Top.gg XP Error in %s]', String(guildId || ''), xpErr.message);
                     }
                 }
 

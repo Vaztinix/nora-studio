@@ -1661,11 +1661,15 @@
             if (statusEl) {
                 statusEl.innerHTML = '<span style="color: var(--emerald);"><i class="fas fa-check-circle"></i> Discord Linked (@' + user.username + ') • Auto High Scoring Active</span>';
             }
+            function isDiscordActivityHost() {
+                const h = (window.location.hostname || '').toLowerCase();
+                return h === 'discordsays.com' || h.endsWith('.discordsays.com');
+            }
             if (user.avatar) {
                 let avUrl = user.avatar.startsWith('http') 
                     ? user.avatar 
                     : `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`;
-                if (window.location.hostname.includes('discordsays.com')) {
+                if (isDiscordActivityHost() && avUrl.startsWith('https://cdn.discordapp.com/')) {
                     avUrl = avUrl.replace('https://cdn.discordapp.com', '/.proxy/discord-cdn');
                 }
                 const avImg = document.getElementById('pilot-avatar-img');
@@ -1703,7 +1707,8 @@
             }
 
             // 3. Discord Embedded App SDK Handshake if inside Discord Activities
-            if (window.location.hostname.includes('discordsays.com') && window.DiscordSDK) {
+            const curHost = (window.location.hostname || '').toLowerCase();
+            if ((curHost === 'discordsays.com' || curHost.endsWith('.discordsays.com')) && window.DiscordSDK) {
                 try {
                     const discordSdk = new window.DiscordSDK('1375943730951098549');
                     await discordSdk.ready();
@@ -4450,8 +4455,9 @@
                             const crown = idx === 0 ? '🥇 ' : (idx === 1 ? '🥈 ' : (idx === 2 ? '🥉 ' : `#${idx + 1}`));
                             const rawAvatar = entry.avatar || '/nora.png';
                             let avatarUrl = rawAvatar;
-                            if (window.location.hostname.includes('discordsays.com') && avatarUrl.includes('cdn.discordapp.com')) {
-                                avatarUrl = avatarUrl.replace('https://cdn.discordapp.com', '/.proxy/discord-cdn');
+                            const lbHost = (window.location.hostname || '').toLowerCase();
+                            if ((lbHost === 'discordsays.com' || lbHost.endsWith('.discordsays.com')) && /^https:\/\/cdn\.discordapp\.com\//i.test(avatarUrl)) {
+                                avatarUrl = avatarUrl.replace(/^https:\/\/cdn\.discordapp\.com/i, '/.proxy/discord-cdn');
                             }
                             html += `
                                 <div class="lb-row">
