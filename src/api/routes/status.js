@@ -28,6 +28,36 @@ function safeReadJson(filePath) {
     return null;
 }
 
+function getIncidentSortTimestampMs(inc) {
+    if (!inc || typeof inc !== 'object') return 0;
+    const raw = inc.createdAt || inc.timestamp || inc.startedAt || inc.resolvedAt;
+    if (!raw) return 0;
+    const ms = new Date(raw).getTime();
+    return Number.isFinite(ms) ? ms : 0;
+}
+
+function mergeAndSortIncidentsNewestFirst(...lists) {
+    const deduped = [];
+    const seen = new Set();
+    for (const list of lists) {
+        if (!Array.isArray(list)) continue;
+        for (const inc of list) {
+            if (!inc || typeof inc !== 'object') continue;
+            const k = String(inc.id || (inc.title + '::' + String(inc.createdAt || inc.timestamp || '').slice(0, 16)));
+            if (seen.has(k)) continue;
+            seen.add(k);
+            deduped.push(inc);
+        }
+    }
+    return deduped.sort((a, b) => {
+        const diff = getIncidentSortTimestampMs(b) - getIncidentSortTimestampMs(a);
+        if (diff !== 0) return diff;
+        const aRes = a.isResolved ? 1 : 0;
+        const bRes = b.isResolved ? 1 : 0;
+        return aRes - bRes;
+    });
+}
+
 module.exports = function(client) {
     // Dynamic In-Memory Cache (10 seconds for real-time freshness)
     let cachedStatusData = null;
@@ -53,6 +83,9 @@ module.exports = function(client) {
         dailyHistory90d: {},
         statusTransitions: []
     };
+    if (Array.isArray(persistedSnapshot.incidents)) {
+        persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25);
+    }
 
     let lastKnownGoodPing = Number(persistedSnapshot.lastKnownGoodPing || persistedSnapshot.ping) || 24;
     if (lastKnownGoodPing <= 0) lastKnownGoodPing = 24;
@@ -107,7 +140,7 @@ module.exports = function(client) {
                 ...persistedSnapshot,
                 lastKnownGoodPing,
                 latencyHistory: latencyHistory.slice(-480),
-                incidents: Array.isArray(persistedSnapshot.incidents) ? persistedSnapshot.incidents.slice(0, 25) : [],
+                incidents: mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25),
                 savedAt: new Date(now).toISOString()
             };
             fs.writeFileSync(SNAPSHOT_PATH, JSON.stringify(payload, null, 2), 'utf8');
@@ -130,13 +163,17 @@ module.exports = function(client) {
             persistedSnapshot.statusTransitions.length = 20;
         }
         // Preserve historical timeline events in persistedSnapshot.incidents so going offline never erases older history
-        if (!Array.isArray(persistedSnapshot.incidents)) persistedSnapshot.incidents = [];
+        persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents);
         const isLive = newMode === 'live';
-        if (isLive && persistedSnapshot.incidents[0] && !persistedSnapshot.incidents[0].isResolved) {
-            persistedSnapshot.incidents[0].isResolved = true;
-            persistedSnapshot.incidents[0].resolvedAt = tsIso;
-            persistedSnapshot.incidents[0].resolutionNote = `Gateway reconnected (${lastKnownGoodPing} ms latency).`;
-        } else if (!isLive) {
+        if (isLive) {
+            const latestUnresolved = persistedSnapshot.incidents.find(inc => inc && !inc.isResolved && (String(inc.id || '').startsWith('tr-') || inc.author === 'Status Monitor'));
+            if (latestUnresolved) {
+                latestUnresolved.isResolved = true;
+                latestUnresolved.resolvedAt = tsIso;
+                latestUnresolved.resolutionNote = `Gateway reconnected (${lastKnownGoodPing} ms latency).`;
+            }
+            persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25);
+        } else {
             persistedSnapshot.incidents.unshift({
                 id: 'tr-' + Date.now().toString(36),
                 title: newMode === 'web_only_offline' ? 'Bot Gateway in Offline Standby' : 'Discord Gateway Offline',
@@ -147,7 +184,7 @@ module.exports = function(client) {
                 shardId: 0,
                 createdAt: tsIso
             });
-            if (persistedSnapshot.incidents.length > 25) persistedSnapshot.incidents.length = 25;
+            persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25);
         }
     }
 
@@ -842,20 +879,12 @@ module.exports = function(client) {
 
             recordLatency(isGatewayReady ? wsPing : 0, isGatewayReady);
 
-            // Merge database incidents + persisted offline/recovery timeline so historical incidents never disappear
+            // Merge database incidents + persisted offline/recovery timeline newest-first so historical incidents stay in chronological order
             const dbIncidents = Array.isArray(evaluation.allIncidents) && evaluation.allIncidents.length > 0
                 ? evaluation.allIncidents.map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f))
                 : [];
             const histIncidents = Array.isArray(persistedSnapshot.incidents) ? persistedSnapshot.incidents : [];
-            const mergedIncidents = [];
-            const seenIncKeys = new Set();
-            [...dbIncidents, ...histIncidents].forEach(inc => {
-                if (!inc) return;
-                const k = String(inc.id || (inc.title + '::' + String(inc.createdAt || '').slice(0, 16)));
-                if (seenIncKeys.has(k)) return;
-                seenIncKeys.add(k);
-                mergedIncidents.push(inc);
-            });
+            const mergedIncidents = mergeAndSortIncidentsNewestFirst(dbIncidents, histIncidents);
             persistedSnapshot.incidents = mergedIncidents.slice(0, 25);
             persistSnapshotToDisk(false);
 
@@ -1052,7 +1081,10 @@ module.exports = function(client) {
                     heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024)
                 },
                 components: evaluation.components,
-                incidents: (persistedSnapshot.incidents || []).slice(0, 12),
+                incidents: mergeAndSortIncidentsNewestFirst(
+                    (evaluation.allIncidents || []).map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f)),
+                    persistedSnapshot.incidents
+                ).slice(0, 12),
                 recentTransitions: persistedSnapshot.statusTransitions || [],
                 generatedAt: new Date().toISOString()
             });
@@ -1108,7 +1140,9 @@ module.exports = function(client) {
                 order: [['createdAt', 'DESC']],
                 limit: 50
             }).catch(() => []);
-            res.json({ incidents: flags });
+            const dbList = Array.isArray(flags) ? flags.map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f)) : [];
+            const incidents = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents).slice(0, 50);
+            res.json({ incidents });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
@@ -1139,6 +1173,9 @@ module.exports = function(client) {
                 isResolved: false
             });
 
+            cachedStatusData = null;
+            lastCacheTimestamp = 0;
+
             res.json({ status: 'ok', flag });
         } catch (err) {
             res.status(500).json({ error: err.message });
@@ -1167,6 +1204,9 @@ module.exports = function(client) {
             flag.resolvedAt = new Date();
             if (resolutionNote) flag.resolutionNote = resolutionNote;
             await flag.save();
+
+            cachedStatusData = null;
+            lastCacheTimestamp = 0;
 
             res.json({ status: 'ok', flag });
         } catch (err) {

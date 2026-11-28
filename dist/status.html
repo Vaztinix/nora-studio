@@ -1408,6 +1408,34 @@
             return `${minutes}m`;
         }
 
+        function escapeStatusHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sortIncidentsNewestFirst(list) {
+            if (!Array.isArray(list)) return [];
+            const deduped = [];
+            const seen = new Set();
+            list.forEach(inc => {
+                if (!inc || typeof inc !== 'object') return;
+                const k = String(inc.id || (inc.title + '::' + String(inc.createdAt || inc.timestamp || '').slice(0, 16)));
+                if (seen.has(k)) return;
+                seen.add(k);
+                deduped.push(inc);
+            });
+            return deduped.sort((a, b) => {
+                const aMs = new Date(a.createdAt || a.timestamp || a.startedAt || a.resolvedAt || 0).getTime() || 0;
+                const bMs = new Date(b.createdAt || b.timestamp || b.startedAt || b.resolvedAt || 0).getTime() || 0;
+                if (bMs !== aMs) return bMs - aMs;
+                return (a.isResolved ? 1 : 0) - (b.isResolved ? 1 : 0);
+            });
+        }
+
         function getApiBaseUrl() {
             const host = window.location.hostname;
             if (host === 'localhost' || host === '127.0.0.1' || !host || window.location.protocol === 'file:') {
@@ -1500,15 +1528,10 @@
                 if (!Array.isArray(savedLocalIncidents)) savedLocalIncidents = [];
             } catch (_) { savedLocalIncidents = []; }
 
-            const priorIncidents = [];
-            const seenOfflineInc = new Set();
-            [...(Array.isArray(cachedFull?.incidents) ? cachedFull.incidents : []), ...savedLocalIncidents].forEach(inc => {
-                if (!inc) return;
-                const k = String(inc.id || (inc.title + '::' + String(inc.createdAt || '').slice(0, 16)));
-                if (seenOfflineInc.has(k)) return;
-                seenOfflineInc.add(k);
-                priorIncidents.push(inc);
-            });
+            let priorIncidents = sortIncidentsNewestFirst([
+                ...(Array.isArray(cachedFull?.incidents) ? cachedFull.incidents : []),
+                ...savedLocalIncidents
+            ]);
 
             const topInc = priorIncidents[0];
             if (!topInc || topInc.isResolved || topInc.title !== 'Backend Gateway Disconnected') {
@@ -1522,6 +1545,7 @@
                     shardId: 0,
                     createdAt: new Date().toISOString()
                 });
+                priorIncidents = sortIncidentsNewestFirst(priorIncidents);
             }
             try {
                 localStorage.setItem('nora_status_incidents_v1', JSON.stringify(priorIncidents.slice(0, 25)));
@@ -1642,7 +1666,7 @@
                     const hasPositiveHistory = Array.isArray(data.latencyHistory) && data.latencyHistory.some(p => Number(p.ping) > 0);
                     const existingInc = Array.isArray(prevCache.incidents) ? prevCache.incidents : [];
                     const incomingInc = Array.isArray(data.incidents) ? data.incidents : [];
-                    const mergedIncList = incomingInc.length ? incomingInc : existingInc;
+                    const mergedIncList = sortIncidentsNewestFirst(incomingInc.length ? incomingInc : existingInc);
                     if (mergedIncList.length > 0) {
                         localStorage.setItem('nora_status_incidents_v1', JSON.stringify(mergedIncList.slice(0, 25)));
                     }
@@ -1915,7 +1939,7 @@
                 });
             }
 
-            // Render Incidents (always fall back to locally saved incident ledger if empty)
+            // Render Incidents (always sort newest-first and fall back to locally saved incident ledger if empty)
             const incidentsContainer = document.getElementById('incidents-container');
             if (incidentsContainer) {
                 incidentsContainer.innerHTML = '';
@@ -1926,6 +1950,7 @@
                         if (Array.isArray(savedInc) && savedInc.length > 0) incList = savedInc;
                     } catch (_) {}
                 }
+                incList = sortIncidentsNewestFirst(incList);
                 if (incList.length === 0) {
                     incidentsContainer.innerHTML = `
                         <div class="no-incidents">
@@ -1937,28 +1962,30 @@
                         const card = document.createElement('div');
                         card.className = 'incident-card';
 
-                        const dateStr = inc.createdAt ? new Date(inc.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent';
+                        const rawDate = inc.createdAt || inc.timestamp || inc.startedAt;
+                        const dateStr = rawDate ? new Date(rawDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent';
                         const resolvedStr = inc.resolvedAt ? new Date(inc.resolvedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : null;
 
-                        const tagClass = inc.isResolved ? 'resolved' : (inc.severity || 'info');
-                        const tagText = inc.isResolved ? 'RESOLVED' : (inc.severity ? inc.severity.toUpperCase() : 'ALERT');
+                        const rawSeverity = String(inc.severity || 'info').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                        const tagClass = inc.isResolved ? 'resolved' : (rawSeverity || 'info');
+                        const tagText = inc.isResolved ? 'RESOLVED' : (inc.severity ? String(inc.severity).toUpperCase() : 'ALERT');
 
                         const resolutionHtml = inc.isResolved ? `
                             <div class="resolution-box">
-                                <strong>Resolved (${resolvedStr}):</strong><br>
-                                ${inc.resolutionNote || 'The issue was resolved and services are online.'}
+                                <strong>Resolved (${escapeStatusHtml(resolvedStr || dateStr)}):</strong><br>
+                                ${escapeStatusHtml(inc.resolutionNote || 'The issue was resolved and services are online.')}
                             </div>
                         ` : '';
 
                         card.innerHTML = `
                             <div class="incident-header">
                                 <div class="incident-title">
-                                    <span class="severity-tag ${tagClass}">${tagText}</span>
-                                    ${inc.title}
+                                    <span class="severity-tag ${escapeStatusHtml(tagClass)}">${escapeStatusHtml(tagText)}</span>
+                                    ${escapeStatusHtml(inc.title || 'Status Event')}
                                 </div>
-                                <span style="font-size: 0.76rem; color: var(--text-muted);">${dateStr}</span>
+                                <span style="font-size: 0.76rem; color: var(--text-muted);">${escapeStatusHtml(dateStr)}</span>
                             </div>
-                            <div class="incident-body">${inc.message}</div>
+                            <div class="incident-body">${escapeStatusHtml(inc.message || '')}</div>
                             ${resolutionHtml}
                         `;
                         incidentsContainer.appendChild(card);

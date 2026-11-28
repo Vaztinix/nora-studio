@@ -787,7 +787,8 @@
                         <span class="side-nav-badge" id="badge-diag-ping">-- ms</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('insite')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-clipboard-list"></i> User Activity Logs</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i
+                                class="fas fa-clipboard-list"></i> User Activity Logs</span>
                         <span class="side-nav-badge" id="badge-insite-count">0</span>
                     </button>
                 </div>
@@ -800,8 +801,10 @@
                         <span class="side-nav-badge" id="badge-servers-count">0</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('early')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-crown" style="color: #fbbf24;"></i> Pre-Hiatus &amp; Pro</span>
-                        <span class="side-nav-badge" id="badge-early-count" style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">0</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-crown"
+                                style="color: #fbbf24;"></i> Pre-Hiatus &amp; Pro</span>
+                        <span class="side-nav-badge" id="badge-early-count"
+                            style="background: rgba(245, 158, 11, 0.2); color: #fbbf24;">0</span>
                     </button>
                 </div>
 
@@ -1050,36 +1053,61 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-clipboard-list" style="color: #818cf8;"></i> User Activity Logs</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Privacy-safe Discord account activity, verification events, and manual owner notes. Zero IP, hardware, or biometric tracking.</p>
+                                <div class="glass-panel-title"><i class="fas fa-clipboard-list"
+                                        style="color: #818cf8;"></i> User Activity Logs</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Privacy-safe
+                                    Discord account activity, verification events, and manual owner notes. Zero IP,
+                                    hardware, or biometric tracking.</p>
                             </div>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <button class="btn-action btn-secondary" id="insite-tab-all" onclick="filterInsiteTab('all')" style="font-size: 0.76rem; padding: 6px 12px; background: rgba(88, 101, 242, 0.25); border-color: #5865F2; color: #fff; font-weight: 700;">All Activity</button>
-                                <button class="btn-action btn-secondary" id="insite-tab-clean" onclick="filterInsiteTab('clean')" style="font-size: 0.76rem; padding: 6px 12px; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);"><i class="fas fa-check"></i> Verified</button>
-                                <button class="btn-action btn-secondary" id="insite-tab-alts" onclick="filterInsiteTab('alts')" style="font-size: 0.76rem; padding: 6px 12px; color: #fca5a5; border-color: rgba(244, 63, 94, 0.3);"><i class="fas fa-flag"></i> Flagged / Restricted</button>
-                                <button class="btn-action btn-secondary" id="insite-tab-manual" onclick="filterInsiteTab('manual')" style="font-size: 0.76rem; padding: 6px 12px; color: #c4b5fd; border-color: rgba(167, 139, 250, 0.3);"><i class="fas fa-user-edit"></i> Manual Entries</button>
-                                <button class="btn-action btn-secondary" onclick="fetchInsiteVerifications()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
+                                <button class="btn-action btn-secondary" id="insite-tab-all"
+                                    onclick="filterInsiteTab('all')"
+                                    style="font-size: 0.76rem; padding: 6px 12px; background: rgba(88, 101, 242, 0.25); border-color: #5865F2; color: #fff; font-weight: 700;">All
+                                    Activity</button>
+                                <button class="btn-action btn-secondary" id="insite-tab-clean"
+                                    onclick="filterInsiteTab('clean')"
+                                    style="font-size: 0.76rem; padding: 6px 12px; color: #4ade80; border-color: rgba(74, 222, 128, 0.3);"><i
+                                        class="fas fa-check"></i> Verified</button>
+                                <button class="btn-action btn-secondary" id="insite-tab-alts"
+                                    onclick="filterInsiteTab('alts')"
+                                    style="font-size: 0.76rem; padding: 6px 12px; color: #fca5a5; border-color: rgba(244, 63, 94, 0.3);"><i
+                                        class="fas fa-flag"></i> Flagged / Restricted</button>
+                                <button class="btn-action btn-secondary" id="insite-tab-manual"
+                                    onclick="filterInsiteTab('manual')"
+                                    style="font-size: 0.76rem; padding: 6px 12px; color: #c4b5fd; border-color: rgba(167, 139, 250, 0.3);"><i
+                                        class="fas fa-user-edit"></i> Manual Entries</button>
+                                <button class="btn-action btn-secondary" onclick="fetchInsiteVerifications()"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
+                                    Refresh</button>
                             </div>
                         </div>
 
                         <!-- Add User to Activity Log -->
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; margin-top: 12px;">
-                            <input id="activity-add-user-id" type="text" placeholder="Discord User ID (e.g. 930089787052916797)" style="flex: 1; min-width: 190px; padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff; font-family: monospace;">
-                            <select id="activity-add-status" style="padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff;">
+                        <div
+                            style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 12px; margin-top: 12px;">
+                            <input id="activity-add-user-id" type="text"
+                                placeholder="Discord User ID (e.g. 930089787052916797)"
+                                style="flex: 1; min-width: 190px; padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff; font-family: monospace;">
+                            <select id="activity-add-status"
+                                style="padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff;">
                                 <option value="VERIFIED">Verified</option>
                                 <option value="WATCH">Watch</option>
                                 <option value="FLAGGED">Flagged</option>
                                 <option value="BLOCKED">Restricted</option>
                             </select>
-                            <input id="activity-add-note" type="text" placeholder="Activity note / reason (optional)" style="flex: 1.4; min-width: 220px; padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff;">
-                            <button type="button" onclick="addUserActivityLogEntry()" class="btn-action" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 600; background: #ffffff; color: #08090a; border: none; border-radius: 7px; cursor: pointer;">
+                            <input id="activity-add-note" type="text" placeholder="Activity note / reason (optional)"
+                                style="flex: 1.4; min-width: 220px; padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff;">
+                            <button type="button" onclick="addUserActivityLogEntry()" class="btn-action"
+                                style="padding: 8px 14px; font-size: 0.8rem; font-weight: 600; background: #ffffff; color: #08090a; border: none; border-radius: 7px; cursor: pointer;">
                                 <i class="fas fa-plus"></i> Add User
                             </button>
                         </div>
 
                         <!-- Activity Logs Container -->
-                        <div id="insite-verifications-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
-                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading user activity logs...</div>
+                        <div id="insite-verifications-container"
+                            style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading user
+                                activity logs...</div>
                         </div>
                     </div>
                 </div>
@@ -1139,20 +1167,27 @@
                     <div class="glass-panel" style="margin-bottom: 20px;">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-crown" style="color: #fbbf24;"></i> Studio Pro Entitlement Controls</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus servers and members retain permanent free Studio Pro. All new post-hiatus servers and members require a subscription or an owner grant here.</p>
+                                <div class="glass-panel-title"><i class="fas fa-crown" style="color: #fbbf24;"></i>
+                                    Studio Pro Entitlement Controls</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus
+                                    servers and members retain permanent free Studio Pro. All new post-hiatus servers
+                                    and members require a subscription or an owner grant here.</p>
                             </div>
                         </div>
                         <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px;">
-                            <select id="premium-type" style="padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff;">
+                            <select id="premium-type"
+                                style="padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff;">
                                 <option value="server">Server ID (Guild)</option>
                                 <option value="user">User ID (Member)</option>
                             </select>
-                            <input id="premium-id" type="text" placeholder="Discord Server or User ID" style="flex: 1; min-width: 220px; padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff; font-family: monospace;">
-                            <button type="button" onclick="managePremium('grant')" style="padding: 8px 14px; font-size: 0.8rem; font-weight: 600; background: #ffffff; color: #08090a; border: none; border-radius: 7px; cursor: pointer;">
+                            <input id="premium-id" type="text" placeholder="Discord Server or User ID"
+                                style="flex: 1; min-width: 220px; padding: 8px 10px; font-size: 0.8rem; background: rgba(0,0,0,0.35); border: 1px solid var(--border-subtle); border-radius: 7px; color: #fff; font-family: monospace;">
+                            <button type="button" onclick="managePremium('grant')"
+                                style="padding: 8px 14px; font-size: 0.8rem; font-weight: 600; background: #ffffff; color: #08090a; border: none; border-radius: 7px; cursor: pointer;">
                                 <i class="fas fa-plus"></i> Grant Permanent Free Pro
                             </button>
-                            <button type="button" onclick="managePremium('revoke')" class="btn-action btn-danger" style="padding: 8px 14px; font-size: 0.8rem; border-radius: 7px; cursor: pointer;">
+                            <button type="button" onclick="managePremium('revoke')" class="btn-action btn-danger"
+                                style="padding: 8px 14px; font-size: 0.8rem; border-radius: 7px; cursor: pointer;">
                                 <i class="fas fa-ban"></i> Revoke Pro
                             </button>
                         </div>
@@ -1162,8 +1197,10 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-handshake" style="color: #5e6ad2;"></i> Staff Sponsorship Bindings &amp; Slot Allocations</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Review staff members whose personal Studio Pro entitlements are sponsoring servers.</p>
+                                <div class="glass-panel-title"><i class="fas fa-handshake" style="color: #5e6ad2;"></i>
+                                    Staff Sponsorship Bindings &amp; Slot Allocations</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Review staff
+                                    members whose personal Studio Pro entitlements are sponsoring servers.</p>
                             </div>
                             <button class="btn-action btn-secondary" onclick="loadEntitlementBindings()"
                                 style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
@@ -1183,15 +1220,19 @@
                         <div class="glass-panel">
                             <div class="glass-panel-header">
                                 <div>
-                                    <div class="glass-panel-title"><i class="fas fa-server" style="color: #fbbf24;"></i> Permanent Pro Guilds (<span id="early-guilds-count">0</span>)</div>
-                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus communities and manually granted Studio Pro servers.</p>
+                                    <div class="glass-panel-title"><i class="fas fa-server" style="color: #fbbf24;"></i>
+                                        Permanent Pro Guilds (<span id="early-guilds-count">0</span>)</div>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus
+                                        communities and manually granted Studio Pro servers.</p>
                                 </div>
                                 <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()"
                                     style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
                                     Refresh</button>
                             </div>
-                            <div id="early-guilds-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; margin-top: 10px;">
-                                <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading entitled servers...</div>
+                            <div id="early-guilds-container"
+                                style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; margin-top: 10px;">
+                                <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading entitled
+                                    servers...</div>
                             </div>
                         </div>
 
@@ -1199,15 +1240,19 @@
                         <div class="glass-panel">
                             <div class="glass-panel-header">
                                 <div>
-                                    <div class="glass-panel-title"><i class="fas fa-users" style="color: #f7f8f8;"></i> Permanent Pro Members (<span id="early-users-count">0</span>)</div>
-                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus loyal members and manually granted Studio Pro accounts.</p>
+                                    <div class="glass-panel-title"><i class="fas fa-users" style="color: #f7f8f8;"></i>
+                                        Permanent Pro Members (<span id="early-users-count">0</span>)</div>
+                                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus
+                                        loyal members and manually granted Studio Pro accounts.</p>
                                 </div>
                                 <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()"
                                     style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
                                     Refresh</button>
                             </div>
-                            <div id="early-users-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; margin-top: 10px;">
-                                <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading entitled members...</div>
+                            <div id="early-users-container"
+                                style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; margin-top: 10px;">
+                                <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading entitled
+                                    members...</div>
                             </div>
                         </div>
                     </div>
@@ -1766,12 +1811,18 @@
                             </div>
                         </div>
 
-                        <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 10px; border: 1px solid var(--border-subtle); margin-bottom: 18px;">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
-                                <div style="font-size: 0.86rem; font-weight: 700; color: #fff;">Authorized Tester IDs (Hiatus &amp; Command Bypass)</div>
+                        <div
+                            style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 10px; border: 1px solid var(--border-subtle); margin-bottom: 18px;">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <div style="font-size: 0.86rem; font-weight: 700; color: #fff;">Authorized Tester IDs
+                                    (Hiatus &amp; Command Bypass)</div>
                                 <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-                                    <input id="ops-add-tester-input" type="text" placeholder="Discord User ID" style="width: 195px; padding: 6px 9px; font-size: 0.78rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-subtle); border-radius: 6px; color: #fff; font-family: monospace;">
-                                    <button type="button" onclick="addAuthorizedTester()" style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; background: #ffffff; color: #08090a; border: none; border-radius: 6px; cursor: pointer;">+ Add User</button>
+                                    <input id="ops-add-tester-input" type="text" placeholder="Discord User ID"
+                                        style="width: 195px; padding: 6px 9px; font-size: 0.78rem; background: rgba(0,0,0,0.4); border: 1px solid var(--border-subtle); border-radius: 6px; color: #fff; font-family: monospace;">
+                                    <button type="button" onclick="addAuthorizedTester()"
+                                        style="padding: 6px 12px; font-size: 0.78rem; font-weight: 600; background: #ffffff; color: #08090a; border: none; border-radius: 6px; cursor: pointer;">+
+                                        Add User</button>
                                 </div>
                             </div>
                             <div id="ops-testers-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
@@ -3532,7 +3583,11 @@
                     createdAt: u.timestamp
                 }));
 
-                window.allIncidentItems = [...statusFlags, ...pastUpdates];
+                window.allIncidentItems = [...statusFlags, ...pastUpdates].sort((a, b) => {
+                    const aMs = new Date(a?.createdAt || a?.timestamp || 0).getTime() || 0;
+                    const bMs = new Date(b?.createdAt || b?.timestamp || 0).getTime() || 0;
+                    return bMs - aMs;
+                });
 
                 const activeCount = statusFlags.filter(f => !f.isResolved).length;
                 if (countEl) countEl.textContent = activeCount;
