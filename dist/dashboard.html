@@ -40156,7 +40156,7 @@ window.renderDataSovereigntyRecords = function() {
                     subItems.push(`
                         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#0f1014;border:1px solid rgba(255,255,255,0.06);border-radius:8px;font-size:0.74rem;">
                             <span><strong style="color:#fbbf24;">Warning #${escapeHtml(String(w.id))}:</strong> ${escapeHtml(w.reason || 'No reason')}</span>
-                            <button type="button" onclick="purgeSingleItem('warning', '${escapeHtml(String(w.id))}')" style="color:#f87171;background:none;border:none;cursor:pointer;font-size:0.71rem;">Delete</button>
+                            ${s.isServerOwner ? `<button type="button" onclick="purgeSingleItem('warning', '${escapeHtml(String(w.id))}')" style="color:#f87171;background:none;border:none;cursor:pointer;font-size:0.71rem;">Delete</button>` : `<span style="color:#6b7280;font-size:0.68rem;">Server-owned</span>`}
                         </div>
                     `);
                 });
@@ -40164,7 +40164,7 @@ window.renderDataSovereigntyRecords = function() {
                     subItems.push(`
                         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#0f1014;border:1px solid rgba(255,255,255,0.06);border-radius:8px;font-size:0.74rem;">
                             <span><strong style="color:#f87171;">Case [${escapeHtml(c.type || 'MOD')}]:</strong> ${escapeHtml(c.reason || 'No reason')}</span>
-                            <button type="button" onclick="purgeSingleItem('case', '${escapeHtml(String(c.id))}')" style="color:#f87171;background:none;border:none;cursor:pointer;font-size:0.71rem;">Delete</button>
+                            ${s.isServerOwner ? `<button type="button" onclick="purgeSingleItem('case', '${escapeHtml(String(c.id))}')" style="color:#f87171;background:none;border:none;cursor:pointer;font-size:0.71rem;">Delete</button>` : `<span style="color:#6b7280;font-size:0.68rem;">Server-owned</span>`}
                         </div>
                     `);
                 });
@@ -40172,7 +40172,7 @@ window.renderDataSovereigntyRecords = function() {
                     subItems.push(`
                         <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#0f1014;border:1px solid rgba(255,255,255,0.06);border-radius:8px;font-size:0.74rem;">
                             <span><strong style="color:#94a3b8;">Mod Note:</strong> ${escapeHtml(n.content || '')}</span>
-                            <button type="button" onclick="purgeSingleItem('note', '${escapeHtml(String(n.id))}')" style="color:#f87171;background:none;border:none;cursor:pointer;font-size:0.71rem;">Delete</button>
+                            ${s.isServerOwner ? `<button type="button" onclick="purgeSingleItem('note', '${escapeHtml(String(n.id))}')" style="color:#f87171;background:none;border:none;cursor:pointer;font-size:0.71rem;">Delete</button>` : `<span style="color:#6b7280;font-size:0.68rem;">Server-owned</span>`}
                         </div>
                     `);
                 });

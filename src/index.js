@@ -4073,6 +4073,28 @@ app.get('/api/user/privacy/download-data', async (req, res) => {
     }
 });
 
+// Helper: resolve all guild IDs owned by userId (Discord cache + OAuth guilds)
+async function getOwnedGuildIdsForUser(userId, token) {
+    const owned = new Set();
+    if (client && client.guilds && client.guilds.cache) {
+        for (const [gid, g] of client.guilds.cache.entries()) {
+            if (g && String(g.ownerId) === String(userId)) owned.add(String(gid));
+        }
+    }
+    if (token) {
+        try {
+            const { getCachedUserGuilds } = require('./api/middleware/auth');
+            const userGuilds = await getCachedUserGuilds(token).catch(() => []);
+            if (Array.isArray(userGuilds)) {
+                userGuilds.forEach(g => {
+                    if (g && g.owner && g.id) owned.add(String(g.id));
+                });
+            }
+        } catch (_) {}
+    }
+    return Array.from(owned);
+}
+
 // Purge global personal data record cascadingly (Privacy Sovereign Hub)
 app.post('/api/user/privacy/purge', async (req, res) => {
     const authHeader = req.headers.authorization;
@@ -4081,6 +4103,7 @@ app.post('/api/user/privacy/purge', async (req, res) => {
     try {
         const user = await getDiscordUser(token);
         const userId = user.id;
+        const ownedGuildIds = await getOwnedGuildIdsForUser(userId, token);
 
         const UserPrefs = require('./database/models/UserPrefs');
         const UserLevel = require('./database/models/UserLevel');
@@ -4092,31 +4115,39 @@ app.post('/api/user/privacy/purge', async (req, res) => {
         const CustomCommand = require('./database/models/CustomCommand');
         const Warning = require('./database/models/Warning');
         const Case = require('./database/models/Case');
+        const Note = require('./database/models/Note');
         const RobloxVerify = require('./database/models/RobloxVerify');
         const UserMemory = require('./database/models/UserMemory');
 
         const bots = await HostedBot.findAll({ where: { ownerId: userId } });
         const botIds = bots.map(b => b.id);
+        const { Op } = require('sequelize');
         if (botIds.length > 0) {
-            const { Op } = require('sequelize');
             await CustomCommand.destroy({ where: { botId: { [Op.in]: botIds } } });
         }
 
-        await Promise.all([
+        const ops = [
             UserPrefs.destroy({ where: { userId } }),
             UserLevel.destroy({ where: { userId } }),
             ActiveTicket.destroy({ where: { ownerId: userId } }),
             TicketHistory.destroy({ where: { ownerId: userId } }),
             TopggConnection.destroy({ where: { ownerId: userId } }),
             HostedBot.destroy({ where: { ownerId: userId } }),
-            Warning.destroy({ where: { userId } }),
-            Case.destroy({ where: { userId } }),
             Session.destroy({ where: { userId } }),
             RobloxVerify.destroy({ where: { userId } }),
             UserMemory.destroy({ where: { userId } })
-        ]);
+        ];
+        // Only allow wiping punishments on servers this user actually owns
+        if (ownedGuildIds.length > 0) {
+            ops.push(
+                Warning.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                Case.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                Note.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } })
+            );
+        }
+        await Promise.all(ops);
 
-        res.json({ success: true, message: 'Global personal data record successfully purged from all Nora nodes.' });
+        res.json({ success: true, message: 'Personal data purged. Server moderation punishments on servers you do not own remain preserved.' });
     } catch (e) {
         handleRouteError(res, e, '/api/user/privacy/purge');
     }
@@ -4205,15 +4236,18 @@ app.get('/api/user/privacy/summary', async (req, res) => {
             if (!serverMap.has(guildId)) {
                 let guildName = `Server (${guildId})`;
                 let guildIcon = null;
+                let isServerOwner = false;
                 if (client && client.guilds && client.guilds.cache.has(guildId)) {
                     const g = client.guilds.cache.get(guildId);
                     guildName = g.name;
                     guildIcon = g.iconURL({ dynamic: true }) || null;
+                    isServerOwner = String(g.ownerId) === String(userId);
                 }
                 serverMap.set(guildId, {
                     guildId,
                     guildName,
                     guildIcon,
+                    isServerOwner,
                     leveling: null,
                     warnings: [],
                     cases: [],
@@ -4510,6 +4544,8 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
         const user = await getDiscordUser(token);
         const userId = user.id;
         const { scope, guildId, category, recordId } = req.body || {};
+        const ownedGuildIds = await getOwnedGuildIdsForUser(userId, token);
+        const { Op } = require('sequelize');
 
         const UserPrefs = require('./database/models/UserPrefs');
         const UserLevel = require('./database/models/UserLevel');
@@ -4540,16 +4576,13 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                 const { Op } = require('sequelize');
                 await CustomCommand.destroy({ where: { botId: { [Op.in]: botIds } } });
             }
-            await Promise.all([
+            const ops = [
                 UserPrefs.destroy({ where: { userId } }),
                 UserLevel.destroy({ where: { userId } }),
                 ActiveTicket.destroy({ where: { ownerId: userId } }),
                 TicketHistory.destroy({ where: { ownerId: userId } }),
                 TopggConnection.destroy({ where: { ownerId: userId } }),
                 HostedBot.destroy({ where: { ownerId: userId } }),
-                Warning.destroy({ where: { userId } }),
-                Case.destroy({ where: { userId } }),
-                Note.destroy({ where: { userId } }),
                 Session.destroy({ where: { userId } }),
                 RobloxVerify.destroy({ where: { userId } }),
                 UserMemory.destroy({ where: { userId } }),
@@ -4561,23 +4594,37 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                 VoteReminder.destroy({ where: { userId } }),
                 AfkUser.destroy({ where: { userId } }),
                 ApplicationSubmission.destroy({ where: { userId } })
-            ]);
-            return res.json({ success: true, message: 'All personal records permanently purged from Nora nodes.' });
+            ];
+            if (ownedGuildIds.length > 0) {
+                ops.push(
+                    Warning.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                    Case.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                    Note.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } })
+                );
+            }
+            await Promise.all(ops);
+            return res.json({ success: true, message: 'Personal records purged. Punishments on servers you do not own remain preserved.' });
         }
 
         if (scope === 'server' && guildId) {
-            await Promise.all([
+            const isOwnerOfGuild = ownedGuildIds.includes(String(guildId));
+            const ops = [
                 UserLevel.destroy({ where: { userId, guildId } }),
-                Warning.destroy({ where: { userId, guildId } }),
-                Case.destroy({ where: { userId, guildId } }),
-                Note.destroy({ where: { userId, guildId } }),
                 ActiveTicket.destroy({ where: { ownerId: userId, guildId } }),
                 TicketHistory.destroy({ where: { ownerId: userId, guildId } }),
                 AfkUser.destroy({ where: { userId, guildId } }),
                 ApplicationSubmission.destroy({ where: { userId, guildId } }),
                 Reminder.destroy({ where: { userId, guildId } })
-            ]);
-            return res.json({ success: true, message: `All data for server ${guildId} successfully purged.` });
+            ];
+            if (isOwnerOfGuild) {
+                ops.push(
+                    Warning.destroy({ where: { userId, guildId } }),
+                    Case.destroy({ where: { userId, guildId } }),
+                    Note.destroy({ where: { userId, guildId } })
+                );
+            }
+            await Promise.all(ops);
+            return res.json({ success: true, message: isOwnerOfGuild ? `All data for server ${guildId} successfully purged.` : `Personal data for server ${guildId} purged (server-owned punishments preserved).` });
         }
 
         if (scope === 'pref_field' && recordId) {
@@ -4622,10 +4669,13 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                     ]);
                     break;
                 case 'moderation':
+                    if (ownedGuildIds.length === 0) {
+                        return res.status(403).json({ error: 'You cannot wipe moderation punishments on servers you do not own.' });
+                    }
                     await Promise.all([
-                        Warning.destroy({ where: { userId } }),
-                        Case.destroy({ where: { userId } }),
-                        Note.destroy({ where: { userId } })
+                        Warning.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                        Case.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                        Note.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } })
                     ]);
                     break;
                 case 'tickets':
@@ -4664,18 +4714,24 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                 case 'notifications':
                     await Notification.destroy({ where: { userId } });
                     break;
-                case 'servers':
-                    await Promise.all([
+                case 'servers': {
+                    const srvOps = [
                         UserLevel.destroy({ where: { userId } }),
-                        Warning.destroy({ where: { userId } }),
-                        Case.destroy({ where: { userId } }),
-                        Note.destroy({ where: { userId } }),
                         ActiveTicket.destroy({ where: { ownerId: userId } }),
                         TicketHistory.destroy({ where: { ownerId: userId } }),
                         AfkUser.destroy({ where: { userId } }),
                         ApplicationSubmission.destroy({ where: { userId } })
-                    ]);
+                    ];
+                    if (ownedGuildIds.length > 0) {
+                        srvOps.push(
+                            Warning.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                            Case.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } }),
+                            Note.destroy({ where: { userId, guildId: { [Op.in]: ownedGuildIds } } })
+                        );
+                    }
+                    await Promise.all(srvOps);
                     break;
+                }
                 default:
                     return res.status(400).json({ error: 'Unknown category' });
             }
@@ -4683,9 +4739,25 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
         }
 
         if (scope === 'item' && category && recordId) {
-            if (category === 'warning') await Warning.destroy({ where: { id: recordId, userId } });
-            else if (category === 'case') await Case.destroy({ where: { id: recordId, userId } });
-            else if (category === 'note') await Note.destroy({ where: { id: recordId, userId } });
+            if (category === 'warning') {
+                const rec = await Warning.findOne({ where: { id: recordId, userId } });
+                if (rec && !ownedGuildIds.includes(String(rec.guildId))) {
+                    return res.status(403).json({ error: 'You cannot delete punishments on servers you do not own.' });
+                }
+                if (rec) await rec.destroy();
+            } else if (category === 'case') {
+                const rec = await Case.findOne({ where: { id: recordId, userId } });
+                if (rec && !ownedGuildIds.includes(String(rec.guildId))) {
+                    return res.status(403).json({ error: 'You cannot delete punishments on servers you do not own.' });
+                }
+                if (rec) await rec.destroy();
+            } else if (category === 'note') {
+                const rec = await Note.findOne({ where: { id: recordId, userId } });
+                if (rec && !ownedGuildIds.includes(String(rec.guildId))) {
+                    return res.status(403).json({ error: 'You cannot delete moderator notes on servers you do not own.' });
+                }
+                if (rec) await rec.destroy();
+            }
             else if (category === 'leveling') await UserLevel.destroy({ where: { id: recordId, userId } });
             else if (category === 'afk') await AfkUser.destroy({ where: { id: recordId, userId } });
             else if (category === 'application') await ApplicationSubmission.destroy({ where: { id: recordId, userId } });
