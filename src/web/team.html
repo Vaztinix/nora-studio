@@ -2543,6 +2543,39 @@
             return '';
         }
 
+        function setSafeTeamAvatar(imgEl, rawUrl, fallback = 'nora.png') {
+            if (!(imgEl instanceof HTMLImageElement)) return;
+            if (imgEl._noraBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+                try { URL.revokeObjectURL(imgEl._noraBlobUrl); } catch (_) {}
+                imgEl._noraBlobUrl = '';
+            }
+            const safe = sanitizeUrl(rawUrl);
+            if (!safe) {
+                imgEl.style.backgroundImage = '';
+                imgEl.src = fallback;
+                return;
+            }
+            const b64 = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(safe);
+            if (b64 && typeof atob === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                try {
+                    const bin = atob(b64[2]);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    const mime = 'image/' + (b64[1].toLowerCase() === 'jpg' ? 'jpeg' : b64[1].toLowerCase());
+                    const objUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                    imgEl._noraBlobUrl = objUrl;
+                    imgEl.style.backgroundImage = '';
+                    imgEl.src = objUrl;
+                    return;
+                } catch (_) {}
+            }
+            const cleanCss = safe.replace(/[\\"'\r\n()]/g, '');
+            imgEl.style.backgroundImage = `url("${cleanCss}")`;
+            imgEl.style.backgroundSize = 'cover';
+            imgEl.style.backgroundPosition = 'center';
+            imgEl.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+        }
+
         function handleBioInput(el) {
             if (!el) return;
             let val = el.value || '';
@@ -3878,7 +3911,7 @@
             avatarWrap.className = 'avatar-wrap';
             const img = document.createElement('img');
             img.className = 'avatar-img';
-            img.src = (avatarUrl && (avatarUrl.startsWith('http://') || avatarUrl.startsWith('https://') || avatarUrl.startsWith('data:image/') || avatarUrl === 'nora.png')) ? avatarUrl : 'nora.png';
+            setSafeTeamAvatar(img, avatarUrl, 'nora.png');
             img.alt = '';
             img.onerror = function() { this.onerror = null; this.src = 'nora.png'; };
             const statusDot = document.createElement('span');
@@ -4228,12 +4261,7 @@
                             const avatarEl = myCardEl.querySelector('.member-avatar, .avatar-img');
                             if (avatarEl instanceof HTMLImageElement && (data.card?.image || payload.image)) {
                                 const rawImg = data.card?.image || payload.image;
-                                const safeImg = sanitizeUrl(rawImg);
-                                if (safeImg && (safeImg.startsWith('https://') || safeImg.startsWith('http://') || safeImg.startsWith('data:image/'))) {
-                                    avatarEl.src = safeImg;
-                                } else {
-                                    avatarEl.src = 'nora.png';
-                                }
+                                setSafeTeamAvatar(avatarEl, rawImg, 'nora.png');
                             }
                             const nameEl = myCardEl.querySelector('.member-name');
                             if (nameEl && (data.card?.displayName || payload.displayName)) {

@@ -1235,9 +1235,20 @@ function readJsonBody(req) {
 
 function openBrowserUrl(url) {
   try {
-    if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
-    else if (process.platform === 'darwin') spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
-    else spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+    const parsed = new URL(String(url || ''));
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
+    const safeHref = parsed.href;
+    if (process.platform === 'win32') {
+      spawn(
+        'powershell',
+        ['-NoProfile', '-NonInteractive', '-Command', 'Start-Process -FilePath $env:NORA_OPEN_URL'],
+        { detached: true, stdio: 'ignore', env: { ...process.env, NORA_OPEN_URL: safeHref } }
+      ).unref();
+    } else if (process.platform === 'darwin') {
+      spawn('open', [safeHref], { detached: true, stdio: 'ignore' }).unref();
+    } else {
+      spawn('xdg-open', [safeHref], { detached: true, stdio: 'ignore' }).unref();
+    }
   } catch (_) {}
 }
 

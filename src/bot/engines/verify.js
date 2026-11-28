@@ -588,7 +588,7 @@ async function spawnVerificationPanel(targetChannel, settings, type = 'captcha',
 
         let description = settings?.verifyEmbedDesc;
         if (description) {
-            description = description.replace(/\s*\(such as UTTP\)/gi, '').replace(/UTTP/gi, 'malicious raid networks');
+            description = description.replace(/ ?\(such as UTTP\)/gi, '').replace(/UTTP/gi, 'malicious raid networks');
         }
         if (!description) {
             description = (

@@ -162,8 +162,13 @@
                                 const img = document.createElement('img');
                                 img.id = 'nora-user-dashboard-bg-media';
                                 img.alt = '';
-                                img.src = safeBgUrl;
+                                img.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+                                const cleanBgCss = safeBgUrl.replace(/[\\"'\r\n()]/g, '');
                                 img.style.display = 'block';
+                                img.style.backgroundImage = `url("${cleanBgCss}")`;
+                                img.style.backgroundSize = 'cover';
+                                img.style.backgroundPosition = 'center';
+                                img.style.backgroundRepeat = 'no-repeat';
                                 img.style.opacity = String(op);
                                 img.style.filter = bl > 0 ? `blur(${bl}px)` : 'none';
                                 const scrim = document.createElement('div');
@@ -16823,16 +16828,43 @@
             return '';
         }
 
+        const _NORA_BLANK_PIXEL_SRC = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
         function setSafeImageSrc(el, rawUrl, fallbackUrl = 'nora.png') {
             if (!(el instanceof HTMLImageElement)) return;
-            const safe = sanitizeUrl(rawUrl);
-            if (safe) {
-                el.src = safe;
-            } else if (fallbackUrl) {
-                el.src = fallbackUrl;
-            } else {
-                el.removeAttribute('src');
+            if (el._noraBlobUrl && typeof URL !== 'undefined' && typeof URL.revokeObjectURL === 'function') {
+                try { URL.revokeObjectURL(el._noraBlobUrl); } catch (_) {}
+                el._noraBlobUrl = '';
             }
+            const safe = sanitizeUrl(rawUrl);
+            if (!safe) {
+                el.style.backgroundImage = '';
+                if (fallbackUrl) el.src = fallbackUrl;
+                else el.removeAttribute('src');
+                return;
+            }
+            const b64Match = /^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/i.exec(safe);
+            if (b64Match && typeof atob === 'function' && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                try {
+                    const bin = atob(b64Match[2]);
+                    const bytes = new Uint8Array(bin.length);
+                    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+                    const mime = 'image/' + (b64Match[1].toLowerCase() === 'jpg' ? 'jpeg' : b64Match[1].toLowerCase());
+                    const objUrl = URL.createObjectURL(new Blob([bytes], { type: mime }));
+                    el._noraBlobUrl = objUrl;
+                    el.style.backgroundImage = '';
+                    el.src = objUrl;
+                    return;
+                } catch (_) {}
+            }
+            const cleanCss = safe.replace(/[\\"'\r\n()]/g, '');
+            const isContainPreview = /preview-image|embed-img/i.test(el.id || '') || el.style.objectFit === 'contain';
+            el.style.backgroundImage = `url("${cleanCss}")`;
+            el.style.backgroundSize = isContainPreview ? 'contain' : 'cover';
+            el.style.backgroundPosition = 'center';
+            el.style.backgroundRepeat = 'no-repeat';
+            if (isContainPreview && !el.style.minHeight) el.style.minHeight = '140px';
+            if (isContainPreview && !el.style.width) el.style.width = '100%';
+            el.src = _NORA_BLANK_PIXEL_SRC;
         }
 
         function escapeHtml(str) {
@@ -30276,9 +30308,11 @@
                     layer.classList.remove('has-custom-bg');
                     document.body.classList.remove('has-custom-dashboard-bg');
                     mediaEl.style.display = 'none';
+                    mediaEl.style.backgroundImage = '';
                     mediaEl.src = '';
                     if (prevImg) {
                         prevImg.src = '';
+                        prevImg.style.backgroundImage = '';
                         prevImg.style.display = 'none';
                         prevImg.style.transform = 'none';
                     }
@@ -30289,7 +30323,7 @@
                 const op = Math.max(5, Math.min(90, parseInt(effectiveOp, 10) || 35)) / 100;
                 const bl = Math.max(0, Math.min(24, parseInt(effectiveBl, 10) || 0));
 
-                mediaEl.src = cleanUrl;
+                setSafeImageSrc(mediaEl, cleanUrl, '');
                 mediaEl.style.display = 'block';
                 mediaEl.style.opacity = String(op);
                 mediaEl.style.filter = bl > 0 ? `blur(${bl}px)` : 'none';
@@ -44347,7 +44381,9 @@ window.fetchRobloxStatus = async function(t) {
                     const m = /^<(code|strong|b|em)>([\s\S]*?)<\/\1>$/i.exec(tok);
                     if (m) {
                         const tag = m[1].toLowerCase();
-                        const node = document.createElement(tag);
+                        const node = tag === 'code'
+                            ? document.createElement('code')
+                            : (tag === 'strong' ? document.createElement('strong') : (tag === 'b' ? document.createElement('b') : document.createElement('em')));
                         node.textContent = decodeTxt(m[2]);
                         targetEl.appendChild(node);
                         return;
