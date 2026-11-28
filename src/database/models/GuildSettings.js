@@ -399,6 +399,14 @@ const GuildSettings = sequelize.define('GuildSettings', {
         type: DataTypes.TEXT, // JSON array of channel IDs
         defaultValue: '[]'
     },
+    moderationImmuneChannels: {
+        type: DataTypes.TEXT, // JSON array of channel IDs exempt from moderation filters
+        defaultValue: '[]'
+    },
+    threatShieldImmuneChannels: {
+        type: DataTypes.TEXT, // JSON array of channel IDs exempt from Threat Shield / Anti-Spam
+        defaultValue: '[]'
+    },
     automodInvites: {
         type: DataTypes.BOOLEAN,
         defaultValue: false
@@ -1378,6 +1386,14 @@ const GuildSettings = sequelize.define('GuildSettings', {
     oneWordStoryAlwaysAutoStart: {
         type: DataTypes.BOOLEAN,
         defaultValue: false
+    },
+    wordbombAutoRounds: {
+        type: DataTypes.INTEGER,
+        defaultValue: 1
+    },
+    triviaAutoRounds: {
+        type: DataTypes.INTEGER,
+        defaultValue: 1
     },
 
     // ---- AFK System Settings ----

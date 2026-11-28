@@ -16,7 +16,7 @@ module.exports = {
                 isPremium = true;
             }
         }
-        
+
         const userPref = await UserPrefs.findOne({ where: { userId: interaction.user.id } });
         const userIsPremium = userPref && (userPref.isPremium || userPref.isManualPremium || (userPref.paidExpiresAt && new Date(userPref.paidExpiresAt).getTime() > Date.now()));
 

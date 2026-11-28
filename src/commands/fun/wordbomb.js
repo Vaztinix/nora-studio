@@ -19,7 +19,13 @@ module.exports = {
                 .setDescription('Time limit in seconds per round (default: 15s)')
                 .setRequired(false)
                 .setMinValue(8)
-                .setMaxValue(30)),
+                .setMaxValue(30))
+        .addIntegerOption(opt =>
+            opt.setName('rounds')
+                .setDescription('Number of automatic consecutive rounds (1-20, uses server setting if omitted)')
+                .setRequired(false)
+                .setMinValue(1)
+                .setMaxValue(20)),
 
     async execute(interaction) {
         const channelId = interaction.channelId;
@@ -31,79 +37,120 @@ module.exports = {
         }
 
         const timerSec = interaction.options.getInteger('timer') || 15;
-        const syllable = SYLLABLES[Math.floor(Math.random() * SYLLABLES.length)];
-        const startTime = Date.now();
-        const endTime = startTime + (timerSec * 1000);
-
-        activeGames.set(channelId, { syllable, endTime });
-
-        const embed = new EmbedBuilder()
-            .setTitle('💣 WORD BOMB: Quick! Defuse the Bomb!')
-            .setColor(0xED4245)
-            .setDescription(`Type an English word containing the letters:\n# **\`${syllable}\`**\n\n⏰ You have **${timerSec} seconds** before the bomb detonates!\nAnyone in this channel or voice text can answer.`)
-            .addFields(
-                { name: 'Target Syllable', value: `\`${syllable}\``, inline: true },
-                { name: 'Timer', value: `\`${timerSec}s\``, inline: true },
-                { name: 'XP Bounty', value: '`+50 XP`', inline: true }
-            )
-            .setFooter({ text: 'Nora Party Games • Activities & Voice' })
-            .setTimestamp();
-
-        const msg = await interaction.reply({ embeds: [embed], fetchReply: true });
-
-        // Message collector for answers
-        const filter = m => !m.author.bot && m.content.toUpperCase().includes(syllable);
-        const collector = interaction.channel.createMessageCollector({
-            filter,
-            time: timerSec * 1000,
-            max: 1
-        });
-
-        collector.on('collect', async m => {
-            const word = m.content.trim().toUpperCase();
-            // Basic length and non-gibberish check
-            if (word.length < 3 || !/^[A-Z]+$/.test(word)) return;
-
-            activeGames.delete(channelId);
-
-            // Award XP to solver
+        let totalRounds = interaction.options.getInteger('rounds');
+        if (!totalRounds && interaction.guildId) {
             try {
-                const UserLevel = require('../../database/models/UserLevel');
-                const [userLevel] = await UserLevel.findOrCreate({
-                    where: { userId: m.author.id, guildId: interaction.guildId },
-                    defaults: { xp: 0, level: 1 }
-                });
-                await userLevel.increment('xp', { by: 50 });
-            } catch (_) {}
+                const settingsCache = require('../../utils/settingsCache');
+                const gs = await settingsCache.get(interaction.guildId);
+                totalRounds = Math.max(1, Math.min(20, parseInt(gs?.wordbombAutoRounds || 1, 10) || 1));
+            } catch (_) {
+                totalRounds = 1;
+            }
+        }
+        totalRounds = Math.max(1, Math.min(20, totalRounds || 1));
 
-            const winEmbed = new EmbedBuilder()
-                .setTitle('💥 Bomb Defused in the Nick of Time!')
-                .setColor(0x57F287)
-                .setDescription(`🏆 **${m.author.tag}** defused the bomb with the word **\`${word}\`**!\n\n✨ **+50 XP** awarded to <@${m.author.id}>!`)
+        const state = { stopRequested: false };
+        activeGames.set(channelId, state);
+
+        const runRound = async (roundNum) => {
+            if (state.stopRequested) {
+                activeGames.delete(channelId);
+                return;
+            }
+            const syllable = SYLLABLES[Math.floor(Math.random() * SYLLABLES.length)];
+            const startTime = Date.now();
+            state.syllable = syllable;
+            state.endTime = startTime + (timerSec * 1000);
+
+            const embed = new EmbedBuilder()
+                .setTitle(`💣 WORD BOMB • Round ${roundNum}/${totalRounds}`)
+                .setColor(0xED4245)
+                .setDescription(`Type an English word containing the letters:\n# **\`${syllable}\`**\n\n⏰ You have **${timerSec} seconds** before the bomb detonates!\nAnyone in this channel or voice text can answer.`)
                 .addFields(
-                    { name: 'Word Submitted', value: `\`${word}\``, inline: true },
-                    { name: 'Syllable Defused', value: `\`${syllable}\``, inline: true },
-                    { name: 'Time Elapsed', value: `${((Date.now() - startTime) / 1000).toFixed(1)}s`, inline: true }
+                    { name: 'Target Syllable', value: `\`${syllable}\``, inline: true },
+                    { name: 'Timer', value: `\`${timerSec}s\``, inline: true },
+                    { name: 'XP Bounty', value: '`+50 XP`', inline: true }
                 )
-                .setFooter({ text: 'Nora Word Bomb Champion' })
+                .setFooter({ text: totalRounds > 1 ? `Nora Party Games • Auto-Restart (${roundNum}/${totalRounds})` : 'Nora Party Games • Activities & Voice' })
                 .setTimestamp();
 
-            await interaction.followUp({ embeds: [winEmbed] }).catch(() => {});
-        });
+            const components = totalRounds > 1 ? [
+                new ActionRowBuilder().addComponents(
+                    new ButtonBuilder().setCustomId(`wb_stop_${channelId}`).setLabel('Stop Auto-Rounds').setStyle(ButtonStyle.Danger)
+                )
+            ] : [];
 
-        collector.on('end', async (collected, reason) => {
-            if (collected.size === 0) {
-                activeGames.delete(channelId);
-                const explodeEmbed = new EmbedBuilder()
-                    .setTitle('💥 BOOOOOOM! The Bomb Detonated!')
-                    .setColor(0xED4245)
-                    .setDescription(`Nobody submitted a word containing **\`${syllable}\`** in time!\n\nBetter luck next round! Use \`/wordbomb\` to try again.`)
-                    .setFooter({ text: 'Nora Party Games' })
+            const msg = roundNum === 1
+                ? await interaction.reply({ embeds: [embed], components, fetchReply: true })
+                : await interaction.channel.send({ embeds: [embed], components }).catch(() => null);
+
+            if (msg && totalRounds > 1) {
+                const stopCol = msg.createMessageComponentCollector({ componentType: ComponentType.Button, time: timerSec * 1000 });
+                stopCol.on('collect', async btn => {
+                    if (btn.customId === `wb_stop_${channelId}`) {
+                        state.stopRequested = true;
+                        await btn.reply({ content: '🛑 Auto-rounds will stop after this round finishes.', ephemeral: true }).catch(() => {});
+                    }
+                });
+            }
+
+            const filter = m => !m.author.bot && m.content.toUpperCase().includes(syllable);
+            const collector = interaction.channel.createMessageCollector({
+                filter,
+                time: timerSec * 1000,
+                max: 1
+            });
+
+            collector.on('collect', async m => {
+                const word = m.content.trim().toUpperCase();
+                if (word.length < 3 || !/^[A-Z]+$/.test(word)) return;
+
+                try {
+                    const UserLevel = require('../../database/models/UserLevel');
+                    const [userLevel] = await UserLevel.findOrCreate({
+                        where: { userId: m.author.id, guildId: interaction.guildId },
+                        defaults: { xp: 0, level: 1 }
+                    });
+                    await userLevel.increment('xp', { by: 50 });
+                } catch (_) {}
+
+                const hasNext = roundNum < totalRounds && !state.stopRequested;
+                const winEmbed = new EmbedBuilder()
+                    .setTitle('💥 Bomb Defused in the Nick of Time!')
+                    .setColor(0x57F287)
+                    .setDescription(`🏆 **${m.author.tag}** defused the bomb with the word **\`${word}\`**!\n\n✨ **+50 XP** awarded to <@${m.author.id}>!${hasNext ? `\n\n⏭️ Next round (${roundNum + 1}/${totalRounds}) starting in 3s...` : ''}`)
+                    .addFields(
+                        { name: 'Word Submitted', value: `\`${word}\``, inline: true },
+                        { name: 'Syllable Defused', value: `\`${syllable}\``, inline: true },
+                        { name: 'Time Elapsed', value: `${((Date.now() - startTime) / 1000).toFixed(1)}s`, inline: true }
+                    )
+                    .setFooter({ text: 'Nora Word Bomb Champion' })
                     .setTimestamp();
 
-                await interaction.followUp({ embeds: [explodeEmbed] }).catch(() => {});
-            }
-        });
+                await interaction.channel.send({ embeds: [winEmbed] }).catch(() => {});
+            });
+
+            collector.on('end', async (collected) => {
+                if (collected.size === 0) {
+                    const hasNext = roundNum < totalRounds && !state.stopRequested;
+                    const explodeEmbed = new EmbedBuilder()
+                        .setTitle('💥 BOOOOOOM! The Bomb Detonated!')
+                        .setColor(0xED4245)
+                        .setDescription(`Nobody submitted a word containing **\`${syllable}\`** in time!${hasNext ? `\n\n⏭️ Next round (${roundNum + 1}/${totalRounds}) starting in 3s...` : '\n\nBetter luck next round! Use `/wordbomb` to try again.'}`)
+                        .setFooter({ text: 'Nora Party Games' })
+                        .setTimestamp();
+                    await interaction.channel.send({ embeds: [explodeEmbed] }).catch(() => {});
+                }
+
+                if (roundNum < totalRounds && !state.stopRequested) {
+                    setTimeout(() => runRound(roundNum + 1), 3000);
+                } else {
+                    activeGames.delete(channelId);
+                }
+            });
+        };
+
+        await runRound(1);
     }
 };
 

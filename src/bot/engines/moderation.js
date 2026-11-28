@@ -80,9 +80,32 @@ function parseJsonArray(str) {
 }
 
 /**
- * Check if a guild member or channel is exempt from AutoMod
+ * Check if a channel (or its parent category) is in a configured exception list
  */
-function isExempt(member, channelId, guildConfig) {
+function isChannelExempt(channelOrId, guildConfig, scope = 'all') {
+    if (!channelOrId || !guildConfig) return false;
+    const channelId = typeof channelOrId === 'string' ? channelOrId : channelOrId.id;
+    const parentId = typeof channelOrId === 'object' ? channelOrId.parentId : null;
+    const matches = (list) => {
+        const arr = parseJsonArray(list);
+        return (channelId && arr.includes(channelId)) || (parentId && arr.includes(parentId));
+    };
+
+    if (scope === 'moderation') {
+        return matches(guildConfig.moderationImmuneChannels) || matches(guildConfig.automodImmuneChannels);
+    }
+    if (scope === 'threat') {
+        return matches(guildConfig.threatShieldImmuneChannels) || matches(guildConfig.automodImmuneChannels);
+    }
+    return matches(guildConfig.automodImmuneChannels)
+        || matches(guildConfig.moderationImmuneChannels)
+        || matches(guildConfig.threatShieldImmuneChannels);
+}
+
+/**
+ * Check if a guild member or channel is exempt from AutoMod / Moderation / Threat Shield
+ */
+function isExempt(member, channelOrId, guildConfig, scope = 'all') {
     if (!member) return false;
     
     // Server administrators or members with Manage Messages bypass AutoMod
@@ -96,9 +119,8 @@ function isExempt(member, channelId, guildConfig) {
         return true;
     }
 
-    // Channel exemptions
-    const immuneChannels = parseJsonArray(guildConfig.automodImmuneChannels);
-    if (channelId && immuneChannels.includes(channelId)) {
+    // Channel exemptions (AutoMod, Moderation, Threat Shield)
+    if (isChannelExempt(channelOrId, guildConfig, scope)) {
         return true;
     }
 
@@ -120,8 +142,8 @@ async function assessMessageThreatContext(guildConfig, messageInstance) {
         return { actionRequired: false };
     }
 
-    // Immunity check
-    if (isExempt(messageInstance.member, messageInstance.channel?.id, guildConfig)) {
+    // Immunity check (respects AutoMod, Moderation, and Threat Shield channel exceptions + parent category)
+    if (isExempt(messageInstance.member, messageInstance.channel, guildConfig, 'all')) {
         return { actionRequired: false };
     }
 
@@ -405,5 +427,6 @@ async function assessMessageThreatContext(guildConfig, messageInstance) {
 
 module.exports = {
     assessMessageThreatContext,
-    isExempt
+    isExempt,
+    isChannelExempt
 };

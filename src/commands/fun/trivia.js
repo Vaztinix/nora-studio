@@ -66,7 +66,13 @@ module.exports = {
                     { name: '🤖 Discord & Tech', value: 'Tech' },
                     { name: '🌌 Science & Nature', value: 'Science' },
                     { name: '🎬 Pop Culture & Anime', value: 'Pop' }
-                )),
+                ))
+        .addIntegerOption(opt =>
+            opt.setName('rounds')
+                .setDescription('Number of automatic consecutive rounds (1-20, uses server setting if omitted)')
+                .setRequired(false)
+                .setMinValue(1)
+                .setMaxValue(20)),
 
     async execute(interaction) {
         const catFilter = interaction.options.getString('category');
@@ -76,84 +82,113 @@ module.exports = {
             if (pool.length === 0) pool = TRIVIA_QUESTIONS;
         }
 
-        const item = pool[Math.floor(Math.random() * pool.length)];
-
-        const embed = new EmbedBuilder()
-            .setTitle(`🧠 Nora Trivia Quiz • ${item.category}`)
-            .setColor(0x5865F2)
-            .setDescription(`### ${item.question}\n\nClick your answer below! You have **20 seconds**.`)
-            .addFields(
-                { name: 'A', value: item.options[0], inline: true },
-                { name: 'B', value: item.options[1], inline: true },
-                { name: 'C', value: item.options[2], inline: true },
-                { name: 'D', value: item.options[3], inline: true }
-            )
-            .setFooter({ text: 'Nora Party Games • Activities & Voice Hangouts' })
-            .setTimestamp();
-
-        const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId('trivia_0').setLabel('A').setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId('trivia_1').setLabel('B').setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId('trivia_2').setLabel('C').setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId('trivia_3').setLabel('D').setStyle(ButtonStyle.Primary)
-        );
-
-        const response = await interaction.reply({
-            embeds: [embed],
-            components: [row],
-            fetchReply: true
-        });
-
-        const collector = response.createMessageComponentCollector({
-            componentType: ComponentType.Button,
-            time: 20000
-        });
-
-        const participants = new Set();
-
-        collector.on('collect', async btn => {
-            if (participants.has(btn.user.id)) {
-                return btn.reply({ content: 'You have already submitted your answer for this question!', ephemeral: true });
+        let totalRounds = interaction.options.getInteger('rounds');
+        if (!totalRounds && interaction.guildId) {
+            try {
+                const settingsCache = require('../../utils/settingsCache');
+                const gs = await settingsCache.get(interaction.guildId);
+                totalRounds = Math.max(1, Math.min(20, parseInt(gs?.triviaAutoRounds || 1, 10) || 1));
+            } catch (_) {
+                totalRounds = 1;
             }
-            participants.add(btn.user.id);
+        }
+        totalRounds = Math.max(1, Math.min(20, totalRounds || 1));
+        const state = { stopRequested: false };
 
-            const chosenIdx = parseInt(btn.customId.replace('trivia_', ''), 10);
-            const isCorrect = chosenIdx === item.answer;
+        const runRound = async (roundNum) => {
+            if (state.stopRequested) return;
+            const item = pool[Math.floor(Math.random() * pool.length)];
 
-            if (isCorrect) {
-                try {
-                    const UserLevel = require('../../database/models/UserLevel');
-                    const [userLevel] = await UserLevel.findOrCreate({
-                        where: { userId: btn.user.id, guildId: interaction.guildId },
-                        defaults: { xp: 0, level: 1 }
+            const embed = new EmbedBuilder()
+                .setTitle(`🧠 Nora Trivia Quiz • ${item.category}${totalRounds > 1 ? ` (Round ${roundNum}/${totalRounds})` : ''}`)
+                .setColor(0x5865F2)
+                .setDescription(`### ${item.question}\n\nClick your answer below! You have **20 seconds**.`)
+                .addFields(
+                    { name: 'A', value: item.options[0], inline: true },
+                    { name: 'B', value: item.options[1], inline: true },
+                    { name: 'C', value: item.options[2], inline: true },
+                    { name: 'D', value: item.options[3], inline: true }
+                )
+                .setFooter({ text: totalRounds > 1 ? `Nora Party Games • Auto-Restart (${roundNum}/${totalRounds})` : 'Nora Party Games • Activities & Voice Hangouts' })
+                .setTimestamp();
+
+            const buttons = [
+                new ButtonBuilder().setCustomId('trivia_0').setLabel('A').setStyle(ButtonStyle.Primary),
+                new ButtonBuilder().setCustomId('trivia_1').setLabel('B').setStyle(ButtonStyle.Primary),
+                new ButtonBuilder().setCustomId('trivia_2').setLabel('C').setStyle(ButtonStyle.Primary),
+                new ButtonBuilder().setCustomId('trivia_3').setLabel('D').setStyle(ButtonStyle.Primary)
+            ];
+            if (totalRounds > 1) {
+                buttons.push(new ButtonBuilder().setCustomId('trivia_stop').setLabel('Stop').setStyle(ButtonStyle.Danger));
+            }
+            const row = new ActionRowBuilder().addComponents(...buttons);
+
+            const response = roundNum === 1
+                ? await interaction.reply({ embeds: [embed], components: [row], fetchReply: true })
+                : await interaction.channel.send({ embeds: [embed], components: [row] }).catch(() => null);
+            if (!response) return;
+
+            const collector = response.createMessageComponentCollector({
+                componentType: ComponentType.Button,
+                time: 20000
+            });
+
+            const participants = new Set();
+
+            collector.on('collect', async btn => {
+                if (btn.customId === 'trivia_stop') {
+                    state.stopRequested = true;
+                    return btn.reply({ content: '🛑 Auto-rounds will stop after this question finishes.', ephemeral: true });
+                }
+                if (participants.has(btn.user.id)) {
+                    return btn.reply({ content: 'You have already submitted your answer for this question!', ephemeral: true });
+                }
+                participants.add(btn.user.id);
+
+                const chosenIdx = parseInt(btn.customId.replace('trivia_', ''), 10);
+                const isCorrect = chosenIdx === item.answer;
+
+                if (isCorrect) {
+                    try {
+                        const UserLevel = require('../../database/models/UserLevel');
+                        const [userLevel] = await UserLevel.findOrCreate({
+                            where: { userId: btn.user.id, guildId: interaction.guildId },
+                            defaults: { xp: 0, level: 1 }
+                        });
+                        await userLevel.increment('xp', { by: 40 });
+                    } catch (_) {}
+
+                    await btn.reply({
+                        content: `🎉 **Correct!** The answer is **${item.options[item.answer]}**!\n✨ You earned **+40 XP**!`,
+                        ephemeral: true
                     });
-                    await userLevel.increment('xp', { by: 40 });
-                } catch (_) {}
+                } else {
+                    await btn.reply({
+                        content: `❌ **Incorrect.** You selected **${item.options[chosenIdx]}**.\nThe correct answer is **${item.options[item.answer]}**.`,
+                        ephemeral: true
+                    });
+                }
+            });
 
-                await btn.reply({
-                    content: `🎉 **Correct!** The answer is **${item.options[item.answer]}**!\n✨ You earned **+40 XP**!`,
-                    ephemeral: true
-                });
-            } else {
-                await btn.reply({
-                    content: `❌ **Incorrect.** You selected **${item.options[chosenIdx]}**.\nThe correct answer is **${item.options[item.answer]}**.`,
-                    ephemeral: true
-                });
-            }
-        });
+            collector.on('end', async () => {
+                const disabledRow = new ActionRowBuilder().addComponents(
+                    row.components.map(btn => ButtonBuilder.from(btn).setDisabled(true))
+                );
 
-        collector.on('end', async () => {
-            const disabledRow = new ActionRowBuilder().addComponents(
-                row.components.map(btn => ButtonBuilder.from(btn).setDisabled(true))
-            );
+                const hasNext = roundNum < totalRounds && !state.stopRequested;
+                const endEmbed = EmbedBuilder.from(embed)
+                    .setTitle(`🧠 Trivia Ended • Answer: ${item.options[item.answer]}`)
+                    .setDescription(`### ${item.question}\n\n✅ **Correct Answer:** **${item.options[item.answer]}**\n💡 *${item.explanation}*\n\nParticipants: **${participants.size} players**${hasNext ? `\n\n⏭️ Next question (${roundNum + 1}/${totalRounds}) starting in 3s...` : ''}`)
+                    .setColor(0x57F287);
 
-            const endEmbed = EmbedBuilder.from(embed)
-                .setTitle(`🧠 Trivia Ended • Answer: ${item.options[item.answer]}`)
-                .setDescription(`### ${item.question}\n\n✅ **Correct Answer:** **${item.options[item.answer]}**\n💡 *${item.explanation}*\n\nParticipants: **${participants.size} players**`)
-                .setColor(0x57F287);
+                await response.edit({ embeds: [endEmbed], components: [disabledRow] }).catch(() => {});
+                if (hasNext) {
+                    setTimeout(() => runRound(roundNum + 1), 3000);
+                }
+            });
+        };
 
-            await interaction.editReply({ embeds: [endEmbed], components: [disabledRow] }).catch(() => {});
-        });
+        await runRound(1);
     }
 };
 

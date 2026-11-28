@@ -1437,7 +1437,8 @@ app.get(['/api/billing/overview', '/api/user/billing'], ipRateLimiter, async (re
             planDetail = 'Permanent free Studio Pro granted by Bot Owner.';
         }
 
-        const rawGuilds = await getDiscordGuilds(token).catch(() => []);
+        const { getCachedUserGuilds } = require('./api/middleware/auth');
+        const rawGuilds = await getCachedUserGuilds(token).catch(() => []);
         const manageable = Array.isArray(rawGuilds) ? rawGuilds.filter(g => {
             if (g.owner) return true;
             try {
@@ -1700,7 +1701,7 @@ app.get('/api/notifications/stream', async (req, res) => {
                 meta.userId = String(authedUser.id);
                 res.write(`data: ${JSON.stringify({ type: 'STREAM_READY', userId: meta.userId })}\n\n`);
             }
-        } catch (_) {}
+        } catch (_) { }
     }
 
     const keepAliveTimer = setInterval(() => {
@@ -4353,7 +4354,7 @@ app.get('/api/user/privacy/summary', async (req, res) => {
 
         const mappedPush = pushSubs.map(p => {
             let host = 'Browser Endpoint';
-            try { host = new URL(p.endpoint).hostname; } catch (_) {}
+            try { host = new URL(p.endpoint).hostname; } catch (_) { }
             return { id: p.id, endpointHost: host, createdAt: p.createdAt };
         });
 
@@ -4698,7 +4699,7 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                     if (rid.includes('-insight-')) {
                         const idx = parseInt(rid.split('-insight-')[1], 10);
                         let ins = [];
-                        try { ins = JSON.parse(mem.insights || '[]'); } catch (_) {}
+                        try { ins = JSON.parse(mem.insights || '[]'); } catch (_) { }
                         if (Array.isArray(ins) && idx >= 0 && idx < ins.length) {
                             ins.splice(idx, 1);
                             mem.insights = JSON.stringify(ins);
@@ -4707,7 +4708,7 @@ app.post('/api/user/privacy/purge-selective', async (req, res) => {
                     } else if (rid.includes('-interest-')) {
                         const topic = rid.split('-interest-').slice(1).join('-interest-');
                         let ints = {};
-                        try { ints = JSON.parse(mem.interests || '{}'); } catch (_) {}
+                        try { ints = JSON.parse(mem.interests || '{}'); } catch (_) { }
                         if (ints && typeof ints === 'object' && topic in ints) {
                             delete ints[topic];
                             mem.interests = JSON.stringify(ints);

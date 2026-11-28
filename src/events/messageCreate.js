@@ -432,6 +432,93 @@ module.exports = {
             console.error('[Autoresponder Event Error]:', err);
         }
 
+        // ⚡ Custom Commands & /tag Macro Vault Runner
+        try {
+            const settingsCache = require('../utils/settingsCache');
+            const cfg = await settingsCache.get(message.guild.id);
+            if (cfg && cfg.extendedModulesConfig) {
+                let ext = {};
+                try {
+                    ext = typeof cfg.extendedModulesConfig === 'string'
+                        ? JSON.parse(cfg.extendedModulesConfig || '{}')
+                        : (cfg.extendedModulesConfig || {});
+                } catch (_) { ext = {}; }
+
+                const rawMsg = message.content.trim();
+                const lowerMsg = rawMsg.toLowerCase();
+                const customCmds = Array.isArray(ext.customCommands) ? ext.customCommands : [];
+                let matchedCmd = null;
+                let cmdArgs = '';
+
+                for (const cmd of customCmds) {
+                    if (!cmd || cmd.enabled === false || !cmd.trigger || !cmd.response) continue;
+                    const trig = String(cmd.trigger).trim().toLowerCase();
+                    if (!trig) continue;
+                    const mode = cmd.matchType || 'prefix';
+                    if (mode === 'prefix') {
+                        const withBang = lowerMsg.startsWith('!' + trig) ? '!' + trig : (lowerMsg.startsWith('n!' + trig) ? 'n!' + trig : '');
+                        if (withBang && (lowerMsg.length === withBang.length || /\s/.test(lowerMsg[withBang.length]))) {
+                            matchedCmd = cmd;
+                            cmdArgs = rawMsg.slice(withBang.length).trim();
+                            break;
+                        }
+                    } else if (mode === 'exact' && lowerMsg === trig) {
+                        matchedCmd = cmd;
+                        break;
+                    } else if (mode === 'contains' && lowerMsg.includes(trig)) {
+                        matchedCmd = cmd;
+                        break;
+                    }
+                }
+
+                // Also resolve n!tag <key> from utility.tagDefinitions when tagsEnabled !== false
+                if (!matchedCmd && ext.utility?.tagsEnabled !== false && /^n?!tag\s+\S+/i.test(rawMsg) && ext.utility?.tagDefinitions) {
+                    const tagKey = rawMsg.replace(/^n?!tag\s+/i, '').trim().split(/\s+/)[0].toLowerCase();
+                    const lines = String(ext.utility.tagDefinitions).split(/\r?\n/);
+                    for (const line of lines) {
+                        const eqIdx = line.indexOf('=');
+                        if (eqIdx > 0 && line.slice(0, eqIdx).trim().toLowerCase() === tagKey) {
+                            matchedCmd = {
+                                trigger: tagKey,
+                                response: line.slice(eqIdx + 1).trim(),
+                                isEmbed: false
+                            };
+                            break;
+                        }
+                    }
+                }
+
+                if (matchedCmd) {
+                    const ignoredChans = Array.isArray(matchedCmd.ignoredChannels) ? matchedCmd.ignoredChannels : [];
+                    if (!ignoredChans.includes(message.channel.id)) {
+                        const reqRoles = Array.isArray(matchedCmd.allowedRoles) ? matchedCmd.allowedRoles : [];
+                        const hasRole = reqRoles.length === 0 || (message.member && reqRoles.some(rid => message.member.roles.cache.has(rid)));
+                        if (hasRole) {
+                            const formatted = String(matchedCmd.response)
+                                .replace(/{user}/g, `<@${message.author.id}>`)
+                                .replace(/{username}/g, message.author.username)
+                                .replace(/{server}/g, message.guild.name)
+                                .replace(/{guild}/g, message.guild.name)
+                                .replace(/{channel}/g, `<#${message.channel.id}>`)
+                                .replace(/{membercount}/g, String(message.guild.memberCount || 0))
+                                .replace(/{args}/g, cmdArgs || '');
+
+                            if (matchedCmd.isEmbed) {
+                                const { EmbedBuilder } = require('discord.js');
+                                const embed = new EmbedBuilder().setDescription(formatted).setColor(0x5e6ad2);
+                                await message.reply({ embeds: [embed], allowedMentions: { repliedUser: false } }).catch(() => {});
+                            } else {
+                                await message.reply({ content: formatted, allowedMentions: { repliedUser: false } }).catch(() => {});
+                            }
+                            return;
+                        }
+                    }
+                }
+            }
+        } catch (customCmdErr) {
+            console.error('[Custom Command Event Error]:', customCmdErr.message);
+        }
+
         try {
             // Robust High-Performance Settings Fetch
             let settings = await GuildSettings.findOne({ where: { guildId: message.guild.id } });

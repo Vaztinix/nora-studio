@@ -70,10 +70,10 @@
     const forceLockoutTest = (window.location.search || '').includes('testLockout=1');
 
     // Check if browsing on localhost / 127.0.0.1 for local development
-    const isLocalhost = window.location.hostname === 'localhost' || 
-                         window.location.hostname === '127.0.0.1' || 
-                         window.location.hostname === '[::1]' ||
-                         window.location.hostname === '::1';
+    const isLocalhost = window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1' ||
+        window.location.hostname === '[::1]' ||
+        window.location.hostname === '::1';
 
     let verifiedTesterSession = false;
 
@@ -90,7 +90,7 @@
             if (res.ok && data.allowed && data.user) {
                 ALLOWED_TESTER_IDS.add(String(data.user.id));
                 verifiedTesterSession = true;
-                try { localStorage.setItem('nora_tester_user', JSON.stringify(data.user)); } catch (_) {}
+                try { localStorage.setItem('nora_tester_user', JSON.stringify(data.user)); } catch (_) { }
                 window.noraRemoveLockoutOverlay();
                 if (typeof window.initNoraTesterStage === 'function') window.initNoraTesterStage();
                 return true;
@@ -100,7 +100,7 @@
                 try {
                     localStorage.removeItem('nora_tester_bypass_token');
                     localStorage.removeItem('nora_tester_user');
-                } catch (_) {}
+                } catch (_) { }
                 applyLockout();
                 return false;
             }
@@ -152,7 +152,7 @@
     function applyLockout() {
         try {
             localStorage.removeItem('nora_lockout_target_time');
-        } catch(e) {}
+        } catch (e) { }
 
         const existing = document.getElementById('nora-lockout-overlay');
         if (existing) existing.remove();
@@ -165,7 +165,7 @@
             if (document.body) {
                 document.body.style.overflow = 'hidden';
             }
-        } catch (e) {}
+        } catch (e) { }
 
         const style = document.createElement('style');
         style.id = 'nora-lockout-styles';

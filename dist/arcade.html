@@ -2361,12 +2361,6 @@
                     bullets.push(new Bullet(player.x + (a * 5), player.y - 14, a * 1.9, bSpeed * 1.1, false, c, Math.round(bDmg * 1.1), isCrit, pierces + 2));
                 }
             }
-        } else {
-                // Quintuple Overdrive
-                for (let a = -4; a <= 4; a += 2) {
-                    bullets.push(new Bullet(player.x + (a * 4), player.y - 12, a * 1.8, -14, false, '#f59e0b', 36, isCrit, pierces));
-                }
-            }
         }
 
         // ==========================================

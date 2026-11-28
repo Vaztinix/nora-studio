@@ -3088,6 +3088,7 @@
             .config-sidebar.collapsed .sm-rail-label,
             .config-sidebar.collapsed .sm-cat-label,
             .config-sidebar.collapsed .sm-brand-text,
+            .config-sidebar.collapsed .sm-rail-head .brand,
             .config-sidebar.collapsed .sm-srv-meta,
             .config-sidebar.collapsed .sm-cmdk-meta,
             .config-sidebar.collapsed #sidebar-pulse-card,
@@ -3096,7 +3097,7 @@
             }
             .config-sidebar.collapsed .sm-rail-head {
                 justify-content: center !important;
-                padding: 8px 0 12px !important;
+                padding: 6px 0 10px !important;
             }
             .config-sidebar.collapsed #sidebar-server-selector-card {
                 margin: 0 0 10px !important;
@@ -7697,10 +7698,27 @@
             left: 0 !important;
             right: 0 !important;
             bottom: 0 !important;
-            background-color: #2b2d31 !important;
+            background-color: #191c26 !important;
+            border: 1px solid rgba(255,255,255,0.18) !important;
             border-radius: 999px !important;
             min-height: 24px !important;
             height: 24px !important;
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+        }
+        #view-config .switch input:checked + .slider,
+        .tab-content .switch input:checked + .slider {
+            background-color: #5e6ad2 !important;
+            border-color: #7c87f0 !important;
+            box-shadow: 0 0 12px rgba(94, 106, 210, 0.45) !important;
+        }
+        #view-config .switch .slider:before,
+        .tab-content .switch .slider:before {
+            background-color: #cbd5e1 !important;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.5) !important;
+        }
+        #view-config .switch input:checked + .slider:before,
+        .tab-content .switch input:checked + .slider:before {
+            background-color: #ffffff !important;
         }
 
         /* Focus Ring */
@@ -9517,6 +9535,117 @@
                         color: #ffffff !important;
                     }
                     #view-config .nora-section-inject-banner { display: none !important; }
+                    /* Server Manager 5.5 App-Shell Upgrades */
+                    #view-config .tab-content { animation: none !important; }
+                    #view-config .config-sidebar .sm-cat-label {
+                        font-size: 0.76rem !important;
+                        letter-spacing: 0.08em !important;
+                        color: #94a3b8 !important;
+                        margin: 14px 10px 6px !important;
+                        font-weight: 700 !important;
+                    }
+                    #view-config .config-sidebar .h-tab {
+                        font-size: 0.86rem !important;
+                        padding: 9px 11px !important;
+                    }
+                    #view-config .config-sidebar .sm-rail-label {
+                        font-size: 0.86rem !important;
+                        font-weight: 500 !important;
+                    }
+                    body.compact-mode #view-config .config-sidebar .sm-rail-head .brand img,
+                    .config-sidebar.collapsed .sm-rail-head .brand {
+                        display: none !important;
+                    }
+                    #view-config .nora-overview-stat-grid {
+                        display: grid;
+                        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                        gap: 16px;
+                        margin-bottom: 18px;
+                    }
+                    #view-config .tab-content .panel.nora-overview-stat-card {
+                        background: rgba(255, 255, 255, 0.025) !important;
+                        backdrop-filter: blur(8px) !important;
+                        -webkit-backdrop-filter: blur(8px) !important;
+                        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+                        border-radius: 12px !important;
+                        padding: 18px !important;
+                        margin-bottom: 0 !important;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 6px;
+                        transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+                    }
+                    #view-config .tab-content .panel.nora-overview-stat-card:hover {
+                        background: rgba(255, 255, 255, 0.04) !important;
+                        border-color: rgba(255, 255, 255, 0.16) !important;
+                        transform: translateY(-2px);
+                    }
+                    #view-config .nora-policy-pill-btn {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 8px;
+                        width: 100%;
+                        padding: 10px 13px;
+                        border-radius: 10px;
+                        background: rgba(255, 255, 255, 0.03) !important;
+                        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+                        color: #f7f8f8 !important;
+                        font-size: 0.8rem;
+                        cursor: pointer;
+                        transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+                    }
+                    #view-config .nora-policy-pill-btn:hover {
+                        background: rgba(94, 106, 210, 0.12) !important;
+                        border-color: rgba(94, 106, 210, 0.45) !important;
+                        transform: translateY(-2px);
+                        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+                    }
+                    #view-config .nora-preset-card {
+                        text-align: left;
+                        padding: 16px !important;
+                        margin: 0 !important;
+                        cursor: pointer;
+                        background: rgba(255, 255, 255, 0.025) !important;
+                        border: 1px solid rgba(255, 255, 255, 0.09) !important;
+                        border-radius: 12px !important;
+                        transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease !important;
+                    }
+                    #view-config .nora-preset-card:hover {
+                        transform: translateY(-3px) scale(1.015) !important;
+                        background: rgba(94, 106, 210, 0.11) !important;
+                        border-color: rgba(94, 106, 210, 0.55) !important;
+                        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45) !important;
+                    }
+                    #view-config .nora-preset-card:active {
+                        transform: scale(0.99) !important;
+                    }
+                    .nora-var-chip {
+                        display: inline-flex;
+                        align-items: center;
+                        padding: 3px 8px;
+                        border-radius: 6px;
+                        background: rgba(94, 106, 210, 0.14);
+                        border: 1px solid rgba(94, 106, 210, 0.35);
+                        color: #c7d2fe;
+                        font-family: var(--nora-font-mono);
+                        font-size: 0.71rem;
+                        cursor: pointer;
+                        transition: background 0.14s ease, transform 0.14s ease;
+                    }
+                    .nora-var-chip:hover {
+                        background: rgba(94, 106, 210, 0.28);
+                        transform: translateY(-1px);
+                    }
+                    .nora-discord-sim {
+                        background: #1e1f22;
+                        border: 1px solid rgba(255,255,255,0.08);
+                        border-radius: 10px;
+                        padding: 12px 14px;
+                        font-size: 0.82rem;
+                        color: #dbdee1;
+                        line-height: 1.45;
+                    }
                     @media (max-width: 900px) {
                         #view-config .config-header { flex-direction: column !important; align-items: stretch !important; }
                         #view-config .config-header > div:last-child { justify-content: flex-start !important; display: flex !important; }
@@ -9545,6 +9674,7 @@
 
                     <div class="config-header-actions">
                         <button type="button" class="config-btn" id="hdr-rail-toggle-btn" onclick="toggleSmRail()" title="Expand or minimize sidebar"><i class="fas fa-bars"></i> <span id="hdr-rail-toggle-text">Compact</span></button>
+                        <button type="button" class="config-btn" id="sm-auto-sync-btn" onclick="toggleSmAutoSync()" title="Toggle background auto-reload sync (keeps typed drafts safe)"><i class="fas fa-rotate"></i> <span id="sm-auto-sync-label">Auto-Sync: Off</span></button>
                         <button type="button" class="config-btn" onclick="showTab('tab-setup')" title="Setup Presets"><i class="fas fa-wand-magic-sparkles"></i> Presets</button>
                         <button type="button" class="config-btn" onclick="showTab('tab-analytics')" title="Analytics"><i class="fas fa-chart-area"></i> Analytics</button>
                         <button type="button" class="config-btn" id="backups-config-btn" onclick="openSettingsBackupsModal()" title="Config Snapshots"><i class="fas fa-history"></i> Snapshots</button>
@@ -9625,6 +9755,7 @@
                             <button class="h-tab" data-tab="tab-tickets" data-sm-tip="Support Tickets" onclick="showTab('tab-tickets')"><span style="display:inline-flex;align-items:center;gap:9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="sm-rail-label">Support Tickets</span></span></button>
                             <button class="h-tab" data-tab="tab-reactionroles" data-sm-tip="Role Menus" onclick="showTab('tab-reactionroles')"><span style="display:inline-flex;align-items:center;gap:9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg><span class="sm-rail-label">Role Menus</span></span></button>
                             <button class="h-tab" data-tab="tab-autoresponder" data-sm-tip="Autoresponders" onclick="showTab('tab-autoresponder')"><span style="display:inline-flex;align-items:center;gap:9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg><span class="sm-rail-label">Autoresponders</span></span></button>
+                            <button class="h-tab" data-tab="tab-custom-commands" data-sm-tip="Custom Commands" onclick="showTab('tab-custom-commands')"><span style="display:inline-flex;align-items:center;gap:9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span class="sm-rail-label">Custom Commands</span></span></button>
                             <button class="h-tab" data-tab="tab-applications" data-sm-tip="Staff Applications" onclick="showTab('tab-applications')"><span style="display:inline-flex;align-items:center;gap:9px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg><span class="sm-rail-label">Applications</span></span></button>
 
                             <div class="sm-cat-label" style="font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.08em; color: #6b7280; margin: 11px 8px 3px; font-weight: 600;">Engagement &amp; Games</div>
@@ -9666,6 +9797,7 @@
                             </div>
                             <div style="display:flex;gap:6px;flex-wrap:wrap;">
                                 <button type="button" class="config-btn" onclick="showTab('tab-interaction-studio')" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;padding:5px 10px;border-radius:7px;font-size:0.75rem;cursor:pointer;">TempVC &amp; Polls</button>
+                                <button type="button" class="config-btn" onclick="showTab('tab-custom-commands')" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;padding:5px 10px;border-radius:7px;font-size:0.75rem;cursor:pointer;">Custom Commands</button>
                                 <button type="button" class="config-btn" onclick="showTab('tab-welcome')" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;padding:5px 10px;border-radius:7px;font-size:0.75rem;cursor:pointer;">Economy &amp; Arcade</button>
                                 <button type="button" class="config-btn" onclick="showTab('tab-utility-suite')" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;padding:5px 10px;border-radius:7px;font-size:0.75rem;cursor:pointer;">Utility &amp; Tags</button>
                             </div>
@@ -9713,20 +9845,26 @@
                             </div>
 
                             <div style="background:#08090c;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;">
-                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                                     <div>
                                         <h4 style="margin:0;color:#fff;font-size:0.95rem;"><i class="fas fa-lightbulb" style="color:#4cb782;margin-right:7px;"></i>Suggestions &amp; Live Polls</h4>
-                                        <span style="font-size:0.74rem;color:#8a8f98;">Community voting, staff review tags &amp; auto-threads</span>
+                                        <span style="font-size:0.74rem;color:#8a8f98;">Members post ideas via <code>/suggest</code> or <code>/poll</code>; Nora formats cards with 👍/👎 voting, auto-threads, and staff status tags.</span>
                                     </div>
                                     <label class="switch"><input type="checkbox" class="nora-ext-field" data-ext-path="interaction.suggestionsEnabled" onchange="noraSyncExtendedConfigFromDom()"><span class="slider"></span></label>
                                 </div>
                                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                                     <div class="input-group" style="margin:0;"><label>Suggestions Channel</label><select class="nora-ext-field nora-ext-channel-select" data-ext-path="interaction.suggestionsChannelId" onchange="noraSyncExtendedConfigFromDom()"><option value="">Select channel...</option></select></div>
+                                    <div class="input-group" style="margin:0;"><label>Approved / Denied Log</label><select class="nora-ext-field nora-ext-channel-select" data-ext-path="interaction.suggestionsReviewChannelId" onchange="noraSyncExtendedConfigFromDom()"><option value="">Same channel...</option></select></div>
                                     <div class="input-group" style="margin:0;"><label>Thread Auto-Archive</label><select class="nora-ext-field" data-ext-path="interaction.threadArchiveHours" onchange="noraSyncExtendedConfigFromDom()"><option value="24">24 Hours</option><option value="72">3 Days</option><option value="168">7 Days</option></select></div>
+                                    <div class="input-group" style="margin:0;"><label>Highlight Upvotes Threshold</label><input type="number" min="1" max="500" class="nora-ext-field" data-ext-path="interaction.suggestionsUpvoteGoal" placeholder="15" oninput="noraSyncExtendedConfigFromDom()"></div>
                                 </div>
                                 <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.06);">
                                     <span style="font-size:0.78rem;color:#cbd5e1;">Auto-Create Discussion Thread per Idea</span>
                                     <label class="switch"><input type="checkbox" class="nora-ext-field" data-ext-path="interaction.suggestionsAutoThread" checked onchange="noraSyncExtendedConfigFromDom()"><span class="slider"></span></label>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
+                                    <span style="font-size:0.78rem;color:#cbd5e1;">Anonymous Poll &amp; Suggestion Mode</span>
+                                    <label class="switch"><input type="checkbox" class="nora-ext-field" data-ext-path="interaction.suggestionsAnonymous" onchange="noraSyncExtendedConfigFromDom()"><span class="slider"></span></label>
                                 </div>
                             </div>
 
@@ -9761,14 +9899,21 @@
                         </div>
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;">
                             <div style="background:#08090c;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;">
-                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
                                     <div>
                                         <h4 style="margin:0;color:#fff;font-size:0.95rem;"><i class="fas fa-hashtag" style="color:#38bdf8;margin-right:7px;"></i>Custom /tag &amp; Macro Vault</h4>
-                                        <span style="font-size:0.74rem;color:#8a8f98;">Instant reusable responses with {user} &amp; {server} vars</span>
+                                        <span style="font-size:0.74rem;color:#8a8f98;">Store instant FAQ &amp; staff macros triggered via <code>n!tag &lt;key&gt;</code> or <code>!tag &lt;key&gt;</code> in chat.</span>
                                     </div>
                                     <label class="switch"><input type="checkbox" class="nora-ext-field" data-ext-path="utility.tagsEnabled" checked onchange="noraSyncExtendedConfigFromDom()"><span class="slider"></span></label>
                                 </div>
-                                <div class="input-group" style="margin:0 0 10px 0;"><label>Tag Definitions (key = response per line)</label><textarea rows="4" class="nora-ext-field" data-ext-path="utility.tagDefinitions" placeholder="rules = Follow Discord ToS &amp; respect members in {server}.\ninvite = Invite friends using our vanity link!" oninput="noraSyncExtendedConfigFromDom()"></textarea></div>
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                                    <button type="button" class="nora-var-chip" onclick="noraInsertTagVar('{user}')">{user}</button>
+                                    <button type="button" class="nora-var-chip" onclick="noraInsertTagVar('{server}')">{server}</button>
+                                    <button type="button" class="nora-var-chip" onclick="noraInsertTagVar('{channel}')">{channel}</button>
+                                    <button type="button" class="nora-var-chip" onclick="noraInsertTagVar('{membercount}')">{membercount}</button>
+                                </div>
+                                <div class="input-group" style="margin:0 0 8px 0;"><label>Tag Definitions (<code>key = response</code> per line)</label><textarea id="nora-tag-vault-textarea" rows="4" class="nora-ext-field" data-ext-path="utility.tagDefinitions" placeholder="rules = Follow Discord ToS &amp; respect members in {server}.&#10;invite = Invite friends to {server}!" oninput="noraSyncExtendedConfigFromDom()"></textarea></div>
+                                <div style="font-size:0.71rem;color:#8a8f98;">Need full match modes, role gates, or embeds? Open <a href="javascript:void(0)" onclick="showTab('tab-custom-commands')" style="color:#9aa5ff;">Custom Commands</a>.</div>
                             </div>
 
                             <div style="background:#08090c;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;">
@@ -9803,32 +9948,85 @@
                     </div>
                 </div>
 
+                <!-- CUSTOM COMMANDS STUDIO -->
+                <div id="tab-custom-commands" class="tab-content" style="display: none;">
+                    <div class="panel" style="padding:22px;">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,0.07);">
+                            <div>
+                                <div style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#9aa5ff;letter-spacing:0.06em;text-transform:uppercase;">Programmable Triggers &amp; Macros</div>
+                                <h3 style="margin:4px 0 2px;font-size:1.18rem;color:#fff;">Custom Commands Builder</h3>
+                                <p style="margin:0;font-size:0.82rem;color:#8a8f98;">Create prefix (<code>!cmd</code> / <code>n!cmd</code>), exact, or keyword commands with dynamic variables and embed formatting.</p>
+                            </div>
+                            <span id="custom-cmd-count-pill" style="font-family:var(--nora-font-mono);font-size:0.74rem;padding:4px 10px;border-radius:7px;background:rgba(94,106,210,0.16);border:1px solid rgba(94,106,210,0.35);color:#c7d2fe;">0 Commands</span>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-bottom:18px;">
+                            <div style="background:#08090c;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;">
+                                <h4 style="margin:0 0 12px;color:#fff;font-size:0.95rem;"><i class="fas fa-plus-circle" style="color:#4cb782;margin-right:7px;"></i>Create Custom Command</h4>
+                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+                                    <div class="input-group" style="margin:0;"><label>Trigger Name</label><input type="text" id="cc-new-trigger" placeholder="e.g. discord or rules" oninput="updateCustomCmdPreview()"></div>
+                                    <div class="input-group" style="margin:0;"><label>Match Mode</label><select id="cc-new-match" onchange="updateCustomCmdPreview()"><option value="prefix">Prefix (!cmd / n!cmd)</option><option value="exact">Exact Message</option><option value="contains">Contains Phrase</option></select></div>
+                                </div>
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                                    <button type="button" class="nora-var-chip" onclick="insertCustomCmdVar('{user}')">{user}</button>
+                                    <button type="button" class="nora-var-chip" onclick="insertCustomCmdVar('{server}')">{server}</button>
+                                    <button type="button" class="nora-var-chip" onclick="insertCustomCmdVar('{channel}')">{channel}</button>
+                                    <button type="button" class="nora-var-chip" onclick="insertCustomCmdVar('{membercount}')">{membercount}</button>
+                                    <button type="button" class="nora-var-chip" onclick="insertCustomCmdVar('{args}')">{args}</button>
+                                </div>
+                                <div class="input-group" style="margin:0 0 10px 0;"><label>Response Message</label><textarea id="cc-new-response" rows="3" placeholder="Hey {user}, welcome to {server}! Use !help for info." oninput="updateCustomCmdPreview()"></textarea></div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                                    <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.8rem;color:#cbd5e1;cursor:pointer;">
+                                        <label class="switch"><input type="checkbox" id="cc-new-embed" onchange="updateCustomCmdPreview()"><span class="slider"></span></label>
+                                        Send as Rich Embed
+                                    </label>
+                                    <button type="button" class="config-btn" onclick="addCustomCommandFromUi()" style="background:#5e6ad2;border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;"><i class="fas fa-plus"></i> Add Command</button>
+                                </div>
+                            </div>
+                            <div style="background:#08090c;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;">
+                                <div>
+                                    <h4 style="margin:0 0 10px;color:#fff;font-size:0.95rem;"><i class="fab fa-discord" style="color:#5865F2;margin-right:7px;"></i>Live Discord Preview</h4>
+                                    <div class="nora-discord-sim" id="cc-live-preview">
+                                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                                            <img src="/nora.png" style="width:24px;height:24px;border-radius:50%;" alt="Nora">
+                                            <strong style="color:#fff;">Nora</strong>
+                                            <span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:700;padding:1px 5px;border-radius:4px;">APP</span>
+                                        </div>
+                                        <div id="cc-live-preview-body" style="color:#dbdee1;">Type a trigger and response to preview how Nora replies in Discord.</div>
+                                    </div>
+                                </div>
+                                <div style="margin-top:12px;font-size:0.74rem;color:#8a8f98;">Remember to click <strong>Save Changes</strong> after adding or removing commands.</div>
+                            </div>
+                        </div>
+                        <div id="custom-commands-list" style="display:grid;gap:10px;"></div>
+                    </div>
+                </div>
+
                 <div id="tab-overview" class="tab-content active">
 
-                    <!-- 4-Column Community Statistics Row (Monochrome White Icons) -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 18px;">
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                    <!-- 4-Column Community Statistics Row (Translucent Glass Cards) -->
+                    <div class="nora-overview-stat-grid">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>Total Members</span>
                                 <i class="fas fa-users" style="color: #ffffff;"></i>
                             </div>
                             <h2 id="overview-total-members" data-no-translate style="font-size: 2rem; font-weight: 700; color: white; margin: 0;">0</h2>
                         </div>
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>Weekly Messages</span>
                                 <i class="fas fa-comments" style="color: #ffffff;"></i>
                             </div>
                             <h2 id="overview-weekly-messages" data-no-translate style="font-size: 2rem; font-weight: 700; color: white; margin: 0;">0</h2>
                         </div>
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>Active Voice Members</span>
                                 <i class="fas fa-microphone" style="color: #ffffff;"></i>
                             </div>
                             <h2 id="overview-voice-users" data-no-translate style="font-size: 2rem; font-weight: 700; color: white; margin: 0;">-</h2>
                         </div>
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>AutoMod Actions</span>
                                 <i class="fas fa-shield-halved" style="color: #ffffff;"></i>
@@ -9838,8 +10036,8 @@
                     </div>
 
                     <!-- 4-Column Real-Time Telemetry & Operations Row -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 20px;">
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                    <div class="nora-overview-stat-grid" style="margin-bottom: 20px;">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>Nora AI Credits</span>
                                 <i class="fas fa-microchip" style="color: #ffffff;"></i>
@@ -9850,7 +10048,7 @@
                                 <span id="overview-ai-ratelimit">6/min limit</span>
                             </div>
                         </div>
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>Recent Starboard</span>
                                 <i class="fas fa-star" style="color: #ffffff;"></i>
@@ -9861,7 +10059,7 @@
                                 <span id="overview-starboard-thresh">Req: 3 ⭐</span>
                             </div>
                         </div>
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>Current Slowmode</span>
                                 <i class="fas fa-stopwatch" style="color: #ffffff;"></i>
@@ -9872,7 +10070,7 @@
                                 <span id="overview-slowmode-channels">0 channels throttled</span>
                             </div>
                         </div>
-                        <div class="panel" style="padding: 18px; margin-bottom: 0; display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); border-color: rgba(255,255,255,0.06);">
+                        <div class="panel nora-overview-stat-card">
                             <div style="display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-transform: uppercase;">
                                 <span>Chat Activity</span>
                                 <i class="fas fa-bolt" style="color: #ffffff;"></i>
@@ -9910,7 +10108,23 @@
                                 <span id="nora-readiness-score-pill" style="font-family:var(--nora-font-mono);font-size:0.74rem;padding:4px 10px;border-radius:7px;background:rgba(76,183,130,0.12);border:1px solid rgba(76,183,130,0.3);color:#4cb782;">Scanning...</span>
                             </div>
                         </div>
-                        <div id="nora-overview-policy-pills" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;"></div>
+                        <div id="nora-overview-policy-pills" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;"></div>
+                    </div>
+
+                    <!-- Workspace Quick Actions & Diagnostics Strip -->
+                    <div id="nora-overview-diagnostics" style="background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:16px 20px;margin-bottom:22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;">
+                        <div>
+                            <div style="font-size:0.88rem;font-weight:600;color:#ffffff;display:flex;align-items:center;gap:8px;">
+                                <i class="fas fa-stethoscope" style="color:#38bdf8;"></i> Server Diagnostics &amp; Quick Jumps
+                            </div>
+                            <div style="font-size:0.75rem;color:#8a8f98;margin-top:2px;">Jump directly to channel exemptions, custom commands, auto-round party games, or setup presets.</div>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="config-btn" onclick="showTab('tab-safety')" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#f7f8f8;padding:6px 12px;border-radius:8px;font-size:0.76rem;cursor:pointer;"><i class="fas fa-ban"></i> Channel Exceptions</button>
+                            <button type="button" class="config-btn" onclick="showTab('tab-custom-commands')" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#f7f8f8;padding:6px 12px;border-radius:8px;font-size:0.76rem;cursor:pointer;"><i class="fas fa-terminal"></i> Custom Commands</button>
+                            <button type="button" class="config-btn" onclick="showTab('tab-welcome')" style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:#f7f8f8;padding:6px 12px;border-radius:8px;font-size:0.76rem;cursor:pointer;"><i class="fas fa-dice"></i> Auto-Round Games</button>
+                            <button type="button" class="config-btn" onclick="showTab('tab-setup')" style="background:rgba(94,106,210,0.16);border:1px solid rgba(94,106,210,0.38);color:#c7d2fe;padding:6px 12px;border-radius:8px;font-size:0.76rem;cursor:pointer;"><i class="fas fa-sliders-h"></i> Quick Presets</button>
+                        </div>
                     </div>
 
                     <!-- Core Server Defaults & Localization -->
@@ -10370,9 +10584,21 @@
                                 </div>
 
                                 <div class="input-group" style="margin-bottom: 0; border-top: 1px solid rgba(255,255,255,0.04); padding-top: 12px;">
-                                    <label style="font-size: 0.78rem; font-weight: 600; color: var(--muted);">Immune Channels (Bypass AutoMod)</label>
+                                    <label style="font-size: 0.78rem; font-weight: 600; color: var(--muted);">AutoMod Channel Exceptions</label>
                                     <input type="hidden" id="setting-automodImmuneChannels" value="[]">
                                     <div id="setting-automodImmuneChannels-container" class="multiselect-container"></div>
+                                </div>
+                                <div class="input-group" style="margin-bottom: 0; border-top: 1px solid rgba(255,255,255,0.04); padding-top: 12px;">
+                                    <label style="font-size: 0.78rem; font-weight: 600; color: var(--muted);">Moderation Channel Exceptions</label>
+                                    <input type="hidden" id="setting-moderationImmuneChannels" value="[]">
+                                    <div id="setting-moderationImmuneChannels-container" class="multiselect-container"></div>
+                                    <span style="font-size: 0.71rem; color: var(--muted); margin-top: 4px; display: block;">Selected channels (or categories) bypass automated moderation filters.</span>
+                                </div>
+                                <div class="input-group" style="margin-bottom: 0; border-top: 1px solid rgba(255,255,255,0.04); padding-top: 12px;">
+                                    <label style="font-size: 0.78rem; font-weight: 600; color: var(--muted);">Threat Shield Channel Exceptions</label>
+                                    <input type="hidden" id="setting-threatShieldImmuneChannels" value="[]">
+                                    <div id="setting-threatShieldImmuneChannels-container" class="multiselect-container"></div>
+                                    <span style="font-size: 0.71rem; color: var(--muted); margin-top: 4px; display: block;">Exempt trusted channels from Threat Shield spam, link &amp; raid heuristics.</span>
                                 </div>
                             </div>
                         </div>
@@ -12831,9 +13057,13 @@
                                         </div>
                                         <span style="font-size: 0.68rem; padding: 2px 7px; background: rgba(168,85,247,0.18); color: #ffffff; border: 1px solid rgba(168,85,247,0.3); border-radius: 999px; font-weight: 700;">/wordbomb</span>
                                     </div>
-                                    <p style="margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45;">
-                                        Fast-paced syllable reaction countdown! Type a valid dictionary word containing the prompted letters before the bomb detonates. Awards leveling XP to survivors.
+                                    <p style="margin: 0 0 10px 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45;">
+                                        Fast-paced syllable reaction countdown! Automatically restarts for your chosen number of consecutive rounds.
                                     </p>
+                                    <div class="input-group" style="margin:0;">
+                                        <label style="font-size:0.73rem;color:#cbd5e1;">Default Auto-Restart Rounds (1-20)</label>
+                                        <input type="number" id="setting-wordbombAutoRounds" min="1" max="20" placeholder="1">
+                                    </div>
                                 </div>
                                 <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px 16px;">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -12843,9 +13073,13 @@
                                         </div>
                                         <span style="font-size: 0.68rem; padding: 2px 7px; background: rgba(59,130,246,0.18); color: #f7f8f8; border: 1px solid rgba(59,130,246,0.3); border-radius: 999px; font-weight: 700;">/trivia</span>
                                     </div>
-                                    <p style="margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45;">
-                                        Interactive multi-category quiz challenge (Gaming, Science, Pop Culture, History, Discord). Choose your answer via Discord interactive buttons to earn bonus XP.
+                                    <p style="margin: 0 0 10px 0; font-size: 0.78rem; color: var(--muted); line-height: 1.45;">
+                                        Interactive multi-category quiz challenge. Automatically queues consecutive rounds up to your configured count.
                                     </p>
+                                    <div class="input-group" style="margin:0;">
+                                        <label style="font-size:0.73rem;color:#cbd5e1;">Default Auto-Restart Rounds (1-20)</label>
+                                        <input type="number" id="setting-triviaAutoRounds" min="1" max="20" placeholder="1">
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -16400,19 +16634,19 @@
                         </div>
                         <input type="hidden" id="setting-setupPreset" value="custom">
                         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;">
-                            <button type="button" class="panel" onclick="applyServerSetupPreset('community')" style="text-align:left;padding:15px;margin:0;cursor:pointer;">
+                            <button type="button" class="panel nora-preset-card" onclick="applyServerSetupPreset('community')">
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="fas fa-comments" style="color:#fff;"></i><strong style="color:#fff;font-size:0.9rem;">Creator &amp; Community</strong></div>
                                 <div style="font-size:0.77rem;color:var(--muted);line-height:1.45;">Arms AutoMod, Welcomer cards, Starboard (3⭐), Leveling XP, and Support Tickets cleanly.</div>
                             </button>
-                            <button type="button" class="panel" onclick="applyServerSetupPreset('gaming')" style="text-align:left;padding:15px;margin:0;cursor:pointer;">
+                            <button type="button" class="panel nora-preset-card" onclick="applyServerSetupPreset('gaming')">
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="fas fa-gamepad" style="color:#fff;"></i><strong style="color:#fff;font-size:0.9rem;">Gaming &amp; Esports</strong></div>
                                 <div style="font-size:0.77rem;color:var(--muted);line-height:1.45;">Enables Voice XP, Game Activity Locks, Counting/Guess Games, Adaptive Slowmode &amp; Verification.</div>
                             </button>
-                            <button type="button" class="panel" onclick="applyServerSetupPreset('roblox')" style="text-align:left;padding:15px;margin:0;cursor:pointer;">
+                            <button type="button" class="panel nora-preset-card" onclick="applyServerSetupPreset('roblox')">
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="fas fa-cubes" style="color:#fff;"></i><strong style="color:#fff;font-size:0.9rem;">Roblox Group HQ</strong></div>
                                 <div style="font-size:0.77rem;color:var(--muted);line-height:1.45;">Activates Roblox Open Cloud Sync, In-Site Gatekeeper Verification, Role Menus &amp; Audit Logging.</div>
                             </button>
-                            <button type="button" class="panel" onclick="applyServerSetupPreset('security')" style="text-align:left;padding:15px;margin:0;cursor:pointer;">
+                            <button type="button" class="panel nora-preset-card" onclick="applyServerSetupPreset('security')">
                                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><i class="fas fa-shield-halved" style="color:#fff;"></i><strong style="color:#fff;font-size:0.9rem;">Maximum Security Vault</strong></div>
                                 <div style="font-size:0.77rem;color:var(--muted);line-height:1.45;">Enables Anti-Raid, Staff Quarantine, Link/Scam/Invite shields, 10s surge slowmode &amp; all mod logs.</div>
                             </button>
@@ -17466,7 +17700,7 @@
         let currentServerName = "";
         let currentServerIsPremium = false;
 
-        const KEYS = ['antiRaidEnabled', 'lockdownMode', 'requirePFP', 'nicknameRaidFilter', 'minAccountAge', 'minAccountAgeAction', 'antiRaidThreshold', 'antiRaidAction', 'automodProfanity', 'automodScam', 'automodSexual', 'automodSlurs', 'automodSpam', 'automodHardcore', 'automodMentions', 'automodImmuneRoles', 'spamDetectionEnabled', 'spamThreshold', 'spamInterval', 'antiSpamMuteDuration', 'loggingChannelId', 'logMemberJoins', 'logMemberLeaves', 'logMessageEdits', 'logMessageDeletes', 'logChannelCreates', 'logChannelEdits', 'logChannelDeletes', 'logVoiceJoins', 'logVoiceLeaves', 'logVoiceMoves', 'logAutomod', 'logDashboardActions', 'logMemberBoosts', 'logCommands', 'logCommandUsage', 'logRoleEvents', 'logJoinMessage', 'logLeaveMessage', 'logBoostMessage', 'levelUpMessage', 'voiceXpRate', 'voiceXpInterval', 'levelingEnabled', 'levelingPfpEnabled', 'levelingUseImages', 'levelUpNotificationsEnabled', 'levelUpChannelId', 'levelUpDmEnabled', 'levelUpDisablePing', 'levelingXpRate', 'levelingNotifyDestination', 'xpRoleMultipliers', 'guessGameXpReward', 'countingChannelXpReward', 'robloxLiveActivityEnabled', 'verifyRoleId', 'verifyChannelId', 'ageVerifiedRoleId', 'ticketCategoryId', 'ticketChannelId', 'ticketSupportRoleId', 'ticketLogChannelId', 'ticketAutoArchive', 'ticketLastNumber', 'robloxVerifyChannelId', 'aiPreference', 'robloxVerifyEnabled', 'robloxVerifyRoleId', 'topggBotId', 'topggLegacyOwnerId', 'topggWebhookAuth', 'topggVoteChannelId', 'topggVoteMessage', 'topggVoteContent', 'topggVoteEmbedImage', 'topggVoteEmbedColor', 'topggRewardRoleId', 'botboardWebhookUrl', 'botboardApiToken', 'roleRewards', 'roleRewardsStack', 'guessGameEnabled', 'rpsGameEnabled', 'rpsGameXpReward', 'robloxGroupBindings', 'robloxJoinGameEnabled', 'topggVerifyCode', 'topggVerified', 'topggXpBoost', 'topggDoubleXp', 'topggReminders', 'topggWebhookName', 'topggWebhookAvatar', 'prefNotifVotes', 'prefNotifLevels', 'prefNotifSafety', 'prefNotifBroadcast', 'prefSecureSession', 'prefAccessLogs', 'notifPosition', 'welcomerEnabled', 'welcomeChannelId', 'welcomeMessage', 'welcomeDmEnabled', 'welcomeType', 'welcomeCardAccentColor', 'welcomeCardBgUrl', 'welcomeEmbedEmoji', 'serverCardShape', 'goodbyeEnabled', 'goodbyeChannelId', 'goodbyeMessage', 'goodbyeUseEmbed', 'goodbyeDmEnabled', 'goodbyeType', 'goodbyeCardAccentColor', 'goodbyeCardBgUrl', 'countingChannelId', 'voteLogChannelId', 'boostChannelId', 'boostRewardRoleId', 'warningThreshold', 'warningAction', 'moderationEnabled', 'funEnabled', 'utilityEnabled', 'language', 'promoterRoleId', 'promoterCustomStatus', 'promoterMatchMode', 'promoterCaseFilter', 'promoterNotifyOptIn', 'promoterNotifyOptOut', 'autoModActive', 'useDefaultSafetyRules', 'customBlockedContexts', 'muteDurationMinutes', 'maxWarningsBeforeAction', 'countingWhitelistedRoles', 'countingBlacklistedRoles', 'countingBlacklistedUsers', 'themePrimaryColor', 'themeComponentRounding', 'themeSidebarState', 'themeBackgroundImage', 'reactionRoleNotifyDm', 'inviteTrackerEnabled', 'inviteTrackerChannelId', 'inviteXpReward', 'welcomeRoleId', 'guessGameMin', 'guessGameMax', 'rpsMinBet', 'rpsMaxBet', 'webhookUrl', 'webhookEnabled', 'webhookLogFilters', 'webhookLogColor', 'webhookEmbedVersion', 'ticketEmbedTitle', 'ticketEmbedDesc', 'ticketEmbedColor', 'ticketEmbedImage', 'ticketBtnStyleSupport', 'ticketBtnStyleReporting', 'ticketBtnStyleAppeals', 'ticketBtnStyleOther', 'ticketBtnLabelSupport', 'ticketBtnLabelReporting', 'ticketBtnLabelAppeals', 'ticketBtnLabelOther', 'ticketBtnEmojiSupport', 'ticketBtnEmojiReporting', 'ticketBtnEmojiAppeals', 'ticketBtnEmojiOther', 'starboardEnabled', 'starboardChannelId', 'starboardThreshold', 'starboardEmoji', 'starboardWebhookEnabled', 'starboardWebhookName', 'starboardWebhookAvatar', 'starboardEmbedColor', 'starboardMessageTemplate', 'starboardSelfStar', 'starboardAuthorRewardXp', 'starboardDynamicColors', 'starboardNotifyAuthor', 'levelingCardBgColor', 'levelingCardAccentColor', 'levelingCardBorderColor', 'levelingCardBackgroundImage', 'levelingCardEmoji', 'starboardIgnoredChannels', 'oneWordStoryEnabled', 'oneWordStoryChannelId', 'oneWordStoryAllowConsecutive', 'oneWordStoryMaxWords', 'oneWordStoryMaxSentences', 'oneWordStoryAutoRestart', 'oneWordStoryAutoRestartRounds', 'afkEnabled', 'afkAutoNickname', 'afkCleanMessage', 'verifyEmbedTitle', 'verifyEmbedDesc', 'verifyEmbedColor', 'verifyEmbedImage', 'verifyBtnLabel', 'verifyBtnEmoji', 'verificationLogChannelId', 'unverifiedRoleId', 'removeUnverifiedRoleOnVerify', 'verificationType', 'verifyEmoji', 'verificationSecurityCheck', 'verifyCheckOnlineThreats', 'verifyCheckBanEvasion', 'verifyActionOnFlagged', 'automodInvites', 'automodLinks', 'automodCaps', 'automodZalgo', 'allowedInvites', 'automodImmuneChannels', 'quarantineRoleId', 'modLogChannelId', 'sendModDms', 'warnEscalationRules', 'levelingIgnoredChannels', 'levelingIgnoredRoles', 'levelingMinXp', 'levelingMaxXp', 'levelingCooldownSec', 'levelingMinMsgLength', 'levelingAnnounceMode', 'levelingVoiceRequiresUnmuted', 'levelingVoiceMinMembers', 'logModBans', 'logModKicks', 'logModTimeouts', 'logModWarns', 'logSecurityRaids', 'logVerification', 'logMemberNicknames', 'logMemberRoles', 'logMessagePurges', 'logMessagePins', 'logRoleCreates', 'logRoleEdits', 'logRoleDeletes', 'logServerUpdates', 'logVoiceMuteDeaf', 'logVoiceStream', 'logLevelUps', 'logLevelingXp', 'logCounting', 'logMiniGames', 'logTickets', 'logReactionRoles', 'logAutoresponder', 'logTopggVotes', 'adaptiveSlowmodeEnabled', 'adaptiveSlowmodeSmallThreshold', 'adaptiveSlowmodeLargeThreshold', 'adaptiveSlowmodeSurgeThreshold', 'adaptiveSlowmodeInactiveSec', 'adaptiveSlowmodeSmallSec', 'adaptiveSlowmodeLargeSec', 'adaptiveSlowmodeSurgeSec', 'adaptiveSlowmodeDecaySec', 'adaptiveSlowmodeNotify', 'adaptiveSlowmodeModLog', 'adaptiveSlowmodeChannels', 'adaptiveSlowmodeIgnoredRoles', 'adaptiveSlowmodeAiEnabled', 'aiEnabled', 'aiChannelId', 'aiIgnoredRoles', 'aiCommandExecutionEnabled', 'aiPersonality', 'aiNsfwFilterAction', 'aiNsfwMuteDurationMinutes', 'aiSelfHarmIntervention', 'aiAutoRespondChannelId', 'aiAutoRespondEnabled', 'noraAiEnabled', 'aiExcludedChannels', 'aiAllowedChannels', 'aiDedicatedChannels', 'aiSystemPrompt', 'aiPromptTemplate', 'aiMemoryEnabled', 'aiRoleViewingEnabled', 'aiNameViewingEnabled', 'aiImageGenerationEnabled', 'aiModel', 'countingTopCounterRoleId', 'countingFailRoleId', 'countingFailThreshold', 'starboardRoleRewards', 'oneWordStoryAlwaysAutoStart', 'afkRoleId', 'levelingAiEnabled', 'starboardAiEnabled', 'aiRateLimitPerMinute', 'activityVcLockEnabled', 'activityVcStrict', 'activityVcRules', 'activityVcNotifyUser', 'guessNumberChannelId', 'guessNumberGuessLimit', 'embedsVersion', 'verifyInsiteShowHelpBtn', 'verifyInsiteHelpLabel', 'verifyInsiteHelpEmoji', 'verifyInsiteHelpDesc', 'insiteVerificationEnabled', 'automodSelfPromo', 'automodHateSpeech', 'staffQuarantineEnabled', 'staffQuarantineRoleId', 'staffQuarantineMaxChannels', 'staffQuarantineMaxRoles', 'staffQuarantineMaxBans', 'staffQuarantineMaxKicks', 'staffQuarantineTrustedRoles', 'setupPreset', 'extendedModulesConfig'];
+        const KEYS = ['antiRaidEnabled', 'lockdownMode', 'requirePFP', 'nicknameRaidFilter', 'minAccountAge', 'minAccountAgeAction', 'antiRaidThreshold', 'antiRaidAction', 'automodProfanity', 'automodScam', 'automodSexual', 'automodSlurs', 'automodSpam', 'automodHardcore', 'automodMentions', 'automodImmuneRoles', 'spamDetectionEnabled', 'spamThreshold', 'spamInterval', 'antiSpamMuteDuration', 'loggingChannelId', 'logMemberJoins', 'logMemberLeaves', 'logMessageEdits', 'logMessageDeletes', 'logChannelCreates', 'logChannelEdits', 'logChannelDeletes', 'logVoiceJoins', 'logVoiceLeaves', 'logVoiceMoves', 'logAutomod', 'logDashboardActions', 'logMemberBoosts', 'logCommands', 'logCommandUsage', 'logRoleEvents', 'logJoinMessage', 'logLeaveMessage', 'logBoostMessage', 'levelUpMessage', 'voiceXpRate', 'voiceXpInterval', 'levelingEnabled', 'levelingPfpEnabled', 'levelingUseImages', 'levelUpNotificationsEnabled', 'levelUpChannelId', 'levelUpDmEnabled', 'levelUpDisablePing', 'levelingXpRate', 'levelingNotifyDestination', 'xpRoleMultipliers', 'guessGameXpReward', 'countingChannelXpReward', 'robloxLiveActivityEnabled', 'verifyRoleId', 'verifyChannelId', 'ageVerifiedRoleId', 'ticketCategoryId', 'ticketChannelId', 'ticketSupportRoleId', 'ticketLogChannelId', 'ticketAutoArchive', 'ticketLastNumber', 'robloxVerifyChannelId', 'aiPreference', 'robloxVerifyEnabled', 'robloxVerifyRoleId', 'topggBotId', 'topggLegacyOwnerId', 'topggWebhookAuth', 'topggVoteChannelId', 'topggVoteMessage', 'topggVoteContent', 'topggVoteEmbedImage', 'topggVoteEmbedColor', 'topggRewardRoleId', 'botboardWebhookUrl', 'botboardApiToken', 'roleRewards', 'roleRewardsStack', 'guessGameEnabled', 'rpsGameEnabled', 'rpsGameXpReward', 'robloxGroupBindings', 'robloxJoinGameEnabled', 'topggVerifyCode', 'topggVerified', 'topggXpBoost', 'topggDoubleXp', 'topggReminders', 'topggWebhookName', 'topggWebhookAvatar', 'prefNotifVotes', 'prefNotifLevels', 'prefNotifSafety', 'prefNotifBroadcast', 'prefSecureSession', 'prefAccessLogs', 'notifPosition', 'welcomerEnabled', 'welcomeChannelId', 'welcomeMessage', 'welcomeDmEnabled', 'welcomeType', 'welcomeCardAccentColor', 'welcomeCardBgUrl', 'welcomeEmbedEmoji', 'serverCardShape', 'goodbyeEnabled', 'goodbyeChannelId', 'goodbyeMessage', 'goodbyeUseEmbed', 'goodbyeDmEnabled', 'goodbyeType', 'goodbyeCardAccentColor', 'goodbyeCardBgUrl', 'countingChannelId', 'voteLogChannelId', 'boostChannelId', 'boostRewardRoleId', 'warningThreshold', 'warningAction', 'moderationEnabled', 'funEnabled', 'utilityEnabled', 'language', 'promoterRoleId', 'promoterCustomStatus', 'promoterMatchMode', 'promoterCaseFilter', 'promoterNotifyOptIn', 'promoterNotifyOptOut', 'autoModActive', 'useDefaultSafetyRules', 'customBlockedContexts', 'muteDurationMinutes', 'maxWarningsBeforeAction', 'countingWhitelistedRoles', 'countingBlacklistedRoles', 'countingBlacklistedUsers', 'themePrimaryColor', 'themeComponentRounding', 'themeSidebarState', 'themeBackgroundImage', 'reactionRoleNotifyDm', 'inviteTrackerEnabled', 'inviteTrackerChannelId', 'inviteXpReward', 'welcomeRoleId', 'guessGameMin', 'guessGameMax', 'rpsMinBet', 'rpsMaxBet', 'webhookUrl', 'webhookEnabled', 'webhookLogFilters', 'webhookLogColor', 'webhookEmbedVersion', 'ticketEmbedTitle', 'ticketEmbedDesc', 'ticketEmbedColor', 'ticketEmbedImage', 'ticketBtnStyleSupport', 'ticketBtnStyleReporting', 'ticketBtnStyleAppeals', 'ticketBtnStyleOther', 'ticketBtnLabelSupport', 'ticketBtnLabelReporting', 'ticketBtnLabelAppeals', 'ticketBtnLabelOther', 'ticketBtnEmojiSupport', 'ticketBtnEmojiReporting', 'ticketBtnEmojiAppeals', 'ticketBtnEmojiOther', 'starboardEnabled', 'starboardChannelId', 'starboardThreshold', 'starboardEmoji', 'starboardWebhookEnabled', 'starboardWebhookName', 'starboardWebhookAvatar', 'starboardEmbedColor', 'starboardMessageTemplate', 'starboardSelfStar', 'starboardAuthorRewardXp', 'starboardDynamicColors', 'starboardNotifyAuthor', 'levelingCardBgColor', 'levelingCardAccentColor', 'levelingCardBorderColor', 'levelingCardBackgroundImage', 'levelingCardEmoji', 'starboardIgnoredChannels', 'oneWordStoryEnabled', 'oneWordStoryChannelId', 'oneWordStoryAllowConsecutive', 'oneWordStoryMaxWords', 'oneWordStoryMaxSentences', 'oneWordStoryAutoRestart', 'oneWordStoryAutoRestartRounds', 'wordbombAutoRounds', 'triviaAutoRounds', 'afkEnabled', 'afkAutoNickname', 'afkCleanMessage', 'verifyEmbedTitle', 'verifyEmbedDesc', 'verifyEmbedColor', 'verifyEmbedImage', 'verifyBtnLabel', 'verifyBtnEmoji', 'verificationLogChannelId', 'unverifiedRoleId', 'removeUnverifiedRoleOnVerify', 'verificationType', 'verifyEmoji', 'verificationSecurityCheck', 'verifyCheckOnlineThreats', 'verifyCheckBanEvasion', 'verifyActionOnFlagged', 'automodInvites', 'automodLinks', 'automodCaps', 'automodZalgo', 'allowedInvites', 'automodImmuneChannels', 'moderationImmuneChannels', 'threatShieldImmuneChannels', 'quarantineRoleId', 'modLogChannelId', 'sendModDms', 'warnEscalationRules', 'levelingIgnoredChannels', 'levelingIgnoredRoles', 'levelingMinXp', 'levelingMaxXp', 'levelingCooldownSec', 'levelingMinMsgLength', 'levelingAnnounceMode', 'levelingVoiceRequiresUnmuted', 'levelingVoiceMinMembers', 'logModBans', 'logModKicks', 'logModTimeouts', 'logModWarns', 'logSecurityRaids', 'logVerification', 'logMemberNicknames', 'logMemberRoles', 'logMessagePurges', 'logMessagePins', 'logRoleCreates', 'logRoleEdits', 'logRoleDeletes', 'logServerUpdates', 'logVoiceMuteDeaf', 'logVoiceStream', 'logLevelUps', 'logLevelingXp', 'logCounting', 'logMiniGames', 'logTickets', 'logReactionRoles', 'logAutoresponder', 'logTopggVotes', 'adaptiveSlowmodeEnabled', 'adaptiveSlowmodeSmallThreshold', 'adaptiveSlowmodeLargeThreshold', 'adaptiveSlowmodeSurgeThreshold', 'adaptiveSlowmodeInactiveSec', 'adaptiveSlowmodeSmallSec', 'adaptiveSlowmodeLargeSec', 'adaptiveSlowmodeSurgeSec', 'adaptiveSlowmodeDecaySec', 'adaptiveSlowmodeNotify', 'adaptiveSlowmodeModLog', 'adaptiveSlowmodeChannels', 'adaptiveSlowmodeIgnoredRoles', 'adaptiveSlowmodeAiEnabled', 'aiEnabled', 'aiChannelId', 'aiIgnoredRoles', 'aiCommandExecutionEnabled', 'aiPersonality', 'aiNsfwFilterAction', 'aiNsfwMuteDurationMinutes', 'aiSelfHarmIntervention', 'aiAutoRespondChannelId', 'aiAutoRespondEnabled', 'noraAiEnabled', 'aiExcludedChannels', 'aiAllowedChannels', 'aiDedicatedChannels', 'aiSystemPrompt', 'aiPromptTemplate', 'aiMemoryEnabled', 'aiRoleViewingEnabled', 'aiNameViewingEnabled', 'aiImageGenerationEnabled', 'aiModel', 'countingTopCounterRoleId', 'countingFailRoleId', 'countingFailThreshold', 'starboardRoleRewards', 'oneWordStoryAlwaysAutoStart', 'afkRoleId', 'levelingAiEnabled', 'starboardAiEnabled', 'aiRateLimitPerMinute', 'activityVcLockEnabled', 'activityVcStrict', 'activityVcRules', 'activityVcNotifyUser', 'guessNumberChannelId', 'guessNumberGuessLimit', 'embedsVersion', 'verifyInsiteShowHelpBtn', 'verifyInsiteHelpLabel', 'verifyInsiteHelpEmoji', 'verifyInsiteHelpDesc', 'insiteVerificationEnabled', 'automodSelfPromo', 'automodHateSpeech', 'staffQuarantineEnabled', 'staffQuarantineRoleId', 'staffQuarantineMaxChannels', 'staffQuarantineMaxRoles', 'staffQuarantineMaxBans', 'staffQuarantineMaxKicks', 'staffQuarantineTrustedRoles', 'setupPreset', 'extendedModulesConfig'];
 
         // ---- Current User Activities & Voice Channel Lock Engine ----
         window.currentActivityRules = [];
@@ -18143,13 +18377,48 @@
             return storedPremium === 'true';
         }
 
+        // Track last typing timestamp across all config inputs so background sync NEVER overwrites active typing
+        window._noraLastInputAt = 0;
+        document.addEventListener('input', (ev) => {
+            const t = ev.target;
+            if (t && t.closest && (t.closest('#view-config') || t.closest('#view-profile') || t.closest('#view-settings'))) {
+                window._noraLastInputAt = Date.now();
+            }
+        }, true);
+
+        window.noraSmAutoSyncEnabled = localStorage.getItem('nora_sm_auto_sync') === '1';
+        window.syncSmAutoSyncButton = function() {
+            const lbl = document.getElementById('sm-auto-sync-label');
+            const btn = document.getElementById('sm-auto-sync-btn');
+            const on = Boolean(window.noraSmAutoSyncEnabled);
+            if (lbl) lbl.textContent = on ? 'Auto-Sync: On' : 'Auto-Sync: Off';
+            if (btn) {
+                btn.style.borderColor = on ? 'rgba(76, 183, 130, 0.5)' : 'rgba(255,255,255,0.09)';
+                btn.style.color = on ? '#4cb782' : '#cbd5e1';
+            }
+        };
+        window.toggleSmAutoSync = function() {
+            window.noraSmAutoSyncEnabled = !window.noraSmAutoSyncEnabled;
+            try { localStorage.setItem('nora_sm_auto_sync', window.noraSmAutoSyncEnabled ? '1' : '0'); } catch (_) {}
+            window.syncSmAutoSyncButton();
+            initAutoRefreshSystem();
+            if (typeof showToast === 'function') {
+                showToast(window.noraSmAutoSyncEnabled ? 'Background Auto-Sync enabled (skips while typing).' : 'Background Auto-Sync turned Off — your edits stay untouched.', 'info');
+            }
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof window.syncSmAutoSyncButton === 'function') window.syncSmAutoSyncButton();
+        });
+
         // Non-destructive partial delta sync: refreshes stale widgets/counters in-place without blanking inputs or dropping user focus
         async function noraSmartPartialSync(scope = 'active') {
             if (document.hidden) return;
+            if (scope !== 'force' && !window.noraSmAutoSyncEnabled) return;
             const token = sessionStorage.getItem('discord_token');
             if (!token) return;
             const now = Date.now();
-            if (scope !== 'force' && now - _lastPartialSyncAt < 8000) return;
+            if (scope !== 'force' && now - _lastPartialSyncAt < 15000) return;
+            if (scope !== 'force' && (now - (window._noraLastInputAt || 0) < 12000)) return;
             _lastPartialSyncAt = now;
 
             try {
@@ -18170,11 +18439,11 @@
                             window.currentSettings = fresh;
                             window.previousSettings = fresh;
                             if (typeof _applySettings === 'function') {
-                                await _applySettings(fresh, true);
+                                await _applySettings(fresh, scope === 'force');
                             }
                         }
                     }
-                    if (typeof fetchAnalytics === 'function') fetchAnalytics(false).catch(() => {});
+                    if (scope === 'force' && typeof fetchAnalytics === 'function') fetchAnalytics(false).catch(() => {});
                 }
 
                 const viewPrefs = document.getElementById('view-prefs');
@@ -18193,16 +18462,17 @@
         window.noraSmartPartialSync = noraSmartPartialSync;
 
         function initAutoRefreshSystem() {
-            if (refreshCountdownTimer) clearInterval(refreshCountdownTimer);
-            // Quiet background delta sync every 60s when tab is active — zero UI timer clutter or blanking resets
+            if (refreshCountdownTimer) {
+                clearInterval(refreshCountdownTimer);
+                refreshCountdownTimer = null;
+            }
+            if (!window.noraSmAutoSyncEnabled) return;
+            // Quiet background delta sync every 60s ONLY when explicitly enabled by user
             refreshCountdownTimer = setInterval(() => {
-                if (!document.hidden && navigator.onLine) {
+                if (window.noraSmAutoSyncEnabled && !document.hidden && navigator.onLine) {
                     noraSmartPartialSync('periodic');
                 }
             }, 60000);
-            document.addEventListener('visibilitychange', () => {
-                if (!document.hidden) noraSmartPartialSync('visibility');
-            });
         }
 
         function startPeriodicRefresh() {
@@ -22209,6 +22479,12 @@
                     body: JSON.stringify(payload)
                 });
                 if (res.ok) {
+                    const saveData = await res.json().catch(() => ({}));
+                    const mergedSaved = { ...(window.currentSettings || {}), ...payload, ...(saveData.settings || {}) };
+                    window.currentSettings = mergedSaved;
+                    if (window.dashboardCache && window.dashboardCache.settings) {
+                        window.dashboardCache.settings.set(currentServerId, { timestamp: Date.now(), data: mergedSaved });
+                    }
                     // Store previous configuration backup for one-click Revert Changes action
                     if (window.previousSettings) {
                         window.lastSavedBackup = JSON.parse(JSON.stringify(window.previousSettings));
@@ -22248,7 +22524,6 @@
                     refreshModuleBadges();
                     if (typeof loadServerActionLogs === 'function') loadServerActionLogs();
                     if (typeof loadNotifications === 'function') loadNotifications();
-                    if (window.dashboardCache && window.dashboardCache.settings) window.dashboardCache.settings.delete(currentServerId);
                 } else {
                     const d = await res.json().catch(() => ({}));
                     throw new Error(d.error || 'Save failed');
@@ -25492,6 +25767,7 @@
                         'tab-interaction-studio': 'TempVC & Interaction Studio',
                         'tab-welcome': 'Economy, Arcade & Events',
                         'tab-utility-suite': 'Utility & Automations Vault',
+                        'tab-custom-commands': 'Custom Commands',
                         'tab-logging': 'Welcomer & Logs',
                         'tab-verify': 'Verification & Roblox',
                         'tab-leveling': 'Leveling & Ranks',
@@ -27670,6 +27946,8 @@
                     initMultiselect('setting-aiExcludedChannels', channels);
                     initMultiselect('setting-levelingIgnoredChannels', channels);
                     initMultiselect('setting-automodImmuneChannels', channels);
+                    initMultiselect('setting-moderationImmuneChannels', channels);
+                    initMultiselect('setting-threatShieldImmuneChannels', channels);
                     syncMultiselectUI('setting-starboardIgnoredChannels');
                     syncMultiselectUI('setting-adaptiveSlowmodeChannels');
                     syncMultiselectUI('setting-aiAllowedChannels');
@@ -27680,6 +27958,8 @@
                 syncMultiselectUI('setting-aiAllowedChannels');
                 syncMultiselectUI('setting-aiExcludedChannels');
                     syncMultiselectUI('setting-automodImmuneChannels');
+                syncMultiselectUI('setting-moderationImmuneChannels');
+                syncMultiselectUI('setting-threatShieldImmuneChannels');
                 }
                 const selects = [
                     'broadcast-channel',
@@ -32652,9 +32932,13 @@
                     initMultiselect('setting-starboardIgnoredChannels', window.guildChannels);
                     initMultiselect('setting-levelingIgnoredChannels', window.guildChannels);
                     initMultiselect('setting-automodImmuneChannels', window.guildChannels);
+                    initMultiselect('setting-moderationImmuneChannels', window.guildChannels);
+                    initMultiselect('setting-threatShieldImmuneChannels', window.guildChannels);
                     syncMultiselectUI('setting-starboardIgnoredChannels');
                     syncMultiselectUI('setting-levelingIgnoredChannels');
                     syncMultiselectUI('setting-automodImmuneChannels');
+                syncMultiselectUI('setting-moderationImmuneChannels');
+                syncMultiselectUI('setting-threatShieldImmuneChannels');
                 }
 
             } catch (e) {
@@ -34105,6 +34389,8 @@
                 syncMultiselectUI('setting-welcomeRoleId');
                 syncMultiselectUI('setting-automodImmuneRoles');
                 syncMultiselectUI('setting-automodImmuneChannels');
+                syncMultiselectUI('setting-moderationImmuneChannels');
+                syncMultiselectUI('setting-threatShieldImmuneChannels');
                 syncMultiselectUI('setting-countingWhitelistedRoles');
                 syncMultiselectUI('setting-countingBlacklistedRoles');
                 syncMultiselectUI('setting-starboardIgnoredChannels');
@@ -34609,7 +34895,8 @@
         }
 
         function isUserEditing() {
-            if (!window.hasUnsavedChanges) return false;
+            if (window.hasUnsavedChanges) return true;
+            if (Date.now() - (window._noraLastInputAt || 0) < 12000) return true;
             const active = document.activeElement;
             if (!active) return false;
             const tag = active.tagName.toLowerCase();
@@ -41561,6 +41848,123 @@ window.fetchRobloxStatus = async function(t) {
                     el.value = (val !== undefined && val !== null) ? String(val) : '';
                 }
             });
+            if (typeof window.renderCustomCommandsList === 'function') window.renderCustomCommandsList();
+        };
+
+        window.noraInsertTagVar = function(v) {
+            const ta = document.getElementById('nora-tag-vault-textarea');
+            if (!ta) return;
+            const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+            ta.value = ta.value.slice(0, s) + v + ta.value.slice(e);
+            ta.focus();
+            ta.setSelectionRange(s + v.length, s + v.length);
+            if (typeof window.noraSyncExtendedConfigFromDom === 'function') window.noraSyncExtendedConfigFromDom();
+        };
+
+        window.insertCustomCmdVar = function(v) {
+            const ta = document.getElementById('cc-new-response');
+            if (!ta) return;
+            const s = ta.selectionStart || 0, e = ta.selectionEnd || 0;
+            ta.value = ta.value.slice(0, s) + v + ta.value.slice(e);
+            ta.focus();
+            ta.setSelectionRange(s + v.length, s + v.length);
+            if (typeof window.updateCustomCmdPreview === 'function') window.updateCustomCmdPreview();
+        };
+
+        window.updateCustomCmdPreview = function() {
+            const body = document.getElementById('cc-live-preview-body');
+            if (!body) return;
+            const resp = (document.getElementById('cc-new-response')?.value || '').trim();
+            const isEmbed = Boolean(document.getElementById('cc-new-embed')?.checked);
+            if (!resp) {
+                body.innerHTML = 'Type a trigger and response to preview how Nora replies in Discord.';
+                return;
+            }
+            const previewText = resp
+                .replace(/</g, '&lt;')
+                .replace(/{user}/g, '<span style="color:#9aa5ff;font-weight:600;">@Member</span>')
+                .replace(/{server}/g, '<strong>' + ((window.currentServerName || 'Your Server').replace(/</g, '&lt;')) + '</strong>')
+                .replace(/{channel}/g, '<span style="color:#9aa5ff;">#general</span>')
+                .replace(/{membercount}/g, '128')
+                .replace(/{args}/g, 'example');
+            body.innerHTML = isEmbed
+                ? `<div style="border-left:3px solid #5e6ad2;background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:6px;">${previewText}</div>`
+                : previewText;
+        };
+
+        window.renderCustomCommandsList = function() {
+            const host = document.getElementById('custom-commands-list');
+            const pill = document.getElementById('custom-cmd-count-pill');
+            if (!host) return;
+            const cfg = typeof window.noraReadExtendedConfig === 'function' ? window.noraReadExtendedConfig() : {};
+            const list = Array.isArray(cfg.customCommands) ? cfg.customCommands : [];
+            if (pill) pill.textContent = list.length + (list.length === 1 ? ' Command' : ' Commands');
+            if (!list.length) {
+                host.innerHTML = '<div style="padding:18px;border:1px dashed rgba(255,255,255,0.12);border-radius:10px;text-align:center;color:#8a8f98;font-size:0.82rem;">No custom commands yet. Create your first command above!</div>';
+                return;
+            }
+            host.innerHTML = list.map((c, idx) => {
+                const safeTrig = String(c.trigger || '').replace(/</g, '&lt;');
+                const safeResp = String(c.response || '').replace(/</g, '&lt;');
+                const mode = String(c.matchType || 'prefix');
+                return `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;background:#08090c;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;flex-wrap:wrap;">
+                    <div style="min-width:0;flex:1;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <code style="background:rgba(94,106,210,0.18);color:#c7d2fe;padding:2px 8px;border-radius:6px;font-size:0.8rem;">${mode === 'prefix' ? '!' : ''}${safeTrig}</code>
+                            <span style="font-size:0.68rem;text-transform:uppercase;color:#8a8f98;border:1px solid rgba(255,255,255,0.1);padding:1px 6px;border-radius:5px;">${mode}</span>
+                            ${c.isEmbed ? '<span style="font-size:0.68rem;color:#38bdf8;">Embed</span>' : ''}
+                        </div>
+                        <div style="font-size:0.8rem;color:#cbd5e1;margin-top:5px;word-break:break-word;">${safeResp}</div>
+                    </div>
+                    <button type="button" class="config-btn" onclick="deleteCustomCommand(${idx})" style="background:rgba(235,87,87,0.14);border:1px solid rgba(235,87,87,0.35);color:#fca5a5;padding:5px 10px;border-radius:7px;font-size:0.74rem;cursor:pointer;"><i class="fas fa-trash"></i> Remove</button>
+                </div>`;
+            }).join('');
+        };
+
+        window.addCustomCommandFromUi = function() {
+            const trig = (document.getElementById('cc-new-trigger')?.value || '').trim().replace(/^[!]+/, '');
+            const matchType = document.getElementById('cc-new-match')?.value || 'prefix';
+            const response = (document.getElementById('cc-new-response')?.value || '').trim();
+            const isEmbed = Boolean(document.getElementById('cc-new-embed')?.checked);
+            if (!trig || !response) {
+                if (typeof showToast === 'function') showToast('Enter both a trigger and response message.', 'warning');
+                return;
+            }
+            const cfg = typeof window.noraReadExtendedConfig === 'function' ? window.noraReadExtendedConfig() : {};
+            const list = Array.isArray(cfg.customCommands) ? [...cfg.customCommands] : [];
+            list.push({ trigger: trig, matchType, response, isEmbed, enabled: true });
+            cfg.customCommands = list;
+            const box = document.getElementById('setting-extendedModulesConfig');
+            if (box) {
+                box.value = JSON.stringify(cfg);
+                box.dispatchEvent(new Event('input', { bubbles: true }));
+                box.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            if (typeof window.markFormDirty === 'function') window.markFormDirty('setting-extendedModulesConfig');
+            const saveBtn = document.getElementById('save-settings-btn');
+            if (saveBtn) { saveBtn.classList.remove('disabled'); saveBtn.disabled = false; }
+            document.getElementById('cc-new-trigger').value = '';
+            document.getElementById('cc-new-response').value = '';
+            window.updateCustomCmdPreview();
+            window.renderCustomCommandsList();
+            if (typeof showToast === 'function') showToast('Custom command added. Click Save Changes to persist.', 'success');
+        };
+
+        window.deleteCustomCommand = function(idx) {
+            const cfg = typeof window.noraReadExtendedConfig === 'function' ? window.noraReadExtendedConfig() : {};
+            const list = Array.isArray(cfg.customCommands) ? [...cfg.customCommands] : [];
+            list.splice(idx, 1);
+            cfg.customCommands = list;
+            const box = document.getElementById('setting-extendedModulesConfig');
+            if (box) {
+                box.value = JSON.stringify(cfg);
+                box.dispatchEvent(new Event('input', { bubbles: true }));
+                box.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+            const saveBtn = document.getElementById('save-settings-btn');
+            if (saveBtn) { saveBtn.classList.remove('disabled'); saveBtn.disabled = false; }
+            window.renderCustomCommandsList();
+            if (typeof showToast === 'function') showToast('Custom command removed. Remember to Save Changes.', 'info');
         };
 
         window.filterServerManagerModules = function(rawQ) {

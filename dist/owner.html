@@ -1,21 +1,25 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Owner Operations — Nora 5.0</title>
-  <meta name="author" content="Damien Adams (Vaztinix)">
-    <meta name="description" content="Central administrative desk for Nora Studio infrastructure, server telemetry, In-Site security passes, AI quota management, and global incident response.">
+    <meta name="author" content="Damien Adams (Vaztinix)">
+    <meta name="description"
+        content="Central administrative desk for Nora Studio infrastructure, server telemetry, In-Site security passes, AI quota management, and global incident response.">
     <link rel="icon" type="image/png" href="/nora.png">
-    
+
     <!-- Modern Typography & Icons (matching /docs and /index) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/nora-sentinel.js?v=2.2" defer></script>
-    
+
     <style>
         :root {
             --bg-base: #08090E;
@@ -25,15 +29,15 @@
             --border-hover: rgba(255, 255, 255, 0.18);
             --border-glow: rgba(88, 101, 242, 0.4);
             --border: rgba(255, 255, 255, 0.08);
-            
+
             --text-main: #F3F4F6;
             --text-muted: #9CA3AF;
             --text-dim: #6B7280;
-            
+
             --blurple: #5865F2;
             --blurple-hover: #4752C4;
             --blurple-glow: rgba(88, 101, 242, 0.35);
-            
+
             --purple: #8B5CF6;
             --cyan: #06B6D4;
             --emerald: #10B981;
@@ -41,17 +45,17 @@
             --rose: #F43F5E;
             --danger: #F43F5E;
             --success: #10B981;
-            
+
             --primary: #5865F2;
             --primary-hover: #4752C4;
             --muted: #9CA3AF;
             --text: #F3F4F6;
-            
+
             --radius-sm: 8px;
             --radius-md: 14px;
             --radius-lg: 22px;
             --radius-full: 9999px;
-            
+
             --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
@@ -73,7 +77,7 @@
             display: flex;
             flex-direction: column;
             overflow-x: hidden;
-            background-image: 
+            background-image:
                 radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 101, 242, 0.16) 0%, transparent 65%),
                 radial-gradient(ellipse 60% 40% at 100% 100%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
                 radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
@@ -83,10 +87,23 @@
         }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(8, 9, 14, 0.8); }
-        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(88, 101, 242, 0.6); }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(8, 9, 14, 0.8);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(88, 101, 242, 0.6);
+        }
 
         /* Lock Screen State */
         .lock-container {
@@ -101,6 +118,7 @@
             justify-content: center;
             padding: 24px;
         }
+
         .lock-card {
             background: var(--bg-surface-elevated);
             border: 1px solid var(--border-subtle);
@@ -127,6 +145,7 @@
             justify-content: space-between;
             gap: 16px;
         }
+
         .admin-brand {
             display: flex;
             align-items: center;
@@ -134,12 +153,14 @@
             text-decoration: none;
             color: #fff;
         }
+
         .admin-brand img {
             width: 36px;
             height: 36px;
             border-radius: 10px;
             box-shadow: 0 0 16px var(--blurple-glow);
         }
+
         .admin-brand-title {
             font-size: 1.05rem;
             font-weight: 800;
@@ -148,6 +169,7 @@
             align-items: center;
             gap: 8px;
         }
+
         .admin-badge {
             font-size: 0.65rem;
             font-weight: 800;
@@ -158,12 +180,14 @@
             border: 1px solid rgba(88, 101, 242, 0.3);
             text-transform: uppercase;
         }
+
         .nav-actions {
             display: flex;
             align-items: center;
             gap: 10px;
             flex-wrap: wrap;
         }
+
         .btn-nav-ghost {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid var(--border-subtle);
@@ -178,11 +202,13 @@
             align-items: center;
             gap: 6px;
         }
+
         .btn-nav-ghost:hover {
             color: #fff;
             background: rgba(255, 255, 255, 0.08);
             border-color: var(--border-hover);
         }
+
         .btn-nav-logout {
             background: rgba(244, 63, 94, 0.12);
             border: 1px solid rgba(244, 63, 94, 0.3);
@@ -197,6 +223,7 @@
             align-items: center;
             gap: 6px;
         }
+
         .btn-nav-logout:hover {
             background: rgba(244, 63, 94, 0.22);
             color: #fff;
@@ -225,10 +252,12 @@
             gap: 16px;
             padding-right: 8px;
         }
+
         .search-box {
             position: relative;
             width: 100%;
         }
+
         .search-box input {
             width: 100%;
             padding: 9px 12px 9px 36px;
@@ -240,10 +269,12 @@
             outline: none;
             transition: var(--transition-smooth);
         }
+
         .search-box input:focus {
             border-color: var(--blurple);
             box-shadow: 0 0 16px var(--blurple-glow);
         }
+
         .search-box i {
             position: absolute;
             left: 12px;
@@ -258,6 +289,7 @@
             flex-direction: column;
             gap: 4px;
         }
+
         .side-nav-title {
             font-size: 0.72rem;
             font-weight: 800;
@@ -266,6 +298,7 @@
             letter-spacing: 0.05em;
             padding: 8px 12px 4px 12px;
         }
+
         .side-nav-link {
             display: flex;
             align-items: center;
@@ -282,23 +315,27 @@
             transition: var(--transition-smooth);
             background: transparent;
         }
+
         .side-nav-link:hover {
             color: #fff;
             background: rgba(255, 255, 255, 0.04);
             border-color: rgba(255, 255, 255, 0.06);
         }
+
         .side-nav-link.active {
             color: #fff;
             background: rgba(88, 101, 242, 0.12);
             border-color: rgba(88, 101, 242, 0.35);
             box-shadow: 0 2px 10px rgba(88, 101, 242, 0.15);
         }
+
         .side-nav-link i {
             width: 18px;
             text-align: center;
             font-size: 0.9rem;
             color: #818cf8;
         }
+
         .side-nav-badge {
             font-size: 0.7rem;
             font-weight: 700;
@@ -319,9 +356,11 @@
             -webkit-backdrop-filter: blur(16px);
             transition: var(--transition-smooth);
         }
+
         .glass-panel:hover {
             border-color: var(--border-hover);
         }
+
         .glass-panel-header {
             display: flex;
             align-items: center;
@@ -330,6 +369,7 @@
             flex-wrap: wrap;
             gap: 10px;
         }
+
         .glass-panel-title {
             font-size: 1.05rem;
             font-weight: 800;
@@ -338,6 +378,7 @@
             align-items: center;
             gap: 10px;
         }
+
         .card-icon-badge {
             width: 34px;
             height: 34px;
@@ -356,6 +397,7 @@
             gap: 14px;
             margin-bottom: 22px;
         }
+
         .stat-card {
             background: var(--bg-surface-elevated);
             border: 1px solid var(--border-subtle);
@@ -363,6 +405,7 @@
             padding: 14px 18px;
             position: relative;
         }
+
         .stat-card-title {
             font-size: 0.72rem;
             font-weight: 700;
@@ -373,6 +416,7 @@
             align-items: center;
             gap: 6px;
         }
+
         .stat-card-value {
             font-size: 1.35rem;
             font-weight: 800;
@@ -385,6 +429,7 @@
         .form-group {
             margin-bottom: 14px;
         }
+
         .form-group label {
             display: block;
             font-size: 0.78rem;
@@ -392,7 +437,10 @@
             color: var(--text-muted);
             margin-bottom: 6px;
         }
-        .form-group input, .form-group select, .form-group textarea {
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
             width: 100%;
             box-sizing: border-box;
             background: rgba(0, 0, 0, 0.35);
@@ -405,7 +453,10 @@
             outline: none;
             transition: var(--transition-smooth);
         }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
             border-color: var(--blurple);
             box-shadow: 0 0 12px var(--blurple-glow);
         }
@@ -425,22 +476,27 @@
             justify-content: center;
             gap: 8px;
         }
+
         .btn-action:hover {
             transform: translateY(-1px);
             box-shadow: 0 4px 14px var(--blurple-glow);
         }
+
         .btn-danger {
             background: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
             border-color: rgba(244, 63, 94, 0.3);
         }
+
         .btn-danger:hover {
             box-shadow: 0 4px 14px rgba(244, 63, 94, 0.35);
         }
+
         .btn-secondary {
             background: rgba(255, 255, 255, 0.05);
             border: 1px solid var(--border-subtle);
             color: #fff;
         }
+
         .btn-secondary:hover {
             background: rgba(255, 255, 255, 0.1);
         }
@@ -451,19 +507,29 @@
             flex-direction: column;
             gap: 20px;
         }
+
         .tab-view.active {
             display: flex;
             animation: fadeIn 0.25s ease;
         }
+
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(6px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         @media (max-width: 960px) {
             .owner-layout {
                 grid-template-columns: 1fr;
             }
+
             .owner-sidebar {
                 position: static;
                 height: auto;
@@ -472,122 +538,164 @@
     </style>
     <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
 
-  <link rel="stylesheet" href="/flux-ui.css">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
-  <script src="/flux-ui.js?v=5.4" defer></script>
-  <style id="nora-linear-page-override">
-    :root {
-      --bg-base: #08090a !important;
-      --bg-dark: #08090a !important;
-      --bg-surface: #0f1014 !important;
-      --bg-surface-elevated: #15171d !important;
-      --card-bg: #0f1014 !important;
-      --card-border: rgba(255, 255, 255, 0.08) !important;
-      --border-subtle: rgba(255, 255, 255, 0.08) !important;
-      --border-hover: rgba(255, 255, 255, 0.16) !important;
-      --primary: #5e6ad2 !important;
-      --blurple: #5e6ad2 !important;
-      --text-main: #f7f8f8 !important;
-      --text-muted: #8a8f98 !important;
-    }
-    body {
-      background-color: #08090a !important;
-      background-image: none !important;
-      font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
-      color: #f7f8f8 !important;
-    }
-    .nora-glare-backdrop, .nora-ambient-glare-container, .ambient-blob { display: none !important; }
-    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card {
-      background: #0f1014 !important;
-      border: 1px solid rgba(255, 255, 255, 0.08) !important;
-      border-radius: 12px !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
-    }
-  </style>
+    <link rel="stylesheet" href="/flux-ui.css">
+    <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+    <script src="/flux-ui.js?v=5.4" defer></script>
+    <style id="nora-linear-page-override">
+        :root {
+            --bg-base: #08090a !important;
+            --bg-dark: #08090a !important;
+            --bg-surface: #0f1014 !important;
+            --bg-surface-elevated: #15171d !important;
+            --card-bg: #0f1014 !important;
+            --card-border: rgba(255, 255, 255, 0.08) !important;
+            --border-subtle: rgba(255, 255, 255, 0.08) !important;
+            --border-hover: rgba(255, 255, 255, 0.16) !important;
+            --primary: #5e6ad2 !important;
+            --blurple: #5e6ad2 !important;
+            --text-main: #f7f8f8 !important;
+            --text-muted: #8a8f98 !important;
+        }
 
-<style id="nora-owner-linear-override">
-  :root {
-    --bg-base: #08090a !important;
-    --bg-surface: #0f1014 !important;
-    --bg-surface-elevated: #14161d !important;
-    --border-subtle: rgba(255, 255, 255, 0.08) !important;
-    --border: rgba(255, 255, 255, 0.09) !important;
-    --primary: #5e6ad2 !important;
-    --blurple: #5e6ad2 !important;
-  }
-  body {
-    background: #08090a !important;
-    background-image: none !important;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
-    color: #f7f8f8 !important;
-  }
-  .lock-container {
-    background: #08090a !important;
-    flex-direction: column !important;
-  }
-  .lock-card {
-    background: #0f1014 !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    border-radius: 14px !important;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72) !important;
-    padding: 36px 32px !important;
-    max-width: 440px !important;
-  }
-  .admin-nav {
-    background: rgba(8, 9, 10, 0.96) !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-  .glass-panel, .stat-card, .admin-card, .owner-panel, .card {
-    background: #0f1014 !important;
-    background-image: none !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 12px !important;
-    box-shadow: none !important;
-  }
-  .btn-action, button.btn-primary {
-    background: #ffffff !important;
-    background-image: none !important;
-    color: #08090a !important;
-    border: 1px solid rgba(255, 255, 255, 0.14) !important;
-    font-weight: 600 !important;
-    border-radius: 8px !important;
-    box-shadow: none !important;
-  }
-  .btn-action.btn-danger {
-    background: rgba(244, 63, 94, 0.14) !important;
-    color: #fda4af !important;
-    border: 1px solid rgba(244, 63, 94, 0.32) !important;
-  }
-  .btn-action.btn-secondary {
-    background: rgba(255, 255, 255, 0.05) !important;
-    color: #f7f8f8 !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-  }
-  #discord-login-btn {
-    background: #5e6ad2 !important;
-    color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: none !important;
-  }
-  .nav-pill.active, .owner-nav-btn.active, .side-nav-link.active {
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.14) !important;
-  }
-  code, h1, h2, h3, .stat-value { color: #ffffff !important; }
-</style>
+        body {
+            background-color: #08090a !important;
+            background-image: none !important;
+            font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            color: #f7f8f8 !important;
+        }
+
+        .nora-glare-backdrop,
+        .nora-ambient-glare-container,
+        .ambient-blob {
+            display: none !important;
+        }
+
+        .glass-panel,
+        .service-component-card,
+        .latency-chart-card,
+        .team-card,
+        .team-manage-box,
+        .portal-card {
+            background: #0f1014 !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 12px !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
+        }
+    </style>
+
+    <style id="nora-owner-linear-override">
+        :root {
+            --bg-base: #08090a !important;
+            --bg-surface: #0f1014 !important;
+            --bg-surface-elevated: #14161d !important;
+            --border-subtle: rgba(255, 255, 255, 0.08) !important;
+            --border: rgba(255, 255, 255, 0.09) !important;
+            --primary: #5e6ad2 !important;
+            --blurple: #5e6ad2 !important;
+        }
+
+        body {
+            background: #08090a !important;
+            background-image: none !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            color: #f7f8f8 !important;
+        }
+
+        .lock-container {
+            background: #08090a !important;
+            flex-direction: column !important;
+        }
+
+        .lock-card {
+            background: #0f1014 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 14px !important;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72) !important;
+            padding: 36px 32px !important;
+            max-width: 440px !important;
+        }
+
+        .admin-nav {
+            background: rgba(8, 9, 10, 0.96) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+        }
+
+        .glass-panel,
+        .stat-card,
+        .admin-card,
+        .owner-panel,
+        .card {
+            background: #0f1014 !important;
+            background-image: none !important;
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            border-radius: 12px !important;
+            box-shadow: none !important;
+        }
+
+        .btn-action,
+        button.btn-primary {
+            background: #ffffff !important;
+            background-image: none !important;
+            color: #08090a !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            font-weight: 600 !important;
+            border-radius: 8px !important;
+            box-shadow: none !important;
+        }
+
+        .btn-action.btn-danger {
+            background: rgba(244, 63, 94, 0.14) !important;
+            color: #fda4af !important;
+            border: 1px solid rgba(244, 63, 94, 0.32) !important;
+        }
+
+        .btn-action.btn-secondary {
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: #f7f8f8 !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
+        #discord-login-btn {
+            background: #5e6ad2 !important;
+            color: #ffffff !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            box-shadow: none !important;
+        }
+
+        .nav-pill.active,
+        .owner-nav-btn.active,
+        .side-nav-link.active {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #ffffff !important;
+            border-color: rgba(255, 255, 255, 0.14) !important;
+        }
+
+        code,
+        h1,
+        h2,
+        h3,
+        .stat-value {
+            color: #ffffff !important;
+        }
+    </style>
 </head>
+
 <body>
 
     <!-- Lock Screen for Unauthenticated Admins -->
     <div id="lock-screen" class="lock-container" style="display: flex;">
-        <div id="owner-lock-top-nav" style="position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid rgba(255,255,255,0.08);background:#08090a;z-index:20;">
-            <a href="/" style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#ffffff;font-weight:600;font-size:0.95rem;">
-                <img src="/nora.png" alt="Nora" style="width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);">
+        <div id="owner-lock-top-nav"
+            style="position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid rgba(255,255,255,0.08);background:#08090a;z-index:20;">
+            <a href="/"
+                style="display:flex;align-items:center;gap:9px;text-decoration:none;color:#ffffff;font-weight:600;font-size:0.95rem;">
+                <img src="/nora.png" alt="Nora"
+                    style="width:26px;height:26px;border-radius:7px;border:1px solid rgba(255,255,255,0.12);">
                 <span>Nora</span>
-                <span style="font-size:0.7rem;color:#94a3b8;font-family:monospace;background:rgba(255,255,255,0.06);padding:1px 6px;border-radius:4px;">OWNER DESK</span>
+                <span
+                    style="font-size:0.7rem;color:#94a3b8;font-family:monospace;background:rgba(255,255,255,0.06);padding:1px 6px;border-radius:4px;">OWNER
+                    DESK</span>
             </a>
             <nav style="display:flex;align-items:center;gap:18px;font-size:0.84rem;">
                 <a href="/" style="color:#94a3b8;text-decoration:none;">Home</a>
@@ -596,30 +704,40 @@
                 <a href="/status" style="color:#94a3b8;text-decoration:none;">Status</a>
                 <a href="/team" style="color:#94a3b8;text-decoration:none;">Team</a>
                 <a href="/legal" style="color:#94a3b8;text-decoration:none;">Legal</a>
-                <a href="/dashboard" style="color:#08090a;background:#ffffff;padding:6px 12px;border-radius:8px;font-weight:600;text-decoration:none;">Dashboard</a>
+                <a href="/dashboard"
+                    style="color:#08090a;background:#ffffff;padding:6px 12px;border-radius:8px;font-weight:600;text-decoration:none;">Dashboard</a>
             </nav>
         </div>
         <div class="lock-card">
-            <img src="/nora.png" alt="Nora" style="width: 56px; height: 56px; border-radius: 12px; margin: 0 auto 16px auto; border: 1px solid rgba(255,255,255,0.12);">
+            <img src="/nora.png" alt="Nora"
+                style="width: 56px; height: 56px; border-radius: 12px; margin: 0 auto 16px auto; border: 1px solid rgba(255,255,255,0.12);">
             <h2 style="font-size: 1.4rem; font-weight: 700; color: #fff; margin-bottom: 6px;">Admin Login</h2>
-            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;">Authenticate via authorized Discord developer profile to unlock central operational telemetry and controls.</p>
-            
-            <button id="discord-login-btn" onclick="handleAdminLogin()" class="btn-action" style="width: 100%; padding: 12px; font-size: 0.92rem;">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg> Authenticate with Discord
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.5;">Authenticate
+                via authorized Discord developer profile to unlock central operational telemetry and controls.</p>
+
+            <button id="discord-login-btn" onclick="handleAdminLogin()" class="btn-action"
+                style="width: 100%; padding: 12px; font-size: 0.92rem;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                        d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z" />
+                </svg> Authenticate with Discord
             </button>
 
-            <div id="owner-back-links" style="margin-top:14px;display:flex;justify-content:center;gap:14px;font-size:0.78rem;">
+            <div id="owner-back-links"
+                style="margin-top:14px;display:flex;justify-content:center;gap:14px;font-size:0.78rem;">
                 <a href="/" style="color:#9ca3af;text-decoration:none;">Home</a>
                 <a href="/dashboard" style="color:#9ca3af;text-decoration:none;">Dashboard</a>
                 <a href="/status" style="color:#9ca3af;text-decoration:none;">System Status</a>
             </div>
-            <div id="login-error-alert" style="display: none; margin-top: 18px; padding: 10px 14px; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-sm); color: #fca5a5; font-size: 0.8rem;"></div>
+            <div id="login-error-alert"
+                style="display: none; margin-top: 18px; padding: 10px 14px; background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-sm); color: #fca5a5; font-size: 0.8rem;">
+            </div>
         </div>
     </div>
 
     <!-- Main Admin Workspace Layout -->
     <div id="admin-workspace" style="display: none; opacity: 0; transition: opacity 0.3s ease;">
-        
+
         <!-- Sticky Header Bar -->
         <header class="admin-nav">
             <a href="/owner" class="admin-brand">
@@ -633,34 +751,39 @@
             </a>
 
             <div class="nav-actions">
-                <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: #34d399;">
-                    <span style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
+                <div
+                    style="display: inline-flex; align-items: center; gap: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; color: #34d399;">
+                    <span
+                        style="width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981;"></span>
                     <span>Core Operational</span>
                 </div>
                 <a href="/" class="btn-nav-ghost"><i class="fas fa-globe"></i> Main Site</a>
                 <a href="/docs" class="btn-nav-ghost"><i class="fas fa-book"></i> Docs</a>
                 <a href="/dashboard" class="btn-nav-ghost"><i class="fas fa-columns"></i> Dashboard</a>
                 <a href="/status" class="btn-nav-ghost"><i class="fas fa-signal"></i> Status</a>
-                <button onclick="performLogout()" class="btn-nav-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                <button onclick="performLogout()" class="btn-nav-logout"><i class="fas fa-sign-out-alt"></i>
+                    Logout</button>
             </div>
         </header>
 
         <!-- 2-Column Docs-Style Layout -->
         <div class="owner-layout">
-            
+
             <!-- Left Sticky Sidebar -->
             <aside class="owner-sidebar">
-                
+
                 <!-- Fast Global Search -->
                 <div class="search-box">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="global-admin-search" placeholder="Search servers, users, alts..." oninput="filterLists()">
+                    <input type="text" id="global-admin-search" placeholder="Search servers, users, alts..."
+                        oninput="filterLists()">
                 </div>
 
                 <div class="side-nav-group">
                     <div class="side-nav-title">System & Telemetry</div>
                     <button class="side-nav-link active" onclick="switchOwnerTab('overview')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-chart-line"></i> Overview & Health</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-chart-line"></i>
+                            Overview & Health</span>
                         <span class="side-nav-badge" id="badge-diag-ping">-- ms</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('insite')">
@@ -672,7 +795,8 @@
                 <div class="side-nav-group">
                     <div class="side-nav-title">Servers & Guilds</div>
                     <button class="side-nav-link" onclick="switchOwnerTab('servers')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-server"></i> Guild Directory</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-server"></i> Guild
+                            Directory</span>
                         <span class="side-nav-badge" id="badge-servers-count">0</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('early')">
@@ -684,11 +808,14 @@
                 <div class="side-nav-group">
                     <div class="side-nav-title">Enforcement & Moderation</div>
                     <button class="side-nav-link" onclick="switchOwnerTab('users')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-user-shield"></i> User Enforcement</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-user-shield"></i>
+                            User Enforcement</span>
                         <span class="side-nav-badge" id="badge-users-count">0</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('incidents')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-triangle-exclamation" style="color: #f43f5e;"></i> Status & Incidents</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i
+                                class="fas fa-triangle-exclamation" style="color: #f43f5e;"></i> Status &
+                            Incidents</span>
                         <span class="side-nav-badge" id="badge-flags-count">0</span>
                     </button>
                 </div>
@@ -696,19 +823,23 @@
                 <div class="side-nav-group">
                     <div class="side-nav-title">Operations & Automation</div>
                     <button class="side-nav-link" onclick="switchOwnerTab('operations')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-sliders"></i> Platform Controls</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-sliders"></i>
+                            Platform Controls</span>
                         <span class="side-nav-badge" id="badge-ops-tasks">0</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('ai')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-robot"></i> AI Diagnostics & Quotas</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-robot"></i> AI
+                            Diagnostics & Quotas</span>
                         <span class="side-nav-badge" id="badge-ai-count">Ready</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('broadcasts')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-bullhorn"></i> Alerts & Broadcasts</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-bullhorn"></i>
+                            Alerts & Broadcasts</span>
                         <span class="side-nav-badge" id="badge-alerts-count">0</span>
                     </button>
                     <button class="side-nav-link" onclick="switchOwnerTab('maintenance')">
-                        <span style="display: flex; align-items: center; gap: 10px;"><i class="fas fa-screwdriver-wrench"></i> Cache & Maintenance</span>
+                        <span style="display: flex; align-items: center; gap: 10px;"><i
+                                class="fas fa-screwdriver-wrench"></i> Cache & Maintenance</span>
                     </button>
                 </div>
 
@@ -719,44 +850,52 @@
 
                 <!-- 1. OVERVIEW & HEALTH TAB -->
                 <div id="sec-overview" class="tab-view active">
-                    
+
                     <!-- Top Telemetry Ribbon -->
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-microchip" style="color: #f7f8f8;"></i> Host RSS Memory</div>
+                            <div class="stat-card-title"><i class="fas fa-microchip" style="color: #f7f8f8;"></i> Host
+                                RSS Memory</div>
                             <div id="diag-rss" class="stat-card-value" style="color: #f7f8f8;">-- MB</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-memory" style="color: #fbbf24;"></i> Heap Allocated</div>
+                            <div class="stat-card-title"><i class="fas fa-memory" style="color: #fbbf24;"></i> Heap
+                                Allocated</div>
                             <div id="diag-heap" class="stat-card-value" style="color: #fbbf24;">-- MB</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-bolt" style="color: #10b981;"></i> WebSocket Ping</div>
+                            <div class="stat-card-title"><i class="fas fa-bolt" style="color: #10b981;"></i> WebSocket
+                                Ping</div>
                             <div id="diag-ping" class="stat-card-value" style="color: #10b981;">-- ms</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-network-wired" style="color: #a78bfa;"></i> Shard Cluster</div>
+                            <div class="stat-card-title"><i class="fas fa-network-wired" style="color: #a78bfa;"></i>
+                                Shard Cluster</div>
                             <div id="diag-shard-id" class="stat-card-value" style="color: #a78bfa;">Shard 0</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-clock" style="color: #fff;"></i> Bot Uptime</div>
+                            <div class="stat-card-title"><i class="fas fa-clock" style="color: #fff;"></i> Bot Uptime
+                            </div>
                             <div id="diag-uptime" class="stat-card-value">--</div>
                         </div>
                     </div>
 
                     <!-- Quick Action Panels Grid -->
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px;">
-                        
+
                         <!-- Manual Premium Grant Panel -->
                         <div class="glass-panel">
                             <div class="glass-panel-header">
                                 <div class="glass-panel-title">
-                                    <span class="card-icon-badge" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #ffd700;"><i class="fas fa-gem"></i></span>
+                                    <span class="card-icon-badge"
+                                        style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #ffd700;"><i
+                                            class="fas fa-gem"></i></span>
                                     Manual Premium Provisioning
                                 </div>
                             </div>
-                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Directly assign or revoke permanent Studio Pro entitlement on any guild or user.</p>
-                            
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Directly assign
+                                or revoke permanent Studio Pro entitlement on any guild or user.</p>
+
                             <div class="form-group">
                                 <label>Target Type</label>
                                 <select id="premium-type">
@@ -769,8 +908,10 @@
                                 <input type="text" id="premium-id" placeholder="e.g. 1351304498185900184">
                             </div>
                             <div style="display: flex; gap: 10px; margin-top: 16px;">
-                                <button class="btn-action" style="flex: 1;" onclick="managePremium('grant')"><i class="fas fa-check"></i> Grant Lifetime</button>
-                                <button class="btn-action btn-danger" style="flex: 1;" onclick="managePremium('revoke')"><i class="fas fa-ban"></i> Revoke</button>
+                                <button class="btn-action" style="flex: 1;" onclick="managePremium('grant')"><i
+                                        class="fas fa-check"></i> Grant Lifetime</button>
+                                <button class="btn-action btn-danger" style="flex: 1;"
+                                    onclick="managePremium('revoke')"><i class="fas fa-ban"></i> Revoke</button>
                             </div>
                         </div>
 
@@ -778,12 +919,15 @@
                         <div class="glass-panel">
                             <div class="glass-panel-header">
                                 <div class="glass-panel-title">
-                                    <span class="card-icon-badge" style="background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.3); color: var(--danger);"><i class="fas fa-ban"></i></span>
+                                    <span class="card-icon-badge"
+                                        style="background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.3); color: var(--danger);"><i
+                                            class="fas fa-ban"></i></span>
                                     Global User Mitigation Desk
                                 </div>
                             </div>
-                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Enforce platform-wide bans, timeouts, and API access restrictions across all bot operations.</p>
-                            
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px;">Enforce
+                                platform-wide bans, timeouts, and API access restrictions across all bot operations.</p>
+
                             <div class="form-group">
                                 <label>Action Mode</label>
                                 <select id="ban-action" onchange="toggleBanDuration()">
@@ -801,7 +945,8 @@
                                     <option value="720">30 Days (720 Hours)</option>
                                     <option value="custom">Custom Hours</option>
                                 </select>
-                                <input type="number" id="ban-duration-custom" placeholder="Enter custom hours..." style="display: none; margin-top: 8px;">
+                                <input type="number" id="ban-duration-custom" placeholder="Enter custom hours..."
+                                    style="display: none; margin-top: 8px;">
                             </div>
                             <div class="form-group">
                                 <label>Target User ID</label>
@@ -811,7 +956,8 @@
                                 <label>Reason for Suspension</label>
                                 <input type="text" id="ban-reason" placeholder="e.g. Exploiting, spam, or API abuse">
                             </div>
-                            <button class="btn-action btn-danger" style="width: 100%;" onclick="executeGlobalBan()"><i class="fas fa-shield"></i> Execute Action</button>
+                            <button class="btn-action btn-danger" style="width: 100%;" onclick="executeGlobalBan()"><i
+                                    class="fas fa-shield"></i> Execute Action</button>
                         </div>
 
                     </div>
@@ -821,49 +967,77 @@
                         <div class="glass-panel-header">
                             <div>
                                 <div class="glass-panel-title">
-                                    <i class="fas fa-satellite-dish" style="color: #5e6ad2;"></i> Shard Gateway & Cluster Host Diagnostics
+                                    <i class="fas fa-satellite-dish" style="color: #5e6ad2;"></i> Shard Gateway &
+                                    Cluster Host Diagnostics
                                 </div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Dynamic Sharding & Pre-2,500 Safe Zone monitoring. Click any shard to inspect and search servers hosted on it.</p>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Dynamic
+                                    Sharding & Pre-2,500 Safe Zone monitoring. Click any shard to inspect and search
+                                    servers hosted on it.</p>
                             </div>
-                            <button id="btn-recalc-shards" class="btn-action btn-secondary" onclick="forceShardPresenceReload(this)" style="font-size: 0.78rem; padding: 6px 12px;">
+                            <button id="btn-recalc-shards" class="btn-action btn-secondary"
+                                onclick="forceShardPresenceReload(this)" style="font-size: 0.78rem; padding: 6px 12px;">
                                 <i class="fas fa-rotate"></i> Recalculate Shard Status
                             </button>
                         </div>
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 0.85rem; margin-bottom: 18px;">
-                            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                                <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">NODE RUNTIME</div>
-                                <div id="node-runtime-version" style="font-weight: 700; color: #f7f8f8; margin-top: 2px;">Node.js v25.2.1</div>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 0.85rem; margin-bottom: 18px;">
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                                <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">NODE RUNTIME
+                                </div>
+                                <div id="node-runtime-version"
+                                    style="font-weight: 700; color: #f7f8f8; margin-top: 2px;">Node.js v25.2.1</div>
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                                <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">DATABASE ENGINE</div>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                                <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">DATABASE
+                                    ENGINE</div>
                                 <div style="font-weight: 700; color: #fff; margin-top: 2px;">SQLite3 + WAL Mode</div>
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
-                                <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">SECURITY TELEMETRY</div>
-                                <div style="font-weight: 700; color: #10b981; margin-top: 2px;">AES-256-GCM + Zero-Access</div>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05);">
+                                <div style="color: var(--text-dim); font-size: 0.74rem; font-weight: 700;">SECURITY
+                                    TELEMETRY</div>
+                                <div style="font-weight: 700; color: #10b981; margin-top: 2px;">AES-256-GCM +
+                                    Zero-Access</div>
                             </div>
                         </div>
 
                         <!-- Dynamic Shard Cards -->
-                        <div id="cluster-shards-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
-                            <div style="text-align: center; padding: 20px; color: var(--text-dim);">Loading cluster shards...</div>
+                        <div id="cluster-shards-container"
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px;">
+                            <div style="text-align: center; padding: 20px; color: var(--text-dim);">Loading cluster
+                                shards...</div>
                         </div>
                     </div>
 
                     <!-- Shard Server Explorer Drawer / Modal -->
-                    <div id="shard-servers-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 999999; align-items: center; justify-content: center; padding: 20px;">
-                        <div style="background: #0f1014; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);">
-                            <div style="padding: 18px 22px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between;">
+                    <div id="shard-servers-modal"
+                        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 999999; align-items: center; justify-content: center; padding: 20px;">
+                        <div
+                            style="background: #0f1014; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px; width: 100%; max-width: 680px; max-height: 85vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,0.75);">
+                            <div
+                                style="padding: 18px 22px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between;">
                                 <div>
-                                    <h3 id="shard-modal-title" style="margin: 0; color: #fff; font-size: 1.1rem; font-weight: 800;">Shard Servers</h3>
-                                    <p id="shard-modal-subtitle" style="margin: 3px 0 0; color: var(--text-muted); font-size: 0.78rem;">Listing servers routed to this cluster shard</p>
+                                    <h3 id="shard-modal-title"
+                                        style="margin: 0; color: #fff; font-size: 1.1rem; font-weight: 800;">Shard
+                                        Servers</h3>
+                                    <p id="shard-modal-subtitle"
+                                        style="margin: 3px 0 0; color: var(--text-muted); font-size: 0.78rem;">Listing
+                                        servers routed to this cluster shard</p>
                                 </div>
-                                <button onclick="closeShardModal()" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
+                                <button onclick="closeShardModal()"
+                                    style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 8px; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center;">✕</button>
                             </div>
-                            <div style="padding: 14px 22px; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(0,0,0,0.2);">
-                                <input type="text" id="shard-server-search" placeholder="Search servers on this shard by name or Guild ID..." oninput="filterShardServersList()" style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 0.85rem;">
+                            <div
+                                style="padding: 14px 22px; border-bottom: 1px solid rgba(255,255,255,0.06); background: rgba(0,0,0,0.2);">
+                                <input type="text" id="shard-server-search"
+                                    placeholder="Search servers on this shard by name or Guild ID..."
+                                    oninput="filterShardServersList()"
+                                    style="width: 100%; box-sizing: border-box; background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.12); color: #fff; padding: 9px 14px; border-radius: 8px; font-size: 0.85rem;">
                             </div>
-                            <div id="shard-servers-list-container" style="padding: 16px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px;">
+                            <div id="shard-servers-list-container"
+                                style="padding: 16px 22px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 8px;">
                                 <!-- Servers injected dynamically -->
                             </div>
                         </div>
@@ -915,32 +1089,45 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-server" style="color: #f7f8f8;"></i> Connected Server Directory</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Search and manage all servers running Nora Studio. Inspect owners, member counts, and enforce blacklists.</p>
+                                <div class="glass-panel-title"><i class="fas fa-server" style="color: #f7f8f8;"></i>
+                                    Connected Server Directory</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Search and
+                                    manage all servers running Nora Studio. Inspect owners, member counts, and enforce
+                                    blacklists.</p>
                             </div>
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                                 <div id="servers-sort-wrapper" style="display: flex; align-items: center; gap: 8px;">
                                     <label style="font-size: 0.75rem; color: var(--text-muted);">Sort:</label>
-                                    <select id="servers-sort" onchange="loadAdminDeskData()" style="padding: 5px 10px; font-size: 0.78rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; color: #fff;">
+                                    <select id="servers-sort" onchange="loadAdminDeskData()"
+                                        style="padding: 5px 10px; font-size: 0.78rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; color: #fff;">
                                         <option value="newest">Newest Joined</option>
                                         <option value="oldest">Oldest (Early Adopters)</option>
                                         <option value="members">Highest Member Count</option>
                                         <option value="alpha">Alphabetical</option>
                                     </select>
                                 </div>
-                                <button class="btn-action btn-secondary" onclick="switchServerTab('active')" id="tab-btn-active-servers" style="font-size: 0.76rem; padding: 6px 12px;">Active (<span id="count-active-servers">0</span>)</button>
-                                <button class="btn-action btn-secondary" onclick="switchServerTab('revoked')" id="tab-btn-revoked-servers" style="font-size: 0.76rem; padding: 6px 12px; color: #fca5a5;">Blacklisted (<span id="count-revoked-servers">0</span>)</button>
+                                <button class="btn-action btn-secondary" onclick="switchServerTab('active')"
+                                    id="tab-btn-active-servers" style="font-size: 0.76rem; padding: 6px 12px;">Active
+                                    (<span id="count-active-servers">0</span>)</button>
+                                <button class="btn-action btn-secondary" onclick="switchServerTab('revoked')"
+                                    id="tab-btn-revoked-servers"
+                                    style="font-size: 0.76rem; padding: 6px 12px; color: #fca5a5;">Blacklisted (<span
+                                        id="count-revoked-servers">0</span>)</button>
                             </div>
                         </div>
 
                         <!-- Active Servers Container -->
-                        <div id="servers-list-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
-                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading servers...</div>
+                        <div id="servers-list-container"
+                            style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading servers...
+                            </div>
                         </div>
 
                         <!-- Blacklisted Servers Container -->
-                        <div id="revoked-servers-list-container" style="display: none; flex-direction: column; gap: 10px; margin-top: 14px;">
-                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">No blacklisted servers recorded.</div>
+                        <div id="revoked-servers-list-container"
+                            style="display: none; flex-direction: column; gap: 10px; margin-top: 14px;">
+                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">No blacklisted
+                                servers recorded.</div>
                         </div>
                     </div>
                 </div>
@@ -978,15 +1165,20 @@
                                 <div class="glass-panel-title"><i class="fas fa-handshake" style="color: #5e6ad2;"></i> Staff Sponsorship Bindings &amp; Slot Allocations</div>
                                 <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Review staff members whose personal Studio Pro entitlements are sponsoring servers.</p>
                             </div>
-                            <button class="btn-action btn-secondary" onclick="loadEntitlementBindings()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
+                            <button class="btn-action btn-secondary" onclick="loadEntitlementBindings()"
+                                style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
+                                Refresh</button>
                         </div>
-                        <div id="entitlement-bindings-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
-                            <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading sponsorship allocations...</div>
+                        <div id="entitlement-bindings-container"
+                            style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+                            <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading sponsorship
+                                allocations...</div>
                         </div>
                     </div>
 
                     <!-- Pre-Hiatus & Owner-Granted Permanent Pro Directory -->
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; margin-top: 20px;">
+                    <div
+                        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; margin-top: 20px;">
                         <!-- Entitled Guilds -->
                         <div class="glass-panel">
                             <div class="glass-panel-header">
@@ -994,7 +1186,9 @@
                                     <div class="glass-panel-title"><i class="fas fa-server" style="color: #fbbf24;"></i> Permanent Pro Guilds (<span id="early-guilds-count">0</span>)</div>
                                     <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus communities and manually granted Studio Pro servers.</p>
                                 </div>
-                                <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
+                                <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
+                                    Refresh</button>
                             </div>
                             <div id="early-guilds-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; margin-top: 10px;">
                                 <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading entitled servers...</div>
@@ -1008,7 +1202,9 @@
                                     <div class="glass-panel-title"><i class="fas fa-users" style="color: #f7f8f8;"></i> Permanent Pro Members (<span id="early-users-count">0</span>)</div>
                                     <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Pre-hiatus loyal members and manually granted Studio Pro accounts.</p>
                                 </div>
-                                <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
+                                <button class="btn-action btn-secondary" onclick="loadEarlyAdopters()"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
+                                    Refresh</button>
                             </div>
                             <div id="early-users-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 480px; overflow-y: auto; padding-right: 4px; margin-top: 10px;">
                                 <div style="text-align: center; padding: 24px; color: var(--text-dim);">Loading entitled members...</div>
@@ -1020,18 +1216,22 @@
 
                 <!-- 5. USER ENFORCEMENT TAB -->
                 <div id="sec-users" class="tab-view">
-                    
+
                     <!-- Watched Users Desk -->
                     <div class="glass-panel" style="margin-bottom: 20px;">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-binoculars" style="color: #f59e0b;"></i> Observed High-Profile Entities & Watched Users</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Tracked entities and bots monitored in memory.</p>
+                                <div class="glass-panel-title"><i class="fas fa-binoculars" style="color: #f59e0b;"></i>
+                                    Observed High-Profile Entities & Watched Users</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Tracked
+                                    entities and bots monitored in memory.</p>
                             </div>
                             <span class="side-nav-badge" id="watched-count">0</span>
                         </div>
-                        <div id="watched-list-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px;">
-                            <div style="color: var(--text-dim); font-size: 0.85rem; padding: 20px;">Loading observed entities...</div>
+                        <div id="watched-list-container"
+                            style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 10px;">
+                            <div style="color: var(--text-dim); font-size: 0.85rem; padding: 20px;">Loading observed
+                                entities...</div>
                         </div>
                     </div>
 
@@ -1039,22 +1239,30 @@
                     <div class="glass-panel" style="margin-bottom: 20px;">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-users-gear" style="color: #f7f8f8;"></i> Authenticated User Accounts (<span id="user-count">0</span>)</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Inspect user preferences, grant/revoke individual Nora Premium, or manage account restrictions.</p>
+                                <div class="glass-panel-title"><i class="fas fa-users-gear" style="color: #f7f8f8;"></i>
+                                    Authenticated User Accounts (<span id="user-count">0</span>)</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Inspect user
+                                    preferences, grant/revoke individual Nora Premium, or manage account restrictions.
+                                </p>
                             </div>
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
                                 <label style="font-size: 0.75rem; color: var(--text-muted);">Sort:</label>
-                                <select id="users-sort" onchange="loadAdminDeskData()" style="padding: 5px 10px; font-size: 0.78rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; color: #fff;">
+                                <select id="users-sort" onchange="loadAdminDeskData()"
+                                    style="padding: 5px 10px; font-size: 0.78rem; background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); border-radius: 6px; color: #fff;">
                                     <option value="newest">Newest Authenticated</option>
                                     <option value="oldest">Oldest Authenticated</option>
                                     <option value="alphabetical_username">Username (A-Z)</option>
                                     <option value="alphabetical_display">Display Name (A-Z)</option>
                                 </select>
-                                <button class="btn-action btn-secondary" onclick="loadAdminDeskData()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
+                                <button class="btn-action btn-secondary" onclick="loadAdminDeskData()"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
+                                    Refresh</button>
                             </div>
                         </div>
-                        <div id="users-list-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px; max-height: 520px; overflow-y: auto; padding-right: 4px;">
-                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading user accounts...</div>
+                        <div id="users-list-container"
+                            style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px; max-height: 520px; overflow-y: auto; padding-right: 4px;">
+                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading user
+                                accounts...</div>
                         </div>
                     </div>
 
@@ -1062,12 +1270,16 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-gavel" style="color: #f43f5e;"></i> Global Bans & Account Terminations</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Users terminated across all Nora Studio clusters.</p>
+                                <div class="glass-panel-title"><i class="fas fa-gavel" style="color: #f43f5e;"></i>
+                                    Global Bans & Account Terminations</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Users
+                                    terminated across all Nora Studio clusters.</p>
                             </div>
                         </div>
-                        <div id="terminated-list-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
-                            <div style="color: var(--text-dim); font-size: 0.85rem; padding: 20px;">No active global bans.</div>
+                        <div id="terminated-list-container"
+                            style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                            <div style="color: var(--text-dim); font-size: 0.85rem; padding: 20px;">No active global
+                                bans.</div>
                         </div>
                     </div>
 
@@ -1075,12 +1287,16 @@
                     <div class="glass-panel" style="margin-top: 20px;">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-network-wired" style="color: #f43f5e;"></i> Network & IP Ban Shield</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">IP addresses blocked from accessing web verification and API nodes.</p>
+                                <div class="glass-panel-title"><i class="fas fa-network-wired"
+                                        style="color: #f43f5e;"></i> Network & IP Ban Shield</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">IP addresses
+                                    blocked from accessing web verification and API nodes.</p>
                             </div>
                         </div>
-                        <div id="ip-bans-list-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
-                            <div style="color: var(--text-dim); font-size: 0.85rem; padding: 20px;">No IP bans recorded.</div>
+                        <div id="ip-bans-list-container"
+                            style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                            <div style="color: var(--text-dim); font-size: 0.85rem; padding: 20px;">No IP bans recorded.
+                            </div>
                         </div>
                     </div>
 
@@ -1088,23 +1304,33 @@
 
                 <!-- 6. STATUS & INCIDENTS TAB -->
                 <div id="sec-incidents" class="tab-view">
-                    
+
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-bullhorn" style="color: #f43f5e;"></i> Incident Flags & Service Component Status</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Publish live degradation or outage notices to <code>/status</code>, the main site, and dashboard banners.</p>
+                                <div class="glass-panel-title"><i class="fas fa-bullhorn" style="color: #f43f5e;"></i>
+                                    Incident Flags & Service Component Status</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Publish live
+                                    degradation or outage notices to <code>/status</code>, the main site, and dashboard
+                                    banners.</p>
                             </div>
                             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                                <input type="text" id="incidents-search-input" placeholder="Search incidents & history..." oninput="filterIncidentsList()" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem;">
-                                <button class="btn-action btn-secondary" onclick="loadStatusFlags(this)" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh</button>
+                                <input type="text" id="incidents-search-input"
+                                    placeholder="Search incidents & history..." oninput="filterIncidentsList()"
+                                    style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-subtle); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.8rem;">
+                                <button class="btn-action btn-secondary" onclick="loadStatusFlags(this)"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i>
+                                    Refresh</button>
                             </div>
                         </div>
 
                         <!-- Create Incident Form -->
-                        <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle); margin-bottom: 20px;">
-                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Create Status Incident</h4>
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                        <div
+                            style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle); margin-bottom: 20px;">
+                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Create
+                                Status Incident</h4>
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                                 <div class="form-group" style="margin-bottom: 0;">
                                     <label>Component Target</label>
                                     <select id="flag-component">
@@ -1130,14 +1356,17 @@
                             </div>
                             <div class="form-group" style="margin-top: 12px; margin-bottom: 12px;">
                                 <label>Incident Notice Message</label>
-                                <input type="text" id="flag-message" placeholder="e.g. Investigating Discord API websocket latency spikes...">
+                                <input type="text" id="flag-message"
+                                    placeholder="e.g. Investigating Discord API websocket latency spikes...">
                             </div>
-                            <button class="btn-action" onclick="createStatusFlag()"><i class="fas fa-plus"></i> Publish Incident Notice</button>
+                            <button class="btn-action" onclick="createStatusFlag()"><i class="fas fa-plus"></i> Publish
+                                Incident Notice</button>
                         </div>
 
                         <!-- Active Flags Container -->
                         <div id="status-flags-container" style="display: flex; flex-direction: column; gap: 10px;">
-                            <div style="text-align: center; padding: 24px; color: var(--text-dim);">No active incident flags. All components operational.</div>
+                            <div style="text-align: center; padding: 24px; color: var(--text-dim);">No active incident
+                                flags. All components operational.</div>
                         </div>
                     </div>
 
@@ -1145,28 +1374,34 @@
 
                 <!-- 7. AI DIAGNOSTICS & QUOTAS TAB -->
                 <div id="sec-ai" class="tab-view">
-                    
+
                     <!-- AI Quota Counters Ribbon -->
                     <div class="stats-grid">
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-key" style="color: #f7f8f8;"></i> Active Gemini Keys</div>
+                            <div class="stat-card-title"><i class="fas fa-key" style="color: #f7f8f8;"></i> Active
+                                Gemini Keys</div>
                             <div id="ai-active-keys" class="stat-card-value" style="color: #f7f8f8;">--</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-gauge" style="color: #10b981;"></i> Headroom Cap</div>
+                            <div class="stat-card-title"><i class="fas fa-gauge" style="color: #10b981;"></i> Headroom
+                                Cap</div>
                             <div id="ai-words-headroom" class="stat-card-value" style="color: #10b981;">--</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-tachometer-alt" style="color: #fbbf24;"></i> RPM Pool</div>
+                            <div class="stat-card-title"><i class="fas fa-tachometer-alt" style="color: #fbbf24;"></i>
+                                RPM Pool</div>
                             <div id="ai-rpm-capacity" class="stat-card-value" style="color: #fbbf24;">--</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-snowflake" style="color: #f43f5e;"></i> Cooldowns</div>
+                            <div class="stat-card-title"><i class="fas fa-snowflake" style="color: #f43f5e;"></i>
+                                Cooldowns</div>
                             <div id="ai-cooldown-count" class="stat-card-value" style="color: #f43f5e;">0</div>
                         </div>
                         <div class="stat-card">
-                            <div class="stat-card-title"><i class="fas fa-calendar" style="color: #a78bfa;"></i> Rollover In</div>
-                            <div id="ai-credit-rollover-countdown" class="stat-card-value" style="color: #a78bfa; font-size: 1.1rem;">--</div>
+                            <div class="stat-card-title"><i class="fas fa-calendar" style="color: #a78bfa;"></i>
+                                Rollover In</div>
+                            <div id="ai-credit-rollover-countdown" class="stat-card-value"
+                                style="color: #a78bfa; font-size: 1.1rem;">--</div>
                         </div>
                     </div>
 
@@ -1174,19 +1409,30 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-robot" style="color: #818cf8;"></i> Guild AI Usage & Monthly Credits Desk</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Monitor per-server AI query consumption, grant bonus credits, or trigger automated monthly rollovers.</p>
+                                <div class="glass-panel-title"><i class="fas fa-robot" style="color: #818cf8;"></i>
+                                    Guild AI Usage & Monthly Credits Desk</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Monitor
+                                    per-server AI query consumption, grant bonus credits, or trigger automated monthly
+                                    rollovers.</p>
                             </div>
                             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                                <button class="btn-action btn-secondary" onclick="testAiLatency()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-stopwatch"></i> Test Latency</button>
-                                <button class="btn-action btn-secondary" onclick="flushAiCooldowns()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-fire"></i> Flush Cooldowns</button>
-                                <button class="btn-action btn-secondary" onclick="triggerAiRolloverAll()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Trigger Rollover</button>
+                                <button class="btn-action btn-secondary" onclick="testAiLatency()"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-stopwatch"></i> Test
+                                    Latency</button>
+                                <button class="btn-action btn-secondary" onclick="flushAiCooldowns()"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-fire"></i> Flush
+                                    Cooldowns</button>
+                                <button class="btn-action btn-secondary" onclick="triggerAiRolloverAll()"
+                                    style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Trigger
+                                    Rollover</button>
                             </div>
                         </div>
 
                         <!-- AI Credits List -->
-                        <div id="ai-credits-list-container" style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
-                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading AI consumption data...</div>
+                        <div id="ai-credits-list-container"
+                            style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+                            <div style="text-align: center; padding: 30px; color: var(--text-dim);">Loading AI
+                                consumption data...</div>
                         </div>
                     </div>
 
@@ -1194,28 +1440,38 @@
 
                 <!-- 8. ALERTS & BROADCASTS TAB -->
                 <div id="sec-broadcasts" class="tab-view">
-                    
+
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-bullhorn" style="color: #818cf8;"></i> Live Site Alert Bubble & Broadcast Desk</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Publish dismissible banner announcements across <code>vaztinix.dev</code> and the web dashboard.</p>
+                                <div class="glass-panel-title"><i class="fas fa-bullhorn" style="color: #818cf8;"></i>
+                                    Live Site Alert Bubble & Broadcast Desk</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Publish
+                                    dismissible banner announcements across <code>vaztinix.dev</code> and the web
+                                    dashboard.</p>
                             </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
-                            
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px;">
+
                             <!-- Alert Builder Form -->
-                            <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Alert Configuration</h4>
-                                
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">
+                                    Alert Configuration</h4>
+
                                 <div class="form-group">
                                     <label>Alert Title</label>
-                                    <input type="text" id="site-alert-title" placeholder="e.g. Nora 5.0 Maintenance Notice" oninput="previewSiteAlertBubble()">
+                                    <input type="text" id="site-alert-title"
+                                        placeholder="e.g. Nora 5.0 Maintenance Notice"
+                                        oninput="previewSiteAlertBubble()">
                                 </div>
                                 <div class="form-group">
                                     <label>Alert Message Body</label>
-                                    <textarea id="site-alert-message" rows="3" placeholder="Announce new features, maintenance schedules, or community updates..." oninput="previewSiteAlertBubble()"></textarea>
+                                    <textarea id="site-alert-message" rows="3"
+                                        placeholder="Announce new features, maintenance schedules, or community updates..."
+                                        oninput="previewSiteAlertBubble()"></textarea>
                                 </div>
                                 <div class="form-group">
                                     <label>Severity Type</label>
@@ -1228,20 +1484,32 @@
                                 </div>
                                 <div class="form-group">
                                     <label>Action Link URL (Optional)</label>
-                                    <input type="text" id="site-alert-url" placeholder="https://vaztinix.dev/docs" oninput="previewSiteAlertBubble()">
+                                    <input type="text" id="site-alert-url" placeholder="https://vaztinix.dev/docs"
+                                        oninput="previewSiteAlertBubble()">
                                 </div>
                                 <div style="display: flex; gap: 10px; margin-top: 10px;">
-                                    <button id="btn-publish-site-alert" class="btn-action" style="flex: 1;" onclick="publishSiteAlert(this)"><i class="fas fa-paper-plane"></i> Publish Site Alert</button>
-                                    <button class="btn-action btn-secondary" onclick="spawnFloatingBubbleTest()" style="padding: 0 16px;" title="Spawn live floating alert banner for preview"><i class="fas fa-eye"></i> Test Bubble</button>
+                                    <button id="btn-publish-site-alert" class="btn-action" style="flex: 1;"
+                                        onclick="publishSiteAlert(this)"><i class="fas fa-paper-plane"></i> Publish Site
+                                        Alert</button>
+                                    <button class="btn-action btn-secondary" onclick="spawnFloatingBubbleTest()"
+                                        style="padding: 0 16px;" title="Spawn live floating alert banner for preview"><i
+                                            class="fas fa-eye"></i> Test Bubble</button>
                                 </div>
                             </div>
 
                             <!-- Live Alert Preview -->
-                            <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Live Preview</h4>
-                                <div id="site-alert-preview-box" style="padding: 16px; border-radius: 10px; background: rgba(88, 101, 242, 0.1); border: 1px solid rgba(88, 101, 242, 0.3); color: #fff;">
-                                    <div id="preview-alert-title" style="font-weight: 800; font-size: 0.95rem; margin-bottom: 4px;">Nora Studio Announcement</div>
-                                    <div id="preview-alert-body" style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">Your announcement will appear here in real-time.</div>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Live
+                                    Preview</h4>
+                                <div id="site-alert-preview-box"
+                                    style="padding: 16px; border-radius: 10px; background: rgba(88, 101, 242, 0.1); border: 1px solid rgba(88, 101, 242, 0.3); color: #fff;">
+                                    <div id="preview-alert-title"
+                                        style="font-weight: 800; font-size: 0.95rem; margin-bottom: 4px;">Nora Studio
+                                        Announcement</div>
+                                    <div id="preview-alert-body"
+                                        style="font-size: 0.82rem; color: var(--text-muted); line-height: 1.4;">Your
+                                        announcement will appear here in real-time.</div>
                                 </div>
                             </div>
 
@@ -1249,9 +1517,11 @@
 
                         <!-- Active Alerts Container -->
                         <div style="margin-top: 24px;">
-                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Active Published Alerts</h4>
+                            <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Active
+                                Published Alerts</h4>
                             <div id="site-alerts-container" style="display: flex; flex-direction: column; gap: 8px;">
-                                <div style="color: var(--text-dim); font-size: 0.85rem;">No active alerts published.</div>
+                                <div style="color: var(--text-dim); font-size: 0.85rem;">No active alerts published.
+                                </div>
                             </div>
                         </div>
 
@@ -1261,93 +1531,168 @@
 
                 <!-- 9. CACHE & MAINTENANCE TAB -->
                 <div id="sec-maintenance" class="tab-view">
-                    
+
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-screwdriver-wrench" style="color: #f7f8f8;"></i> Memory & Cache Maintenance</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Purge in-memory settings caches, synchronize static telemetry, and recalculate shard presences.</p>
+                                <div class="glass-panel-title"><i class="fas fa-screwdriver-wrench"
+                                        style="color: #f7f8f8;"></i> Memory & Cache Maintenance</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Purge
+                                    in-memory settings caches, synchronize static telemetry, and recalculate shard
+                                    presences.</p>
                             </div>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
-                            
-                            <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i class="fas fa-trash-can" style="color: #f43f5e;"></i> Settings Cache</h4>
-                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Forces Nora to dump cached GuildSettings instances from memory and re-query the SQLite database on next message event.</p>
-                                <button class="btn-action btn-danger" onclick="clearSettingsCache()" style="width: 100%;">Flush Settings Cache</button>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;">
+
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i
+                                        class="fas fa-trash-can" style="color: #f43f5e;"></i> Settings Cache</h4>
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Forces
+                                    Nora to dump cached GuildSettings instances from memory and re-query the SQLite
+                                    database on next message event.</p>
+                                <button class="btn-action btn-danger" onclick="clearSettingsCache()"
+                                    style="width: 100%;">Flush Settings Cache</button>
                             </div>
 
-                            <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i class="fas fa-satellite-dish" style="color: #a78bfa;"></i> Shard Presences</h4>
-                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Forces all shards to broadcast current operational status and reconnect websockets if stale.</p>
-                                <button class="btn-action" onclick="forceShardPresenceReload()" style="width: 100%;">Reload Shard Presence</button>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i
+                                        class="fas fa-satellite-dish" style="color: #a78bfa;"></i> Shard Presences</h4>
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Forces all
+                                    shards to broadcast current operational status and reconnect websockets if stale.
+                                </p>
+                                <button class="btn-action" onclick="forceShardPresenceReload()"
+                                    style="width: 100%;">Reload Shard Presence</button>
                             </div>
 
-                            <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
-                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i class="fas fa-rotate" style="color: #10b981;"></i> Static Telemetry</h4>
-                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Synchronizes public guild counts and member metrics across static site pages.</p>
-                                <button class="btn-action" onclick="syncStaticTelemetry()" style="width: 100%;">Sync Public Telemetry</button>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i
+                                        class="fas fa-rotate" style="color: #10b981;"></i> Static Telemetry</h4>
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">
+                                    Synchronizes public guild counts and member metrics across static site pages.</p>
+                                <button class="btn-action" onclick="syncStaticTelemetry()" style="width: 100%;">Sync
+                                    Public Telemetry</button>
                             </div>
 
-                            <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i class="fas fa-database" style="color: #5e6ad2;"></i> Full Server Settings Backup</h4>
-                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Creates an immediate JSON + SQLite snapshot of all communities' settings on disk and refreshes recovery points.</p>
-                                <button class="btn-action" onclick="triggerOwnerFullBackup()" style="width: 100%; background: #5e6ad2 !important; color: #ffffff !important;">Create Full Backup Now</button>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i
+                                        class="fas fa-database" style="color: #5e6ad2;"></i> Full Server Settings Backup
+                                </h4>
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Creates an
+                                    immediate JSON + SQLite snapshot of all communities' settings on disk and refreshes
+                                    recovery points.</p>
+                                <button class="btn-action" onclick="triggerOwnerFullBackup()"
+                                    style="width: 100%; background: #5e6ad2 !important; color: #ffffff !important;">Create
+                                    Full Backup Now</button>
                             </div>
 
-                            <div style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i class="fas fa-language" style="color: #10b981;"></i> Translation Engine Cache</h4>
-                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Flushes cached dynamic AI translations and static language packs so updated translations take effect immediately.</p>
-                                <button class="btn-action btn-secondary" onclick="clearOwnerI18nCache()" style="width: 100%;">Flush Dynamic I18n Cache</button>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                                <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 6px;"><i
+                                        class="fas fa-language" style="color: #10b981;"></i> Translation Engine Cache
+                                </h4>
+                                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 14px;">Flushes
+                                    cached dynamic AI translations and static language packs so updated translations
+                                    take effect immediately.</p>
+                                <button class="btn-action btn-secondary" onclick="clearOwnerI18nCache()"
+                                    style="width: 100%;">Flush Dynamic I18n Cache</button>
                             </div>
 
                         </div>
 
-                        <div style="margin-top: 20px; background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
+                        <div
+                            style="margin-top: 20px; background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px;">
                                 <div>
-                                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0;"><i class="fas fa-shield-virus" style="color: #10b981; margin-right: 6px;"></i> Autonomous Self-Repair & Pre-Community Safety Shield</h4>
-                                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 4px 0 0 0;">Intercepts unauthorized moderation actions, blocks duplicate/flood messages before they reach communities, auto-heals Discord interaction errors, and continuously repairs database & config anomalies every 5 minutes.</p>
+                                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0;"><i
+                                            class="fas fa-shield-virus" style="color: #10b981; margin-right: 6px;"></i>
+                                        Autonomous Self-Repair & Pre-Community Safety Shield</h4>
+                                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 4px 0 0 0;">
+                                        Intercepts unauthorized moderation actions, blocks duplicate/flood messages
+                                        before they reach communities, auto-heals Discord interaction errors, and
+                                        continuously repairs database & config anomalies every 5 minutes.</p>
                                 </div>
                                 <div style="display: flex; gap: 8px;">
-                                    <button class="btn-action btn-secondary" onclick="loadOwnerSelfRepairStatus()" style="width: auto; padding: 7px 14px; font-size: 0.78rem;"><i class="fas fa-sync-alt"></i> Refresh Shield</button>
-                                    <button class="btn-action" onclick="triggerOwnerSelfRepairRun()" style="width: auto; padding: 7px 14px; font-size: 0.78rem; background: #10b981 !important; color: #052e16 !important;"><i class="fas fa-wrench"></i> Run Full Self-Repair Now</button>
+                                    <button class="btn-action btn-secondary" onclick="loadOwnerSelfRepairStatus()"
+                                        style="width: auto; padding: 7px 14px; font-size: 0.78rem;"><i
+                                            class="fas fa-sync-alt"></i> Refresh Shield</button>
+                                    <button class="btn-action" onclick="triggerOwnerSelfRepairRun()"
+                                        style="width: auto; padding: 7px 14px; font-size: 0.78rem; background: #10b981 !important; color: #052e16 !important;"><i
+                                            class="fas fa-wrench"></i> Run Full Self-Repair Now</button>
                                 </div>
                             </div>
-                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px;">
-                                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
-                                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Total Repairs Applied</div>
-                                    <div id="sr-stat-repaired" style="font-size: 1.2rem; font-weight: 800; color: #10b981; margin-top: 4px;">0</div>
+                            <div
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 12px;">
+                                <div
+                                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
+                                    <div
+                                        style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
+                                        Total Repairs Applied</div>
+                                    <div id="sr-stat-repaired"
+                                        style="font-size: 1.2rem; font-weight: 800; color: #10b981; margin-top: 4px;">0
+                                    </div>
                                 </div>
-                                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
-                                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Community Actions Blocked</div>
-                                    <div id="sr-stat-blocked" style="font-size: 1.2rem; font-weight: 800; color: #f7f8f8; margin-top: 4px;">0</div>
+                                <div
+                                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
+                                    <div
+                                        style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
+                                        Community Actions Blocked</div>
+                                    <div id="sr-stat-blocked"
+                                        style="font-size: 1.2rem; font-weight: 800; color: #f7f8f8; margin-top: 4px;">0
+                                    </div>
                                 </div>
-                                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
-                                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Interactions Auto-Healed</div>
-                                    <div id="sr-stat-healed" style="font-size: 1.2rem; font-weight: 800; color: #a78bfa; margin-top: 4px;">0</div>
+                                <div
+                                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
+                                    <div
+                                        style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
+                                        Interactions Auto-Healed</div>
+                                    <div id="sr-stat-healed"
+                                        style="font-size: 1.2rem; font-weight: 800; color: #a78bfa; margin-top: 4px;">0
+                                    </div>
                                 </div>
-                                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
-                                    <div style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Duplicate/Flood Suppressed</div>
-                                    <div id="sr-stat-suppressed" style="font-size: 1.2rem; font-weight: 800; color: #fbbf24; margin-top: 4px;">0</div>
+                                <div
+                                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px;">
+                                    <div
+                                        style="font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">
+                                        Duplicate/Flood Suppressed</div>
+                                    <div id="sr-stat-suppressed"
+                                        style="font-size: 1.2rem; font-weight: 800; color: #fbbf24; margin-top: 4px;">0
+                                    </div>
                                 </div>
                             </div>
-                            <div id="owner-self-repair-events" style="display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; font-size: 0.78rem; color: var(--text-muted);">
-                                <div>Active & monitoring connected communities in real time. Click "Refresh Shield" or "Run Full Self-Repair Now" to inspect telemetry.</div>
+                            <div id="owner-self-repair-events"
+                                style="display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; font-size: 0.78rem; color: var(--text-muted);">
+                                <div>Active & monitoring connected communities in real time. Click "Refresh Shield" or
+                                    "Run Full Self-Repair Now" to inspect telemetry.</div>
                             </div>
                         </div>
 
-                        <div style="margin-top: 20px; background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+                        <div
+                            style="margin-top: 20px; background: rgba(0,0,0,0.3); padding: 18px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
                                 <div>
-                                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0;"><i class="fas fa-history" style="color: #f7f8f8; margin-right: 6px;"></i> Automatic Server Settings Snapshots</h4>
-                                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 4px 0 0 0;">Every dashboard save, <code>/setup</code> update, or reset is automatically snapshotted. Restore any server below.</p>
+                                    <h4 style="font-size: 0.95rem; font-weight: 700; color: #fff; margin: 0;"><i
+                                            class="fas fa-history" style="color: #f7f8f8; margin-right: 6px;"></i>
+                                        Automatic Server Settings Snapshots</h4>
+                                    <p style="font-size: 0.78rem; color: var(--text-muted); margin: 4px 0 0 0;">Every
+                                        dashboard save, <code>/setup</code> update, or reset is automatically
+                                        snapshotted. Restore any server below.</p>
                                 </div>
-                                <button class="btn-action btn-secondary" onclick="loadOwnerSettingsBackups()" style="width: auto; padding: 7px 14px; font-size: 0.78rem;"><i class="fas fa-sync-alt"></i> Load Recent Snapshots</button>
+                                <button class="btn-action btn-secondary" onclick="loadOwnerSettingsBackups()"
+                                    style="width: auto; padding: 7px 14px; font-size: 0.78rem;"><i
+                                        class="fas fa-sync-alt"></i> Load Recent Snapshots</button>
                             </div>
-                            <div id="owner-settings-backups-container" style="display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto;">
-                                <div style="font-size: 0.82rem; color: var(--text-dim); padding: 12px 0;">Click "Load Recent Snapshots" to inspect or restore server configuration snapshots.</div>
+                            <div id="owner-settings-backups-container"
+                                style="display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto;">
+                                <div style="font-size: 0.82rem; color: var(--text-dim); padding: 12px 0;">Click "Load
+                                    Recent Snapshots" to inspect or restore server configuration snapshots.</div>
                             </div>
                         </div>
                     </div>
@@ -1359,32 +1704,65 @@
                     <div class="glass-panel">
                         <div class="glass-panel-header">
                             <div>
-                                <div class="glass-panel-title"><i class="fas fa-sliders" style="color: #5e6ad2;"></i> Hiatus Community Lock & Current Feature Operations</div>
-                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Monitor active tester lock enforcement, platform delayed server tasks, universal dynamic translation cache, and NoraAI neural vector model state.</p>
+                                <div class="glass-panel-title"><i class="fas fa-sliders" style="color: #5e6ad2;"></i>
+                                    Hiatus Community Lock & Current Feature Operations</div>
+                                <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 4px;">Monitor active
+                                    tester lock enforcement, platform delayed server tasks, universal dynamic
+                                    translation cache, and NoraAI neural vector model state.</p>
                             </div>
-                            <button class="btn-action btn-secondary" onclick="loadOperationsOverview()" style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh Controls</button>
+                            <button class="btn-action btn-secondary" onclick="loadOperationsOverview()"
+                                style="font-size: 0.76rem; padding: 6px 12px;"><i class="fas fa-rotate"></i> Refresh
+                                Controls</button>
                         </div>
 
-                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px;">
-                            <div style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                                <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Community Lock Guard</div>
-                                <div id="ops-lock-status" style="font-size: 1rem; font-weight: 700; color: #f59e0b; margin-top: 4px;">Checking...</div>
-                                <div id="ops-guilds-coverage" style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">--</div>
+                        <div
+                            style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px;">
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                                <div
+                                    style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                                    Community Lock Guard</div>
+                                <div id="ops-lock-status"
+                                    style="font-size: 1rem; font-weight: 700; color: #f59e0b; margin-top: 4px;">
+                                    Checking...</div>
+                                <div id="ops-guilds-coverage"
+                                    style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">--</div>
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                                <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Queued Delayed Tasks</div>
-                                <div id="ops-delayed-summary" style="font-size: 1rem; font-weight: 700; color: #f7f8f8; margin-top: 4px;">0 Tasks</div>
-                                <div id="ops-reminder-summary" style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">0 Personal Reminders</div>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                                <div
+                                    style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                                    Queued Delayed Tasks</div>
+                                <div id="ops-delayed-summary"
+                                    style="font-size: 1rem; font-weight: 700; color: #f7f8f8; margin-top: 4px;">0 Tasks
+                                </div>
+                                <div id="ops-reminder-summary"
+                                    style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">0 Personal
+                                    Reminders</div>
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                                <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">Dynamic i18n Cache</div>
-                                <div id="ops-i18n-stats" style="font-size: 1rem; font-weight: 700; color: #10b981; margin-top: 4px;">0 cached strings</div>
-                                <button class="btn-action btn-secondary" onclick="clearOwnerI18nCache()" style="margin-top: 8px; padding: 5px 10px; font-size: 0.74rem; width: 100%;">Clear Dynamic Cache</button>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                                <div
+                                    style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                                    Dynamic i18n Cache</div>
+                                <div id="ops-i18n-stats"
+                                    style="font-size: 1rem; font-weight: 700; color: #10b981; margin-top: 4px;">0 cached
+                                    strings</div>
+                                <button class="btn-action btn-secondary" onclick="clearOwnerI18nCache()"
+                                    style="margin-top: 8px; padding: 5px 10px; font-size: 0.74rem; width: 100%;">Clear
+                                    Dynamic Cache</button>
                             </div>
-                            <div style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                                <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">NoraAI Vector Brain</div>
-                                <div id="ops-ai-brain-stats" style="font-size: 1rem; font-weight: 700; color: #f7f8f8; margin-top: 4px;">Loading...</div>
-                                <div id="ops-ai-brain-meta" style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">aura_vector_graph.json</div>
+                            <div
+                                style="background: rgba(0,0,0,0.3); padding: 14px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                                <div
+                                    style="font-size: 0.72rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">
+                                    NoraAI Vector Brain</div>
+                                <div id="ops-ai-brain-stats"
+                                    style="font-size: 1rem; font-weight: 700; color: #f7f8f8; margin-top: 4px;">
+                                    Loading...</div>
+                                <div id="ops-ai-brain-meta"
+                                    style="font-size: 0.75rem; color: var(--text-dim); margin-top: 4px;">
+                                    aura_vector_graph.json</div>
                             </div>
                         </div>
 
@@ -1401,15 +1779,22 @@
                             </div>
                         </div>
 
-                        <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 10px; border: 1px solid var(--border-subtle);">
-                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
+                        <div
+                            style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 10px; border: 1px solid var(--border-subtle);">
+                            <div
+                                style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px;">
                                 <div>
-                                    <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin: 0;">Scheduled Delayed Tasks & Reminders Queue</h4>
-                                    <p style="font-size: 0.76rem; color: var(--text-muted); margin: 3px 0 0 0;">Inspect active guild automation actions (settings updates, slowmode, lockdowns, announcements) and personal reminders.</p>
+                                    <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin: 0;">Scheduled
+                                        Delayed Tasks & Reminders Queue</h4>
+                                    <p style="font-size: 0.76rem; color: var(--text-muted); margin: 3px 0 0 0;">Inspect
+                                        active guild automation actions (settings updates, slowmode, lockdowns,
+                                        announcements) and personal reminders.</p>
                                 </div>
                             </div>
-                            <div id="ops-delayed-tasks-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;">
-                                <div style="font-size: 0.82rem; color: var(--text-dim); padding: 12px 0;">Loading queued automation tasks...</div>
+                            <div id="ops-delayed-tasks-list"
+                                style="display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto;">
+                                <div style="font-size: 0.82rem; color: var(--text-dim); padding: 12px 0;">Loading queued
+                                    automation tasks...</div>
                             </div>
                         </div>
                     </div>
@@ -1422,34 +1807,57 @@
     </div>
 
     <!-- Modals Section -->
-    <div id="revoke-modal" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.82); align-items: center; justify-content: center; padding: 20px;">
-        <div style="background: #0f1014; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-lg); width: 100%; max-width: 540px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85); overflow: hidden;">
-            <div id="revoke-modal-header" style="padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; background: rgba(244, 63, 94, 0.06);">
+    <div id="revoke-modal"
+        style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.82); align-items: center; justify-content: center; padding: 20px;">
+        <div
+            style="background: #0f1014; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-lg); width: 100%; max-width: 540px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85); overflow: hidden;">
+            <div id="revoke-modal-header"
+                style="padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; background: rgba(244, 63, 94, 0.06);">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                    <span class="card-icon-badge" style="background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.3); color: #f43f5e; width: 34px; height: 34px; font-size: 0.95rem;">
+                    <span class="card-icon-badge"
+                        style="background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.3); color: #f43f5e; width: 34px; height: 34px; font-size: 0.95rem;">
                         <i id="revoke-modal-icon" class="fas fa-triangle-exclamation"></i>
                     </span>
-                    <h3 id="revoke-modal-title" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #fff;">Server Revocation</h3>
+                    <h3 id="revoke-modal-title" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #fff;">
+                        Server Revocation</h3>
                 </div>
-                <button onclick="closeRevokeModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; padding: 4px 8px; line-height: 1; transition: var(--transition-smooth);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">&times;</button>
+                <button onclick="closeRevokeModal()"
+                    style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; padding: 4px 8px; line-height: 1; transition: var(--transition-smooth);"
+                    onmouseover="this.style.color='#fff'"
+                    onmouseout="this.style.color='var(--text-muted)'">&times;</button>
             </div>
             <div style="padding: 24px;">
-                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 18px;">
-                    <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em;">Target Server</div>
-                    <div id="revoke-modal-target" style="font-size: 0.98rem; font-weight: 700; color: #fff; margin-top: 4px; word-break: break-all;">--</div>
+                <div
+                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 18px;">
+                    <div
+                        style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em;">
+                        Target Server</div>
+                    <div id="revoke-modal-target"
+                        style="font-size: 0.98rem; font-weight: 700; color: #fff; margin-top: 4px; word-break: break-all;">
+                        --</div>
                 </div>
-                <div id="revoke-modal-warning" style="font-size: 0.84rem; line-height: 1.6; color: #f59e0b; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 18px;">
+                <div id="revoke-modal-warning"
+                    style="font-size: 0.84rem; line-height: 1.6; color: #f59e0b; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 18px;">
                 </div>
                 <div class="form-group" style="margin-bottom: 20px;">
-                    <label style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.78rem; margin-bottom: 8px;">
+                    <label
+                        style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.78rem; margin-bottom: 8px;">
                         <span>Reason for Revocation <span style="color: #f43f5e;">*</span></span>
-                        <span id="revoke-char-count" style="color: var(--text-muted); font-size: 0.75rem;">0 / 500</span>
+                        <span id="revoke-char-count" style="color: var(--text-muted); font-size: 0.75rem;">0 /
+                            500</span>
                     </label>
-                    <textarea id="revoke-reason-input" rows="4" maxlength="500" placeholder="State why this server is being revoked. Nora will send this directly in an official DM embed to the server owner before departing..." oninput="updateRevokeCharCount()" style="width: 100%; box-sizing: border-box; background: rgba(8, 10, 18, 0.75); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none; line-height: 1.5; transition: var(--transition-smooth);" onfocus="this.style.borderColor='#f43f5e'; this.style.boxShadow='0 0 0 3px rgba(244, 63, 94, 0.2)';" onblur="this.style.borderColor='var(--border-subtle)'; this.style.boxShadow='none';"></textarea>
+                    <textarea id="revoke-reason-input" rows="4" maxlength="500"
+                        placeholder="State why this server is being revoked. Nora will send this directly in an official DM embed to the server owner before departing..."
+                        oninput="updateRevokeCharCount()"
+                        style="width: 100%; box-sizing: border-box; background: rgba(8, 10, 18, 0.75); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; color: #fff; font-family: inherit; font-size: 0.9rem; outline: none; line-height: 1.5; transition: var(--transition-smooth);"
+                        onfocus="this.style.borderColor='#f43f5e'; this.style.boxShadow='0 0 0 3px rgba(244, 63, 94, 0.2)';"
+                        onblur="this.style.borderColor='var(--border-subtle)'; this.style.boxShadow='none';"></textarea>
                 </div>
                 <div style="display: flex; gap: 12px; justify-content: flex-end; align-items: center;">
-                    <button onclick="closeRevokeModal()" class="logout" style="padding: 10px 20px; font-size: 0.85rem; border-color: var(--border-subtle); color: var(--text-muted); cursor: pointer;">Cancel</button>
-                    <button id="revoke-modal-submit-btn" onclick="submitServerRevoke()" class="btn-action" style="padding: 10px 24px; font-size: 0.88rem; font-weight: 700; width: auto; background: #e11d48 !important; color: #fff !important; cursor: pointer;">
+                    <button onclick="closeRevokeModal()" class="logout"
+                        style="padding: 10px 20px; font-size: 0.85rem; border-color: var(--border-subtle); color: var(--text-muted); cursor: pointer;">Cancel</button>
+                    <button id="revoke-modal-submit-btn" onclick="submitServerRevoke()" class="btn-action"
+                        style="padding: 10px 24px; font-size: 0.88rem; font-weight: 700; width: auto; background: #e11d48 !important; color: #fff !important; cursor: pointer;">
                         Confirm Revocation
                     </button>
                 </div>
@@ -1458,38 +1866,59 @@
     </div>
 
     <!-- AI Credit Management Modal -->
-    <div id="ai-credit-modal" style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.84); align-items: center; justify-content: center; padding: 20px;">
-        <div style="background: #0f1014; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-lg); width: 100%; max-width: 520px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85); overflow: hidden;">
-            <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; background: rgba(245, 158, 11, 0.06);">
+    <div id="ai-credit-modal"
+        style="display: none; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.84); align-items: center; justify-content: center; padding: 20px;">
+        <div
+            style="background: #0f1014; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: var(--radius-lg); width: 100%; max-width: 520px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85); overflow: hidden;">
+            <div
+                style="padding: 20px 24px; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: space-between; background: rgba(245, 158, 11, 0.06);">
                 <div style="display: flex; align-items: center; gap: 12px;">
-                    <span class="card-icon-badge" style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; width: 34px; height: 34px; font-size: 0.95rem;">
+                    <span class="card-icon-badge"
+                        style="background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); color: #fbbf24; width: 34px; height: 34px; font-size: 0.95rem;">
                         <i class="fas fa-coins"></i>
                     </span>
-                    <h3 id="ai-credit-modal-title" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #fff;">Server AI Credit Override</h3>
+                    <h3 id="ai-credit-modal-title" style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #fff;">
+                        Server AI Credit Override</h3>
                 </div>
-                <button onclick="closeCreditModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; padding: 4px 8px; line-height: 1; transition: var(--transition-smooth);" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">&times;</button>
+                <button onclick="closeCreditModal()"
+                    style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; padding: 4px 8px; line-height: 1; transition: var(--transition-smooth);"
+                    onmouseover="this.style.color='#fff'"
+                    onmouseout="this.style.color='var(--text-muted)'">&times;</button>
             </div>
             <div style="padding: 24px;">
-                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px;">
-                    <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em;">Target Server</div>
-                    <div id="ai-credit-modal-target" style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-top: 4px; word-break: break-all;">--</div>
+                <div
+                    style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 16px;">
+                    <div
+                        style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.06em;">
+                        Target Server</div>
+                    <div id="ai-credit-modal-target"
+                        style="font-size: 0.95rem; font-weight: 700; color: #fff; margin-top: 4px; word-break: break-all;">
+                        --</div>
                 </div>
-                <div id="ai-credit-modal-desc" style="font-size: 0.82rem; line-height: 1.5; color: #fbbf24; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.22); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 18px;">
+                <div id="ai-credit-modal-desc"
+                    style="font-size: 0.82rem; line-height: 1.5; color: #fbbf24; background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.22); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 18px;">
                 </div>
                 <div class="form-group" style="margin-bottom: 16px;">
-                    <label id="ai-credit-modal-input-label" style="font-weight: 700; font-size: 0.78rem; margin-bottom: 8px; display: block; color: #fff;">
+                    <label id="ai-credit-modal-input-label"
+                        style="font-weight: 700; font-size: 0.78rem; margin-bottom: 8px; display: block; color: #fff;">
                         Credit Amount
                     </label>
-                    <input type="number" id="ai-credit-modal-input" min="1" step="50" style="width: 100%; box-sizing: border-box; background: rgba(8, 10, 18, 0.75); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; color: #fff; font-family: inherit; font-size: 1.05rem; font-weight: 700; outline: none; transition: var(--transition-smooth);" onfocus="this.style.borderColor='#fbbf24'; this.style.boxShadow='0 0 0 3px rgba(245, 158, 11, 0.2)';" onblur="this.style.borderColor='var(--border-subtle)'; this.style.boxShadow='none';">
+                    <input type="number" id="ai-credit-modal-input" min="1" step="50"
+                        style="width: 100%; box-sizing: border-box; background: rgba(8, 10, 18, 0.75); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 12px; color: #fff; font-family: inherit; font-size: 1.05rem; font-weight: 700; outline: none; transition: var(--transition-smooth);"
+                        onfocus="this.style.borderColor='#fbbf24'; this.style.boxShadow='0 0 0 3px rgba(245, 158, 11, 0.2)';"
+                        onblur="this.style.borderColor='var(--border-subtle)'; this.style.boxShadow='none';">
                 </div>
                 <div style="margin-bottom: 22px;">
-                    <div style="font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; font-weight: 600;">Quick Presets:</div>
+                    <div style="font-size: 0.72rem; color: var(--muted); margin-bottom: 6px; font-weight: 600;">Quick
+                        Presets:</div>
                     <div id="ai-credit-modal-chips" style="display: flex; gap: 6px; flex-wrap: wrap;">
                     </div>
                 </div>
                 <div style="display: flex; gap: 12px; justify-content: flex-end; align-items: center;">
-                    <button onclick="closeCreditModal()" class="logout" style="padding: 10px 20px; font-size: 0.85rem; border-color: var(--border-subtle); color: var(--text-muted); cursor: pointer;">Cancel</button>
-                    <button id="ai-credit-modal-submit-btn" onclick="submitCreditModal()" class="btn-action" style="padding: 10px 24px; font-size: 0.88rem; font-weight: 700; width: auto; background: #fbbf24 !important; color: #08090a !important; cursor: pointer;">
+                    <button onclick="closeCreditModal()" class="logout"
+                        style="padding: 10px 20px; font-size: 0.85rem; border-color: var(--border-subtle); color: var(--text-muted); cursor: pointer;">Cancel</button>
+                    <button id="ai-credit-modal-submit-btn" onclick="submitCreditModal()" class="btn-action"
+                        style="padding: 10px 24px; font-size: 0.88rem; font-weight: 700; width: auto; background: #fbbf24 !important; color: #08090a !important; cursor: pointer;">
                         Apply
                     </button>
                 </div>
@@ -1500,7 +1929,7 @@
     <!-- Enhanced Script Engine with Tab Navigation & Complete API Methods -->
     <script>
         // Tab switcher
-        window.switchOwnerTab = function(tabId) {
+        window.switchOwnerTab = function (tabId) {
             document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
             document.querySelectorAll('.side-nav-link').forEach(l => l.classList.remove('active'));
 
@@ -1512,7 +1941,7 @@
 
             try {
                 window.location.hash = tabId;
-            } catch (e) {}
+            } catch (e) { }
 
             // Trigger tab specific loads if needed
             if (tabId === 'insite') {
@@ -1537,8 +1966,8 @@
             }
         });
 
-        
-        window.getApiBaseUrl = function() {
+
+        window.getApiBaseUrl = function () {
             const host = window.location.hostname;
 
             // 1. When running on localhost / loopback / local IP network, ALWAYS use current local origin!
@@ -1548,7 +1977,7 @@
                 try {
                     const parsedSaved = new URL(saved);
                     isLocalSaved = parsedSaved.hostname === 'localhost' || parsedSaved.hostname === '127.0.0.1';
-                } catch (e) {}
+                } catch (e) { }
                 if (saved && !isLocalSaved) {
                     localStorage.removeItem('nora_api_url');
                 }
@@ -1577,9 +2006,9 @@
         // Check OAuth Implicit Token
         const fragment = new URLSearchParams(window.location.hash.slice(1));
         const accessToken = fragment.get('access_token');
-        
-        
-        window.safeOwnerDate = function(val, mode) {
+
+
+        window.safeOwnerDate = function (val, mode) {
             if (!val) return 'N/A';
             let d;
             if (typeof val === 'number' || /^\d{10,15}$/.test(String(val).trim())) {
@@ -1595,15 +2024,15 @@
 
         function getAdminAuthToken() {
             let storedAdmin = '';
-            try { storedAdmin = localStorage.getItem('nora_admin_token') || sessionStorage.getItem('nora_admin_token') || ''; } catch (e) {}
+            try { storedAdmin = localStorage.getItem('nora_admin_token') || sessionStorage.getItem('nora_admin_token') || ''; } catch (e) { }
             let t = storedAdmin ||
-                    sessionStorage.getItem('discord_token') ||
-                    localStorage.getItem('discord_token') ||
-                    localStorage.getItem('discord_token_val') ||
-                    localStorage.getItem('nora_discord_token') ||
-                    '';
+                sessionStorage.getItem('discord_token') ||
+                localStorage.getItem('discord_token') ||
+                localStorage.getItem('discord_token_val') ||
+                localStorage.getItem('nora_discord_token') ||
+                '';
             if (t && !storedAdmin) {
-                try { localStorage.setItem('nora_admin_token', t); } catch (e) {}
+                try { localStorage.setItem('nora_admin_token', t); } catch (e) { }
             }
             return t;
         }
@@ -1618,7 +2047,7 @@
             verifyToken(token);
         }
 
-        window.handleAdminLogin = function() {
+        window.handleAdminLogin = function () {
             const existing = getAdminAuthToken();
             if (existing) {
                 verifyToken(existing);
@@ -1684,7 +2113,7 @@
                     try {
                         const errData = await res.json();
                         errMsg = errData.error || errData.details || errMsg;
-                    } catch (jsonErr) {}
+                    } catch (jsonErr) { }
                     const errObj = new Error(errMsg); errObj.status = res.status; throw errObj;
                 }
 
@@ -1694,7 +2123,7 @@
                     if (verifyData && Array.isArray(verifyData.guilds)) {
                         activeServers = verifyData.guilds;
                     }
-                } catch (_) {}
+                } catch (_) { }
 
                 // Reveal workspace
                 document.getElementById('lock-screen').style.display = 'none';
@@ -1717,8 +2146,8 @@
             }
         }
 
-        
-        
+
+
         async function fetchWatchedUsers(t) {
             const container = document.getElementById('watched-list-container');
             const countEl = document.getElementById('watched-count');
@@ -1970,7 +2399,7 @@
             try {
                 const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
                 const es = new EventSource(`${apiBase}/api/notifications/stream`);
-                es.onmessage = function(event) {
+                es.onmessage = function (event) {
                     if (!event.data) return;
                     try {
                         const payload = JSON.parse(event.data);
@@ -1978,15 +2407,15 @@
                             console.log('[Owner Stream] Live announcement received:', payload.alert);
                             loadSiteAlerts();
                         }
-                    } catch (_) {}
+                    } catch (_) { }
                 };
-            } catch (_) {}
+            } catch (_) { }
         }
         initAdminRealtimeStream();
 
-    
 
-        
+
+
         let insiteVerifications = [];
         let activeInsiteTab = 'all';
 
@@ -2249,7 +2678,7 @@
         async function loadAdminDeskData() {
             const authToken = getAdminAuthToken();
             const apiBase = window.getApiBaseUrl();
-            
+
             // ⚡ Instant Telemetry & UI Render: Show Overview & Health immediately without blocking!
             loadSystemDiagnostics();
             renderLists();
@@ -2306,7 +2735,7 @@
         }
 
 
-        
+
         // Centralized Sidebar Badges Syncer
         function updateSidebarBadges() {
             try {
@@ -2330,11 +2759,11 @@
                     const el = document.getElementById('badge-alerts-count');
                     if (el) el.textContent = siteAlertsList.length;
                 }
-            } catch (_) {}
+            } catch (_) { }
         }
 
         // Global Admin Search Functionality
-        window.filterGlobalAdmin = function() {
+        window.filterGlobalAdmin = function () {
             const query = (document.getElementById('global-admin-search')?.value || '').toLowerCase().trim();
             const activeTab = document.querySelector('.tab-view.active');
             if (!activeTab) return;
@@ -2361,7 +2790,7 @@
         window.currentClusterShards = [];
         window.activeShardExplorerId = null;
 
-        window.openShardServersModal = function(shardId) {
+        window.openShardServersModal = function (shardId) {
             window.activeShardExplorerId = shardId;
             const shard = (window.currentClusterShards || []).find(s => s.id === shardId);
             const modal = document.getElementById('shard-servers-modal');
@@ -2378,16 +2807,16 @@
             modal.style.display = 'flex';
         };
 
-        window.closeShardModal = function() {
+        window.closeShardModal = function () {
             const modal = document.getElementById('shard-servers-modal');
             if (modal) modal.style.display = 'none';
         };
 
-        window.filterShardServersList = function() {
+        window.filterShardServersList = function () {
             const shard = (window.currentClusterShards || []).find(s => s.id === window.activeShardExplorerId);
             if (!shard) return;
             const query = (document.getElementById('shard-server-search')?.value || '').toLowerCase().trim();
-            const servers = (shard.guildsList || []).filter(g => 
+            const servers = (shard.guildsList || []).filter(g =>
                 (g.name || '').toLowerCase().includes(query) || (g.id || '').includes(query)
             );
             renderShardServersList(servers);
@@ -2403,8 +2832,8 @@
             }
 
             container.innerHTML = servers.map(s => {
-                const iconHtml = s.icon 
-                    ? `<img src="${s.icon}" style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover;" onerror="this.outerHTML='<div style=\'width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;\'>${(s.name||'S')[0]}</div>';">`
+                const iconHtml = s.icon
+                    ? `<img src="${s.icon}" style="width: 38px; height: 38px; border-radius: 10px; object-fit: cover;" onerror="this.outerHTML='<div style=\'width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;\'>${(s.name || 'S')[0]}</div>';">`
                     : `<div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(139, 92, 246, 0.2); border: 1px solid rgba(139, 92, 246, 0.4); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #c4b5fd;">${(s.name || 'S')[0]}</div>`;
 
                 return `
@@ -2542,7 +2971,7 @@
         function renderLists() {
             const searchInput = document.getElementById('global-admin-search') || document.getElementById('search-input');
             const searchTerm = (searchInput?.value || '').toLowerCase().trim();
-            
+
             // Filter servers
             const filteredServers = (activeServers || []).filter(s => {
                 if (!s) return false;
@@ -2550,7 +2979,7 @@
                 const name = String(s.name || '').toLowerCase();
                 return id.includes(searchTerm) || name.includes(searchTerm);
             });
-            
+
             // Filter users
             const filteredUsers = (authedUsers || []).filter(u => {
                 if (!u) return false;
@@ -2559,7 +2988,7 @@
                 const dname = String(u.displayName || '').toLowerCase();
                 return uid.includes(searchTerm) || uname.includes(searchTerm) || dname.includes(searchTerm);
             });
-            
+
             // Filter terminated
             const filteredTerminated = (terminatedUsers || []).filter(t => {
                 if (!t) return false;
@@ -2576,7 +3005,7 @@
             if (elUc) elUc.textContent = (authedUsers || []).length;
             const elTc = document.getElementById('terminated-count');
             if (elTc) elTc.textContent = (terminatedUsers || []).length;
-            
+
             const elAct = document.getElementById('count-active-servers');
             if (elAct) elAct.textContent = (activeServers || []).length;
             const elBadgeS = document.getElementById('badge-servers-count');
@@ -2594,12 +3023,12 @@
                         : '<div style="color: var(--muted); font-size: 0.85rem; padding: 14px 0; text-align: center;"><i class="fas fa-spinner fa-spin" style="margin-right: 6px;"></i> Loading servers...</div>';
                 } else {
                     serversContainer.innerHTML = filteredServers.map(s => {
-                        const premiumStatus = s.isManualPremium 
+                        const premiumStatus = s.isManualPremium
                             ? `<span style="color: #ffd700; font-size: 0.75rem;" title="Manual Premium"><i class="fas fa-gem"></i> Lifetime</span>`
-                            : s.isPremium 
+                            : s.isPremium
                                 ? `<span style="color: #10b981; font-size: 0.75rem;" title="Automatic Premium"><i class="fas fa-credit-card"></i> Auto</span>`
                                 : '';
-                        const expiryInfo = s.paidExpiresAt 
+                        const expiryInfo = s.paidExpiresAt
                             ? `<div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">⌛ Subscription: Expires ${safeOwnerDate(s.paidExpiresAt, 'date')}</div>`
                             : '';
                         const hasAnyPremium = s.isPremium || s.isManualPremium || s.paidExpiresAt;
@@ -2646,12 +3075,12 @@
                         : '<div style="color: var(--muted); font-size: 0.85rem; padding: 14px 0; text-align: center;"><i class="fas fa-spinner fa-spin" style="margin-right: 6px;"></i> Loading users...</div>';
                 } else {
                     usersContainer.innerHTML = filteredUsers.map(u => {
-                        const premiumStatus = u.isManualPremium 
+                        const premiumStatus = u.isManualPremium
                             ? `<span style="color: #ffd700; font-size: 0.75rem;" title="Manual Premium"><i class="fas fa-gem"></i> Lifetime</span>`
-                            : u.isPremium 
+                            : u.isPremium
                                 ? `<span style="color: #10b981; font-size: 0.75rem;" title="Automatic Premium"><i class="fas fa-credit-card"></i> Auto</span>`
                                 : '';
-                        const expiryInfo = u.paidExpiresAt 
+                        const expiryInfo = u.paidExpiresAt
                             ? `<div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">⌛ Subscription: Expires ${safeOwnerDate(u.paidExpiresAt, 'date')}</div>`
                             : '';
                         const hasAnyPremium = u.isPremium || u.isManualPremium || u.paidExpiresAt;
@@ -2692,10 +3121,10 @@
                     terminatedContainer.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem; padding: 10px 0; text-align: center;">No terminated users.</div>';
                 } else {
                     terminatedContainer.innerHTML = filteredTerminated.map(t => {
-                        const statusBadge = t.isTempBanned 
+                        const statusBadge = t.isTempBanned
                             ? `<span style="background: rgba(255, 165, 0, 0.1); border: 1px solid rgba(255, 165, 0, 0.2); color: orange; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Temp Block</span>`
                             : `<span style="background: rgba(248, 81, 73, 0.1); border: 1px solid rgba(248, 81, 73, 0.2); color: #ff5555; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; font-weight: 600;">Perm Ban</span>`;
-                        
+
                         const expiryText = t.isTempBanned && t.tempBlacklistExpiresAt
                             ? `<div style="font-size: 0.7rem; color: orange; margin-top: 4px;">⌛ Expires: ${safeOwnerDate(t.tempBlacklistExpiresAt, 'full')}</div>`
                             : '';
@@ -2725,8 +3154,8 @@
             }
 
             // Filter IP Bans
-            const filteredIpBans = ipBans.filter(b => 
-                b.ipAddress.includes(searchTerm) || 
+            const filteredIpBans = ipBans.filter(b =>
+                b.ipAddress.includes(searchTerm) ||
                 (b.associatedUserId && b.associatedUserId.includes(searchTerm)) ||
                 (b.reason || '').toLowerCase().includes(searchTerm) ||
                 (b.user && b.user.username.toLowerCase().includes(searchTerm))
@@ -2740,7 +3169,7 @@
                     ipBansContainer.innerHTML = '<div style="color: var(--muted); font-size: 0.85rem; padding: 10px 0; text-align: center;">No banned IPs.</div>';
                 } else {
                     ipBansContainer.innerHTML = filteredIpBans.map(b => {
-                        const userMark = b.user 
+                        const userMark = b.user
                             ? `
                             <div style="display: flex; align-items: center; gap: 6px; margin-top: 4px; background: rgba(255,255,255,0.01); padding: 4px; border-radius: 4px;">
                                 <img src="${b.user.avatar}" style="width: 18px; height: 18px; border-radius: 50%;" onerror="this.onerror=null; this.src='/nora.png';">
@@ -2749,7 +3178,7 @@
                             </div>
                             `
                             : `<div style="font-size: 0.7rem; color: var(--muted); margin-top: 4px;">No associated Discord user.</div>`;
-                        
+
                         return `
                         <div style="display: flex; flex-direction: column; gap: 6px; background: rgba(255,255,255,0.02); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
                             <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
@@ -2930,7 +3359,7 @@
             const container = document.getElementById('revoked-servers-list-container');
             if (!container) return;
 
-            const filtered = (blacklistedServers || []).filter(b => 
+            const filtered = (blacklistedServers || []).filter(b =>
                 (String(b.guildId || '')).includes(searchTerm) ||
                 (String(b.guildName || '')).toLowerCase().includes(searchTerm) ||
                 (String(b.reason || '')).toLowerCase().includes(searchTerm)
@@ -3004,12 +3433,12 @@
 
         window.allIncidentItems = [];
 
-        window.filterIncidentsList = function() {
+        window.filterIncidentsList = function () {
             const query = (document.getElementById('incidents-search-input')?.value || document.getElementById('global-admin-search')?.value || '').toLowerCase().trim();
             const container = document.getElementById('status-flags-container');
             if (!container) return;
 
-            const filtered = (window.allIncidentItems || []).filter(f => 
+            const filtered = (window.allIncidentItems || []).filter(f =>
                 (f.title || '').toLowerCase().includes(query) ||
                 (f.message || '').toLowerCase().includes(query) ||
                 (f.resolutionNote || '').toLowerCase().includes(query) ||
@@ -3226,7 +3655,7 @@
                 const apiBase = window.getApiBaseUrl();
                 const res = await fetch(`${apiBase}/api/admin/global-ban`, {
                     method: 'POST',
-                    headers: { 
+                    headers: {
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${getAdminAuthToken()}`
                     },
@@ -3448,8 +3877,8 @@
         function renderFilteredSiteAlerts(filterQuery = '') {
             const container = document.getElementById('site-alerts-container');
             if (!container) return;
-            const alerts = (window.siteAlertsList || []).filter(a => 
-                (a.title || '').toLowerCase().includes(filterQuery) || 
+            const alerts = (window.siteAlertsList || []).filter(a =>
+                (a.title || '').toLowerCase().includes(filterQuery) ||
                 (a.message || '').toLowerCase().includes(filterQuery)
             );
 
@@ -3529,7 +3958,7 @@
             }
         }
 
-        window.spawnFloatingBubbleTest = function() {
+        window.spawnFloatingBubbleTest = function () {
             const title = (document.getElementById('site-alert-title')?.value || document.getElementById('alert-title')?.value || '').trim() || 'Nora Studio Announcement';
             const message = (document.getElementById('site-alert-message')?.value || document.getElementById('alert-message')?.value || '').trim() || 'Notice: This is a live preview of your dismissible broadcast alert.';
             const type = document.getElementById('site-alert-type')?.value || document.getElementById('alert-type')?.value || 'info';
@@ -3629,8 +4058,8 @@
 
             if (!title || !content) return alert('Title and content are required.');
 
-            const confirmMsg = targetUserId 
-                ? `Send notification to user ${targetUserId}?` 
+            const confirmMsg = targetUserId
+                ? `Send notification to user ${targetUserId}?`
                 : 'Send this notification to ALL authenticated dashboard users?';
             if (!confirm(confirmMsg)) return;
 
@@ -3700,12 +4129,12 @@
             localStorage.removeItem('nora_admin_token');
             window.location.reload();
         }
-    
+
 
         async function performLogout() {
             const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token') || localStorage.getItem('nora_auth_token') || getAdminAuthToken();
 
-            try { sessionStorage.clear(); } catch(e) {}
+            try { sessionStorage.clear(); } catch (e) { }
             try {
                 const authKeys = [
                     'discord_token',
@@ -3722,16 +4151,16 @@
                     'currentUser'
                 ];
                 authKeys.forEach(k => {
-                    try { localStorage.removeItem(k); } catch(err) {}
-                    try { sessionStorage.removeItem(k); } catch(err) {}
+                    try { localStorage.removeItem(k); } catch (err) { }
+                    try { sessionStorage.removeItem(k); } catch (err) { }
                 });
-            } catch(e) {}
+            } catch (e) { }
 
             try {
                 document.cookie.split(";").forEach(c => {
                     document.cookie = c.replace(/^ +/, "").replace(/=.*/, "=;expires=" + new Date().toUTCString() + ";path=/");
                 });
-            } catch(e) {}
+            } catch (e) { }
 
             window.currentUser = null;
 
@@ -3739,7 +4168,7 @@
                 safeFetch('/api/user/sessions/expire-all', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` }
-                }).catch(() => {});
+                }).catch(() => { });
             }
 
             window.location.href = '/owner';
@@ -3883,7 +4312,7 @@
             container.innerHTML = filtered.map(s => {
                 const isOverLimit = s.creditsRemaining > s.dailyLimit;
                 const pct = s.dailyLimit > 0 ? Math.min(100, Math.round((s.creditsRemaining / s.dailyLimit) * 100)) : 0;
-                
+
                 let statusBadge = '';
                 if (!s.noraAiEnabled) {
                     statusBadge = `<span style="background: rgba(148, 163, 184, 0.15); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; font-weight: 700;"><i class="fas fa-power-off"></i> AI DISABLED</span>`;
@@ -3901,7 +4330,7 @@
 
                 const barColor = s.isDepleted ? '#f43f5e' : (s.isLow ? '#fbbf24' : (isOverLimit ? '#38bdf8' : '#10b981'));
                 const safeName = (s.name || 'Server').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-                const lastResetFormatted = s.lastReset 
+                const lastResetFormatted = s.lastReset
                     ? safeOwnerDate(s.lastReset, 'time') + ' (' + safeOwnerDate(s.lastReset, 'date') + ')'
                     : 'Awaiting Next Rollover';
 
@@ -4462,7 +4891,8 @@
 
         window.performLogout = performLogout;
 
-    
+
     </script>
 </body>
+
 </html>
