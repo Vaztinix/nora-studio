@@ -33,7 +33,7 @@ router.get('/', settingsRateLimiter, async (req, res) => {
     try {
         const { guildId } = req.params;
         let settings = await settingsCache.get(guildId);
-        
+
         if (!settings) {
             // If settings don't exist yet, return a clean initialization object
             // or create it so the frontend has something to display.
@@ -41,20 +41,20 @@ router.get('/', settingsRateLimiter, async (req, res) => {
         }
 
         // Retrieve the Discord WebSocket client heartbeat (ping)
-        const heartbeat = (req.client && req.client.ws && typeof req.client.ws.ping === 'number') 
-            ? Math.max(0, Math.round(req.client.ws.ping)) 
+        const heartbeat = (req.client && req.client.ws && typeof req.client.ws.ping === 'number')
+            ? Math.max(0, Math.round(req.client.ws.ping))
             : 15; // default fallback if ws is offline/not connected yet
 
-                // Calculate Premium status for the guild (including Staff Premium Sponsorship)
-        const guild = (req.client && req.client.guilds && req.client.guilds.cache) 
-            ? req.client.guilds.cache.get(guildId) 
+        // Calculate Premium status for the guild (including Staff Premium Sponsorship)
+        const guild = (req.client && req.client.guilds && req.client.guilds.cache)
+            ? req.client.guilds.cache.get(guildId)
             : null;
         const premiumManager = require('../../utils/premiumManager');
         const premiumStatus = await premiumManager.resolveGuildPremiumStatus(guild, settings, req.user);
         const isPremium = Boolean(premiumStatus.isPremium);
 
-        const settingsData = typeof settings.toJSON === 'function' 
-            ? settings.toJSON() 
+        const settingsData = typeof settings.toJSON === 'function'
+            ? settings.toJSON()
             : (settings.dataValues || settings);
 
         res.json({
@@ -102,7 +102,7 @@ router.post('/', settingsRateLimiter, async (req, res) => {
                     }
                 }
             }
-        } catch (_) {}
+        } catch (_) { }
 
         // If caller is not the global bot owner, strip global bot credentials so normal server owners can save all their settings without 403 errors
         if (!isBotOwner) {
@@ -378,7 +378,7 @@ router.post('/', settingsRateLimiter, async (req, res) => {
         if (payload.topggWebhookAuth !== undefined) {
             const TopggConnection = require('../../database/models/TopggConnection');
             const targetId = payload.topggBotId !== undefined ? payload.topggBotId : settings.topggBotId;
-            
+
             if (targetId) {
                 // Try updating the bot connection
                 const botConn = await TopggConnection.findOne({
@@ -389,7 +389,7 @@ router.post('/', settingsRateLimiter, async (req, res) => {
                     console.log(`[Top.gg Sync] Updated webhook auth token for bot connection ${botConn.id}`);
                 }
             }
-            
+
             // Also try updating the server connection if no bot connection was found/updated, or if targetId is the guildId
             if (!targetId || targetId === guildId) {
                 const serverConn = await TopggConnection.findOne({
@@ -428,7 +428,7 @@ router.post('/', settingsRateLimiter, async (req, res) => {
         if (resolvedGuild && shouldAnnounceSetup) {
             try {
                 const { announceAndStartGame } = require('../../events/guessNumberSystem');
-                const userTag = user ? `@${user.username}` : 'A server manager';
+                const userTag = req.user?.username ? `@${req.user.username}` : 'A server manager';
                 announceAndStartGame(resolvedGuild, settings, userTag).catch(err => {
                     console.error('[Guess Game Auto-Setup Error]:', err.message);
                 });
@@ -460,7 +460,7 @@ router.post('/', settingsRateLimiter, async (req, res) => {
         }
 
         // Record per-server action log for Nora's site accountability
-        const detailsSummary = changedKeys.length > 0 
+        const detailsSummary = changedKeys.length > 0
             ? `Updated ${changedKeys.length} configuration fields`
             : 'Saved server settings';
         await logServerAction({
@@ -487,7 +487,7 @@ router.delete('/', settingsRateLimiter, async (req, res) => {
     try {
         const { guildId } = req.params;
         const { performCascadingErasure } = require('../../utils/erasure');
-        
+
         // 🛡️ Automatic Pre-Reset Settings Backup Snapshot
         try {
             const { createGuildBackup } = require('../../utils/settingsBackupManager');
@@ -502,7 +502,7 @@ router.delete('/', settingsRateLimiter, async (req, res) => {
             console.warn('[SettingsBackup] Pre-reset snapshot warning:', backupErr.message);
         }
         await performCascadingErasure(guildId);
-        
+
         // Invalidate the settings cache as well
         settingsCache.invalidate(guildId);
 
@@ -515,7 +515,7 @@ router.delete('/', settingsRateLimiter, async (req, res) => {
         }).catch(err => {
             console.error('[ActionLogger] Failed to record reset settings action for guild %s:', guildId, err?.message || err);
         });
-        
+
         res.json({ success: true, message: 'Cascading settings reset successfully performed.' });
     } catch (error) {
         console.error('Error deleting settings for guild %s:', req.params.guildId, error);
@@ -581,7 +581,7 @@ router.post('/backups/:backupId/restore', settingsRateLimiter, async (req, res) 
             req,
             action: 'RESTORE_SETTINGS_BACKUP',
             details: `Restored server settings from ${result.restoredFrom}`
-        }).catch(() => {});
+        }).catch(() => { });
 
         res.json({
             success: true,
@@ -616,7 +616,7 @@ router.post('/self-repair', settingsRateLimiter, async (req, res) => {
             actorName: req.user?.username || 'Server Admin',
             note: 'Post-auto-repair verified configuration snapshot',
             force: true
-        }).catch(() => {});
+        }).catch(() => { });
 
         res.json({
             success: true,

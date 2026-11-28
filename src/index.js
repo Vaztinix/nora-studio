@@ -4196,7 +4196,7 @@ app.get('/api/user/privacy/summary', async (req, res) => {
             VoteReminder.findAll({ where: { userId } }).catch(() => []),
             AfkUser.findAll({ where: { userId } }).catch(() => []),
             ApplicationSubmission.findAll({ where: { userId } }).catch(() => []),
-            getUserTitleState(userId).catch(() => ({ equippedTitle: null, unlockedIds: [] }))
+            Promise.resolve().then(() => getUserTitleState(userId)).catch(() => ({ equippedTitle: null, unlockedIds: [] }))
         ]);
 
         // Group per-server data across all guild-scoped nodes
