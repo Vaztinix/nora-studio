@@ -721,9 +721,9 @@
         }
 
         .stock-badge.optimal { background: rgba(52, 211, 153, 0.12); color: #34d399; }
-        .stock-badge.good { background: rgba(56, 189, 248, 0.12); color: #38bdf8; }
-        .stock-badge.elevated { background: rgba(245, 158, 11, 0.12); color: #fbbf24; }
-        .stock-badge.offline { background: rgba(244, 63, 94, 0.12); color: #fb7185; }
+        .stock-badge.good { background: rgba(59, 130, 246, 0.14); color: #60a5fa; }
+        .stock-badge.elevated { background: rgba(234, 179, 8, 0.14); color: #facc15; }
+        .stock-badge.offline { background: rgba(239, 68, 68, 0.14); color: #f87171; }
 
         .stock-stats-grid {
             display: flex;
@@ -1101,6 +1101,7 @@
     }
     .nora-uptime-tick:hover { transform: scaleY(1.18); opacity: 1; }
     .nora-uptime-tick.operational { background: #22c55e; }
+    .nora-uptime-tick.good { background: #3b82f6; opacity: 0.94; }
     .nora-uptime-tick.degraded { background: #eab308; opacity: 0.95; }
     .nora-uptime-tick.offline,
     .nora-uptime-tick.outage { background: #ef4444; opacity: 0.95; }
@@ -1982,8 +1983,8 @@
 
         function getQualityInfo(ping) {
             if (ping <= 0) return { label: 'Offline', cls: 'offline', icon: '' };
-            if (ping < 75) return { label: 'Optimal', cls: 'optimal', icon: '' };
-            if (ping <= 160) return { label: 'Good', cls: 'good', icon: '' };
+            if (ping < 65) return { label: 'Optimal', cls: 'optimal', icon: '' };
+            if (ping <= 100) return { label: 'Good', cls: 'good', icon: '' };
             return { label: 'Elevated', cls: 'elevated', icon: '' };
         }
 
@@ -2104,7 +2105,7 @@
             const curElem = document.getElementById('stock-current-ping');
             if (curElem) {
                 curElem.textContent = isDeadNow ? '0' : String(activePing);
-                curElem.style.color = isDeadNow ? '#fb7185' : (quality.cls === 'elevated' ? '#fbbf24' : '#f7f8f8');
+                curElem.style.color = isDeadNow ? '#f87171' : (quality.cls === 'elevated' ? '#facc15' : (quality.cls === 'good' ? '#60a5fa' : '#f7f8f8'));
             }
 
             const badgeElem = document.getElementById('stock-delta-badge');
@@ -2222,12 +2223,12 @@
             renderStockCanvas();
         }
 
-        // Smooth HSL hue helper so emerald -> warm amber -> rose transitions blend cleanly with zero muddy midtones
-        function pingToHsl(ping) {
-            if (ping <= 0) return { h: 350, s: 84, l: 60 };      // Soft coral rose
-            if (ping < 80) return { h: 158, s: 66, l: 52 };      // Soft mint emerald
-            if (ping <= 160) return { h: 199, s: 86, l: 60 };    // Sky cyan
-            return { h: 38, s: 90, l: 55 };                      // Warm amber
+        // Exact status palette: Red = Offline, Yellow = Elevated (>100ms), Blue = Good (65-100ms), Green = Optimal (<65ms)
+        function pingToHsl(ping, status) {
+            if (ping <= 0 || status === 'offline') return { h: 0, s: 86, l: 58 };    // Red (Offline)
+            if (ping > 100 || status === 'degraded') return { h: 45, s: 94, l: 54 };  // Yellow (Elevated)
+            if (ping >= 65) return { h: 213, s: 90, l: 60 };                          // Blue (Good)
+            return { h: 152, s: 68, l: 50 };                                          // Green (Optimal)
         }
 
         function sampleSmoothColorAtX(xTarget, coords, sigma, alpha = 1) {
@@ -2238,13 +2239,25 @@
             let sSum = 0;
             let lSum = 0;
 
+            // Prioritize nearby Offline (red) or Elevated (yellow) points so green neighbors never drown out incidents
+            let nearest = coords[0];
+            let nearestDist = Math.abs(xTarget - coords[0].x);
             for (let i = 0; i < coords.length; i++) {
                 const c = coords[i];
-                const d = (xTarget - c.x) / sigma;
-                const w = Math.exp(-0.5 * d * d);
+                const dist = Math.abs(xTarget - c.x);
+                if (dist < nearestDist) {
+                    nearestDist = dist;
+                    nearest = c;
+                }
+                const pVal = Number(c.point.ping) || 0;
+                const isIncident = pVal <= 0 || c.point.status === 'offline' || pVal > 100;
+                const d = dist / (isIncident ? Math.max(3, sigma * 0.55) : sigma);
+                let w = Math.exp(-0.5 * d * d);
+                if (isIncident && dist <= Math.max(10, sigma * 1.4)) {
+                    w *= 6;
+                }
                 if (w < 0.002) continue;
-                const hsl = pingToHsl(Number(c.point.ping) || 0);
-                // Steer 158° <-> 350° hue blend upward through warm amber (38°) instead of muted teal-purple when offline crosses working
+                const hsl = pingToHsl(pVal, c.point.status);
                 const rad = (hsl.h * Math.PI) / 180;
                 cosSum += Math.cos(rad) * w;
                 sinSum += Math.sin(rad) * w;
@@ -2253,13 +2266,21 @@
                 weightSum += w;
             }
 
+            if (nearest && nearestDist <= 6) {
+                const np = Number(nearest.point.ping) || 0;
+                if (np <= 0 || nearest.point.status === 'offline' || np > 100) {
+                    const nh = pingToHsl(np, nearest.point.status);
+                    return `hsla(${nh.h}, ${nh.s}%, ${nh.l}%, ${alpha})`;
+                }
+            }
+
             if (weightSum <= 0) {
-                const fb = pingToHsl(Number(coords[0].point.ping) || 0);
+                const fb = pingToHsl(Number(coords[0].point.ping) || 0, coords[0].point.status);
                 return `hsla(${fb.h}, ${fb.s}%, ${fb.l}%, ${alpha})`;
             }
             let h = (Math.atan2(sinSum / weightSum, cosSum / weightSum) * 180) / Math.PI;
             if (h < 0) h += 360;
-            const s = Math.round(Math.max(58, sSum / weightSum));
+            const s = Math.round(Math.max(62, sSum / weightSum));
             const l = Math.round(lSum / weightSum);
             return `hsla(${Math.round(h)}, ${s}%, ${l}%, ${alpha})`;
         }
@@ -2444,9 +2465,9 @@
                 }
             });
 
-            // Build smooth multi-stop HSL-blended gradients along X (feather transitions gently over ~8% of chart width)
-            const sigma = Math.max(24, plotW * 0.085);
-            const stopCount = 72;
+            // Tight localized gradient stops so brief offline (red), elevated (yellow), and good (blue) zones stay crisp
+            const sigma = Math.max(5, plotW * 0.014);
+            const stopCount = 240;
             const strokeGrad = ctx.createLinearGradient(padLeft, 0, padLeft + plotW, 0);
             const fillGrad = ctx.createLinearGradient(padLeft, 0, padLeft + plotW, 0);
 
