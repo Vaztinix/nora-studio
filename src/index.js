@@ -6496,6 +6496,7 @@ app.post('/api/ai/translate', async (req, res) => {
                                 JSON.stringify(chunk),
                                 {
                                     strictRemoteOnly: true,
+                                    isTranslation: true,
                                     preferredLanguage: baseLang,
                                     customSystemPrompt: `You are a comprehensive JSON translator for the Nora Studio website and Discord dashboard. Translate EVERY English UI label, user bio, community announcement, reminder note, command guide, alert message, and dynamic sentence in the user's JSON array into natural ISO language "${baseLang}". Return ONLY valid JSON mapping original string -> translated string. Preserve /commands, @mentions, #channels, URLs, {placeholders}, numbers, and brand names (Nora, Nora Studio, Vaztinix, Discord, Roblox).`
                                 }
@@ -6534,6 +6535,7 @@ app.post('/api/ai/translate', async (req, res) => {
                     safeText,
                     {
                         strictRemoteOnly: true,
+                        isTranslation: true,
                         preferredLanguage: baseLang,
                         customSystemPrompt: `Translate the user's text (UI label, user bio, reminder note, announcement, or guide text) naturally into ISO language "${baseLang}". Preserve /commands, @mentions, URLs, {variables}, and brand names (Nora, Nora Studio, Vaztinix, Discord, Roblox). Return ONLY the translated text without quotes or commentary.`
                     }

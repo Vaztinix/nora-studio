@@ -374,9 +374,10 @@ You were created and developed by Vaztinix (Discord ID: 1214048435632603137, men
   - Every single message MUST finish as a complete, well-formed thought ending with terminal punctuation (., !, ?, or natural emoji).
   - NEVER cut off mid-sentence, trail off, or leave dangling conjunctions or prepositions (e.g. "and", "or", "because", "but", "are", "with", "in", "to", "either"). Finish exactly what you are saying with zero ambiguity or confusion.${isPremium ? ' Provide thorough depth when requested.' : ''}`;
 
+    const isTranslationTask = Boolean(typeof optionsOrContext === 'object' && optionsOrContext?.isTranslation);
     // Fetch live quota telemetry
     const stats = geminiKeyManager.getQuotaStats();
-    let quotaContextSection = `### Live AI Engine & Quota Telemetry (NoraAI 1.0.0 Core):
+    let quotaContextSection = isTranslationTask ? '' : `### Live AI Engine & Quota Telemetry (NoraAI 1.0.0 Core):
 - Multi-Project Cluster Units: ${stats.activeKeys} of ${stats.totalKeys} Online (${stats.coolingDownKeys} cooling down)
 - Remaining Engine Capacity: ~${stats.estimatedWordsAvailable.toLocaleString()} words (~${stats.estimatedRequestsRemaining} responses)
 - Engine Health: ${stats.isLowQuota ? '⚠️ LOW CAPACITY' : 'OPTIMAL'}
@@ -443,7 +444,9 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
         contextSection += `### Additional Knowledge Context:\n${context}\n\n`;
     }
 
-    const engineeredPrompt = `${contextSection}Current User (${authorName}) says: "${promptText || 'Hello Nora!'}"`;
+    const engineeredPrompt = isTranslationTask
+        ? (promptText || '')
+        : `${contextSection}Current User (${authorName}) says: "${promptText || 'Hello Nora!'}"`;
     const parts = [engineeredPrompt];
 
     const isCacheEligible = (
@@ -505,17 +508,21 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
     let lastError = null;
     let hitQuota = false;
 
-    let effectiveSystemInstruction = systemInstruction;
-    if (typeof optionsOrContext === 'object' && optionsOrContext?.customSystemPrompt && optionsOrContext.customSystemPrompt.trim()) {
+    let effectiveSystemInstruction = isTranslationTask && optionsOrContext?.customSystemPrompt
+        ? optionsOrContext.customSystemPrompt.trim()
+        : systemInstruction;
+    if (!isTranslationTask && typeof optionsOrContext === 'object' && optionsOrContext?.customSystemPrompt && optionsOrContext.customSystemPrompt.trim()) {
         effectiveSystemInstruction += `\n\n### ⚙️ CUSTOM SERVER BEHAVIOR DIRECTIVE:\n${optionsOrContext.customSystemPrompt.trim()}`;
     }
 
-    let modelsToTry = [...TIERED_MODELS];
+    let modelsToTry = isTranslationTask
+        ? ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest']
+        : [...TIERED_MODELS];
     if (typeof optionsOrContext === 'object' && optionsOrContext?.selectedModel) {
         const customModel = optionsOrContext.selectedModel.trim();
         // Skip discontinued legacy models
         if (customModel && !customModel.includes('2.0') && !customModel.includes('1.5') && !customModel.includes('2.5')) {
-            modelsToTry = [customModel, ...TIERED_MODELS.filter(m => m !== customModel)];
+            modelsToTry = [customModel, ...modelsToTry.filter(m => m !== customModel)];
         }
     }
 
@@ -525,10 +532,11 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
 
         for (const modelName of modelsToTry) {
             try {
-                const isThinkingModel = modelName.includes('2.5') || modelName.includes('3.') || modelName.includes('3-');
+                const isLiteModel = modelName.includes('lite');
+                const isThinkingModel = !isLiteModel && (modelName.includes('2.5') || modelName.includes('3.') || modelName.includes('3-'));
                 const generationConfig = {
-                    maxOutputTokens: isPremium ? 2048 : 1200,
-                    temperature: 0.75,
+                    maxOutputTokens: isTranslationTask ? 2048 : (isPremium ? 2048 : 1200),
+                    temperature: isTranslationTask ? 0.25 : 0.75,
                     topP: 0.95
                 };
                 if (isThinkingModel) {
@@ -553,14 +561,14 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
 
                 let result;
                 try {
-                    const timeoutMs = 7000;
+                    const timeoutMs = isTranslationTask ? 5500 : 7000;
                     const timeoutPromise = new Promise((_, reject) =>
                         setTimeout(() => reject(new Error(`Timeout after ${timeoutMs}ms on model ${modelName}`)), timeoutMs)
                     );
                     result = await Promise.race([model.generateContent(parts), timeoutPromise]);
                 } catch (genErr) {
-                    // If model rejects thinkingConfig with INVALID_ARGUMENT (e.g. non-thinking models), retry cleanly
-                    if (generationConfig.thinkingConfig && genErr?.message?.includes('INVALID_ARGUMENT')) {
+                    // If model rejects thinkingConfig (API prints "Request contains an invalid argument" or INVALID_ARGUMENT), retry cleanly
+                    if (generationConfig.thinkingConfig && /invalid[_\s-]*argument|thinking/i.test(genErr?.message || '')) {
                         delete generationConfig.thinkingConfig;
                         const retryModel = genAI.getGenerativeModel({
                             model: modelName,
@@ -585,7 +593,7 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
                 if (text && text.trim().length > 0) {
                     geminiKeyManager.reportSuccess(apiKey, text);
                     const normalized = text.replace(/\\n/g, '\n').replace(/\\\\n/g, '\n');
-                    const finalAnswer = ensureCleanSentenceEnding(normalized);
+                    const finalAnswer = isTranslationTask ? normalized.trim() : ensureCleanSentenceEnding(normalized);
                     if (isCacheEligible) {
                         aiResponseCache.set(promptText, optionsOrContext?.customSystemPrompt, finalAnswer);
                     }
