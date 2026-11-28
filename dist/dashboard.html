@@ -40118,7 +40118,7 @@ window.renderDataSovereigntyRecords = function() {
                             </div>
                             <div style="color:#cbd5e1;font-size:0.75rem;margin-top:2px;word-break:break-word;">${f.value ? escapeHtml(f.value) : '<span style="color:#6b7280;">Not set</span>'}</div>
                         </div>
-                        ${f.clearable ? `<button type="button" onclick="purgePreferenceField('${escapeHtml(f.fieldKey)}', '${escapeHtml(f.label)}')" style="padding:4px 10px;font-size:0.7rem;color:#f87171;background:transparent;border:1px solid rgba(239,68,68,0.25);border-radius:6px;cursor:pointer;white-space:nowrap;">Clear Field</button>` : ''}
+                        ${f.clearable ? `<button type="button" data-field-key="${escapeHtml(f.fieldKey)}" data-field-label="${escapeHtml(f.label)}" onclick="purgePreferenceField(this.dataset.fieldKey, this.dataset.fieldLabel)" style="padding:4px 10px;font-size:0.7rem;color:#f87171;background:transparent;border:1px solid rgba(239,68,68,0.25);border-radius:6px;cursor:pointer;white-space:nowrap;">Clear Field</button>` : ''}
                     </div>
                 `;
             });
@@ -40211,7 +40211,7 @@ window.renderDataSovereigntyRecords = function() {
                                     <div style="font-size:0.68rem;color:#8a8f98;font-family:monospace;">Location: Guild ${escapeHtml(s.guildId)}</div>
                                 </div>
                             </div>
-                            <button type="button" onclick="purgeServerData('${escapeHtml(s.guildId)}', '${escapeHtml(s.guildName || '')}')" style="padding:4px 11px;font-size:0.72rem;color:#f87171;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);border-radius:7px;cursor:pointer;font-weight:600;">
+                            <button type="button" data-guild-id="${escapeHtml(s.guildId)}" data-guild-name="${escapeHtml(s.guildName || '')}" onclick="purgeServerData(this.dataset.guildId, this.dataset.guildName)" style="padding:4px 11px;font-size:0.72rem;color:#f87171;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);border-radius:7px;cursor:pointer;font-weight:600;">
                                 <i class="fas fa-trash-can"></i> Erase This Server
                             </button>
                         </div>
