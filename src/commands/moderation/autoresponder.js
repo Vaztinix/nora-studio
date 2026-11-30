@@ -43,7 +43,7 @@ module.exports = {
         const guildId = interaction.guild.id;
 
         if (subcommand === 'add') {
-            const trigger = interaction.options.getString('trigger').trim();
+            const trigger = String(interaction.options.getString('trigger') || '').trim();
             const response = interaction.options.getString('response');
             const matchType = interaction.options.getString('match_type') || 'contains';
             const asEmbed = interaction.options.getBoolean('as_embed') || false;
@@ -55,7 +55,7 @@ module.exports = {
 
             const { isPremium, getBenefits, getLocalizedStudioProPricing } = require('../../utils/premiumManager');
             const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || interaction.locale || 'en-US';
-            const premium = isPremium(interaction);
+            const premium = Boolean(isPremium(interaction));
             const benefits = getBenefits(premium, activeLang);
             const proPricing = getLocalizedStudioProPricing(activeLang);
 

@@ -115,17 +115,17 @@ async function resolveDirectMediaUrl(url, timeoutMs = 2500) {
  * Generates a rank card image buffer with custom image backgrounds and shape presets.
  * Member uploaded changes ALWAYS overwrite server settings.
  */
-async function generateRankCard({ 
-    username, 
-    level = 0, 
-    currentXp = 0, 
-    nextLevelXp, 
+async function generateRankCard({
+    username,
+    level = 0,
+    currentXp = 0,
+    nextLevelXp,
     requiredXp = 100,
-    rank = 1, 
-    avatarUrl, 
-    showPfp = true, 
-    bgColor = '#090a10', 
-    accentColor = '#6366f1', 
+    rank = 1,
+    avatarUrl,
+    showPfp = true,
+    bgColor = '#090a10',
+    accentColor = '#6366f1',
     borderColor = '#232538',
     isPremium = false,
     // Member image & shape (takes priority)
