@@ -20,7 +20,8 @@ module.exports = {
         const userPref = await UserPrefs.findOne({ where: { userId: interaction.user.id } });
         const userIsPremium = userPref && (userPref.isPremium || userPref.isManualPremium || (userPref.paidExpiresAt && new Date(userPref.paidExpiresAt).getTime() > Date.now()));
 
-        const pricing = getLocalizedStudioProPricing(interaction.locale);
+        const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || interaction.locale || 'en-US';
+        const pricing = getLocalizedStudioProPricing(activeLang);
         const priceNote = pricing.isRegional
             ? `• **Price:** ${pricing.monthlyLabel} (Discord localized from $4.99 USD)`
             : `• **Price:** ${pricing.monthlyLabel} (automatically localized by Discord at checkout)`;

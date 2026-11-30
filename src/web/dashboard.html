@@ -5906,10 +5906,16 @@
                 if (!res.ok) throw new Error(data.error || 'Could not verify vote status.');
                 await loadWeeklyRewards();
                 if (typeof showToast === 'function') {
-                    if (data.claimedToday) {
-                        showToast("Today's daily vote reward has already been claimed!", 'info', { simpleInfo: true });
-                    } else if (data.canClaim && data.hasVotedToday) {
-                        showToast('Top.gg vote verified! Your daily reward is ready to claim.', 'success', { simpleInfo: true });
+                    if (data.canClaim || (data.canClaimTime && data.hasVotedNow)) {
+                        const wk = Math.max(1, Number(data.weekNumber) || 1);
+                        const dy = Number(data.nextDay) || 1;
+                        showToast(`Top.gg vote verified! Week ${wk} Day ${dy} reward is ready to claim.`, 'success', { simpleInfo: true });
+                    } else if (data.canClaimTime === false && data.hasVotedNow) {
+                        const hrsLeft = Math.max(1, 20 - (data.hoursSinceLastClaim || 0));
+                        showToast(`Top.gg vote verified! Today's reward was already claimed (next in ~${hrsLeft}h).`, 'info', { simpleInfo: true });
+                    } else if (data.canClaimTime === false) {
+                        const hrsLeft = Math.max(1, 20 - (data.hoursSinceLastClaim || 0));
+                        showToast(`Today's daily vote reward has already been claimed (next in ~${hrsLeft}h).`, 'info', { simpleInfo: true });
                     } else {
                         showToast('Vote status checked: no new Top.gg vote detected yet.', 'info', { simpleInfo: true });
                     }
@@ -19699,7 +19705,10 @@
                                 if (typeof currentDashboardSettings !== 'undefined') currentDashboardSettings[k] = v;
                             }
                             const inAppLangEl = document.getElementById('pref-inapp-language');
-                            if (inAppLangEl) inAppLangEl.value = parsedSettings.inAppLanguage || 'auto';
+                            const legacyDbLang = d.prefs?.language ? String(d.prefs.language).split(/[-_]/)[0].toLowerCase() : '';
+                            const resolvedInApp = parsedSettings.inAppLanguage || (legacyDbLang && legacyDbLang !== 'en' ? legacyDbLang : 'auto');
+                            if (inAppLangEl) inAppLangEl.value = resolvedInApp;
+                            try { localStorage.setItem('inAppLanguage', resolvedInApp); } catch (_) {}
                             if ((parsedSettings.uiOpacity !== undefined || parsedSettings.uiBlur !== undefined) && typeof window.applyNoraUiAppearance === 'function') {
                                 window.applyNoraUiAppearance(parsedSettings.uiOpacity, parsedSettings.uiBlur, true);
                             }
@@ -32879,13 +32888,12 @@
             if (t) {
                 try {
                     const nextDashSettings = Object.assign({}, (typeof currentDashboardSettings === 'object' ? currentDashboardSettings : {}), { inAppLanguage: cleanVal });
+                    const resolvedDbLang = (cleanVal === 'auto' || cleanVal === 'discord') ? 'en' : cleanVal;
                     const payload = {
                         inAppLanguage: cleanVal,
+                        language: resolvedDbLang,
                         dashboardSettings: JSON.stringify(nextDashSettings)
                     };
-                    if (cleanVal !== 'auto' && cleanVal !== 'discord') {
-                        payload.language = cleanVal;
-                    }
                     const res = await fetch((typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '') + '/api/user/profile', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
@@ -32895,7 +32903,7 @@
                     if (window.currentUser) {
                         if (!window.currentUser.prefs) window.currentUser.prefs = {};
                         window.currentUser.prefs.dashboardSettings = nextDashSettings;
-                        if (payload.language) window.currentUser.prefs.language = payload.language;
+                        window.currentUser.prefs.language = resolvedDbLang;
                     }
                     showToast('In-App Command Language saved across all devices!', 'success', { simpleInfo: true });
                 } catch (e) {

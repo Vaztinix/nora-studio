@@ -28,7 +28,7 @@
                 ALLOWED_TESTER_IDS.clear();
                 mergeDynamicTesterIds(data.allowedTesterIds);
             }
-        } catch (_) {}
+        } catch (_) { }
     }
 
     function getApiBase() {

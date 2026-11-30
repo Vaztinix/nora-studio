@@ -288,15 +288,7 @@ const ALLOWED_DELAYED_TASK_SETTINGS = {
  */
 router.get('/reminders', async (req, res) => {
     try {
-        let userId = req.query.userId || req.headers['x-user-id'];
-        const authHeader = req.headers.authorization;
-        if (!userId && authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (user && user.id) userId = user.id;
-            } catch (_) { }
-        }
+        const userId = await resolveAuthenticatedNotifUser(req);
         if (!userId || userId === 'anonymous') {
             return res.json({ reminders: [] });
         }
@@ -333,7 +325,6 @@ router.get('/reminders', async (req, res) => {
 router.post('/reminders', async (req, res) => {
     try {
         const {
-            userId: rawUserId,
             message,
             triggerTime,
             delayMinutes,
@@ -345,16 +336,8 @@ router.post('/reminders', async (req, res) => {
             actionPayload: rawActionPayload
         } = req.body || {};
 
-        let userId = rawUserId ? String(rawUserId).trim() : '';
-        const authHeader = req.headers.authorization;
-        let authedUser = null;
-        if (authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                authedUser = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (authedUser && authedUser.id) userId = authedUser.id;
-            } catch (_) { }
-        }
+        const userId = await resolveAuthenticatedNotifUser(req);
+        const authedUser = (userId && userId !== 'anonymous') ? { id: userId } : null;
 
         // Strict user validation: Reminders & Delayed Tasks MUST belong to a specific Discord user
         if (!userId || userId === 'anonymous' || !/^\d{17,20}$/.test(userId)) {
@@ -507,17 +490,11 @@ router.post('/reminders', async (req, res) => {
 router.delete('/reminders/:id', async (req, res) => {
     try {
         const id = req.params.id;
-        let userId = req.query.userId || req.headers['x-user-id'];
-        const authHeader = req.headers.authorization;
-        if (authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                const authed = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (authed && authed.id) userId = authed.id;
-            } catch (_) { }
+        const userId = await resolveAuthenticatedNotifUser(req);
+        if (!userId || userId === 'anonymous') {
+            return res.status(401).json({ error: 'Unauthorized' });
         }
-        const whereClause = userId ? { id, userId } : { id };
-        await Reminder.destroy({ where: whereClause }).catch(() => { });
+        await Reminder.destroy({ where: { id, userId } }).catch(() => { });
         res.json({ status: 'ok', message: 'Scheduled item cancelled.' });
     } catch (err) {
         res.status(500).json({ error: err.message });

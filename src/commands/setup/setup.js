@@ -1530,9 +1530,10 @@ module.exports = {
 
                     // Enforce log channel limit (Studio Pro: 15+ channels, Free: 3)
                     const { isPremium, getBenefits, getLocalizedStudioProPricing } = require('../../utils/premiumManager');
+                    const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || i.locale || 'en-US';
                     const hasPremium = isPremium({ guildId: guild.id });
-                    const benefits = getBenefits(hasPremium, i.locale);
-                    const proPricing = getLocalizedStudioProPricing(i.locale);
+                    const benefits = getBenefits(hasPremium, activeLang);
+                    const proPricing = getLocalizedStudioProPricing(activeLang);
 
                     const distinctChannels = new Set(Object.values(currentMap).filter(Boolean));
                     if (targetChannelId) distinctChannels.add(targetChannelId);

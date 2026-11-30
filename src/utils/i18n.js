@@ -2160,6 +2160,9 @@ class I18n {
                 const loc = I18n.normalizeCode(interaction.locale);
                 if (loc) return loc;
             }
+            const guildLang = I18n.normalizeCode(guildSettings && guildSettings.language);
+            if (guildLang) return guildLang;
+            return 'en';
         } else if (inAppPref) {
             const normInApp = I18n.normalizeCode(inAppPref);
             if (normInApp) return normInApp;

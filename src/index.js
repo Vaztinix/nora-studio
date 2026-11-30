@@ -803,7 +803,7 @@ async function reportErrorToOwner(info = {}) {
         } catch (_) { }
 
         const botClient = global.__noraDiscordClient || (typeof client !== 'undefined' ? client : null);
-        if (botClient && botClient.users && typeof botClient.isReady === 'function' && botClient.isReady()) {
+        if (!info.skipDiscordDm && botClient && botClient.users && typeof botClient.isReady === 'function' && botClient.isReady()) {
             const ownerUser = await botClient.users.fetch(OWNER_ERROR_REPORT_ID).catch(() => null);
             if (ownerUser) {
                 const { EmbedBuilder: DiscordEmbedBuilder } = require('discord.js');
@@ -2286,6 +2286,9 @@ app.post('/api/logs', clientLogRateLimiter, clientLogHandler);
 app.post('/api/telemetry/error-report', clientLogRateLimiter, async (req, res) => {
     try {
         const body = req.body || {};
+        const rawIp = String(req.ip || req.socket?.remoteAddress || '');
+        const isLoopback = rawIp === '127.0.0.1' || rawIp === '::1' || rawIp === '::ffff:127.0.0.1';
+        const isSyntheticTest = isLoopback && body.syntheticTest === true && /^ERR-TEST-/i.test(String(body.errorCode || ''));
         const result = await reportErrorToOwner({
             errorCode: body.errorCode || generateOwnerErrorCode('ERR'),
             source: body.source || 'Frontend UI',
@@ -2294,7 +2297,8 @@ app.post('/api/telemetry/error-report', clientLogRateLimiter, async (req, res) =
             details: body.details || body.stack || '',
             route: body.route || body.url || '',
             guildId: body.guildId || '',
-            userId: body.userId || ''
+            userId: body.userId || '',
+            skipDiscordDm: isSyntheticTest
         });
         return res.json({
             success: true,
@@ -3796,8 +3800,9 @@ app.post('/api/user/profile', async (req, res) => {
         if (rankCardCustomColor !== undefined) prefs.rankCardCustomColor = rankCardCustomColor;
         if (rankCardBackgroundImage !== undefined) prefs.rankCardBackgroundImage = rankCardBackgroundImage;
         if (language !== undefined) {
-            prefs.language = language;
-            prefs.customTheme = language;
+            const cleanBodyLang = language === null ? 'en' : (String(language).trim() || 'en');
+            prefs.language = cleanBodyLang;
+            prefs.customTheme = cleanBodyLang;
         }
         let mergedDs = {};
         try {
@@ -3815,7 +3820,14 @@ app.post('/api/user/profile', async (req, res) => {
             }
         }
         if (req.body.inAppLanguage !== undefined) {
-            mergedDs.inAppLanguage = String(req.body.inAppLanguage).trim().toLowerCase() || 'auto';
+            const nextInApp = String(req.body.inAppLanguage).trim().toLowerCase() || 'auto';
+            mergedDs.inAppLanguage = nextInApp;
+            if (nextInApp === 'auto' || nextInApp === 'discord') {
+                if (language === undefined) prefs.language = 'en';
+            } else {
+                const normInApp = nextInApp.split(/[-_]/)[0];
+                if (normInApp) prefs.language = normInApp;
+            }
         }
         if (req.body.uiOpacity !== undefined) {
             const rawOp = parseInt(req.body.uiOpacity, 10);

@@ -54,9 +54,10 @@ module.exports = {
             const allowedRoles = allowedRole ? JSON.stringify([allowedRole.id]) : '[]';
 
             const { isPremium, getBenefits, getLocalizedStudioProPricing } = require('../../utils/premiumManager');
+            const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || interaction.locale || 'en-US';
             const premium = isPremium(interaction);
-            const benefits = getBenefits(premium, interaction.locale);
-            const proPricing = getLocalizedStudioProPricing(interaction.locale);
+            const benefits = getBenefits(premium, activeLang);
+            const proPricing = getLocalizedStudioProPricing(activeLang);
 
             // 1. Role Filter check for Free tier
             if (!premium && (ignoredRole || allowedRole)) {
