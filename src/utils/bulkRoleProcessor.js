@@ -1,5 +1,6 @@
 const { EmbedBuilder } = require('discord.js');
-const { handleError, handleSuccess } = require('./embeds');
+const { handleError, handleSuccess, handleCasualNotice } = require('./embeds');
+const { isBotIntegrationRole, getBotRoleJokeNotice } = require('./roleUtils');
 const Case = require('../database/models/Case');
 
 // Active operations map: guildId -> Operation Object
@@ -249,6 +250,11 @@ async function processBulkRole({
             'Operation Already In Progress',
             `Another bulk role task (**${currentOp.isAdd ? 'Bulk Add' : 'Bulk Remove'}** for \`${currentOp.roleName}\`) is currently executing in this server.\n\nUse \`/bulkrole view\` or \`/operations view\` to monitor progress, or \`/bulkrole cancel\` to terminate it.`
         );
+    }
+
+    if (isBotIntegrationRole(role)) {
+        const joke = getBotRoleJokeNotice(role);
+        return handleCasualNotice(interaction, joke.title, joke.description, joke.footer);
     }
 
     // 1. Hierarchy checks for executor

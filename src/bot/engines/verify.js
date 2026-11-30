@@ -124,7 +124,7 @@ async function grantVerificationRoles(member, settings, context = {}, method = '
     const isSilent = context?.silent === true || options?.silent === true;
     const isPremium = settings?.isPremium === true || settings?.isManualPremium === true;
     const maxVerifiedRoles = isPremium ? 5 : 3;
-    const { parseRoleIds } = require('../../utils/roleUtils');
+    const { parseRoleIds, isBotIntegrationRole, getBotRoleJokeNotice } = require('../../utils/roleUtils');
     const targetRoleIds = parseRoleIds(settings?.verifyRoleId).slice(0, maxVerifiedRoles);
 
     // Also support robloxVerifyRoleId if configured
@@ -148,11 +148,17 @@ async function grantVerificationRoles(member, settings, context = {}, method = '
     let validRolesCount = 0;
     let alreadyHasAll = true;
     const hierarchyBlockedRoles = [];
+    const botManagedRoles = [];
 
     for (const rId of targetRoleIds) {
         const roleObj = guild.roles.cache.get(rId) || await guild.roles.fetch(rId).catch(() => null);
         if (!roleObj) continue;
         validRolesCount++;
+
+        if (isBotIntegrationRole(roleObj)) {
+            botManagedRoles.push(roleObj);
+            continue;
+        }
 
         if (roleObj.position >= botHighest) {
             hierarchyBlockedRoles.push(roleObj);
@@ -176,6 +182,15 @@ async function grantVerificationRoles(member, settings, context = {}, method = '
         return {
             success: false,
             message: '⚠️ **Configuration Error**: The verified role(s) configured for this server no longer exist or could not be found. Please ask an administrator to re-configure the verified role in Nora Studio or `/setup`.'
+        };
+    }
+
+    if (botManagedRoles.length > 0 && rolesAdded === 0 && hierarchyBlockedRoles.length === 0 && !alreadyHasAll) {
+        const joke = getBotRoleJokeNotice(botManagedRoles[0], member);
+        return {
+            success: false,
+            casualNotice: true,
+            message: `🤖 **${joke.title}**\n${joke.description}`
         };
     }
 

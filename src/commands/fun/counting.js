@@ -9,6 +9,8 @@ const {
     ComponentType
 } = require('discord.js');
 const settingsCache = require('../../utils/settingsCache');
+const { handleCasualNotice } = require('../../utils/embeds');
+const { isBotIntegrationRole, getBotRoleJokeNotice } = require('../../utils/roleUtils');
 const { getGuildCountingData, setGuildCountingData } = require('../../events/countingSystem');
 
 function buildButtons(activeView, guildId) {
@@ -255,6 +257,10 @@ module.exports = {
             }
 
             if (targetRole) {
+                if (isBotIntegrationRole(targetRole)) {
+                    const joke = getBotRoleJokeNotice(targetRole);
+                    return await handleCasualNotice(interaction, joke.title, joke.description, joke.footer);
+                }
                 settings.countingFailRoleId = targetRole.id;
             }
             if (threshold !== null && threshold !== undefined) {

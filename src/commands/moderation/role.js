@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
+const { isBotIntegrationRole, getBotRoleJokeNotice } = require('../../utils/roleUtils');
 const TempRole = require('../../database/models/TempRole');
 const Case = require('../../database/models/Case');
 const { processBulkRole, handleViewOperations, handleCancelOperation } = require('../../utils/bulkRoleProcessor');
@@ -11,83 +12,83 @@ module.exports = {
         .setDescription("Manage roles individually or in bulk with extensive hierarchy checks.")
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
         .setDMPermission(false)
-        .addSubcommand(sub => 
+        .addSubcommand(sub =>
             sub.setName('add')
-            .setDescription('Add a role to a single user')
-            .addUserOption(opt => opt.setName('target').setDescription('The user to give the role to').setRequired(true))
-            .addRoleOption(opt => opt.setName('role').setDescription('The role to assign').setRequired(true))
-            .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
+                .setDescription('Add a role to a single user')
+                .addUserOption(opt => opt.setName('target').setDescription('The user to give the role to').setRequired(true))
+                .addRoleOption(opt => opt.setName('role').setDescription('The role to assign').setRequired(true))
+                .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
         )
-        .addSubcommand(sub => 
+        .addSubcommand(sub =>
             sub.setName('remove')
-            .setDescription('Remove a role from a single user')
-            .addUserOption(opt => opt.setName('target').setDescription('The user to remove the role from').setRequired(true))
-            .addRoleOption(opt => opt.setName('role').setDescription('The role to remove').setRequired(true))
-            .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
+                .setDescription('Remove a role from a single user')
+                .addUserOption(opt => opt.setName('target').setDescription('The user to remove the role from').setRequired(true))
+                .addRoleOption(opt => opt.setName('role').setDescription('The role to remove').setRequired(true))
+                .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
         )
         .addSubcommand(sub =>
             sub.setName('temp')
-            .setDescription('Temporarily give a user a role')
-            .addUserOption(opt => opt.setName('target').setDescription('The user').setRequired(true))
-            .addRoleOption(opt => opt.setName('role').setDescription('The role').setRequired(true))
-            .addStringOption(opt => opt.setName('duration').setDescription('Duration (e.g. 30m, 2h, 1d)').setRequired(true))
-            .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
+                .setDescription('Temporarily give a user a role')
+                .addUserOption(opt => opt.setName('target').setDescription('The user').setRequired(true))
+                .addRoleOption(opt => opt.setName('role').setDescription('The role').setRequired(true))
+                .addStringOption(opt => opt.setName('duration').setDescription('Duration (e.g. 30m, 2h, 1d)').setRequired(true))
+                .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
         )
         .addSubcommand(sub =>
             sub.setName('bulk-add')
-            .setDescription('Bulk assign a role to multiple members based on filter criteria')
-            .addRoleOption(opt => opt.setName('role').setDescription('The role to bulk assign').setRequired(true))
-            .addStringOption(opt => 
-                opt.setName('filter')
-                .setDescription('Which members to target')
-                .setRequired(true)
-                .addChoices(
-                    { name: '👥 All Members (Humans & Bots)', value: 'all' },
-                    { name: '👤 Humans Only (No Bots)', value: 'humans' },
-                    { name: '🤖 Bots Only', value: 'bots' },
-                    { name: '✅ Members With a Specific Role', value: 'has_role' },
-                    { name: '❌ Members Without a Specific Role', value: 'lacks_role' }
+                .setDescription('Bulk assign a role to multiple members based on filter criteria')
+                .addRoleOption(opt => opt.setName('role').setDescription('The role to bulk assign').setRequired(true))
+                .addStringOption(opt =>
+                    opt.setName('filter')
+                        .setDescription('Which members to target')
+                        .setRequired(true)
+                        .addChoices(
+                            { name: '👥 All Members (Humans & Bots)', value: 'all' },
+                            { name: '👤 Humans Only (No Bots)', value: 'humans' },
+                            { name: '🤖 Bots Only', value: 'bots' },
+                            { name: '✅ Members With a Specific Role', value: 'has_role' },
+                            { name: '❌ Members Without a Specific Role', value: 'lacks_role' }
+                        )
                 )
-            )
-            .addRoleOption(opt => opt.setName('filter_role').setDescription('Role to check if using "Members With/Without a Specific Role"').setRequired(false))
-            .addStringOption(opt => opt.setName('joined_after').setDescription('Filter members who joined after date/time (e.g. 2024-01-01, 7d, 24h)').setRequired(false))
-            .addStringOption(opt => opt.setName('joined_before').setDescription('Filter members who joined before date/time (e.g. 2024-01-01, 30d, 2w)').setRequired(false))
-            .addStringOption(opt => opt.setName('created_after').setDescription('Filter accounts created after date/time (e.g. 2024-01-01, 7d)').setRequired(false))
-            .addStringOption(opt => opt.setName('created_before').setDescription('Filter accounts created before date/time (e.g. 2024-01-01, 30d, 1y)').setRequired(false))
-            .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
+                .addRoleOption(opt => opt.setName('filter_role').setDescription('Role to check if using "Members With/Without a Specific Role"').setRequired(false))
+                .addStringOption(opt => opt.setName('joined_after').setDescription('Filter members who joined after date/time (e.g. 2024-01-01, 7d, 24h)').setRequired(false))
+                .addStringOption(opt => opt.setName('joined_before').setDescription('Filter members who joined before date/time (e.g. 2024-01-01, 30d, 2w)').setRequired(false))
+                .addStringOption(opt => opt.setName('created_after').setDescription('Filter accounts created after date/time (e.g. 2024-01-01, 7d)').setRequired(false))
+                .addStringOption(opt => opt.setName('created_before').setDescription('Filter accounts created before date/time (e.g. 2024-01-01, 30d, 1y)').setRequired(false))
+                .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
         )
         .addSubcommand(sub =>
             sub.setName('bulk-remove')
-            .setDescription('Bulk remove a role from multiple members based on filter criteria')
-            .addRoleOption(opt => opt.setName('role').setDescription('The role to bulk remove').setRequired(true))
-            .addStringOption(opt => 
-                opt.setName('filter')
-                .setDescription('Which members to target')
-                .setRequired(true)
-                .addChoices(
-                    { name: '👥 All Members (Humans & Bots)', value: 'all' },
-                    { name: '👤 Humans Only (No Bots)', value: 'humans' },
-                    { name: '🤖 Bots Only', value: 'bots' },
-                    { name: '✅ Members With a Specific Role', value: 'has_role' },
-                    { name: '❌ Members Without a Specific Role', value: 'lacks_role' }
+                .setDescription('Bulk remove a role from multiple members based on filter criteria')
+                .addRoleOption(opt => opt.setName('role').setDescription('The role to bulk remove').setRequired(true))
+                .addStringOption(opt =>
+                    opt.setName('filter')
+                        .setDescription('Which members to target')
+                        .setRequired(true)
+                        .addChoices(
+                            { name: '👥 All Members (Humans & Bots)', value: 'all' },
+                            { name: '👤 Humans Only (No Bots)', value: 'humans' },
+                            { name: '🤖 Bots Only', value: 'bots' },
+                            { name: '✅ Members With a Specific Role', value: 'has_role' },
+                            { name: '❌ Members Without a Specific Role', value: 'lacks_role' }
+                        )
                 )
-            )
-            .addRoleOption(opt => opt.setName('filter_role').setDescription('Role to check if using "Members With/Without a Specific Role"').setRequired(false))
-            .addStringOption(opt => opt.setName('joined_after').setDescription('Filter members who joined after date/time (e.g. 2024-01-01, 7d, 24h)').setRequired(false))
-            .addStringOption(opt => opt.setName('joined_before').setDescription('Filter members who joined before date/time (e.g. 2024-01-01, 30d, 2w)').setRequired(false))
-            .addStringOption(opt => opt.setName('created_after').setDescription('Filter accounts created after date/time (e.g. 2024-01-01, 7d)').setRequired(false))
-            .addStringOption(opt => opt.setName('created_before').setDescription('Filter accounts created before date/time (e.g. 2024-01-01, 30d, 1y)').setRequired(false))
-            .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
+                .addRoleOption(opt => opt.setName('filter_role').setDescription('Role to check if using "Members With/Without a Specific Role"').setRequired(false))
+                .addStringOption(opt => opt.setName('joined_after').setDescription('Filter members who joined after date/time (e.g. 2024-01-01, 7d, 24h)').setRequired(false))
+                .addStringOption(opt => opt.setName('joined_before').setDescription('Filter members who joined before date/time (e.g. 2024-01-01, 30d, 2w)').setRequired(false))
+                .addStringOption(opt => opt.setName('created_after').setDescription('Filter accounts created after date/time (e.g. 2024-01-01, 7d)').setRequired(false))
+                .addStringOption(opt => opt.setName('created_before').setDescription('Filter accounts created before date/time (e.g. 2024-01-01, 30d, 1y)').setRequired(false))
+                .addStringOption(opt => opt.setName('reason').setDescription('Reason for the audit log').setRequired(false))
         )
         .addSubcommand(sub =>
             sub.setName('bulk-view')
-            .setDescription('View active bulk operations or recent history in this server')
+                .setDescription('View active bulk operations or recent history in this server')
         )
         .addSubcommand(sub =>
             sub.setName('bulk-cancel')
-            .setDescription('Cancel an ongoing bulk role operation in this server')
+                .setDescription('Cancel an ongoing bulk role operation in this server')
         ),
-    
+
     async execute(interaction) {
         await interaction.deferReply({ ephemeral: true });
         const subcommand = interaction.options.getSubcommand();
@@ -122,6 +123,11 @@ module.exports = {
 
         if (!member) {
             return handleError(interaction, 'User Not Found', 'That user is not in this server.');
+        }
+
+        if (isBotIntegrationRole(role)) {
+            const joke = getBotRoleJokeNotice(role, member);
+            return handleCasualNotice(interaction, joke.title, joke.description, joke.footer);
         }
 
         // 🛡️ Nora System Security Matrix: OWNER IMMUNITY

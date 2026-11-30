@@ -160,13 +160,13 @@ module.exports = {
                                 try {
                                     const ids = JSON.parse(r.ignoredRoles);
                                     if (ids.length > 0) roleDetails += ` (Ignored: ${ids.map(id => `<@&${id}>`).join(', ')})`;
-                                } catch (e) {}
+                                } catch (e) { }
                             }
                             if (r.allowedRoles && r.allowedRoles !== '[]') {
                                 try {
                                     const ids = JSON.parse(r.allowedRoles);
                                     if (ids.length > 0) roleDetails += ` (Required: ${ids.map(id => `<@&${id}>`).join(', ')})`;
-                                } catch (e) {}
+                                } catch (e) { }
                             }
                             return `**${i + 1}.** Trigger: \`${r.trigger}\` (Match: \`${r.matchType}\`, Embed: \`${r.isEmbed ? 'Yes' : 'No'}\`)${roleDetails}\n   Response: ${r.response.length > 100 ? r.response.slice(0, 97) + '...' : r.response}`;
                         }).join('\n\n')

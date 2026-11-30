@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
 const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
+const { isBotIntegrationRole, getBotRoleJokeNotice } = require('../../utils/roleUtils');
 const ReactionRole = require('../../database/models/ReactionRole');
 
 module.exports = {
@@ -82,6 +83,11 @@ module.exports = {
             const role = interaction.options.getRole('role');
             const singleSelect = interaction.options.getBoolean('single_select') || false;
             await interaction.deferReply({ ephemeral: true });
+
+            if (isBotIntegrationRole(role)) {
+                const joke = getBotRoleJokeNotice(role);
+                return await handleCasualNotice(interaction, joke.title, joke.description, joke.footer);
+            }
 
             // Verify role hierarchy
             const botHighest = interaction.guild.members.me.roles.highest.position;

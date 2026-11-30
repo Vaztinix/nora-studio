@@ -106,6 +106,7 @@ router.post('/read', async (req, res) => {
         }
 
         const { id, all } = req.body || {};
+
         if (id) {
             await Notification.update({ read: true }, { where: { id, userId } }).catch(() => { });
         } else if (all) {

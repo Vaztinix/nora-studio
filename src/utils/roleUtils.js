@@ -73,14 +73,68 @@ function normalizeRoleIds(raw, maxLimit = null) {
 }
 
 /**
+ * Determines whether a Discord role is auto-managed specifically for a bot integration.
+ * @param {any} role
+ * @returns {boolean}
+ */
+function isBotIntegrationRole(role) {
+    if (!role) return false;
+    if (role.isBotRole === true) return true;
+    if (role.tags && role.tags.botId) return true;
+    if (
+        role.managed === true &&
+        (!role.tags ||
+            (!role.tags.premiumSubscriberRole &&
+                !role.tags.guildConnections &&
+                !role.tags.availableForPurchase &&
+                !role.tags.subscriptionListingId))
+    ) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Generates a lighthearted non-error joke when someone attempts to use a bot-only role.
+ * @param {any} role
+ * @param {any} [target]
+ * @returns {{ title: string, description: string, footer: string }}
+ */
+function getBotRoleJokeNotice(role, target = null) {
+    const roleLabel = role?.id ? `<@&${role.id}>` : (role?.name ? `**${role.name}**` : 'That role');
+    const targetLabel = target?.id
+        ? `<@${target.id}>`
+        : (typeof target === 'string' && target.trim() ? target.trim() : null);
+    const notABotText = targetLabel ? `${targetLabel} is **not** a bot` : "they're **not** a bot";
+    return {
+        title: 'Nice Try, Human 🤖',
+        description: `${roleLabel} is a role made for a bot — hate to break it to you, ${notABotText}! 😄\n\nIf you insist, you can keep trying, but the results won't differ.`,
+        footer: 'Beep Boop • Not a Bot'
+    };
+}
+
+/**
  * Helper to check if the bot can assign a role based on guild permissions & hierarchy
  * @param {import('discord.js').Guild} guild
  * @param {import('discord.js').Role} role
- * @returns {{ canAssign: boolean, reason?: string }}
+ * @param {any} [target]
+ * @returns {{ canAssign: boolean, isBotRole?: boolean, casualNotice?: boolean, title?: string, footer?: string, reason?: string }}
  */
-function canBotAssignRole(guild, role) {
+function canBotAssignRole(guild, role, target = null) {
     if (!guild || !role) {
         return { canAssign: false, reason: 'Invalid guild or role provided.' };
+    }
+
+    if (isBotIntegrationRole(role)) {
+        const joke = getBotRoleJokeNotice(role, target);
+        return {
+            canAssign: false,
+            isBotRole: true,
+            casualNotice: true,
+            title: joke.title,
+            footer: joke.footer,
+            reason: joke.description
+        };
     }
 
     const me = guild.members.me;
@@ -101,7 +155,7 @@ function canBotAssignRole(guild, role) {
     }
 
     if (role.managed) {
-        return { canAssign: false, reason: `Role <@&${role.id}> (${role.name}) is managed by an integration or bot and cannot be assigned manually.` };
+        return { canAssign: false, reason: `Role <@&${role.id}> (${role.name}) is managed by a server integration and cannot be assigned manually.` };
     }
 
     return { canAssign: true };
@@ -110,5 +164,7 @@ function canBotAssignRole(guild, role) {
 module.exports = {
     parseRoleIds,
     normalizeRoleIds,
+    isBotIntegrationRole,
+    getBotRoleJokeNotice,
     canBotAssignRole
 };

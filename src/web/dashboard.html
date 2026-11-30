@@ -21824,6 +21824,14 @@
                             li.onclick = (e) => {
                                 e.stopPropagation();
                                 if (opt.disabled) return;
+                                const roleList = window._cachedGuildRoles || window.guildRoles || [];
+                                const matchedRoleMeta = roleList.find(r => String(r.id) === String(opt.value));
+                                if (opt.getAttribute('data-bot-role') === 'true' || (matchedRoleMeta && matchedRoleMeta.isBotRole)) {
+                                    if (typeof window.showBotRoleJokeToast === 'function') {
+                                        window.showBotRoleJokeToast(matchedRoleMeta ? matchedRoleMeta.name : optText.replace(/\s*\(Bot Role\)\s*$/i, ''));
+                                    }
+                                    return;
+                                }
                                 select.value = opt.value;
                                 wrapper.classList.remove('is-open');
                                 const pRow = wrapper.closest('.row, .panel, .input-group, .config-card');
@@ -31718,20 +31726,14 @@
                 selRole.style.fontSize = '0.8rem';
                 selRole.onchange = function() { updateStarboardRewardField(index, 'roleId', this.value); };
 
-                const defOpt = document.createElement('option');
-                defOpt.value = '';
-                defOpt.textContent = 'Select Role...';
-                selRole.appendChild(defOpt);
-
-                roles.forEach(r => {
-                    const opt = document.createElement('option');
-                    opt.value = r.id;
-                    opt.textContent = `${r.name || 'Unnamed Role'}${r.higherThanBot ? ' (Higher than Nora)' : ''}`;
-                    if (r.color) opt.style.color = r.color;
-                    if (r.higherThanBot) opt.disabled = true;
-                    if (r.id === roleId) opt.selected = true;
-                    selRole.appendChild(opt);
-                });
+                if (typeof window.populateRoleOptionsOnSelect === 'function') {
+                    window.populateRoleOptionsOnSelect(selRole, roles, roleId, 'Select Role...');
+                } else {
+                    const defOpt = document.createElement('option');
+                    defOpt.value = '';
+                    defOpt.textContent = 'Select Role...';
+                    selRole.appendChild(defOpt);
+                }
 
                 colRole.appendChild(lblRole);
                 colRole.appendChild(selRole);
@@ -32328,19 +32330,14 @@
             roleSelect.style.flex = '1';
             roleSelect.onchange = updateRoleRewardsJson;
 
-            const defOpt = document.createElement('option');
-            defOpt.value = '';
-            defOpt.textContent = 'Select Role...';
-            roleSelect.appendChild(defOpt);
-
-            (window.guildRoles || []).forEach(r => {
-                const opt = document.createElement('option');
-                opt.value = r.id;
-                opt.textContent = `${r.name || 'Unnamed Role'}${r.higherThanBot ? ' (Bot role too low)' : ''}`;
-                if (r.id === roleId) opt.selected = true;
-                if (r.higherThanBot) opt.disabled = true;
-                roleSelect.appendChild(opt);
-            });
+            if (typeof window.populateRoleOptionsOnSelect === 'function') {
+                window.populateRoleOptionsOnSelect(roleSelect, window.guildRoles || [], roleId, 'Select Role...');
+            } else {
+                const defOpt = document.createElement('option');
+                defOpt.value = '';
+                defOpt.textContent = 'Select Role...';
+                roleSelect.appendChild(defOpt);
+            }
 
             const delBtn = document.createElement('button');
             delBtn.className = 'config-btn';
@@ -32838,10 +32835,12 @@
                     body: JSON.stringify(body)
                 });
 
-                if (res.ok) {
+                const data = await res.json().catch(() => ({}));
+                if (data && data.casualNotice) {
+                    showToast(data.message || "That role is made for a bot — they're not a bot! If you insist, you can keep trying, but the results won't differ.", 'info', { simpleInfo: true, title: data.title || 'Nice Try, Human 🤖' });
+                } else if (res.ok && data.success !== false) {
                     showToast('Reaction roles panel published successfully!', 'success');
                 } else {
-                    const data = await res.json().catch(() => ({}));
                     showToast(data.error || 'Failed to publish panel.', 'error');
                 }
             } catch (e) {
@@ -33864,6 +33863,57 @@
             setSafeImageSrc(preview, val, 'https://cdn.discordapp.com/embed/avatars/0.png');
         }
 
+        window.showBotRoleJokeToast = function(roleName) {
+            const safeRole = roleName ? ('@' + String(roleName).replace(/^@/, '')) : 'That role';
+            if (typeof showToast === 'function') {
+                showToast(
+                    `Nice try, human! ${safeRole} was made for a bot — and they're not a bot. If you insist, you can keep trying, but the results won't differ.`,
+                    'info',
+                    { simpleInfo: true, title: 'Nice Try, Human 🤖' }
+                );
+            }
+        };
+
+        window.populateRoleOptionsOnSelect = function(selectEl, roles, selectedVal = '', defaultOptText = 'No role selected') {
+            if (!selectEl) return;
+            selectEl.innerHTML = '';
+            const def = document.createElement('option');
+            def.value = '';
+            def.textContent = defaultOptText;
+            selectEl.appendChild(def);
+            (Array.isArray(roles) ? roles : []).forEach(r => {
+                const opt = document.createElement('option');
+                opt.setAttribute('data-no-translate', 'true');
+                opt.value = r.id;
+                const isBlockedHigher = Boolean(r.higherThanBot && !r.isBotRole);
+                const suffix = r.isBotRole ? ' (Bot Role)' : (isBlockedHigher ? ' (Requires Bot Role Higher)' : '');
+                opt.textContent = `${r.name || 'Unnamed Role'}${suffix}`;
+                if (r.color) opt.style.color = r.color;
+                if (r.isBotRole) {
+                    opt.setAttribute('data-bot-role', 'true');
+                    opt.setAttribute('data-role-name', r.name || 'Bot Role');
+                }
+                if (isBlockedHigher) opt.disabled = true;
+                if (selectedVal && String(r.id) === String(selectedVal)) opt.selected = true;
+                selectEl.appendChild(opt);
+            });
+        };
+
+        if (!window._noraBotRoleSelectGuardAttached) {
+            window._noraBotRoleSelectGuardAttached = true;
+            document.addEventListener('change', function(e) {
+                const sel = e.target;
+                if (!sel || sel.tagName !== 'SELECT') return;
+                const chosen = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+                if (chosen && chosen.getAttribute('data-bot-role') === 'true') {
+                    e.stopImmediatePropagation();
+                    e.preventDefault();
+                    sel.value = '';
+                    window.showBotRoleJokeToast(chosen.getAttribute('data-role-name') || chosen.textContent.replace(/\s*\(Bot Role\)\s*$/i, ''));
+                }
+            }, true);
+        }
+
         function _applyRoles(roles) {
             if (!roles) return;
             window._cachedGuildRoles = roles;
@@ -33892,16 +33942,7 @@
                 selects.forEach(id => {
                     const el = document.getElementById(id);
                     if (el) {
-                        el.innerHTML = '<option value="">No role selected</option>';
-                        roles.forEach(r => {
-                            const opt = document.createElement('option');
-                            opt.setAttribute('data-no-translate', 'true');
-                            opt.value = r.id;
-                            opt.textContent = `${r.name}${r.higherThanBot ? ' (Requires Bot Role Higher)' : ''}`;
-                            opt.style.color = r.color;
-                            if (r.higherThanBot) opt.disabled = true;
-                            el.appendChild(opt);
-                        });
+                        window.populateRoleOptionsOnSelect(el, roles, el.value, 'No role selected');
                         initCustomDropdown(id);
                     }
                 });
@@ -33912,16 +33953,7 @@
 
                 // Populate Wizard role select dropdowns
                 document.querySelectorAll('.wizard-role-select').forEach(el => {
-                    el.innerHTML = '<option value="">No role selected</option>';
-                    roles.forEach(r => {
-                        const opt = document.createElement('option');
-                        opt.setAttribute('data-no-translate', 'true');
-                        opt.value = r.id;
-                        opt.textContent = `${r.name}${r.higherThanBot ? ' (Requires Bot Role Higher)' : ''}`;
-                        opt.style.color = r.color;
-                        if (r.higherThanBot) opt.disabled = true;
-                        el.appendChild(opt);
-                    });
+                    window.populateRoleOptionsOnSelect(el, roles, el.value, 'No role selected');
                     initCustomDropdown(el);
                 });
 
@@ -34450,11 +34482,12 @@
                 option.style.cssText = 'display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; border-radius: 9px; cursor: pointer; transition: all 0.15s ease; user-select: none; ' +
                     (isSelected ? 'background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(139, 92, 246, 0.4);' : 'background: rgba(255, 255, 255, 0.02); border: 1px solid transparent;');
 
+                const isBlockedHigher = Boolean(r.higherThanBot && !r.isBotRole);
                 const checkbox = document.createElement('input');
                 checkbox.type = 'checkbox';
                 checkbox.checked = isSelected;
                 checkbox.style.display = 'none';
-                if (r.higherThanBot) checkbox.disabled = true;
+                if (isBlockedHigher) checkbox.disabled = true;
 
                 const label = document.createElement('div');
                 label.style.display = 'inline-flex';
@@ -34469,7 +34502,8 @@
                     label.innerHTML = `<i class="fas fa-hashtag" style="color: #f7f8f8; font-size: 0.85rem; opacity: 0.9; flex-shrink: 0;"></i><span style="font-size: 0.84rem; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(displayName.replace(/^#/, ''))}</span>`;
                 } else {
                     const roleColor = (r.color && r.color !== '#000000') ? r.color : '#94a3b8';
-                    label.innerHTML = `<span class="nora-role-indicator" style="width: 10px; height: 10px; border-radius: 50%; background-color: ${roleColor}; display: inline-block; flex-shrink: 0; box-shadow: 0 0 8px ${roleColor}90;"></span><span style="font-size: 0.84rem; font-weight: 600; color: ${r.color || '#fff'}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(displayName)}${r.higherThanBot ? ' (Requires Bot Higher)' : ''}</span>`;
+                    const roleSuffix = r.isBotRole ? ' (Bot Role)' : (isBlockedHigher ? ' (Requires Bot Higher)' : '');
+                    label.innerHTML = `<span class="nora-role-indicator" style="width: 10px; height: 10px; border-radius: 50%; background-color: ${roleColor}; display: inline-block; flex-shrink: 0; box-shadow: 0 0 8px ${roleColor}90;"></span><span style="font-size: 0.84rem; font-weight: 600; color: ${r.color || '#fff'}; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${escapeHtml(displayName)}${roleSuffix}</span>`;
                 }
 
                 // Check Indicator with Check Mark Icon
@@ -34478,7 +34512,7 @@
                 checkIndicator.style.cssText = `width: 20px; height: 20px; border-radius: 6px; border: 1.5px solid ${isSelected ? '#8b5cf6' : 'rgba(255, 255, 255, 0.22)'}; background: ${isSelected ? '#8b5cf6' : 'rgba(0, 0, 0, 0.2)'}; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s ease; box-shadow: ${isSelected ? '0 0 10px rgba(139, 92, 246, 0.4)' : 'none'};`;
                 checkIndicator.innerHTML = `<i class="fas fa-check" style="color: #ffffff; font-size: 11px; display: ${isSelected ? 'block' : 'none'};"></i>`;
 
-                if (r.higherThanBot) {
+                if (isBlockedHigher) {
                     option.style.opacity = '0.45';
                     option.style.cursor = 'not-allowed';
                 }
@@ -34490,7 +34524,14 @@
 
                 // Click option toggle (keeps dropdown open for easy multi-selection)
                 option.addEventListener('click', (e) => {
-                    if (r.higherThanBot) return;
+                    if (isBlockedHigher) return;
+                    if (!isChannelField && r.isBotRole) {
+                        e.stopPropagation();
+                        if (typeof window.showBotRoleJokeToast === 'function') {
+                            window.showBotRoleJokeToast(r.name);
+                        }
+                        return;
+                    }
                     e.stopPropagation();
 
                     const willCheck = !checkbox.checked;
@@ -35281,12 +35322,9 @@
                     if (select) {
                         const settingKey = select.id ? select.id.replace(/^setting-/, '') : '';
                         const currentVal = (s && settingKey && s[settingKey]) ? String(s[settingKey]) : select.value;
-                        let opts = '<option value="">No role selected</option>';
-                        rlRes.forEach(r => {
-                            const colorStyle = r.color ? ` style="color: ${r.color};"` : '';
-                            opts += `<option value="${r.id}"${colorStyle} ${r.id === currentVal ? 'selected' : ''}>${r.name}${r.higherThanBot ? ' (Requires Bot Role Higher)' : ''}</option>`;
-                        });
-                        select.innerHTML = opts;
+                        if (typeof window.populateRoleOptionsOnSelect === 'function') {
+                            window.populateRoleOptionsOnSelect(select, rlRes, currentVal, 'No role selected');
+                        }
                         if (typeof refreshCustomDropdown === 'function') refreshCustomDropdown(select.id || select);
                     }
                 });
@@ -35298,12 +35336,9 @@
                 // Refresh any existing RR slot role dropdowns
                 document.querySelectorAll('.rr-role-select').forEach(select => {
                     const currentVal = select.value;
-                    let opts = '<option value="">Select Role...</option>';
-                    rlRes.forEach(r => {
-                        const colorStyle = r.color ? ` style="color: ${r.color};"` : '';
-                        opts += `<option value="${r.id}"${colorStyle} ${r.id === currentVal ? 'selected' : ''}>${r.name}${r.higherThanBot ? ' (Requires Bot Role Higher)' : ''}</option>`;
-                    });
-                    select.innerHTML = opts;
+                    if (typeof window.populateRoleOptionsOnSelect === 'function') {
+                        window.populateRoleOptionsOnSelect(select, rlRes, currentVal, 'Select Role...');
+                    }
                     if (typeof initCustomDropdown === 'function') initCustomDropdown(select);
                 });
             } catch (e) {

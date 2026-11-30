@@ -25,7 +25,7 @@ module.exports = {
     /**
      * Base builder for consistent Nora aesthetic across all features.
      */
-    createBaseEmbed: function(interaction, options = {}) {
+    createBaseEmbed: function (interaction, options = {}) {
         const clientUser = interaction?.client?.user;
         const color = options.color || module.exports.getRoleColor(interaction, options.fallbackColor);
 
@@ -36,15 +36,15 @@ module.exports = {
         if (options.author !== false) {
             embed.setAuthor({
                 name: options.authorName || 'Nora System',
-                iconURL: clientUser?.displayAvatarURL({ dynamic: true }) || ''
+                iconURL: clientUser?.displayAvatarURL({ dynamic: true }) || undefined
             });
         }
 
         if (options.title) embed.setTitle(options.title);
         if (options.description) embed.setDescription(options.description);
-        
+
         const footerText = options.footerText ? `Nora 5.0 • ${options.footerText}` : 'Nora 5.0 • Engineered by Nora Studios';
-        embed.setFooter({ 
+        embed.setFooter({
             text: footerText,
             iconURL: clientUser?.displayAvatarURL({ dynamic: true }) || undefined
         });
@@ -57,7 +57,7 @@ module.exports = {
     },
 
     // Send response exclusively via Discord Components V2 Containers (Zero legacy V1 default)
-    sendEmbedResponse: async function(interaction, embed, { ephemeral = false, components = [], files = [] } = {}) {
+    sendEmbedResponse: async function (interaction, embed, { ephemeral = false, components = [], files = [] } = {}) {
         try {
             const v2Payload = module.exports.buildEmbedV2Container(embed, components);
             const payload = {
@@ -78,7 +78,7 @@ module.exports = {
     },
 
     // 🚫 Casual Access/Error Embed
-    handleError: async function(interaction, title, description, components = []) {
+    handleError: async function (interaction, title, description, components = []) {
         const safeTitle = (typeof title === 'string' && title.trim().length > 0) ? title : 'Action Unsuccessful';
         const safeDesc = (typeof description === 'string' && description.trim().length > 0) ? description : 'Something went wrong while processing your request.';
 
@@ -91,9 +91,9 @@ module.exports = {
 
         return await module.exports.sendEmbedResponse(interaction, embed, { ephemeral: true, components, files: [] });
     },
-    
+
     // Standard Success Embed
-    handleSuccess: async function(interaction, title, description, ephemeral = true, components = []) {
+    handleSuccess: async function (interaction, title, description, ephemeral = true, components = []) {
         const safeTitle = (typeof title === 'string' && title.trim().length > 0) ? title : 'Action Completed';
         const safeDesc = (typeof description === 'string' && description.trim().length > 0) ? description : 'Operation was executed successfully.';
 
@@ -108,7 +108,7 @@ module.exports = {
     },
 
     // Sleek Info Card Embed
-    handleInfo: async function(interaction, title, description, fields = [], ephemeral = false, components = []) {
+    handleInfo: async function (interaction, title, description, fields = [], ephemeral = false, components = []) {
         const embed = module.exports.createBaseEmbed(interaction, {
             title: `⚡  ${title}`,
             description,
@@ -124,7 +124,7 @@ module.exports = {
      * Lighthearted ephemeral notice for harmless no-op / already-done checks
      * without red "System Alert" boilerplate.
      */
-    handleCasualNotice: async function(interaction, title, description, footerText = 'All Good', components = []) {
+    handleCasualNotice: async function (interaction, title, description, footerText = 'All Good', components = []) {
         const safeTitle = (typeof title === 'string' && title.trim().length > 0) ? title : 'Heads Up';
         const safeDesc = (typeof description === 'string' && description.trim().length > 0) ? description : 'Nothing needed here — you are all set.';
 
@@ -137,12 +137,12 @@ module.exports = {
 
         return await module.exports.sendEmbedResponse(interaction, embed, { ephemeral: true, components, files: [] });
     }
-,
+    ,
     /**
      * Converts an EmbedBuilder or raw embed options into a Discord Components V2 Container payload (IS_COMPONENTS_V2 = 32768)
      * or returns classic V1 embed payload when version === 'v1'.
      */
-    buildEmbedV2Container: function(embedOrOptions, extraActionRows = [], contentPrefix = '') {
+    buildEmbedV2Container: function (embedOrOptions, extraActionRows = [], contentPrefix = '') {
         const data = (embedOrOptions && typeof embedOrOptions.toJSON === 'function')
             ? embedOrOptions.toJSON()
             : (embedOrOptions?.data || embedOrOptions || {});
@@ -279,7 +279,7 @@ module.exports = {
      * Sanitizes an interaction/message payload for Discord Components V2.
      * Prevents DiscordAPIError[50035]: data.embeds[MESSAGE_CANNOT_USE_LEGACY_FIELDS_WITH_COMPONENTS_V2]
      */
-    sanitizeComponentsV2Payload: function(options, targetMessage) {
+    sanitizeComponentsV2Payload: function (options, targetMessage) {
         if (!options || typeof options !== 'object') return options;
 
         const msgHasV2 = Boolean(
@@ -328,7 +328,7 @@ const { MessageComponentInteraction, ModalSubmitInteraction, Message, MessagePay
 if (MessagePayload && MessagePayload.prototype && !MessagePayload.prototype._v2BodyPatched) {
     MessagePayload.prototype._v2BodyPatched = true;
     const origResolveBody = MessagePayload.prototype.resolveBody;
-    MessagePayload.prototype.resolveBody = function() {
+    MessagePayload.prototype.resolveBody = function () {
         const res = origResolveBody.call(this);
         try {
             const targetMsg = this.target?.message || (this.isMessage ? this.target : null);
@@ -357,7 +357,7 @@ if (MessagePayload && MessagePayload.prototype && !MessagePayload.prototype._v2B
                 delete this.body.embeds;
                 delete this.body.content;
             }
-        } catch (_) {}
+        } catch (_) { }
         return res;
     };
 }
@@ -365,7 +365,7 @@ if (MessagePayload && MessagePayload.prototype && !MessagePayload.prototype._v2B
 if (MessageComponentInteraction && MessageComponentInteraction.prototype && !MessageComponentInteraction.prototype._v2Patched) {
     MessageComponentInteraction.prototype._v2Patched = true;
     const origUpdate = MessageComponentInteraction.prototype.update;
-    MessageComponentInteraction.prototype.update = function(options) {
+    MessageComponentInteraction.prototype.update = function (options) {
         try {
             const safeOptions = module.exports.sanitizeComponentsV2Payload(options, this.message);
             return origUpdate.call(this, safeOptions);
@@ -378,7 +378,7 @@ if (MessageComponentInteraction && MessageComponentInteraction.prototype && !Mes
 if (ModalSubmitInteraction && ModalSubmitInteraction.prototype && !ModalSubmitInteraction.prototype._v2Patched) {
     ModalSubmitInteraction.prototype._v2Patched = true;
     const origModalUpdate = ModalSubmitInteraction.prototype.update;
-    ModalSubmitInteraction.prototype.update = function(options) {
+    ModalSubmitInteraction.prototype.update = function (options) {
         try {
             const safeOptions = module.exports.sanitizeComponentsV2Payload(options, this.message);
             return origModalUpdate.call(this, safeOptions);
@@ -391,7 +391,7 @@ if (ModalSubmitInteraction && ModalSubmitInteraction.prototype && !ModalSubmitIn
 if (Message && Message.prototype && !Message.prototype._v2Patched) {
     Message.prototype._v2Patched = true;
     const origEdit = Message.prototype.edit;
-    Message.prototype.edit = function(options) {
+    Message.prototype.edit = function (options) {
         try {
             const safeOptions = module.exports.sanitizeComponentsV2Payload(options, this);
             return origEdit.call(this, safeOptions);

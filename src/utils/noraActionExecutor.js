@@ -969,6 +969,20 @@ async function checkModerationAuthority(message, client, intent) {
         };
     }
 
+    // 2.5 Bot-managed role check before hierarchy / permission checks
+    if ((intent.action === 'ROLE_ADD' || intent.action === 'ROLE_REMOVE') && intent.role) {
+        const { isBotIntegrationRole, getBotRoleJokeNotice } = require('./roleUtils');
+        if (isBotIntegrationRole(intent.role)) {
+            const joke = getBotRoleJokeNotice(intent.role, intent.target);
+            return {
+                allowed: false,
+                casualNotice: true,
+                joke,
+                reason: joke.description
+            };
+        }
+    }
+
     // 3. Target Hierarchy Checks (if targeting a member)
     if (intent.target && intent.target.id !== client.user?.id) {
         const targetUser = intent.target;
@@ -1022,6 +1036,12 @@ async function checkModerationAuthority(message, client, intent) {
 async function handleInteractiveModeration(message, client, intent) {
     const authCheck = await checkModerationAuthority(message, client, intent);
     if (!authCheck.allowed) {
+        if (authCheck.casualNotice && authCheck.joke) {
+            return message.reply({
+                content: `🤖 **${authCheck.joke.title}**\n${authCheck.joke.description}`,
+                allowedMentions: { repliedUser: false }
+            });
+        }
         return message.reply({
             content: authCheck.reason,
             allowedMentions: { repliedUser: false }
@@ -1378,13 +1398,25 @@ async function performModerationAction(guild, moderator, intent) {
             : '⚡ **Adaptive Slowmode** has been disabled.';
     } else if (intent.action === 'ROLE_ADD') {
         const targetMember = await guild.members.fetch(intent.target.id).catch(() => null);
-        if (targetMember) {
+        const roleObj = guild.roles.cache.get(intent.role.id) || intent.role;
+        const { isBotIntegrationRole, getBotRoleJokeNotice } = require('./roleUtils');
+        if (isBotIntegrationRole(roleObj)) {
+            const joke = getBotRoleJokeNotice(roleObj, targetMember || intent.target);
+            description = `🤖 **${joke.title}**\n${joke.description}`;
+            caseId = null;
+        } else if (targetMember) {
             await targetMember.roles.add(intent.role.id, `Role added via Nora AI by ${moderator.tag}`);
             description = `Added <@&${intent.role.id}> role to <@${intent.target.id}>.`;
         }
     } else if (intent.action === 'ROLE_REMOVE') {
         const targetMember = await guild.members.fetch(intent.target.id).catch(() => null);
-        if (targetMember) {
+        const roleObj = guild.roles.cache.get(intent.role.id) || intent.role;
+        const { isBotIntegrationRole, getBotRoleJokeNotice } = require('./roleUtils');
+        if (isBotIntegrationRole(roleObj)) {
+            const joke = getBotRoleJokeNotice(roleObj, targetMember || intent.target);
+            description = `🤖 **${joke.title}**\n${joke.description}`;
+            caseId = null;
+        } else if (targetMember) {
             await targetMember.roles.remove(intent.role.id, `Role removed via Nora AI by ${moderator.tag}`);
             description = `Removed <@&${intent.role.id}> role from <@${intent.target.id}>.`;
         }

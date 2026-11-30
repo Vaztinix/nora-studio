@@ -1908,16 +1908,28 @@ module.exports = {
                         const panelEmbed = new EmbedBuilder().setTitle(title).setDescription(desc).setColor(getRoleColor(interaction));
                         const row = new ActionRowBuilder();
                         let loaded = 0;
+                        const { isBotIntegrationRole, getBotRoleJokeNotice } = require('../../utils/roleUtils');
                         const addedRoles = new Set();
+                        let skippedBotRole = null;
                         for (const rId of roleStrs) {
                             const cleanId = rId.replace(/[^0-9]/g, '');
                             if (!cleanId || addedRoles.has(cleanId)) continue;
                             const role = i.guild.roles.cache.get(cleanId) || await i.guild.roles.fetch(cleanId).catch(() => null);
                             if (role) {
+                                if (isBotIntegrationRole(role)) {
+                                    if (!skippedBotRole) skippedBotRole = role;
+                                    continue;
+                                }
                                 row.addComponents(new ButtonBuilder().setCustomId(`selfrole_assign_${role.id}`).setLabel(role.name).setStyle(ButtonStyle.Secondary));
                                 addedRoles.add(cleanId);
                                 loaded++;
                             }
+                        }
+
+                        if (loaded === 0 && skippedBotRole) {
+                            const { handleCasualNotice } = require('../../utils/embeds');
+                            const joke = getBotRoleJokeNotice(skippedBotRole);
+                            return await handleCasualNotice(submitted, joke.title, joke.description, joke.footer).catch(() => { });
                         }
 
                         if (loaded === 0) {
@@ -1925,7 +1937,8 @@ module.exports = {
                         }
 
                         await targetChannel.send({ embeds: [panelEmbed], components: [row] });
-                        return await submitted.editReply({ content: '✅ Self-roles panel successfully created!' }).catch(() => { });
+                        const extraBotJoke = skippedBotRole ? `\n\n🤖 *(${getBotRoleJokeNotice(skippedBotRole).description.replace(/\n+/g, ' ')})*` : '';
+                        return await submitted.editReply({ content: `✅ Self-roles panel successfully created!${extraBotJoke}` }).catch(() => { });
                     } catch (e) {
                         return;
                     }

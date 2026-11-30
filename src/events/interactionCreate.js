@@ -939,7 +939,7 @@ module.exports = {
                 if (typeof premiumManager.ensurePremiumCacheWarm === 'function') {
                     await premiumManager.ensurePremiumCacheWarm(true);
                 }
-            } catch (_) {}
+            } catch (_) { }
 
             const { EmbedBuilder } = require('discord.js');
             const embed = new EmbedBuilder()
@@ -968,6 +968,14 @@ module.exports = {
             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
             if (!member) {
                 return interaction.editReply({ content: 'Failed to access your member profile.' });
+            }
+
+            const { isBotIntegrationRole, getBotRoleJokeNotice } = require('../utils/roleUtils');
+            const targetRoleObj = interaction.guild.roles.cache.get(targetRoleId) || await interaction.guild.roles.fetch(targetRoleId).catch(() => null);
+            if (isBotIntegrationRole(targetRoleObj)) {
+                const { handleCasualNotice } = require('../utils/embeds');
+                const joke = getBotRoleJokeNotice(targetRoleObj, interaction.user);
+                return handleCasualNotice(interaction, joke.title, joke.description, joke.footer);
             }
 
             try {
@@ -1012,6 +1020,14 @@ module.exports = {
             const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
             if (!member) {
                 return interaction.reply({ content: 'Failed to access your member profile.', ephemeral: true });
+            }
+
+            const { isBotIntegrationRole, getBotRoleJokeNotice } = require('../utils/roleUtils');
+            const targetRoleObj = interaction.guild.roles.cache.get(targetRoleId) || await interaction.guild.roles.fetch(targetRoleId).catch(() => null);
+            if (isBotIntegrationRole(targetRoleObj)) {
+                const { handleCasualNotice } = require('../utils/embeds');
+                const joke = getBotRoleJokeNotice(targetRoleObj, interaction.user);
+                return handleCasualNotice(interaction, joke.title, joke.description, joke.footer);
             }
 
             // Find which group this role belongs to
@@ -1261,7 +1277,7 @@ module.exports = {
                 description: 'Data deletion now happens in **Settings → My Data** on the website so you can inspect grouped records and delete specific data or everything at once.',
                 color: COLORS.INFO
             }, [linkRow]);
-            return await interaction.reply({ ...redirectV2, ephemeral: true }).catch(() => {});
+            return await interaction.reply({ ...redirectV2, ephemeral: true }).catch(() => { });
         }
 
         // 🔄 Handle /mycard Live Refresh Button
@@ -1274,7 +1290,7 @@ module.exports = {
                 const payload = await buildMyCardPayload({ interaction, targetUser });
                 return await interaction.editReply(payload);
             } catch (e) {
-                return await interaction.followUp({ content: 'Failed to refresh card right now. Try `/mycard` again.', ephemeral: true }).catch(() => {});
+                return await interaction.followUp({ content: 'Failed to refresh card right now. Try `/mycard` again.', ephemeral: true }).catch(() => { });
             }
         }
 

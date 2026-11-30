@@ -136,12 +136,15 @@ router.get('/full-dashboard-data', async (req, res) => {
         // 2. Roles (safe map)
         let roles = [];
         if (guild.roles?.cache) {
+            const meHighestPos = me?.roles?.highest?.position ?? null;
             roles = guild.roles.cache.map(r => ({
                 id: r.id,
                 name: r.name,
                 color: r.hexColor,
                 position: r.position,
-                managed: r.managed
+                managed: r.managed,
+                isBotRole: Boolean(r.tags && r.tags.botId),
+                higherThanBot: meHighestPos !== null ? (r.position >= meHighestPos) : false
             })).sort((a, b) => b.position - a.position);
         }
 
@@ -381,23 +384,18 @@ router.get('/roles', async (req, res) => {
 
 
         const roles = guild.roles.cache.map(r => {
-
+            const isBotRole = Boolean(r.tags && r.tags.botId);
+            const higherThanBot = botHighestRole ? (r.position >= botHighestRole.position) : false;
             return {
-
                 id: r.id,
-
                 name: r.name,
-
                 color: r.hexColor,
-
                 position: r.position,
-
                 managed: r.managed,
-
+                isBotRole,
+                higherThanBot,
                 isManageable: botHighestRole ? (botHighestRole.position > r.position && !r.managed) : (!r.managed)
-
             };
-
         });
 
         // Sort by role position descending
@@ -3546,6 +3544,21 @@ router.post('/reaction-roles/publish', async (req, res) => {
 
         const me = guild.members.me;
         if (!me) return res.status(500).json({ error: 'Bot member not found.' });
+
+        const { isBotIntegrationRole, getBotRoleJokeNotice } = require('../../utils/roleUtils');
+        for (const mapping of roles) {
+            const rId = mapping && mapping.roleId ? String(mapping.roleId).trim() : '';
+            const roleObj = rId ? (guild.roles.cache.get(rId) || await guild.roles.fetch(rId).catch(() => null)) : null;
+            if (isBotIntegrationRole(roleObj)) {
+                const joke = getBotRoleJokeNotice(roleObj);
+                return res.status(200).json({
+                    success: false,
+                    casualNotice: true,
+                    title: joke.title,
+                    message: joke.description
+                });
+            }
+        }
 
         const perms = channel.permissionsFor(me);
         if (!perms || !perms.has('SendMessages') || !perms.has('EmbedLinks') || !perms.has('AddReactions')) {
