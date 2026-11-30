@@ -358,22 +358,23 @@
         <input id="docs-find-input" class="docs-find-input" type="search" placeholder="Find in docs..." oninput="filterDocsSections(this.value)" aria-label="Find in Documentation">
         <button type="button" id="docs-find-clear" class="docs-find-clear" onclick="clearDocsFilter()" title="Clear search">&times;</button>
       </div>
-      <div class="docs-find-meta" id="docs-find-count">13 sections</div>
+      <div class="docs-find-meta" id="docs-find-count">14 sections</div>
 
       <nav id="docs-nav-list">
         <a href="#quickstart" class="docs-nav-item active" data-sec="quickstart">1. Quickstart &amp; Routing</a>
-        <a href="#privacy" class="docs-nav-item" data-sec="privacy">2. Zero-Access Privacy</a>
-        <a href="#components-v2" class="docs-nav-item" data-sec="components-v2">3. Components V2</a>
-        <a href="#server-manager" class="docs-nav-item" data-sec="server-manager">4. Server Configuration</a>
-        <a href="#security" class="docs-nav-item" data-sec="security">5. Threat Shield &amp; Shards</a>
-        <a href="#roblox" class="docs-nav-item" data-sec="roblox">6. Roblox Open Cloud</a>
-        <a href="#nora-ai" class="docs-nav-item" data-sec="nora-ai">7. NoraAI 1.0.0 Studio</a>
-        <a href="#profile-rewards" class="docs-nav-item" data-sec="profile-rewards">8. Profile &amp; Streaks</a>
-        <a href="#notifications" class="docs-nav-item" data-sec="notifications">9. Alerts &amp; Reminders</a>
-        <a href="#team-studio" class="docs-nav-item" data-sec="team-studio">10. Team Card Studio</a>
-        <a href="#commands" class="docs-nav-item" data-sec="commands">11. All 69 Commands</a>
-        <a href="#api-reference" class="docs-nav-item" data-sec="api-reference">12. REST &amp; Studio API</a>
-        <a href="#self-hosting" class="docs-nav-item" data-sec="self-hosting">13. Self-Hosting Manual</a>
+        <a href="#mention-commands" class="docs-nav-item" data-sec="mention-commands">2. @Nora Mentions &amp; Prefix Removal</a>
+        <a href="#privacy" class="docs-nav-item" data-sec="privacy">3. Zero-Access Privacy</a>
+        <a href="#components-v2" class="docs-nav-item" data-sec="components-v2">4. Components V2</a>
+        <a href="#server-manager" class="docs-nav-item" data-sec="server-manager">5. Server Configuration</a>
+        <a href="#security" class="docs-nav-item" data-sec="security">6. Threat Shield &amp; Shards</a>
+        <a href="#roblox" class="docs-nav-item" data-sec="roblox">7. Roblox Open Cloud</a>
+        <a href="#nora-ai" class="docs-nav-item" data-sec="nora-ai">8. NoraAI &amp; Breaking Barriers</a>
+        <a href="#profile-rewards" class="docs-nav-item" data-sec="profile-rewards">9. Profile &amp; Streaks</a>
+        <a href="#notifications" class="docs-nav-item" data-sec="notifications">10. Alerts &amp; Reminders</a>
+        <a href="#team-studio" class="docs-nav-item" data-sec="team-studio">11. Team Card Studio</a>
+        <a href="#commands" class="docs-nav-item" data-sec="commands">12. All 72 Commands</a>
+        <a href="#api-reference" class="docs-nav-item" data-sec="api-reference">13. REST &amp; Studio API</a>
+        <a href="#self-hosting" class="docs-nav-item" data-sec="self-hosting">14. Self-Hosting Manual</a>
       </nav>
 
       <div class="docs-aside-tools">
@@ -388,24 +389,48 @@
         <div class="docs-updated">TECHNICAL REFERENCE &bull; NORA STUDIOS &bull; VERSION 5.0</div>
         <h1 style="font-size:clamp(1.85rem,3.4vw,2.5rem);letter-spacing:-0.03em;margin:0 0 12px;color:#ffffff;">Nora Studios Documentation</h1>
         <p style="font-size:0.95rem;color:#b4bac5;line-height:1.68;margin:0;">
-          Complete specification for all 69 Discord commands, Server Configuration suites (Security, Interaction, Entertainment &amp; Utility), NoraAI 1.0.0, User Profiles &amp; Rewards, Team Card Studio, REST APIs, and Step-by-Step Self-Hosting. Maintained by <strong>Nora Studios</strong>.
+          Complete specification for all 72 Discord commands, Slash (<code>/</code>) &amp; <code>@Nora</code> mention routing, <strong>Breaking Barriers</strong> 11-language command &amp; image card translations, Server Configuration suites, NoraAI, User Profiles &amp; Rewards, Team Card Studio, REST APIs, and Step-by-Step Self-Hosting. Maintained by <strong>Nora Studios</strong>.
         </p>
       </div>
 
       <section id="quickstart" class="docs-section">
-        <h2>1. Quickstart &amp; Dual Command Routing</h2>
-        <p>Every feature across all 69 commands supports 1:1 parity across native Discord Slash Commands (<code>/</code>) and lightweight text prefixes (<code>n!</code>, <code>n?</code>, or <code>@Nora</code>), alongside global Search Center chords (<code>Ctrl/Cmd+K</code> or <code>G</code> then <code>H</code>, <code>D</code>, <code>S</code>, <code>T</code>, <code>L</code>, <code>I</code>, <code>O</code>).</p>
-        <pre class="code-box">/setup          # Interactive Linear-grade Discord configuration panel
-/verify link    # Bind Roblox identity &amp; synchronize group rank roles
-n!help counting # Open the mathematical counting manual
-n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles</pre>
+        <h2>1. Quickstart &amp; Slash / Mention Command Routing</h2>
+        <p>Every feature across all 72 commands supports native Discord Slash Commands (<code>/</code>) and explicit bot mentions (<code>@Nora &lt;command&gt;</code>), alongside global Search Center chords (<code>Ctrl/Cmd+K</code> or <code>G</code> then <code>H</code>, <code>D</code>, <code>S</code>, <code>T</code>, <code>L</code>, <code>I</code>, <code>O</code>) and per-user In-App Command Language sync.</p>
+        <pre class="code-box">/setup               # Interactive Linear-grade Discord configuration panel
+/verify link         # Bind Roblox identity &amp; synchronize group rank roles
+@Nora help counting  # Open the mathematical counting manual via mention
+@Nora mycard         # Inspect &amp; erase your personal XP/AFK records &amp; titles</pre>
+      </section>
+
+      <section id="mention-commands" class="docs-section">
+        <h2>2. Using <code>@Nora</code> Mention Commands &amp; Legacy Prefix Removal (December 30)</h2>
+        <div class="docs-notice">
+          <strong>Important Disclosure:</strong> Nora Studios did <strong>not</strong> choose to remove standalone text prefixes (<code>n!</code>, <code>n?</code>, <code>!</code>). Alongside many other verified Discord application owners, Nora Studios was required to make this change due to updated Discord platform policies.
+        </div>
+        <h3>How <code>@bot_mention &lt;command&gt;</code> Works</h3>
+        <p>Instead of typing a standalone punctuation prefix like <code>n!help</code>, mention Nora directly followed by any command name or alias and its arguments:</p>
+        <pre class="code-box">@Nora ping
+@Nora rank @Member
+@Nora info
+@Nora setup automod
+@Nora warn @User Spamming in chat</pre>
+        <p>When Discord delivers a message that explicitly mentions the bot (<code>&lt;@bot_id&gt; command ...</code>) — or when you run a native <code>/command</code> — Discord guarantees verified delivery without requiring background snooping on unmentioned guild chat.</p>
+        <h3>Why Discord Chose This Direction</h3>
+        <p>Discord transitioned verified bot applications away from arbitrary text prefixes toward Slash Commands (<code>/</code>) and explicit bot mentions (<code>@bot_mention</code>) under its <strong>Message Content Privileged Intent</strong> and Interaction policies in order to:</p>
+        <ul>
+          <li><strong>Protect Member Privacy by Default:</strong> Reading raw text prefixes forces bots to receive and inspect every single unmentioned message sent in a channel just to test whether it starts with <code>!</code> or <code>n!</code>. Moving to <code>/</code> and <code>@Nora</code> ensures Discord only dispatches commands explicitly directed at the app.</li>
+          <li><strong>Enforce Native Discord Permissions &amp; Discovery:</strong> Slash commands respect server role/channel permission overrides inside Discord's client UI and provide autocomplete menus across desktop and mobile (<a href="https://support.discord.com/hc/en-us/articles/1500000368501-Slash-Commands-FAQ" target="_blank" rel="noopener" style="color:#7dd3fc;">Discord Slash Commands Guide &nearr;</a>).</li>
+          <li><strong>Prevent Prefix Collisions:</strong> Multiple bots in the same server can share <code>@bot_mention</code> safely without colliding over <code>!help</code> or <code>!ban</code>.</li>
+        </ul>
+        <h3>Transition Timeline Through December 30</h3>
+        <p>Legacy text prefixes (<code>n!</code>, <code>n?</code>, <code>!bl</code>, <code>!tag</code>, and custom <code>!</code> triggers) remain operational through <strong>December 30, 2026</strong>, displaying an automatic migration reminder and direct guide links underneath every response so communities can transition smoothly. Starting after December 30, legacy prefixes stop executing commands and redirect members to <code>/command</code> and <code>@Nora command</code>.</p>
       </section>
 
       <section id="privacy" class="docs-section">
-        <h2>2. Zero-Access Privacy Architecture &amp; /mycard</h2>
+        <h2>3. Zero-Access Privacy Architecture &amp; /mycard</h2>
         <p>Unlike legacy Discord bots that store message transcripts for third-party monetization, Nora enforces structural privacy:</p>
         <div class="docs-notice">
-          Message content is inspected strictly inside volatile RAM and discarded immediately after AutoMod screening or prefix routing. Sensitive server tokens are sealed with AES-256-GCM encryption before touching SQLite WAL storage.
+          Message content is inspected strictly inside volatile RAM and discarded immediately after AutoMod screening or <code>@Nora</code> command routing. Sensitive server tokens are sealed with AES-256-GCM encryption before touching SQLite WAL storage.
         </div>
         <ul>
           <li><strong>1-Week Authenticated Sessions:</strong> Signed-in Web Studio sessions expire automatically after 7 days and invalidate immediately on Sign Out.</li>
@@ -414,13 +439,13 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
       </section>
 
       <section id="components-v2" class="docs-section">
-        <h2>3. Discord Components V2 Pipeline</h2>
+        <h2>4. Discord Components V2 Pipeline</h2>
         <p>Nora deprecates legacy V1 embeds in favor of modern Discord Components V2 Containers (<code>MessageFlags.IsComponentsV2 = 32768</code>), compiling TextDisplays (Type 10), Sections (Type 9), Thumbnails (Type 11), MediaGalleries (Type 12), and interactive ActionRows inside clean Type 17 Containers.</p>
       </section>
 
       <section id="server-manager" class="docs-section">
-        <h2>4. Server Configuration Suites &amp; /setup Subcommands</h2>
-        <p>Configure every subsystem visually inside the <a href="/dashboard" style="color:#7dd3fc;">Server Configuration</a> workspace, natively inside Discord with <code>/setup</code>, or via natural-language NoraAI 1.0.0 instructions.</p>
+        <h2>5. Server Configuration Suites &amp; /setup Subcommands</h2>
+        <p>Configure every subsystem visually inside the <a href="/dashboard" style="color:#7dd3fc;">Server Configuration</a> workspace, natively inside Discord with <code>/setup</code>, or via natural-language NoraAI instructions.</p>
         <table class="docs-table">
           <thead><tr><th>Workspace Suite / Module</th><th>Category</th><th>Capabilities &amp; Editable Surfaces</th></tr></thead>
           <tbody>
@@ -428,25 +453,25 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
             <tr><td><strong>Security Fortress</strong> &bull; <code>/setup automod</code></td><td>Security</td><td>AutoMod Shield, Adaptive Slowmode (3s&ndash;10s), Anti-Raid Gate, Anti-Nuke Quarantine, Captcha &amp; In-Site Verify, and Split Audit Trails.</td></tr>
             <tr><td><strong>Community &amp; Interaction</strong> &bull; <code>/setup ticket</code></td><td>Interaction</td><td>Support Tickets, Role Menus, Auto-Responders, Sticky Messages, Suggestions Board, Thread Auto-Manager, and Components V2 Builder.</td></tr>
             <tr><td><strong>Entertainment &amp; Arcade</strong> &bull; <code>/setup leveling</code></td><td>Entertainment</td><td>XP &amp; Rank Card Studio, Starboard V3, MyTV Lounge, Server Economy &amp; Shop, Trivia &amp; Tournaments, Giveaways, Counting &amp; Seasonal Events.</td></tr>
-            <tr><td><strong>Utility &amp; Automation</strong> &bull; <code>/verify</code></td><td>Utility</td><td>Welcomer &amp; Goodbye cards, Scheduled Tasks, Social Feeds, Webhook Relays, Promoter Status Rewards, Activity VC Lock, AFK &amp; Roblox Open Cloud.</td></tr>
+            <tr><td><strong>Utility &amp; Automation</strong> &bull; <code>/verify</code></td><td>Utility</td><td>Welcomer &amp; Goodbye cards, Scheduled Tasks (managed servers only), Social Feeds, Webhook Relays, Promoter Status Rewards, Activity VC Lock, AFK &amp; Roblox Open Cloud.</td></tr>
           </tbody>
         </table>
       </section>
 
       <section id="security" class="docs-section">
-        <h2>5. Threat Shield, Quarantine &amp; Auto-Sharding</h2>
+        <h2>6. Threat Shield, Quarantine &amp; Auto-Sharding</h2>
         <p>Nora protects communities against compromised moderator accounts by tracking destructive action bursts (mass role/channel deletions or bulk bans within a 15-second window). When triggered, Nora strips dangerous admin roles, applies a containment timeout, writes a tamper-evident audit case, and DMs the server owner.</p>
-        <p>The Auto-Shard Manager splits shards proactively before Discord's 2,500-guild limit (soft threshold 1,800; safe ceiling 2,200) with live dry-run simulation via <code>/api/status/shards/simulate</code>.</p>
+        <p>The Auto-Shard Manager splits shards proactively before Discord's 2,500-guild limit (soft threshold 1,800; safe ceiling 2,200) with live dry-run simulation via <code>/api/status/shards/simulate</code> and real-time <strong>6H / 12H / 24H</strong> latency tracking on <a href="/status" style="color:#7dd3fc;">/status</a>.</p>
       </section>
 
       <section id="roblox" class="docs-section">
-        <h2>6. Roblox Open Cloud Sync</h2>
+        <h2>7. Roblox Open Cloud Sync</h2>
         <p>Bind your community's Roblox group ranks directly to Discord roles via <code>/roblox</code> and <code>/verify</code>. Backed by token-bucket rate limiting and parallel caching to avoid 429 congestion.</p>
       </section>
 
       <section id="nora-ai" class="docs-section">
-        <h2>7. NoraAI 1.0.0 Studio Copilot &amp; Visual Prompts</h2>
-        <p>NoraAI 1.0.0 pairs local corpus classification with Google Gemini hybrid reasoning directly inside the Studio Copilot drawer to automate configuration changes per guild:</p>
+        <h2>8. NoraAI Copilot &amp; Breaking Barriers Translations</h2>
+        <p><strong>Breaking Barriers:</strong> Every slash/mention command and every generated image card (<code>/info</code>, <code>/rank</code>, <code>/leaderboard</code>, <code>/mycard</code>, Welcome &amp; Departure cards) adapts automatically to your Discord <strong>In-App Command Language</strong> across 11 languages — avoiding multi-device browser mismatches. NoraAI pairs local corpus classification with Google Gemini hybrid reasoning directly inside the Studio Copilot drawer:</p>
         <ul>
           <li><strong>Full Server Mutability:</strong> Edit toggles, textbox copy, numeric thresholds, emojis, and Components V2 card images in natural language with inline drawer progress.</li>
           <li><strong>Image Upload Review Consent:</strong> Attached reference screenshots ask permission before inspection and render live previews prior to applying edits.</li>
@@ -455,8 +480,8 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
       </section>
 
       <section id="profile-rewards" class="docs-section">
-        <h2>8. User Profile, Cumulative Weekly Streaks &amp; Inventory</h2>
-        <p>Your Profile tracks cumulative Top.gg vote streaks, auto-loads inventory vouchers, and unlocks special equippable Titles:</p>
+        <h2>9. User Profile, Cumulative Weekly Streaks &amp; Inventory</h2>
+        <p>Your Profile tracks cumulative Top.gg vote streaks, provides a 1-click <strong>Refresh Vote</strong> status verifier, auto-loads inventory vouchers, and unlocks special equippable Titles:</p>
         <ul>
           <li><strong>Continuous Multi-Week Multiplier:</strong> Uninterrupted 7-day vote cycles scale rewards each consecutive week (Week 1 = <code>1.0x</code>, Week 2 = <code>1.5x</code>, Week 3 = <code>2.0x</code>...) across XP Boosters, AI credits, MyTV passes, and Studio Pro passes.</li>
           <li><strong>Live Inventory &amp; Titles:</strong> Inventory items load automatically when opening Profile and redeem cleanly into any managed server.</li>
@@ -464,18 +489,18 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
       </section>
 
       <section id="notifications" class="docs-section">
-        <h2>9. Notification Center, Grouping &amp; Custom Reminders</h2>
-        <p>Manage real-time Web Push subscriptions, collapsible notification groups (Security, NoraAI, Billing, Reminders, System), and personal reminders with quick presets or exact <strong>Custom Delay</strong> scheduling (Minutes, Hours, or Days).</p>
+        <h2>10. Notification Center, Glass Themes &amp; Custom Reminders</h2>
+        <p>Manage real-time Web Push subscriptions, collapsible notification groups with hover/click Mark Read &amp; Delete controls, smart error-only diagnostics, uniform Glass UI Opacity (<code>10&ndash;100</code>) &amp; Blur (<code>0&ndash;100</code>) sliders, and Delayed Server Tasks restricted strictly to servers you administer.</p>
       </section>
 
       <section id="team-studio" class="docs-section">
-        <h2>10. Team Card Studio &amp; Full Discord Profile Sync</h2>
+        <h2>11. Team Card Studio &amp; Full Discord Profile Sync</h2>
         <p>Verified staff members can import their Discord profile on <a href="/team" style="color:#7dd3fc;">/team</a> (animated GIF avatar, banner, accent color, display name, username, user ID, and public badges), override any value individually, tune avatar shape &amp; glow intensity, write up to 6 scrollable lines of bio copy, and add up to 2 custom links with uniform monochrome logo &amp; title detection.</p>
       </section>
 
       <section id="commands" class="docs-section">
-        <h2>11. Interactive Command Reference (All 69 Commands)</h2>
-        <p>Filter Nora's slash &amp; prefix command surface by module, prefix alias, or capability.</p>
+        <h2>13. Interactive Command Reference (All 72 Commands)</h2>
+        <p>Filter Nora's slash (<code>/</code>) &amp; mention (<code>@Nora</code>) command surface by module, alias, or capability.</p>
         <div style="position:relative;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#62666d" stroke-width="2" style="position:absolute;left:12px;top:21px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="text" id="docs-cmd-filter" class="docs-filter-input" placeholder="Search commands (e.g. /setup, ban, roblox, mycard, counting)..." oninput="filterDocsCommands(this.value)">
@@ -498,7 +523,7 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
       </section>
 
       <section id="api-reference" class="docs-section">
-        <h2>12. Complete REST &amp; Web Studio API Reference</h2>
+        <h2>14. Complete REST &amp; Web Studio API Reference</h2>
         <p>All status endpoints remain available and serve preserved snapshot telemetry even when the Discord Gateway operates in Web-Only Standby mode.</p>
         <table class="docs-table">
           <thead><tr><th>Endpoint</th><th>Method</th><th>Response Guarantees</th></tr></thead>
@@ -508,9 +533,9 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
             <tr><td><code>/api/status/shards</code> &bull; <code>/api/status/shards/simulate</code></td><td><span class="docs-badge">GET</span></td><td>Returns shard health array and pre-2,500 safe-zone capacity calculations (soft threshold 1,800; safe max 2,200).</td></tr>
             <tr><td><code>/api/status/report</code></td><td><span class="docs-badge">GET</span></td><td>Full machine-readable JSON diagnostic report: SQLite vault counts, offline duration, Node memory stats, and transitions.</td></tr>
             <tr><td><code>/api/guilds/:id/settings</code> &bull; <code>/api/guilds/:id/analytics</code></td><td><span class="docs-badge">GET / PATCH</span></td><td>Read and update every Server Configuration suite and guild insight dataset cleanly without full-DOM clears.</td></tr>
-            <tr><td><code>/api/guilds/:id/ai-copilot</code> &bull; <code>/api/guilds/:id/ai-logs</code></td><td><span class="docs-badge">GET / POST</span></td><td>Execute NoraAI 1.0.0 multimodal guild updates and inspect per-server AI change logs.</td></tr>
-            <tr><td><code>/api/user/rewards/status</code> &bull; <code>/api/user/inventory</code></td><td><span class="docs-badge">GET / POST</span></td><td>Cumulative weekly vote streak multipliers, auto-loaded inventory vouchers, and equippable event titles.</td></tr>
-            <tr><td><code>/api/notifications</code> &bull; <code>/api/notifications/reminders</code></td><td><span class="docs-badge">GET / POST / DELETE</span></td><td>Grouped alert feed, Web Push subscriptions, and custom-delay scheduled reminders.</td></tr>
+            <tr><td><code>/api/guilds/:id/ai-copilot</code> &bull; <code>/api/guilds/:id/ai-logs</code></td><td><span class="docs-badge">GET / POST</span></td><td>Execute NoraAI multimodal guild updates and inspect per-server AI change logs.</td></tr>
+            <tr><td><code>/api/user/rewards/status</code> &bull; <code>/api/user/inventory</code></td><td><span class="docs-badge">GET / POST</span></td><td>Cumulative weekly vote streak multipliers, on-demand Top.gg vote refresh, auto-loaded inventory vouchers, and equippable event titles.</td></tr>
+            <tr><td><code>/api/notifications</code> &bull; <code>/api/notifications/:id/read</code> &bull; <code>/api/notifications/:id</code></td><td><span class="docs-badge">GET / PATCH / DELETE</span></td><td>Grouped alert feed, per-notification read/delete actions, Web Push subscriptions, and custom-delay scheduled reminders.</td></tr>
             <tr><td><code>/api/team/cards</code> &bull; <code>/api/team/my-card</code></td><td><span class="docs-badge">GET / POST</span></td><td>Public staff card roster, full live Discord profile import (<code>?refreshDiscord=1</code>), and Studio customizations.</td></tr>
             <tr><td><code>/api/install/preflight</code> &bull; <code>/api/download/setup-assistant</code></td><td><span class="docs-badge">GET</span></td><td>Environment requirement inspector and standalone <code>Nora-Setup-Assistant.zip</code> generator.</td></tr>
           </tbody>
@@ -518,7 +543,7 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
       </section>
 
       <section id="self-hosting" class="docs-section" style="border-bottom:none;">
-        <h2>13. Step-by-Step Self-Hosting Manual</h2>
+        <h2>15. Step-by-Step Self-Hosting Manual</h2>
         <p>Written for first-time hosts (also kept in the repository at <code>SELF_HOSTING.md</code>). Use the downloadable <strong>Nora Setup Assistant</strong> or follow the numbered steps manually below.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px;">
           <a href="/api/download/setup-assistant?platform=zip" download="Nora-Setup-Assistant.zip" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;font-size:0.84rem;text-decoration:none;"><i class="fas fa-download" aria-hidden="true"></i> Download Nora-Setup-Assistant.zip</a>
@@ -530,8 +555,8 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
           </thead>
           <tbody>
             <tr><td><code>@nora-studio/site</code> (Web Studio Only)</td><td>2,048 MB</td><td>1.5 GB</td><td>Dashboard, Docs, Legal &amp; Status API (Discord gateway off)</td></tr>
-            <tr><td><code>@nora-studio/bot</code> (Discord Bot Only)</td><td>2,048 MB</td><td>2.0 GB</td><td>Headless Discord bot, 69 commands, AutoMod &amp; leveling</td></tr>
-            <tr><td><code>@nora-studio/full</code> (Bot + Site + AI)</td><td>4,096 MB</td><td>4.0 GB</td><td>Unified Web Studio, Discord gateway, NoraAI 1.0.0 &amp; SQLite WAL</td></tr>
+            <tr><td><code>@nora-studio/bot</code> (Discord Bot Only)</td><td>2,048 MB</td><td>2.0 GB</td><td>Headless Discord bot, 72 commands, AutoMod &amp; leveling</td></tr>
+            <tr><td><code>@nora-studio/full</code> (Bot + Site + AI)</td><td>4,096 MB</td><td>4.0 GB</td><td>Unified Web Studio, Discord gateway, NoraAI &amp; SQLite WAL</td></tr>
           </tbody>
         </table>
         <div style="display:grid;gap:10px;margin:14px 0 18px;">
@@ -553,7 +578,7 @@ n!mycard        # Inspect &amp; erase your personal XP/AFK records &amp; titles<
             <pre class="code-box" style="margin:6px 0 0;">git clone https://github.com/Vaztinix/nora-studio.git &amp;&amp; cd nora-studio
 npm install
 npm run setup     # Interactive config + ToS gate
-npm run train     # Index all 69 commands into aura_vector_graph.json
+npm run train     # Index all 72 commands into aura_vector_graph.json
 npm run build     # Compile dist/ and run verification
 npm run full      # Launch @nora-studio/full (or npm run web / npm run bot)</pre>
           </div>

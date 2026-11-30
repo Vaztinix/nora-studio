@@ -139,7 +139,7 @@
             "Anti-Raid Shield: New automated raid-prevention layer to block mass-join attacks.": "Escudo Anti-Raid: Nueva capa automatizada de prevención de raids para bloquear ataques de unión masiva.",
             "Discord AutoMod Integration: Native filtering and rule enforcement powered by Discord's latest moderation systems.": "Integración con Discord AutoMod: filtrado nativo y aplicación de reglas impulsados por los últimos sistemas de moderación de Discord.",
             "Aura Neural Engine": "Motor Neural Aura",
-            "Nora now supports dynamic switching between three intelligent engines: Gemini 1.5 Flash, GPT-4o Mini, and our Local Privacy Core (Qwen 1.8B) which runs 100% on bare metal.": "Nora ahora admite el cambio dinámico entre tres motores inteligentes: Gemini 1.5 Flash, GPT-4o Mini y nuestro núcleo de privacidad local (Qwen 1.8B) que se ejecuta al 100% en metal puro.",
+            "Nora now supports dynamic switching between intelligent engines: Gemini Hybrid, GPT-4o Advanced, and our Nora Local Core which runs privately on bare metal.": "Nora ahora admite el cambio dinámico entre motores inteligentes: Gemini Hybrid, GPT-4o Avanzado y nuestro Núcleo Local de Nora que se ejecuta en metal puro.",
             "Our Group": "Nuestro Grupo",
             "The Aura Neural Engine": "El Motor Neural Aura",
             "Nora is not just another bot with an API key. We are building a custom-tuned intelligence framework called <strong>Aura</strong>. Our mission is to create an AI that understands the nuances of community management, moderation, and human interaction while maintaining absolute privacy.": "Nora no es solo otro bot con una clave API. Estamos construyendo un marco de inteligencia personalizado llamado <strong>Aura</strong>. Nuestra misión es crear una IA que comprenda los matices de la gestión de comunidades, la moderación y la interacción humana, manteniendo al mismo tiempo una privacidad absoluta.",
@@ -1796,7 +1796,7 @@
             "Anti-Raid Shield: New automated raid-prevention layer to block mass-join attacks.": "防袭盾：全新的自动化防袭层，阻止大规模加入攻击。",
             "Discord AutoMod Integration: Native filtering and rule enforcement powered by Discord's latest moderation systems.": "Discord AutoMod 集成：由 Discord 最新审核系统支持的原生过滤和规则执行。",
             "Aura Neural Engine": "Aura 神经引擎",
-            "Nora now supports dynamic switching between three intelligent engines: Gemini 1.5 Flash, GPT-4o Mini, and our Local Privacy Core (Qwen 1.8B) which runs 100% on bare metal.": "Nora 现在支持在三个智能引擎之间动态切换：Gemini 1.5 Flash、GPT-4o Mini 以及我们 100% 运行在物理服务器上的本地隐私核心 (Qwen 1.8B)。",
+            "Nora now supports dynamic switching between three intelligent engines: Gemini Flash, Aura Native Reasoning, and our Local Privacy Core which runs 100% on bare metal.": "Nora 现在支持在三个智能引擎之间动态切换：Gemini Flash、Aura 原生推理引擎以及我们 100% 运行在物理服务器上的本地隐私核心。",
             "Our Group": "我们的团队",
             "The Aura Neural Engine": "Aura 神经引擎",
             "Nora is not just another bot with an API key. We are building a custom-tuned intelligence framework called <strong>Aura</strong>. Our mission is to create an AI that understands the nuances of community management, moderation, and human interaction while maintaining absolute privacy.": "Nora 不仅仅是另一个带有 API 密钥的机器人。我们正在构建一个名为 <strong>Aura</strong> 的定制微调智能框架。我们的使命是创建一个能够理解社区管理、审核和人际交往细微差别的人工智能，同时保持绝对的隐私。",
@@ -1996,18 +1996,35 @@
     window.isTranslating = false;
 
     const SUPPORTED_LANGUAGES = [
-        { code: 'en', name: 'English' },
-        { code: 'es', name: 'Español' },
-        { code: 'fr', name: 'Français' },
-        { code: 'de', name: 'Deutsch' },
-        { code: 'pt', name: 'Português' },
-        { code: 'it', name: 'Italiano' },
-        { code: 'ru', name: 'Русский' },
-        { code: 'hi', name: 'हिन्दी' },
-        { code: 'ja', name: '日本語' },
-        { code: 'ko', name: '한국어' },
-        { code: 'zh', name: '中文' }
+        { code: 'en', name: 'English', flag: '🇺🇸', country: 'US' },
+        { code: 'es', name: 'Español', flag: '🇪🇸', country: 'ES' },
+        { code: 'fr', name: 'Français', flag: '🇫🇷', country: 'FR' },
+        { code: 'de', name: 'Deutsch', flag: '🇩🇪', country: 'DE' },
+        { code: 'pt', name: 'Português', flag: '🇵🇹', country: 'PT' },
+        { code: 'it', name: 'Italiano', flag: '🇮🇹', country: 'IT' },
+        { code: 'ru', name: 'Русский', flag: '🇷🇺', country: 'RU' },
+        { code: 'hi', name: 'हिन्दी', flag: '🇮🇳', country: 'IN' },
+        { code: 'ja', name: '日本語', flag: '🇯🇵', country: 'JP' },
+        { code: 'ko', name: '한국어', flag: '🇰🇷', country: 'KR' },
+        { code: 'zh', name: '中文', flag: '🇨🇳', country: 'CN' }
     ];
+
+    function renderCountryFlagSvg(countryCode) {
+        const cc = String(countryCode || 'US').toUpperCase();
+        const w = 18, h = 13;
+        const wrap = (inner) => `<svg class="nora-lang-flag-svg" width="${w}" height="${h}" viewBox="0 0 18 13" aria-hidden="true" style="border-radius:2.5px;box-shadow:0 0 0 1px rgba(255,255,255,0.16);flex-shrink:0;">${inner}</svg>`;
+        if (cc === 'ES') return wrap('<rect width="18" height="13" fill="#aa151b"/><rect y="3.25" width="18" height="6.5" fill="#f1bf00"/>');
+        if (cc === 'FR') return wrap('<rect width="6" height="13" fill="#0055a4"/><rect x="6" width="6" height="13" fill="#ffffff"/><rect x="12" width="6" height="13" fill="#ef4135"/>');
+        if (cc === 'DE') return wrap('<rect width="18" height="4.33" fill="#000000"/><rect y="4.33" width="18" height="4.34" fill="#dd0000"/><rect y="8.67" width="18" height="4.33" fill="#ffce00"/>');
+        if (cc === 'PT') return wrap('<rect width="7" height="13" fill="#006600"/><rect x="7" width="11" height="13" fill="#ff0000"/><circle cx="7" cy="6.5" r="2.3" fill="#ffcc00"/>');
+        if (cc === 'IT') return wrap('<rect width="6" height="13" fill="#009246"/><rect x="6" width="6" height="13" fill="#ffffff"/><rect x="12" width="6" height="13" fill="#ce2b37"/>');
+        if (cc === 'RU') return wrap('<rect width="18" height="4.33" fill="#ffffff"/><rect y="4.33" width="18" height="4.34" fill="#0039a6"/><rect y="8.67" width="18" height="4.33" fill="#d52b1e"/>');
+        if (cc === 'IN') return wrap('<rect width="18" height="4.33" fill="#ff9933"/><rect y="4.33" width="18" height="4.34" fill="#ffffff"/><rect y="8.67" width="18" height="4.33" fill="#138808"/><circle cx="9" cy="6.5" r="1.4" fill="none" stroke="#000080" stroke-width="0.9"/>');
+        if (cc === 'JP') return wrap('<rect width="18" height="13" fill="#ffffff"/><circle cx="9" cy="6.5" r="3.4" fill="#bc002d"/>');
+        if (cc === 'KR') return wrap('<rect width="18" height="13" fill="#ffffff"/><path d="M9 3.6a2.9 2.9 0 0 1 0 5.8a1.45 1.45 0 0 1 0-2.9a1.45 1.45 0 0 0 0-2.9z" fill="#cd2e3a"/><path d="M9 9.4a2.9 2.9 0 0 1 0-5.8a1.45 1.45 0 0 0 0 2.9a1.45 1.45 0 0 1 0 2.9z" fill="#0047a0"/>');
+        if (cc === 'CN') return wrap('<rect width="18" height="13" fill="#de2910"/><polygon points="3.6,2.2 4.1,3.7 5.7,3.7 4.4,4.6 4.9,6.1 3.6,5.2 2.3,6.1 2.8,4.6 1.5,3.7 3.1,3.7" fill="#ffde00"/>');
+        return wrap('<rect width="18" height="13" fill="#b22234"/><rect y="2" width="18" height="1.8" fill="#ffffff"/><rect y="5.6" width="18" height="1.8" fill="#ffffff"/><rect y="9.2" width="18" height="1.8" fill="#ffffff"/><rect width="8" height="7" fill="#3c3b6e"/>');
+    }
     const SUPPORTED_LANG_SET = new Set(SUPPORTED_LANGUAGES.map(l => l.code));
     const PACK_CACHE = window.__NORA_I18N_PACKS = window.__NORA_I18N_PACKS || {};
     const PACK_PROMISES = {};
@@ -2298,7 +2315,8 @@
                         chunk.forEach(([failKey, entryObj]) => {
                             const origNorm = entryObj.norm;
                             const tr = map[origNorm];
-                            if (tr && typeof tr === 'string' && tr.trim() && tr.trim() !== origNorm) {
+                            const isPureBrand = /^(?:Nora(?:\s+Studio(?:s)?|\s+AI|\s*5\.0)?|Discord|Roblox|Top\.gg|BotBoard|Vaztinix|Gemini|Aura|Sentinel)(?:\s*[&+•|/,:–-]\s*(?:Nora(?:\s+Studio(?:s)?|\s+AI|\s*5\.0)?|Discord|Roblox|Top\.gg|BotBoard|Vaztinix|Gemini|Aura|Sentinel))*$/i.test(origNorm);
+                            if (tr && typeof tr === 'string' && tr.trim() && (tr.trim() !== origNorm || isPureBrand)) {
                                 const cleanTr = tr.trim();
                                 cache[origNorm] = cleanTr;
                                 entryObj.targets.forEach((tgt) => {
@@ -2853,9 +2871,14 @@
 
     function syncSelectorWidgets(lang) {
         const normalized = normalizeLangCode(lang) || 'en';
+        const activeObj = SUPPORTED_LANGUAGES.find(l => l.code === normalized) || SUPPORTED_LANGUAGES[0];
         document.querySelectorAll('#nora-global-lang-selector, #nora-dash-lang-selector').forEach(container => {
             const lbl = container.querySelector('.label-text');
             if (lbl) lbl.textContent = normalized.toUpperCase();
+            const trigFlag = container.querySelector('.nora-trigger-flag');
+            if (trigFlag && activeObj) {
+                trigFlag.innerHTML = renderCountryFlagSvg(activeObj.country);
+            }
             container.querySelectorAll('.nora-lang-option').forEach(opt => {
                 opt.classList.toggle('active', opt.dataset.value === normalized);
             });
@@ -2989,7 +3012,8 @@
                 height: 30px;
                 padding: 0 10px;
                 border-radius: 7px;
-                background: #0f1014;
+                background: var(--nora-glass-surface, #0f1014);
+                backdrop-filter: var(--nora-glass-backdrop, none);
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 color: #e2e8f0;
                 font-family: inherit;
@@ -3007,10 +3031,11 @@
                 position: absolute;
                 top: calc(100% + 8px);
                 right: 0;
-                min-width: 152px;
-                max-height: 320px;
+                min-width: 176px;
+                max-height: 340px;
                 overflow-y: auto;
-                background: #0d0f14;
+                background: var(--nora-glass-bg, #0d0f14);
+                backdrop-filter: var(--nora-glass-backdrop, blur(16px));
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 border-radius: 10px;
                 padding: 5px;
@@ -3027,14 +3052,25 @@
                 pointer-events: auto;
             }
             .nora-lang-option {
-                padding: 6px 10px;
+                padding: 7px 10px;
                 border-radius: 6px;
                 font-size: 0.78rem;
-                color: #9ca3af;
+                color: #cbd5e1;
                 cursor: pointer;
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
+                gap: 10px;
+            }
+            .nora-lang-option-flag-wrap {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                flex-shrink: 0;
+            }
+            .nora-lang-option-emoji {
+                font-size: 0.85rem;
+                line-height: 1;
             }
             .nora-lang-option:hover {
                 background: rgba(255, 255, 255, 0.06);
@@ -3062,7 +3098,7 @@
         trigger.className = 'nora-lang-trigger';
         trigger.title = 'Select Language';
         trigger.setAttribute('aria-label', 'Select Language');
-        trigger.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="label-text">${activeObj.code.toUpperCase()}</span>`;
+        trigger.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><span class="label-text">${activeObj.code.toUpperCase()}</span><span class="nora-trigger-flag" style="display:inline-flex;align-items:center;">${renderCountryFlagSvg(activeObj.country)}</span>`;
 
         const dropdown = document.createElement('div');
         dropdown.className = 'nora-lang-dropdown';
@@ -3070,8 +3106,16 @@
         SUPPORTED_LANGUAGES.forEach(l => {
             const opt = document.createElement('div');
             opt.className = 'nora-lang-option' + (l.code === activeLang ? ' active' : '');
-            opt.textContent = l.name;
             opt.dataset.value = l.code;
+            const nameSpan = document.createElement('span');
+            nameSpan.className = 'nora-lang-option-name';
+            nameSpan.textContent = l.name;
+            const flagWrap = document.createElement('span');
+            flagWrap.className = 'nora-lang-option-flag-wrap';
+            flagWrap.innerHTML = `${renderCountryFlagSvg(l.country)}`;
+            flagWrap.title = `${l.name} (${l.flag})`;
+            opt.appendChild(nameSpan);
+            opt.appendChild(flagWrap);
             const preload = () => {
                 if (l.code !== 'en') prefetchLangPack(l.code);
             };

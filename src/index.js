@@ -798,9 +798,9 @@ async function reportErrorToOwner(info = {}) {
                         details: details.slice(0, 600),
                         reportedAt: new Date().toISOString()
                     })
-                }).catch(() => {});
+                }).catch(() => { });
             }
-        } catch (_) {}
+        } catch (_) { }
 
         const botClient = global.__noraDiscordClient || (typeof client !== 'undefined' ? client : null);
         if (botClient && botClient.users && typeof botClient.isReady === 'function' && botClient.isReady()) {
@@ -820,7 +820,7 @@ async function reportErrorToOwner(info = {}) {
                 if (details && details !== message) {
                     embed.addFields({ name: 'Trace / Details', value: `\`\`\`\n${details.slice(0, 700)}\n\`\`\``, inline: false });
                 }
-                await ownerUser.send({ embeds: [embed] }).catch(() => {});
+                await ownerUser.send({ embeds: [embed] }).catch(() => { });
             }
         }
         return { ok: true, errorCode };
@@ -838,7 +838,7 @@ process.on('unhandledRejection', (reason, promise) => {
         title: 'Backend Unhandled Rejection',
         message: err.message || String(reason || 'Unhandled Rejection'),
         details: err.stack || ''
-    }).catch(() => {});
+    }).catch(() => { });
 });
 
 process.on('uncaughtException', (error) => {
@@ -850,7 +850,7 @@ process.on('uncaughtException', (error) => {
         title: 'Backend Uncaught Exception',
         message: err.message || String(error || 'Uncaught Exception'),
         details: err.stack || ''
-    }).catch(() => {});
+    }).catch(() => { });
 });
 
 const express = require('express');
@@ -2270,7 +2270,7 @@ const clientLogHandler = (req, res) => {
             url: context?.url || '',
             guildId: context?.guildId || '',
             userId: context?.userId || ''
-        }).catch(() => {});
+        }).catch(() => { });
     } else if (safeLevel === 'WARN' || safeLevel === 'WARNING') {
         console.warn(logString);
     } else {
@@ -2611,7 +2611,7 @@ const handleRouteError = (res, e, routeName) => {
             message: e?.message || 'Internal Nora server error.',
             details: e?.stack || '',
             route: routeName || ''
-        }).catch(() => {});
+        }).catch(() => { });
     }
     return res.status(status).json({
         error: isRateLimit
@@ -3799,8 +3799,37 @@ app.post('/api/user/profile', async (req, res) => {
             prefs.language = language;
             prefs.customTheme = language;
         }
+        let mergedDs = {};
+        try {
+            mergedDs = prefs.dashboardSettings ? JSON.parse(prefs.dashboardSettings) : {};
+            if (!mergedDs || typeof mergedDs !== 'object') mergedDs = {};
+        } catch (_) { mergedDs = {}; }
         if (dashboardSettings !== undefined) {
-            prefs.dashboardSettings = typeof dashboardSettings === 'object' ? JSON.stringify(dashboardSettings) : dashboardSettings;
+            try {
+                const incomingDs = typeof dashboardSettings === 'object' ? dashboardSettings : JSON.parse(dashboardSettings);
+                if (incomingDs && typeof incomingDs === 'object') {
+                    mergedDs = Object.assign(mergedDs, incomingDs);
+                }
+            } catch (_) {
+                prefs.dashboardSettings = typeof dashboardSettings === 'object' ? JSON.stringify(dashboardSettings) : dashboardSettings;
+            }
+        }
+        if (req.body.inAppLanguage !== undefined) {
+            mergedDs.inAppLanguage = String(req.body.inAppLanguage).trim().toLowerCase() || 'auto';
+        }
+        if (req.body.uiOpacity !== undefined) {
+            const rawOp = parseInt(req.body.uiOpacity, 10);
+            if (Number.isFinite(rawOp)) mergedDs.uiOpacity = Math.max(10, Math.min(100, rawOp));
+        }
+        if (req.body.uiBlur !== undefined) {
+            const rawBl = parseInt(req.body.uiBlur, 10);
+            if (Number.isFinite(rawBl)) mergedDs.uiBlur = Math.max(0, Math.min(100, rawBl));
+        }
+        if (req.body.winterModeLockedUntil !== undefined) {
+            mergedDs.winterModeLockedUntil = req.body.winterModeLockedUntil;
+        }
+        if (dashboardSettings !== undefined || req.body.inAppLanguage !== undefined || req.body.uiOpacity !== undefined || req.body.uiBlur !== undefined || req.body.winterModeLockedUntil !== undefined) {
+            prefs.dashboardSettings = JSON.stringify(mergedDs);
         }
         if (req.body.dashboardBgImage !== undefined) prefs.dashboardBgImage = req.body.dashboardBgImage;
         if (req.body.dashboardBgType !== undefined) prefs.dashboardBgType = req.body.dashboardBgType;
@@ -3968,7 +3997,9 @@ app.get('/api/user/rewards/status', async (req, res) => {
             lastClaimAt: streakRecord.lastVoteClaimAt,
             totalVotes: streakRecord.totalVotesCount,
             totalClaimed: streakRecord.totalRewardsClaimed,
-            rewardsSchedule: schedule
+            rewardsSchedule: schedule,
+            refreshed: Boolean(req.query && req.query.refresh),
+            checkedAt: new Date().toISOString()
         });
     } catch (e) {
         handleRouteError(res, e, '/api/user/rewards/status');
@@ -4244,7 +4275,7 @@ async function getOwnedGuildIdsForUser(userId, token) {
                     if (g && g.owner && g.id) owned.add(String(g.id));
                 });
             }
-        } catch (_) {}
+        } catch (_) { }
     }
     return Array.from(owned);
 }
@@ -6485,35 +6516,42 @@ app.post('/api/ai/translate', async (req, res) => {
             if (uncached.length > 0 && baseLang !== 'en') {
                 try {
                     const { getBuiltInResponse } = require('./utils/builtInBrain');
-                    const chunkSize = 30;
+                    const chunkSize = 18;
                     const chunks = [];
                     for (let idx = 0; idx < uncached.length; idx += chunkSize) {
                         chunks.push(uncached.slice(idx, idx + chunkSize));
                     }
-                    await Promise.all(chunks.slice(0, 4).map(async (chunk) => {
-                        try {
-                            const aiRes = await getBuiltInResponse(
-                                JSON.stringify(chunk),
-                                {
-                                    strictRemoteOnly: true,
-                                    isTranslation: true,
-                                    preferredLanguage: baseLang,
-                                    customSystemPrompt: `You are a comprehensive JSON translator for the Nora Studio website and Discord dashboard. Translate EVERY English UI label, user bio, community announcement, reminder note, command guide, alert message, and dynamic sentence in the user's JSON array into natural ISO language "${baseLang}". Return ONLY valid JSON mapping original string -> translated string. Preserve /commands, @mentions, #channels, URLs, {placeholders}, numbers, and brand names (Nora, Nora Studio, Vaztinix, Discord, Roblox).`
-                                }
-                            );
-                            const jsonMatch = String(aiRes || '').match(/\{[\s\S]*\}/);
-                            if (jsonMatch) {
-                                const parsed = JSON.parse(jsonMatch[0]);
-                                Object.keys(parsed).forEach(k => {
-                                    if (typeof parsed[k] === 'string' && parsed[k].trim()) {
-                                        const val = parsed[k].trim();
-                                        results[k] = val;
-                                        setDynamicLangCache(baseLang, k, val);
+                    // Process all chunks in parallel waves of 4 so pages with 120+ phrases never leave English tails
+                    for (let waveStart = 0; waveStart < chunks.length; waveStart += 4) {
+                        const wave = chunks.slice(waveStart, waveStart + 4);
+                        await Promise.all(wave.map(async (chunk) => {
+                            try {
+                                const indexedInput = {};
+                                chunk.forEach((str, i) => { indexedInput[String(i)] = str; });
+                                const aiRes = await getBuiltInResponse(
+                                    JSON.stringify(indexedInput),
+                                    {
+                                        strictRemoteOnly: true,
+                                        isTranslation: true,
+                                        preferredLanguage: baseLang,
+                                        customSystemPrompt: `You are a comprehensive JSON translator for the Nora Studio website and Discord dashboard. Translate EVERY entry of the input JSON object {"0": "...", "1": "..."} into natural ISO language "${baseLang}", returning a JSON object with those EXACT numeric string keys ("0", "1", ...). IMPORTANT: NEVER skip translating a phrase just because it contains proper brand nouns such as "Nora", "Nora Studio", "Nora Studios", "NoraAI", "Discord", "Roblox", "Top.gg", "BotBoard", "Gemini", "Aura", "Sentinel", or "Vaztinix" — always translate every surrounding word, verb, noun, and phrase cleanly into ISO language "${baseLang}" while keeping only those proper brand names, /commands, @mentions, #channels, URLs, numbers, and {placeholders} intact. Return ONLY valid JSON.`
                                     }
-                                });
-                            }
-                        } catch (_) { }
-                    }));
+                                );
+                                const jsonMatch = String(aiRes || '').match(/\{[\s\S]*\}/);
+                                if (jsonMatch) {
+                                    const parsed = JSON.parse(jsonMatch[0]);
+                                    chunk.forEach((origStr, i) => {
+                                        const candidate = parsed[String(i)] || parsed[origStr];
+                                        if (typeof candidate === 'string' && candidate.trim()) {
+                                            const val = candidate.trim();
+                                            results[origStr] = val;
+                                            setDynamicLangCache(baseLang, origStr, val);
+                                        }
+                                    });
+                                }
+                            } catch (_) { }
+                        }));
+                    }
                 } catch (_) { }
             }
             cleanItems.forEach(k => { if (!results[k]) results[k] = k; });
@@ -6535,9 +6573,8 @@ app.post('/api/ai/translate', async (req, res) => {
                     safeText,
                     {
                         strictRemoteOnly: true,
-                        isTranslation: true,
                         preferredLanguage: baseLang,
-                        customSystemPrompt: `Translate the user's text (UI label, user bio, reminder note, announcement, or guide text) naturally into ISO language "${baseLang}". Preserve /commands, @mentions, URLs, {variables}, and brand names (Nora, Nora Studio, Vaztinix, Discord, Roblox). Return ONLY the translated text without quotes or commentary.`
+                        customSystemPrompt: `Translate the user's text (UI label, user bio, reminder note, announcement, or guide text) naturally into ISO language "${baseLang}". IMPORTANT: NEVER refuse or skip translating surrounding English words when brand nouns (Nora, Nora Studio, Nora Studios, NoraAI, Discord, Roblox, Top.gg, BotBoard, Gemini, Aura, Sentinel, Vaztinix) appear inside the phrase — translate all surrounding words naturally and keep only the exact proper brand noun, /commands, @mentions, URLs, and {variables} intact. Return ONLY the translated text without quotes or commentary.`
                     }
                 );
                 if (aiRes && aiRes.trim() && aiRes.trim().length < 1800) {
@@ -6946,7 +6983,7 @@ app.use((err, req, res, next) => {
             message: err?.message || 'Unexpected Nora server error.',
             details: err?.stack || '',
             route: `${req.method || ''} ${req.path || ''}`.trim()
-        }).catch(() => {});
+        }).catch(() => { });
     }
     if (req.path.startsWith('/api/')) {
         return res.status(status).json({

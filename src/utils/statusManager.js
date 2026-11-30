@@ -9,23 +9,28 @@ const { ActivityType } = require('discord.js');
 let statusIndex = 0;
 
 const LIVELY_PERSONALITY_STATUSES = [
+    'Drinking 🥛',
     '🌸 Humming quietly in voice chat',
     '☕ Sipping iced matcha & moderating chats',
     '✨ Zero-Access RAM Architecture • Ephemeral & Private',
+    '🌍 Breaking Barriers • Commands & Cards in 11 Languages',
+    '💬 Use @Nora <command> or /commands — Prefixes retire Dec 30!',
+    '❄️ Winter Event Edition • Frosted Themes & Snowfall',
     '🎮 Exploring Roblox worlds with the community',
-    '🎵 Vibing to lo-fi beats with Vaztinix',
-    '💡 Powered by Google Gemini 2.0 Flash',
-    '📺 Helping Vaztinix control the Roku TV',
-    '🛡️ Watching over servers with Sentinel AI',
+    '🎵 Vibing to lo-fi beats at Nora Studios',
+    '💡 Powered by NoraAI & Google Gemini',
+    '🤖 Nora Studios Ecosystem • Aura AI, Sentinel & Studio Bots',
+    '📺 Helping communities stay connected cleanly',
+    '🛡️ Watching over servers with Nora Sentinel AI',
     '🐾 Patting cute dogs in Milo\'s World',
     '🧩 Solving math equations in counting channels',
-    '💬 What\'s on your mind? Mention me to chat!',
+    '💬 What\'s on your mind? Mention @Nora to chat or run commands!',
     '🌟 Level up your community with /setup',
-    '⚡ Ultra-low latency | 0.0% background idle',
+    '⚡ Ultra-low latency | 6H Excellent Status HUD',
     '🔒 Inspect and erase your data anytime with /mycard',
-    '🎨 Rendering custom canvas rank cards',
+    '🎨 Rendering translated rank, info & profile cards',
     '⭐ Watching the Starboard for top community moments',
-    '🤝 Built with love by Vaztinix & Nora Studio Team'
+    '🤝 Engineered with care by Nora Studios'
 ];
 
 const MOTIVATIONAL_QUOTES = [
@@ -41,29 +46,43 @@ const MOTIVATIONAL_QUOTES = [
     '🔥 "Dream big, work hard, stay humble."',
     '💡 "Turn obstacles into opportunities."',
     '🏆 "Consistency is the key to breakthrough."',
-    '🌄 "Difficult roads often lead to beautiful destinations."'
+    '🌄 "Difficult roads often lead to beautiful destinations."',
+    '🤝 "Great communities grow one kind message at a time."'
 ];
 
 const SITE_PROMOTIONS = [
-    '🌐 https://vaztinix.dev',
-    '⚙️ https://vaztinix.dev | Dashboard & Logs',
-    '🛡️ https://vaztinix.dev | Secure Discord Bot',
-    '🎮 https://vaztinix.dev/verify | Roblox Portal',
-    '👥 https://vaztinix.dev/team | Nora Studio Team',
-    '✨ Manage your server at vaztinix.dev'
+    '🌐 https://vaztinix.dev • Nora Studios',
+    '⚙️ https://vaztinix.dev/dashboard • Glass UI & Server Hub',
+    '🛡️ https://vaztinix.dev • Privacy-First Discord Bot',
+    '📖 https://vaztinix.dev/docs • @Nora & Slash Command Guide',
+    '📊 https://vaztinix.dev/status • Live 6H Excellent Latency',
+    '🎮 https://vaztinix.dev/verify • Roblox Open Cloud Portal',
+    '👥 https://vaztinix.dev/team • Nora Studios Directory',
+    '🌍 https://vaztinix.dev • Breaking Language Barriers Across Discord'
+];
+
+const COMPANION_ECOSYSTEM_STATUSES = [
+    '🤖 Nora Sentinel • Real-Time Anti-Nuke & 4ms AutoMod',
+    '✨ Aura AI Copilot • Server Config, Vision & Rollbacks',
+    '⚙️ Build Your Own Companion Bot • vaztinix.dev/dashboard',
+    '🎮 Nora Overdrive Arcade • Voice & Community Mini-Games',
+    '📡 Nora Studio Hosted Bots • Orbiting the Nora Ecosystem'
 ];
 
 const FEATURE_TIPS = [
-    '📖 /help | Explore 50+ slash commands',
+    '📖 /help or @Nora help | Explore 72+ commands',
+    '🌍 Set your Discord In-App Language at vaztinix.dev/dashboard',
+    '🎨 Custom UI Opacity & Blur controls live in Settings!',
+    '❄️ Hint: Try clicking the snowflake in Settings...',
+    '🎁 Vote daily & hit Refresh in Profile to claim streaks!',
     '🔢 Play /counting with your server!',
     '📝 Play /onewordstory collaboratively!',
-    '🏆 Earn chat XP and rank up with /level',
+    '🏆 Earn chat XP and rank up with /rank',
     '🛡️ Native Discord AutoMod ready via /setup automod',
     '🎫 Private Support Tickets ready via /setup ticket',
     '⭐ Starboard community voting via /setup starboard',
     '🔗 Safe Roblox account linking via /verify',
-    '🔒 1-Click Data Erasure available via /mycard',
-    '📬 Contact Vaztinix anytime by DMing me!'
+    '🔒 1-Click Data Erasure available via /mycard'
 ];
 
 function formatUptime(seconds) {
@@ -102,18 +121,22 @@ async function updateBotStatus(client) {
 
         const shardTag = totalShards > 1 ? `Shard #${shardId}/${totalShards}` : `Shard #${shardId}`;
 
+        const totalCommands = client.commands ? client.commands.size : 72;
+
         const SHARD_METRICS = [
             `📡 ${shardTag} | Serving ${shardServerCount} servers`,
             `👥 ${shardTag} | Protecting ${memberCount.toLocaleString()} members`,
             `⚡ ${shardTag} | Ping: ${pingMs}ms • Uptime: ${uptimeStr}`,
+            `🧩 ${shardTag} | ${totalCommands} Commands • Breaking Barriers`,
             `🛡️ ${shardTag} | Zero-Access Architecture 100% Online`
         ];
 
-        // Group status pools with high weight on lively & personality statuses
+        // Group status pools with high weight on lively, companion bots, & new feature promos
         const pools = [
             LIVELY_PERSONALITY_STATUSES,
             SHARD_METRICS,
             LIVELY_PERSONALITY_STATUSES,
+            COMPANION_ECOSYSTEM_STATUSES,
             SITE_PROMOTIONS,
             MOTIVATIONAL_QUOTES,
             FEATURE_TIPS

@@ -149,8 +149,11 @@ async function generateWelcomeCard({
     serverShape = null,
     shape = null,
     bgColor = '#090a10',
-    memberCount = null
+    memberCount = null,
+    lang = 'en'
 }) {
+    const I18n = require('./i18n');
+    const fontFam = I18n.getSvgFontFamily();
     const width = 860;
     const height = 360;
     const centerX = 430;
@@ -275,16 +278,18 @@ async function generateWelcomeCard({
     const safeDisplayName = escapeXml(displayName.length > 24 ? displayName.slice(0, 23) + '…' : displayName);
     const safeUsername = escapeXml(username.length > 28 ? username.slice(0, 27) + '…' : username);
     const safeGuildName = escapeXml(guildName.length > 30 ? guildName.slice(0, 29) + '…' : guildName);
-    const rawSubtext = customMessage 
-        ? customMessage.slice(0, 60) 
-        : (isExit ? 'We will miss you! Safe travels.' : 'We are delighted to have you in our community!');
+    const rawSubtext = customMessage
+        ? customMessage.slice(0, 60)
+        : I18n.tImage(lang, isExit ? 'img_farewell_sub' : 'img_welcome_sub');
     const safeSubtext = escapeXml(rawSubtext);
     const initial = escapeXml((displayName || username || 'M').charAt(0).toUpperCase());
 
-    const statusBadge = isExit ? 'DEPARTURE' : 'NEW MEMBER';
-    const mainBannerTitle = isExit 
-        ? `FAREWELL FROM ${safeGuildName.toUpperCase()} • ${totalMembers.toLocaleString()} MEMBERS`
-        : `WELCOME TO ${safeGuildName.toUpperCase()} • MEMBER #${totalMembers.toLocaleString()}`;
+    const statusBadge = escapeXml(I18n.tImage(lang, isExit ? 'img_departure_badge' : 'img_welcome_badge'));
+    const mainBannerTitle = escapeXml(I18n.tImage(
+        lang,
+        isExit ? 'img_farewell_banner' : 'img_welcome_banner',
+        { guild: safeGuildName.toUpperCase(), count: totalMembers.toLocaleString() }
+    ));
 
     // 7. Compose SVG String with Centered Layout
     const svgString = `
@@ -343,8 +348,8 @@ async function generateWelcomeCard({
             <rect width="${width}" height="${height}" fill="url(#bgPattern)" />
 
             <!-- Top Status Pill -->
-            <rect x="350" y="20" width="160" height="24" rx="12" fill="rgba(255, 255, 255, 0.06)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1" />
-            <text x="${centerX}" y="36" text-anchor="middle" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-size="11" font-weight="700" fill="${accentColor}" letter-spacing="1.5">
+            <rect x="340" y="20" width="180" height="24" rx="12" fill="rgba(255, 255, 255, 0.06)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1" />
+            <text x="${centerX}" y="36" text-anchor="middle" font-family="${fontFam}" font-size="11" font-weight="700" fill="${accentColor}" letter-spacing="1.5">
                 ${statusBadge}
             </text>
 
@@ -356,31 +361,31 @@ async function generateWelcomeCard({
             <!-- Fallback PFP Placeholder if avatar unavailable -->
             ${!avatarPngBuffer ? `
             <circle cx="${centerX}" cy="116" r="57" fill="#181c2e" />
-            <text x="${centerX}" y="130" text-anchor="middle" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-size="40" font-weight="800" fill="#ffffff">${initial}</text>
+            <text x="${centerX}" y="130" text-anchor="middle" font-family="${fontFam}" font-size="40" font-weight="800" fill="#ffffff">${initial}</text>
             ` : ''}
 
             <!-- Centered Name Directly Below PFP -->
-            <text x="${centerX}" y="206" text-anchor="middle" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-size="26" font-weight="800" fill="#ffffff" letter-spacing="-0.02em">
+            <text x="${centerX}" y="206" text-anchor="middle" font-family="${fontFam}" font-size="26" font-weight="800" fill="#ffffff" letter-spacing="-0.02em">
                 ${safeDisplayName}
             </text>
-            <text x="${centerX}" y="228" text-anchor="middle" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-size="14" font-weight="600" fill="#94a3b8">
+            <text x="${centerX}" y="228" text-anchor="middle" font-family="${fontFam}" font-size="14" font-weight="600" fill="#94a3b8">
                 @${safeUsername}
             </text>
 
             <!-- More Info Below: Centered Banner Pill -->
-            <rect x="160" y="246" width="540" height="40" rx="20" fill="url(#bannerPillGrad)" stroke="url(#bannerPillBorder)" stroke-width="1.2" />
-            <text x="${centerX}" y="271" text-anchor="middle" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-size="14" font-weight="800" fill="#ffffff" letter-spacing="0.3">
+            <rect x="130" y="246" width="600" height="40" rx="20" fill="url(#bannerPillGrad)" stroke="url(#bannerPillBorder)" stroke-width="1.2" />
+            <text x="${centerX}" y="271" text-anchor="middle" font-family="${fontFam}" font-size="13.5" font-weight="800" fill="#ffffff" letter-spacing="0.3">
                 ${mainBannerTitle}
             </text>
 
             <!-- Subtitle Context Note -->
-            <text x="${centerX}" y="310" text-anchor="middle" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-size="13" font-weight="500" fill="#cbd5e1">
+            <text x="${centerX}" y="310" text-anchor="middle" font-family="${fontFam}" font-size="13" font-weight="500" fill="#cbd5e1">
                 ${safeSubtext}
             </text>
 
-            <!-- Nora Studio Zero-Access Security Tag -->
-            <text x="${centerX}" y="336" text-anchor="middle" font-family="'Segoe UI', -apple-system, Roboto, sans-serif" font-size="10" font-weight="700" fill="rgba(255, 255, 255, 0.26)" letter-spacing="1.5">
-                NORA STUDIO • PRIVACY FIRST
+            <!-- Nora Studios Zero-Access Security Tag -->
+            <text x="${centerX}" y="336" text-anchor="middle" font-family="${fontFam}" font-size="10" font-weight="700" fill="rgba(255, 255, 255, 0.26)" letter-spacing="1.5">
+                NORA STUDIOS • PRIVACY FIRST
             </text>
 
             <!-- Outer Shaped Border -->

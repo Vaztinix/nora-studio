@@ -440,10 +440,10 @@
                         <span>This is not a mistake.</span>
                     </div>
                     <p class="nora-lockout-callout-text">
-                        Nora is currently undergoing an architectural hiatus ahead of our V3 rewrite and Nora Studio 5.0.0 relaunch. Public gateways are paused while sharding capacity, Zero-Access RAM filters, and Flux UI telemetry are upgraded across dedicated hardware. All saved guild configurations remain preserved.
+                        Nora Studio is currently performing scheduled hardware &amp; gateway maintenance under strict Zero-Access isolation. All saved guild configurations, verification rules, and user rewards remain safely preserved while updates roll out across shards.
                     </p>
                     <div class="nora-lockout-founder-sign">
-                        "Never give up on your dreams" &mdash; Damien Adams (Demi) | Founder of Nora and Nora Studio's. Lets all build a better future together.
+                        "Building safer, privacy-first communities together." &mdash; Nora Studios Engineering Team
                     </div>
                 </div>
 
@@ -452,10 +452,10 @@
                         <svg viewBox="0 0 24 24">
                             <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/>
                         </svg>
-                        <span>Official Return &bull; January 5, 2027</span>
+                        <span>Nora Studios &bull; Live Status &amp; Updates</span>
                     </div>
                     <p class="nora-lockout-return-text">
-                        Planned return: <strong>January 5, 2027</strong>. Follow build notes via <a href="https://www.youtube.com/@Vaztinix" target="_blank" style="color:#ffffff;text-decoration:underline;">YouTube (@Vaztinix)</a> or open our internal <a href="/support" style="color:#ffffff;text-decoration:underline;">Support Hub (/support)</a>.
+                        Monitor real-time uptime at <a href="/status" style="color:#ffffff;text-decoration:underline;">System Status (/status)</a>, follow release notes on <a href="https://www.youtube.com/@Vaztinix" target="_blank" style="color:#ffffff;text-decoration:underline;">YouTube (@Vaztinix)</a>, or open our <a href="/support" style="color:#ffffff;text-decoration:underline;">Support Hub (/support)</a>.
                     </p>
                     <div style="margin-top:16px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
                         <a href="/tester" id="nora-lockout-tester-portal-btn" style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.34);color:#e0f2fe;font-weight:600;font-size:0.84rem;text-decoration:none;transition:background 0.16s ease;">Authorized Tester Portal (/tester)</a>

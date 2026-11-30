@@ -75,7 +75,8 @@ module.exports = {
                                 customAccent: settings.goodbyeCardAccentColor,
                                 customBgUrl: settings.goodbyeCardBgUrl,
                                 serverShape: settings.serverCardShape || 'rounded-rect',
-                                memberCount: member.guild.memberCount
+                                memberCount: member.guild.memberCount,
+                                lang: settings.language || 'en'
                             });
                             const attachment = new AttachmentBuilder(cardBuffer, { name: 'goodbye-card.png' });
                             await goodbyeChannel.send({ content: desc, files: [attachment] }).catch(async (sendErr) => {

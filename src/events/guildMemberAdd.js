@@ -324,7 +324,8 @@ module.exports = {
                                 customAccent: settings.welcomeCardAccentColor,
                                 customBgUrl: settings.welcomeCardBgUrl,
                                 serverShape: settings.serverCardShape || 'rounded-rect',
-                                memberCount: member.guild.memberCount
+                                memberCount: member.guild.memberCount,
+                                lang: settings.language || 'en'
                             });
                             const attachment = new AttachmentBuilder(cardBuffer, { name: 'welcome-card.png' });
                             await welcomeChannel.send({ content: welcomeDesc, files: [attachment] }).catch(async (sendErr) => {

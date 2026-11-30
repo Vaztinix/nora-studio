@@ -39,8 +39,15 @@ module.exports = {
             // Find or create UserPrefs entry
             const [prefs] = await UserPrefs.findOrCreate({ where: { userId } });
             
-            // Save preferred language
+            // Save preferred language + synced In-App Command Language across devices
             prefs.language = selectedLang;
+            let ds = {};
+            try {
+                ds = prefs.dashboardSettings ? JSON.parse(prefs.dashboardSettings) : {};
+                if (!ds || typeof ds !== 'object') ds = {};
+            } catch (_) { ds = {}; }
+            ds.inAppLanguage = selectedLang;
+            prefs.dashboardSettings = JSON.stringify(ds);
             await prefs.save();
 
             // Load new language pack

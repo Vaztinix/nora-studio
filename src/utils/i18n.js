@@ -2140,7 +2140,31 @@ class I18n {
         return (SUPPORTED_I18N_CODES.has(short) || translations[short]) ? short : null;
     }
 
+    static parseInAppLanguage(userPrefs) {
+        if (!userPrefs) return null;
+        try {
+            let ds = userPrefs.dashboardSettings;
+            if (typeof ds === 'string' && ds.trim()) ds = JSON.parse(ds);
+            if (ds && typeof ds === 'object' && ds.inAppLanguage) {
+                return String(ds.inAppLanguage).trim().toLowerCase();
+            }
+        } catch (_) {}
+        return null;
+    }
+
     static getLanguage(guildSettings, userPrefs, interaction = null) {
+        // Dedicated per-user Discord In-App Language prevents mismatches from another browser/device
+        const inAppPref = I18n.parseInAppLanguage(userPrefs);
+        if (inAppPref === 'discord' || inAppPref === 'auto') {
+            if (interaction && interaction.locale) {
+                const loc = I18n.normalizeCode(interaction.locale);
+                if (loc) return loc;
+            }
+        } else if (inAppPref) {
+            const normInApp = I18n.normalizeCode(inAppPref);
+            if (normInApp) return normInApp;
+        }
+
         const userLang = I18n.normalizeCode(userPrefs && userPrefs.language);
         if (userLang) return userLang;
 
@@ -2151,6 +2175,304 @@ class I18n {
         const guildLang = I18n.normalizeCode(guildSettings && guildSettings.language);
         if (guildLang) return guildLang;
         return 'en';
+    }
+
+    static getSvgFontFamily() {
+        return "'Segoe UI', 'Noto Sans', 'Noto Sans CJK SC', 'Noto Sans JP', 'Noto Sans KR', 'Noto Sans Devanagari', Inter, Arial, sans-serif";
+    }
+
+    static tImage(lang, key, vars = {}) {
+        const norm = I18n.normalizeCode(lang) || 'en';
+        const TABLE = {
+            img_bot_stats_subtitle: {
+                en: 'Bot Stats & Live Status', es: 'Estadísticas y Estado en Vivo', fr: 'Statistiques & Statut en Direct',
+                de: 'Bot-Statistiken & Live-Status', pt: 'Estatísticas & Status ao Vivo', it: 'Statistiche & Stato Live',
+                ru: 'Статистика и живой статус', hi: 'बॉट आँकड़े और लाइव स्थिति', ja: 'ボット統計・ライブステータス',
+                ko: '봇 통계 및 실시간 상태', zh: '机器人统计与实时状态'
+            },
+            img_online: {
+                en: 'Online', es: 'En línea', fr: 'En ligne', de: 'Online', pt: 'Online', it: 'Online',
+                ru: 'В сети', hi: 'ऑनलाइन', ja: 'オンライン', ko: '온라인', zh: '在线'
+            },
+            img_outage: {
+                en: 'Outage', es: 'Interrupción', fr: 'Panne', de: 'Ausfall', pt: 'Queda', it: 'Interruzione',
+                ru: 'Сбой', hi: 'आउटेज', ja: '障害', ko: '장애', zh: '故障'
+            },
+            img_degraded: {
+                en: 'Degraded', es: 'Degradado', fr: 'Dégradé', de: 'Beeinträchtigt', pt: 'Degradado', it: 'Degradato',
+                ru: 'Замедление', hi: 'धीमा', ja: '低下', ko: '저하', zh: '降级'
+            },
+            img_maintenance: {
+                en: 'Maintenance', es: 'Mantenimiento', fr: 'Maintenance', de: 'Wartung', pt: 'Manutenção', it: 'Manutenzione',
+                ru: 'Обслуживание', hi: 'रखरखाव', ja: 'メンテナンス', ko: '점검', zh: '维护'
+            },
+            img_servers: {
+                en: 'SERVERS', es: 'SERVIDORES', fr: 'SERVEURS', de: 'SERVER', pt: 'SERVIDORES', it: 'SERVER',
+                ru: 'СЕРВЕРЫ', hi: 'सर्वर', ja: 'サーバー', ko: '서버', zh: '服务器'
+            },
+            img_members: {
+                en: 'MEMBERS', es: 'MIEMBROS', fr: 'MEMBRES', de: 'MITGLIEDER', pt: 'MEMBROS', it: 'MEMBRI',
+                ru: 'УЧАСТНИКИ', hi: 'सदस्य', ja: 'メンバー', ko: '멤버', zh: '成员'
+            },
+            img_ping: {
+                en: 'PING', es: 'LATENCIA', fr: 'PING', de: 'PING', pt: 'LATÊNCIA', it: 'PING',
+                ru: 'ПИНГ', hi: 'पिंग', ja: 'ピング', ko: '핑', zh: '延迟'
+            },
+            img_uptime: {
+                en: 'UPTIME', es: 'ACTIVIDAD', fr: 'DISPONIBILITÉ', de: 'LAUFZEIT', pt: 'ATIVIDADE', it: 'ATTIVITÀ',
+                ru: 'АПТАЙМ', hi: 'अपटाइम', ja: '稼働時間', ko: '가동 시간', zh: '运行时间'
+            },
+            img_shards: {
+                en: 'SHARDS', es: 'FRAGMENTOS', fr: 'SHARDS', de: 'SHARDS', pt: 'SHARDS', it: 'SHARD',
+                ru: 'ШАРДЫ', hi: 'शार्ड्स', ja: 'シャード', ko: '샤드', zh: '分片'
+            },
+            img_memory: {
+                en: 'MEMORY', es: 'MEMORIA', fr: 'MÉMOIRE', de: 'SPEICHER', pt: 'MEMÓRIA', it: 'MEMORIA',
+                ru: 'ПАМЯТЬ', hi: 'मेमोरी', ja: 'メモリ', ko: '메모리', zh: '内存'
+            },
+            img_shard_label: {
+                en: 'Shard {n} / {c}', es: 'Fragmento {n} / {c}', fr: 'Shard {n} / {c}', de: 'Shard {n} / {c}',
+                pt: 'Shard {n} / {c}', it: 'Shard {n} / {c}', ru: 'Шард {n} / {c}', hi: 'शार्ड {n} / {c}',
+                ja: 'シャード {n} / {c}', ko: '샤드 {n} / {c}', zh: '分片 {n} / {c}'
+            },
+            img_rank_pill: {
+                en: 'RANK #{rank}', es: 'PUESTO #{rank}', fr: 'RANG #{rank}', de: 'RANG #{rank}',
+                pt: 'RANK #{rank}', it: 'RANGO #{rank}', ru: 'РАНГ #{rank}', hi: 'रैंक #{rank}',
+                ja: 'ランク #{rank}', ko: '순위 #{rank}', zh: '排名 #{rank}'
+            },
+            img_level_pill: {
+                en: 'LEVEL {level}', es: 'NIVEL {level}', fr: 'NIVEAU {level}', de: 'LEVEL {level}',
+                pt: 'NÍVEL {level}', it: 'LIVELLO {level}', ru: 'УР. {level}', hi: 'स्तर {level}',
+                ja: 'レベル {level}', ko: '레벨 {level}', zh: '等级 {level}'
+            },
+            img_lvl_short: {
+                en: 'LVL {level}', es: 'NVL {level}', fr: 'NIV {level}', de: 'LVL {level}',
+                pt: 'NVL {level}', it: 'LIV {level}', ru: 'УР. {level}', hi: 'स्तर {level}',
+                ja: 'LV {level}', ko: 'LV {level}', zh: '等级 {level}'
+            },
+            img_rank_footer: {
+                en: 'NORA PROGRESSION • BREAKING BARRIERS', es: 'PROGRESIÓN NORA • ROMPIENDO BARRERAS',
+                fr: 'PROGRESSION NORA • SANS FRONTIÈRES', de: 'NORA FORTSCHRITT • BARRIEREN BRECHEN',
+                pt: 'PROGRESSÃO NORA • QUEBRANDO BARREIRAS', it: 'PROGRESSIONE NORA • OLTRE I CONFINI',
+                ru: 'ПРОГРЕСС NORA • БЕЗ БАРЬЕРОВ', hi: 'NORA प्रगति • भाषा की सीमाएं तोड़ते हुए',
+                ja: 'NORA プログレス • 言葉の壁を越えて', ko: 'NORA 레벨 • 언어의 장벽을 넘어',
+                zh: 'NORA 等级进度 • 打破语言障碍'
+            },
+            img_id_header: {
+                en: 'MEMBER IDENTIFICATION', es: 'IDENTIFICACIÓN DE MIEMBRO', fr: 'IDENTIFICATION MEMBRE',
+                de: 'MITGLIEDSAUSWEIS', pt: 'IDENTIFICAÇÃO DE MEMBRO', it: 'IDENTIFICAZIONE MEMBRO',
+                ru: 'КАРТА УЧАСТНИКА', hi: 'सदस्य पहचान पत्र', ja: 'メンバーIDカード',
+                ko: '멤버 신분증', zh: '成员身份卡'
+            },
+            img_verified_pass: {
+                en: 'VERIFIED PASS', es: 'PASE VERIFICADO', fr: 'PASS VÉRIFIÉ', de: 'VERIFIZIERTER PASS',
+                pt: 'PASSE VERIFICADO', it: 'PASS VERIFICATO', ru: 'ПОДТВЕРЖДЕНО', hi: 'सत्यापित पास',
+                ja: '認証済みパス', ko: '인증된 패스', zh: '已验证通行证'
+            },
+            img_joined_server: {
+                en: 'JOINED SERVER', es: 'SE UNIÓ AL SERVIDOR', fr: 'REJOINT LE SERVEUR', de: 'BEIGETRETEN',
+                pt: 'ENTROU NO SERVIDOR', it: 'ENTRATO NEL SERVER', ru: 'ВСТУПИЛ НА СЕРВЕР', hi: 'सर्वर में शामिल',
+                ja: 'サーバー参加日', ko: '서버 가입일', zh: '加入服务器'
+            },
+            img_account_created: {
+                en: 'ACCOUNT CREATED', es: 'CUENTA CREADA', fr: 'COMPTE CRÉÉ', de: 'KONTO ERSTELLT',
+                pt: 'CONTA CRIADA', it: 'ACCOUNT CREATO', ru: 'АККАУНТ СОЗДАН', hi: 'खाता बनाया गया',
+                ja: 'アカウント作成日', ko: '계정 생성일', zh: '账号创建于'
+            },
+            img_dates: {
+                en: 'DATES', es: 'FECHAS', fr: 'DATES', de: 'DATEN', pt: 'DATAS', it: 'DATE',
+                ru: 'ДАТЫ', hi: 'तिथियाँ', ja: '日付', ko: '날짜', zh: '日期'
+            },
+            img_hidden_profile: {
+                en: 'Hidden in Profile', es: 'Oculto en el perfil', fr: 'Masqué dans le profil', de: 'Im Profil verborgen',
+                pt: 'Oculto no perfil', it: 'Nascosto nel profilo', ru: 'Скрыто в профиле', hi: 'प्रोफ़ाइल में छिपा हुआ',
+                ja: 'プロフィールで非表示', ko: '프로필에서 숨김', zh: '已在资料中隐藏'
+            },
+            img_not_verified: {
+                en: 'Not Verified', es: 'No verificado', fr: 'Non vérifié', de: 'Nicht verifiziert',
+                pt: 'Não verificado', it: 'Non verificato', ru: 'Не подтверждено', hi: 'सत्यापित नहीं',
+                ja: '未認証', ko: '미인증', zh: '未验证'
+            },
+            img_std_member: {
+                en: 'STANDARD MEMBER', es: 'MIEMBRO ESTÁNDAR', fr: 'MEMBRE STANDARD', de: 'STANDARDMITGLIED',
+                pt: 'MEMBRO PADRÃO', it: 'MEMBRO STANDARD', ru: 'ОБЫЧНЫЙ УЧАСТНИК', hi: 'मानक सदस्य',
+                ja: '一般メンバー', ko: '일반 멤버', zh: '普通成员'
+            },
+            img_level: {
+                en: 'LEVEL', es: 'NIVEL', fr: 'NIVEAU', de: 'LEVEL', pt: 'NÍVEL', it: 'LIVELLO',
+                ru: 'УРОВЕНЬ', hi: 'स्तर', ja: 'レベル', ko: '레벨', zh: '等级'
+            },
+            img_server_rank: {
+                en: 'SERVER RANK', es: 'RANGO SERVIDOR', fr: 'RANG SERVEUR', de: 'SERVER-RANG',
+                pt: 'RANK DO SERVIDOR', it: 'RANGO SERVER', ru: 'РАНГ СЕРВЕРА', hi: 'सर्वर रैंक',
+                ja: 'サーバー順位', ko: '서버 순위', zh: '服务器排名'
+            },
+            img_progression: {
+                en: 'PROGRESSION ({pct}%)', es: 'PROGRESO ({pct}%)', fr: 'PROGRESSION ({pct}%)',
+                de: 'FORTSCHRITT ({pct}%)', pt: 'PROGRESSÃO ({pct}%)', it: 'PROGRESSO ({pct}%)',
+                ru: 'ПРОГРЕСС ({pct}%)', hi: 'प्रगति ({pct}%)', ja: '進行度 ({pct}%)',
+                ko: '진행도 ({pct}%)', zh: '升级进度 ({pct}%)'
+            },
+            img_total: {
+                en: 'Total', es: 'Total', fr: 'Total', de: 'Gesamt', pt: 'Total', it: 'Totale',
+                ru: 'Всего', hi: 'कुल', ja: '合計', ko: '총합', zh: '总计'
+            },
+            img_stats_hidden: {
+                en: 'Level & XP Progression Hidden via Profile Settings',
+                es: 'Nivel y XP ocultos en la configuración del perfil',
+                fr: 'Niveau et XP masqués via les paramètres du profil',
+                de: 'Level & XP über Profileinstellungen verborgen',
+                pt: 'Nível e XP ocultos nas configurações do perfil',
+                it: 'Livello e XP nascosti nelle impostazioni profilo',
+                ru: 'Уровень и XP скрыты в настройках профиля',
+                hi: 'प्रोफ़ाइल सेटिंग्स द्वारा स्तर और XP छिपाए गए हैं',
+                ja: 'プロフィール設定によりレベルとXPは非表示です',
+                ko: '프로필 설정에 의해 레벨과 XP가 숨겨졌습니다',
+                zh: '已在个人资料设置中隐藏等级与经验值'
+            },
+            img_roblox_identity: {
+                en: 'ROBLOX IDENTITY', es: 'IDENTIDAD ROBLOX', fr: 'IDENTITÉ ROBLOX', de: 'ROBLOX-IDENTITÄT',
+                pt: 'IDENTIDADE ROBLOX', it: 'IDENTITÀ ROBLOX', ru: 'ПРОФИЛЬ ROBLOX', hi: 'ROBLOX पहचान',
+                ja: 'ROBLOX アカウント', ko: 'ROBLOX 계정', zh: 'ROBLOX 身份'
+            },
+            img_current_guild: {
+                en: 'CURRENT SERVER', es: 'SERVIDOR ACTUAL', fr: 'SERVEUR ACTUEL', de: 'AKTUELLER SERVER',
+                pt: 'SERVIDOR ATUAL', it: 'SERVER ATTUALE', ru: 'ТЕКУЩИЙ СЕРВЕР', hi: 'वर्तमान सर्वर',
+                ja: '現在のサーバー', ko: '현재 서버', zh: '当前服务器'
+            },
+            img_user_id: {
+                en: 'USER ID', es: 'ID DE USUARIO', fr: 'ID UTILISATEUR', de: 'BENUTZER-ID',
+                pt: 'ID DO USUÁRIO', it: 'ID UTENTE', ru: 'ID ПОЛЬЗОВАТЕЛЯ', hi: 'उपयोगकर्ता आईडी',
+                ja: 'ユーザーID', ko: '사용자 ID', zh: '用户 ID'
+            },
+            img_profile_pass: {
+                en: 'NORA PROFILE PASS', es: 'PASE DE PERFIL NORA', fr: 'PASSE PROFIL NORA', de: 'NORA PROFIL-PASS',
+                pt: 'PASSE DE PERFIL NORA', it: 'PASS PROFILO NORA', ru: 'ПАСПОРТ ПРОФИЛЯ NORA',
+                hi: 'NORA प्रोफ़ाइल पास', ja: 'NORA プロフィールパス', ko: 'NORA 프로필 패스', zh: 'NORA 个人通行证'
+            },
+            img_bio_placeholder: {
+                en: 'Customize your bio in Profile on vaztinix.dev',
+                es: 'Personaliza tu biografía en Perfil en vaztinix.dev',
+                fr: 'Personnalisez votre bio dans Profil sur vaztinix.dev',
+                de: 'Passe deine Bio im Profil auf vaztinix.dev an',
+                pt: 'Personalize sua bio no Perfil em vaztinix.dev',
+                it: 'Personalizza la tua bio nel Profilo su vaztinix.dev',
+                ru: 'Настройте био в Профиле на vaztinix.dev',
+                hi: 'vaztinix.dev पर प्रोफ़ाइल में अपना बायो कस्टमाइज़ करें',
+                ja: 'vaztinix.dev のプロフィールで自己紹介を設定',
+                ko: 'vaztinix.dev 프로필에서 소개를 꾸며보세요',
+                zh: '在 vaztinix.dev 个人资料中自定义简介'
+            },
+            img_lb_title: {
+                en: 'SERVER LEADERBOARD', es: 'CLASIFICACIÓN DEL SERVIDOR', fr: 'CLASSEMENT DU SERVEUR',
+                de: 'SERVER-RANGLISTE', pt: 'RANKING DO SERVIDOR', it: 'CLASSIFICA DEL SERVER',
+                ru: 'ТАБЛИЦА ЛИДЕРОВ', hi: 'सर्वर लीडरबोर्ड', ja: 'サーバーランキング',
+                ko: '서버 리더보드', zh: '服务器排行榜'
+            },
+            img_lb_page: {
+                en: 'PAGE {p} OF {t}', es: 'PÁG. {p} DE {t}', fr: 'PAGE {p} SUR {t}', de: 'SEITE {p} VON {t}',
+                pt: 'PÁG. {p} DE {t}', it: 'PAG. {p} DI {t}', ru: 'СТР. {p} ИЗ {t}', hi: 'पृष्ठ {p} / {t}',
+                ja: 'ページ {p} / {t}', ko: '페이지 {p} / {t}', zh: '第 {p} / {t} 页'
+            },
+            img_lb_podium: {
+                en: 'SERVER PODIUM (TOP 3)', es: 'PODIO DEL SERVIDOR (TOP 3)', fr: 'PODIUM DU SERVEUR (TOP 3)',
+                de: 'SERVER-PODIUM (TOP 3)', pt: 'PÓDIO DO SERVIDOR (TOP 3)', it: 'PODIO DEL SERVER (TOP 3)',
+                ru: 'ПОДИУМ СЕРВЕРА (ТОП 3)', hi: 'सर्वर पोडियम (शीर्ष 3)', ja: 'トップ3 表彰台',
+                ko: '서버 포디움 (TOP 3)', zh: '前三名领奖台'
+            },
+            img_lb_gold: {
+                en: '#1 GOLD', es: '#1 ORO', fr: '#1 OR', de: '#1 GOLD', pt: '#1 OURO', it: '#1 ORO',
+                ru: '#1 ЗОЛОТО', hi: '#1 स्वर्ण', ja: '#1 金メダル', ko: '#1 금상', zh: '#1 金牌'
+            },
+            img_lb_silver: {
+                en: '#2 SILVER', es: '#2 PLATA', fr: '#2 ARGENT', de: '#2 SILBER', pt: '#2 PRATA', it: '#2 ARGENTO',
+                ru: '#2 СЕРЕБРО', hi: '#2 रजत', ja: '#2 銀メダル', ko: '#2 은상', zh: '#2 银牌'
+            },
+            img_lb_bronze: {
+                en: '#3 BRONZE', es: '#3 BRONCE', fr: '#3 BRONZE', de: '#3 BRONZE', pt: '#3 BRONZE', it: '#3 BRONZO',
+                ru: '#3 БРОНЗА', hi: '#3 कांस्य', ja: '#3 銅メダル', ko: '#3 동상', zh: '铜牌 #3'
+            },
+            img_lb_contenders: {
+                en: 'CONTENDERS', es: 'ASPIRANTES', fr: 'COMPÉTITEURS', de: 'HERAUSFORDERER',
+                pt: 'DESAFIANTES', it: 'CONTENDENTI', ru: 'ПРЕТЕНДЕНТЫ', hi: 'प्रतियोगी',
+                ja: 'ランキング一覧', ko: '도전자', zh: '排行榜成员'
+            },
+            img_lb_footer: {
+                en: 'NORA STUDIOS LEADERBOARD • BREAKING BARRIERS', es: 'CLASIFICACIÓN NORA STUDIOS • ROMPIENDO BARRERAS',
+                fr: 'CLASSEMENT NORA STUDIOS • SANS FRONTIÈRES', de: 'NORA STUDIOS RANGLISTE • BARRIEREN BRECHEN',
+                pt: 'RANKING NORA STUDIOS • QUEBRANDO BARREIRAS', it: 'CLASSIFICA NORA STUDIOS • OLTRE I CONFINI',
+                ru: 'ЛИДЕРБОРД NORA STUDIOS • БЕЗ БАРЬЕРОВ', hi: 'NORA STUDIOS लीडरबोर्ड • भाषा बाधा मुक्त',
+                ja: 'NORA STUDIOS ランキング • 言葉の壁を越えて', ko: 'NORA STUDIOS 순위표 • 언어의 장벽을 넘어',
+                zh: 'NORA STUDIOS 排行榜 • 打破语言障碍'
+            },
+            img_welcome_badge: {
+                en: 'NEW MEMBER', es: 'NUEVO MIEMBRO', fr: 'NOUVEAU MEMBRE', de: 'NEUES MITGLIED',
+                pt: 'NOVO MEMBRO', it: 'NUOVO MEMBRO', ru: 'НОВЫЙ УЧАСТНИК', hi: 'नया सदस्य',
+                ja: '新規メンバー', ko: '신규 멤버', zh: '新成员'
+            },
+            img_departure_badge: {
+                en: 'DEPARTURE', es: 'SALIDA', fr: 'DÉPART', de: 'ABSCHIED', pt: 'SAÍDA', it: 'USCITA',
+                ru: 'УХОД', hi: 'विदाई', ja: '退出', ko: '퇴장', zh: '离开'
+            },
+            img_welcome_banner: {
+                en: 'WELCOME TO {guild} • MEMBER #{count}',
+                es: 'BIENVENIDO A {guild} • MIEMBRO #{count}',
+                fr: 'BIENVENUE SUR {guild} • MEMBRE #{count}',
+                de: 'WILLKOMMEN BEI {guild} • MITGLIED #{count}',
+                pt: 'BEM-VINDO AO {guild} • MEMBRO #{count}',
+                it: 'BENVENUTO SU {guild} • MEMBRO #{count}',
+                ru: 'ДОБРО ПОЖАЛОВАТЬ В {guild} • #{count}',
+                hi: '{guild} में स्वागत है • सदस्य #{count}',
+                ja: '{guild} へようこそ • メンバー #{count}',
+                ko: '{guild}에 오신 것을 환영합니다 • 멤버 #{count}',
+                zh: '欢迎加入 {guild} • 第 {count} 位成员'
+            },
+            img_farewell_banner: {
+                en: 'FAREWELL FROM {guild} • {count} MEMBERS',
+                es: 'HASTA LUEGO DE {guild} • {count} MIEMBROS',
+                fr: 'AU REVOIR DE {guild} • {count} MEMBRES',
+                de: 'ABSCHIED VON {guild} • {count} MITGLIEDER',
+                pt: 'ATÉ LOGO DE {guild} • {count} MEMBROS',
+                it: 'ARRIVEDERCI DA {guild} • {count} MEMBRI',
+                ru: 'ПРОЩАНИЕ С {guild} • УЧАСТНИКОВ: {count}',
+                hi: '{guild} से विदाई • {count} सदस्य',
+                ja: '{guild} からさようなら • メンバー {count} 人',
+                ko: '{guild}에서 작별 • 멤버 {count}명',
+                zh: '告别 {guild} • 当前 {count} 位成员'
+            },
+            img_welcome_sub: {
+                en: 'We are delighted to have you in our community!',
+                es: '¡Nos alegra mucho tenerte en nuestra comunidad!',
+                fr: 'Nous sommes ravis de vous accueillir dans notre communauté !',
+                de: 'Wir freuen uns sehr, dich in unserer Community zu haben!',
+                pt: 'Estamos felizes em ter você em nossa comunidade!',
+                it: 'Siamo felici di averti nella nostra community!',
+                ru: 'Мы очень рады видеть вас в нашем сообществе!',
+                hi: 'हमारे समुदाय में आपका हार्दिक स्वागत है!',
+                ja: 'コミュニティへようこそ！ご参加ありがとうございます！',
+                ko: '커뮤니티에 오신 것을 진심으로 환영합니다!',
+                zh: '很高兴你加入我们的社区！'
+            },
+            img_farewell_sub: {
+                en: 'We will miss you! Safe travels.',
+                es: '¡Te extrañaremos! ¡Buen viaje!',
+                fr: 'Vous allez nous manquer ! Bonne route.',
+                de: 'Wir werden dich vermissen! Gute Reise.',
+                pt: 'Sentiremos sua falta! Boa viagem.',
+                it: 'Ci mancherai! Buon viaggio.',
+                ru: 'Мы будем скучать! Счастливого пути.',
+                hi: 'हम आपको याद करेंगे! शुभ यात्रा।',
+                ja: 'またいつかお会いしましょう！お元気で。',
+                ko: '그리울 거예요! 항상 행복하세요.',
+                zh: '我们会想念你的！一路顺风。'
+            }
+        };
+        const entry = TABLE[key];
+        let str = (entry && (entry[norm] || entry.en)) || key;
+        Object.keys(vars).forEach(k => {
+            str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), String(vars[k] ?? ''));
+        });
+        return str;
     }
 
     static t(lang, key, replacements = {}) {

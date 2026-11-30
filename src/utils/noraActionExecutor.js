@@ -557,6 +557,15 @@ async function detectIntent(message, plainContent) {
  */
 async function executeUtility(message, client, intent) {
     const guild = message.guild;
+    const I18n = require('./i18n');
+    let actionLang = 'en';
+    try {
+        const [uPrefs, gSet] = await Promise.all([
+            message.author?.id ? UserPrefs.findByPk(message.author.id).catch(() => null) : null,
+            guild?.id ? settingsCache ? settingsCache.get(guild.id).catch(() => null) : GuildSettings.findOne({ where: { guildId: guild.id } }).catch(() => null) : null
+        ]);
+        actionLang = I18n.getLanguage(gSet, uPrefs, { locale: guild?.preferredLocale }) || 'en';
+    } catch (_) {}
 
     // 1. Starboard Leaderboard
     if (intent.action === 'STARBOARD_LEADERBOARD') {
@@ -580,7 +589,7 @@ async function executeUtility(message, client, intent) {
             embed.setDescription(lines.join('\n'));
         }
 
-        return message.reply({ embeds: [embed], allowedMentions: { repliedUser: false } });
+        return message.reply(I18n.localizePayload({ embeds: [embed], allowedMentions: { repliedUser: false } }, actionLang));
     }
 
     // 2. MyCard (Comprehensive User Dossier Profile Card)
@@ -593,14 +602,15 @@ async function executeUtility(message, client, intent) {
                     guild,
                     user: message.author,
                     member: message.member,
-                    client
+                    client,
+                    noraLang: actionLang
                 },
                 targetUser: target
             });
-            return message.reply({
+            return message.reply(I18n.localizePayload({
                 ...payload,
                 allowedMentions: { repliedUser: false }
-            });
+            }, actionLang));
         } catch (err) {
             console.error('[NoraAction] MyCard execution error:', err);
             intent.action = 'CARD';
@@ -648,7 +658,8 @@ async function executeUtility(message, client, intent) {
                     borderColor: settings?.levelingCardBorderColor || '#23252e',
                     isPremium: true,
                     userCustomBg: (userPrefs?.rankCardThemeMode === 'image') ? (userPrefs?.rankCardBackgroundImage || null) : null,
-                    serverCustomBg: settings?.levelingCardBackgroundImage || null
+                    serverCustomBg: settings?.levelingCardBackgroundImage || null,
+                    lang: actionLang
                 }),
                 new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 15000))
             ]);

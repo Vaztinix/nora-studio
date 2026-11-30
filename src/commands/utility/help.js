@@ -81,7 +81,7 @@ function buildSingleCommandHelp(client, query, guild) {
     // Find all aliases pointing to this command
     const aliases = Object.entries(COMMAND_ALIASES)
         .filter(([alias, target]) => target === resolvedName || target === name)
-        .map(([alias]) => `\`n!${alias}\``);
+        .map(([alias]) => `\`@Nora ${alias}\``);
 
     // Permission Requirements
     let permString = '🟢 Everyone (No special permissions)';
@@ -99,10 +99,10 @@ function buildSingleCommandHelp(client, query, guild) {
     const standardOptions = rawOptions.filter(o => o.type !== 1 && o.type !== 2);
 
     const embed = new EmbedBuilder()
-        .setTitle(`📖 Command Help: \`n!${name}\` / \`/${name}\``)
-        .setDescription(`${desc}\n\n**Category:** \`${category.toUpperCase()}\` • **Required Permissions:** ${permString}`)
+        .setTitle(`📖 Command Help: \`/${name}\` / \`@Nora ${name}\``)
+        .setDescription(`${desc}\n\n**Category:** \`${category.toUpperCase()}\` • **Required Permissions:** ${permString}\n\nℹ️ *Legacy \`n!\`/\`n?\` prefixes retire after December 30 due to updated Discord platform policy — use \`/${name}\` or \`@Nora ${name}\`. [Guide](https://vaztinix.dev/docs#mention-commands)*`)
         .setColor(0x7C3AED)
-        .setFooter({ text: 'Nora Command Manual • Both n! and / supported' })
+        .setFooter({ text: 'Nora Command Manual • Slash (/) & @Nora Mentions supported' })
         .setTimestamp();
 
     if (aliases.length > 0) {
@@ -112,7 +112,7 @@ function buildSingleCommandHelp(client, query, guild) {
     if (subcommands.length > 0) {
         const subList = subcommands.map(sub => {
             const subOpts = (sub.options || []).map(o => o.required ? `<${o.name}>` : `[${o.name}]`).join(' ');
-            return `• **\`n!${name} ${sub.name}${subOpts ? ' ' + subOpts : ''}\`**\n  *${sub.description || 'No description'}*`;
+            return `• **\`/${name} ${sub.name}${subOpts ? ' ' + subOpts : ''}\`** or **\`@Nora ${name} ${sub.name}${subOpts ? ' ' + subOpts : ''}\`**\n  *${sub.description || 'No description'}*`;
         }).join('\n\n');
 
         embed.addFields({ name: '📂 Subcommands & Actions', value: subList, inline: false });
@@ -124,13 +124,13 @@ function buildSingleCommandHelp(client, query, guild) {
 
         const syntaxStr = standardOptions.map(o => o.required ? `<${o.name}>` : `[${o.name}]`).join(' ');
         embed.addFields(
-            { name: '📝 Syntax Formats', value: `• **Prefix:** \`n!${name} ${syntaxStr}\`\n• **Slash:** \`/${name} ${syntaxStr}\``, inline: false },
+            { name: '📝 Syntax Formats', value: `• **Slash (Recommended):** \`/${name} ${syntaxStr}\`\n• **Mention:** \`@Nora ${name} ${syntaxStr}\``, inline: false },
             { name: '⚙️ Parameters & Arguments', value: optList, inline: false }
         );
     } else {
         embed.addFields({
             name: '📝 Syntax Formats',
-            value: `• **Prefix:** \`n!${name}\`\n• **Slash:** \`/${name}\``,
+            value: `• **Slash (Recommended):** \`/${name}\`\n• **Mention:** \`@Nora ${name}\``,
             inline: false
         });
     }
@@ -138,23 +138,23 @@ function buildSingleCommandHelp(client, query, guild) {
     // Practical usage examples generator
     const examples = [];
     if (name === 'warn') {
-        examples.push('`n!warn @User breaking rule 3`', '`n!warn list @User`', '`n!warn clear @User`');
+        examples.push('`@Nora warn @User breaking rule 3`', '`@Nora warn list @User`', '`/warn`');
     } else if (name === 'afk') {
-        examples.push('`n!afk studying for exams`', '`n!afk eating lunch`', '`n!afk`');
+        examples.push('`@Nora afk studying for exams`', '`/afk`');
     } else if (name === 'timeout') {
-        examples.push('`n!timeout @User 10m spamming chat`', '`n!untimeout @User`');
+        examples.push('`@Nora timeout @User 10m spamming chat`', '`@Nora untimeout @User`');
     } else if (name === 'ban') {
-        examples.push('`n!ban @User raided general chat`');
+        examples.push('`@Nora ban @User raided general chat`', '`/ban`');
     } else if (name === 'kick') {
-        examples.push('`n!kick @User advertising without permission`');
+        examples.push('`@Nora kick @User advertising without permission`', '`/kick`');
     } else if (name === 'rank') {
-        examples.push('`n!rank`', '`n!rank @User`');
+        examples.push('`@Nora rank`', '`/rank`');
     } else if (name === 'mycard') {
-        examples.push('`n!mycard`', '`n!mycard @User`');
+        examples.push('`@Nora mycard`', '`/mycard`');
     } else if (name === 'setup') {
-        examples.push('`n!setup`', '`n!setup verify`', '`n!setup automod`', '`n!setup leveling`');
+        examples.push('`@Nora setup`', '`/setup verify`', '`/setup automod`', '`/setup leveling`');
     } else if (name === 'verify') {
-        examples.push('`n!verify link Lunar_Dev`', '`n!verify check`');
+        examples.push('`@Nora verify link Lunar_Dev`', '`/verify check`');
     } else if (name === 'counting') {
         embed.addFields({
             name: '🧮 Advanced Mathematical Syntax Manual',
@@ -170,21 +170,21 @@ function buildSingleCommandHelp(client, query, guild) {
                 '• **Advanced Functions:** `hypot(3, 4) = 5`, `gcd(12, 8) = 4`, `lcm(2, 4) = 4`, `sin(pi/2) = 1`, `cos(0) = 1`',
             inline: false
         });
-        examples.push('`n!help counting`', '`n!counting`', '`n!counting rules`', '`n!counting stats`', '`n!counting top`', '`n!counting channel #counting`');
+        examples.push('`@Nora help counting`', '`@Nora counting`', '`/counting stats`', '`/counting top`', '`/counting channel`');
     } else if (name === 'onewordstory') {
-        examples.push('`n!story start`', '`n!story history`', '`n!story stats`');
+        examples.push('`@Nora story start`', '`/story history`');
     } else if (name === 'ticket') {
-        examples.push('`n!ticket`');
+        examples.push('`@Nora ticket`', '`/ticket`');
     } else if (name === 'starboard') {
-        examples.push('`n!starboard`', '`n!starboard top`', '`n!starboard halloffame`', '`n!starboard random`', '`n!starboard channel #starboard`', '`n!starboard threshold 4`');
+        examples.push('`@Nora starboard`', '`/starboard top`', '`/starboard halloffame`');
     } else if (name === 'ask') {
-        examples.push('`n!ask What is the weather in Tokyo?`');
+        examples.push('`@Nora ask What is the weather in Tokyo?`', '`/ask`');
     } else if (name === 'avatar') {
-        examples.push('`n!avatar`', '`n!avatar @User`');
+        examples.push('`@Nora avatar`', '`/avatar`');
     } else if (name === 'purge') {
-        examples.push('`n!purge 25`');
+        examples.push('`@Nora purge 25`', '`/purge`');
     } else if (name === 'translate') {
-        examples.push('`n!translate Spanish Hello world`');
+        examples.push('`@Nora translate Spanish Hello world`', '`/translate`');
     }
 
     if (examples.length > 0) {
@@ -198,7 +198,7 @@ module.exports = {
     category: 'utility',
     data: new SlashCommandBuilder()
         .setName('help')
-        .setDescription('Explore all Nora commands, prefixes (n!), arguments, and features.')
+        .setDescription('Explore all Nora commands, @Nora mentions, slash commands, and features.')
         .addStringOption(opt =>
             opt.setName('command')
                 .setDescription('Look up detailed help, syntax, and examples for a specific command (e.g. warn, afk, rank)')
@@ -207,7 +207,7 @@ module.exports = {
     async execute(interaction) {
         const query = interaction.options?.getString?.('command');
 
-        // Direct Command Lookup: n!help <command> or /help command:<command>
+        // Direct Command Lookup: @Nora help <command> or /help command:<command>
         if (query) {
             const singleEmbed = buildSingleCommandHelp(interaction.client, query, interaction.guild);
             return await interaction.reply({ embeds: [singleEmbed] });
@@ -233,41 +233,42 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setColor(getRoleColor())
                 .setTimestamp()
-                .setFooter({ text: `Nora Assistant • Prefix: n! or / • Type n!help <command> for syntax` });
+                .setFooter({ text: `Nora Assistant • Use / or @Nora <command> (prefixes retire Dec 30)` });
 
             if (category === 'main') {
                 embed.setTitle('Nora Help & Commands Manual')
                     .setDescription(
                         `**Welcome to Nora.** A streamlined community engagement, moderation, and automation assistant.\n\n` +
-                        `• **Command Prefixes:** Use **\`/\`** (Slash) or **\`n!\`** / **\`n?\`** for any command.\n` +
-                        `• **Command Manual:** Type **\`n!help <command>\`** (e.g. \`n!help warn\` or \`n!help giveaway\`) for parameters and syntax.\n` +
+                        `• **Commands:** Use **\`/\`** (Slash) or mention **\`@Nora <command>\`**!\n` +
+                        `• **Prefix Policy Update:** Legacy prefixes (\`n!\`, \`n?\`) retire after **December 30** due to mandatory Discord platform policy — [Learn More](https://vaztinix.dev/docs#mention-commands).\n` +
+                        `• **Manual:** Type **\`@Nora help <command>\`** or **\`/help\`** for syntax & parameters.\n` +
                         `• **Web Dashboard:** [vaztinix.dev/dashboard](https://vaztinix.dev/dashboard)\n\n` +
                         `Select a category below to explore commands.`
                     )
                     .addFields(
                         { 
                             name: 'Safety & Moderation', 
-                            value: '`n!warn`, `n!case`, `n!ban`, `n!tempban`, `n!kick`, `n!timeout`, `n!purge`, `n!bulkrole`, `n!lock`, `n!unlock`' 
+                            value: '`/warn`, `/case`, `/ban`, `/tempban`, `/kick`, `/mute`, `/purge`, `/bulkrole`, `/lock`, `/unlock` (or `@Nora <cmd>`)' 
                         },
                         { 
                             name: 'Profiles, Leveling & AFK', 
-                            value: '`n!rank`, `n!leaderboard`, `n!mycard`, `n!afk [status]`, `n!levelupdms`, `n!invites`' 
+                            value: '`/rank`, `/leaderboard`, `/mycard`, `/afk`, `/levelupdms`, `/invites`, `/language`' 
                         },
                         { 
                             name: 'Counting Game', 
-                            value: '`n!counting [stats|top|rules|channel|reset]`, sandboxed math parser, records & milestones' 
+                            value: '`/counting` (`@Nora counting`), sandboxed math parser, records & milestones' 
                         },
                         { 
                             name: 'Community & Giveaways', 
-                            value: '`n!giveaway`, `n!story`, `n!guess`, `n!rps`, `n!ask [prompt]`, `n!poll`' 
+                            value: '`/giveaway`, `/story`, `/guess`, `/rps`, `/ask`, `/poll`' 
                         },
                         { 
                             name: 'Server Setup & Verification', 
-                            value: '`n!setup` (1-Click, CAPTCHA, Reaction, Roblox), Welcomer, AutoMod, Logging' 
+                            value: '`/setup` (1-Click, CAPTCHA, Reaction, Roblox), Welcomer, AutoMod, Logging' 
                         },
                         { 
                             name: 'Support & Utility', 
-                            value: '`n!ticket`, `n!apply`, `n!avatar`, `n!info`, `n!ping`, `n!translate`, `n!invite`' 
+                            value: '`/ticket`, `/apply`, `/avatar`, `/info`, `/ping`, `/translate`, `/invite`' 
                         },
                         {
                             name: '🔒 Privacy, Data Sovereignty & Conduct',

@@ -1062,8 +1062,11 @@
       color: #f7f8f8 !important;
     }
     .nora-glare-backdrop, .nora-ambient-glare-container, .ambient-blob { display: none !important; }
-    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card {
-      background: #0f1014 !important;
+    .glass-panel, .service-component-card, .latency-chart-card, .team-card, .team-manage-box, .portal-card,
+    .status-hero, .component-card, .shard-card, .incident-card, .no-incidents {
+      background: var(--nora-glass-bg, #0f1014) !important;
+      backdrop-filter: var(--nora-glass-backdrop, blur(16px)) !important;
+      -webkit-backdrop-filter: var(--nora-glass-backdrop, blur(16px)) !important;
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
       border-radius: 12px !important;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 30px rgba(0, 0, 0, 0.45) !important;
@@ -1132,18 +1135,18 @@
           <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
             <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
-            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">72-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; @Nora triggers</span></a>
             <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Zero-Access architecture &amp; /mycard</span></a>
-            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0 Engine</span><span class="linear-dropdown-desc">NoraAI 1.0.0 &amp; Gemini Hybrid</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI Engine</span><span class="linear-dropdown-desc">NoraAI &amp; Gemini Hybrid</span></a>
             <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
           </div>
         </div>
         <div class="linear-nav-item">
           <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
-            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; n! prefix parity</span></a>
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
             <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
-            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
             <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
           </div>
@@ -1155,14 +1158,14 @@
             <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Nora's Store</span><span class="linear-dropdown-desc">Manage plans &amp; Discord subscriptions</span></a>
             <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
             <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
-            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
+            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">Nora development updates &amp; walkthroughs</span></a>
           </div>
         </div>
         <div class="linear-nav-item">
           <a href="/status" class="linear-nav-trigger active">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
             <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
-            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
+            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">6H &amp; 24-hour ping telemetry chart</span></a>
             <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>
@@ -1171,7 +1174,7 @@
           <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
             <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
-            <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Founder Profile</span><span class="linear-dropdown-desc">Damien Adams (Vaztinix)</span></a>
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Studios</span><span class="linear-dropdown-desc">Engineering &amp; Operations</span></a>
             <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
             <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
           </div>
@@ -1273,13 +1276,14 @@
                     <div class="stock-price-display">
                         <span id="stock-current-ping" class="stock-price-number">--</span>
                         <span class="stock-price-unit">ms</span>
-                        <span id="stock-delta-badge" class="stock-badge optimal">Optimal</span>
+                        <span id="stock-delta-badge" class="stock-badge optimal">Excellent</span>
                         <span id="stock-worked-comparison" style="display:none;font-size:0.78rem;font-weight:500;color:#8a8f98;">Last online: -- ms</span>
                         <div class="timeframe-pill-group">
                             <button class="tf-pill active" onclick="setChartTimeframe('LIVE', this)">LIVE</button>
                             <button class="tf-pill" onclick="setChartTimeframe('15M', this)">15M</button>
                             <button class="tf-pill" onclick="setChartTimeframe('30M', this)">30M</button>
                             <button class="tf-pill" onclick="setChartTimeframe('1H', this)">1H</button>
+                            <button class="tf-pill" onclick="setChartTimeframe('6H', this)">6H</button>
                             <button class="tf-pill" onclick="setChartTimeframe('12H', this)">12H</button>
                             <button class="tf-pill" onclick="setChartTimeframe('24H', this)">24H</button>
                         </div>
@@ -1800,7 +1804,8 @@
             const displayPing = (data.lastWorkingPing && data.lastWorkingPing > 0)
                 ? Number(data.lastWorkingPing)
                 : ((data.ping && data.ping > 0) ? Number(data.ping) : (primaryShard.pingMs > 0 ? Number(primaryShard.pingMs) : 24));
-            const pingQuality = data.pingQuality || primaryShard.pingQuality || (displayPing < 75 ? 'Optimal' : (displayPing < 160 ? 'Good' : 'Elevated'));
+            const rawQuality = data.pingQuality || primaryShard.pingQuality || (displayPing < 65 ? 'Excellent' : (displayPing <= 100 ? 'Good' : 'Elevated'));
+            const pingQuality = String(rawQuality).replace(/\bOptimal\b/gi, 'Excellent');
             const totalGuilds = parseInt(String(data.serverCount ?? primaryShard.guilds ?? 85).replace(/[^\d]/g, ''), 10) || 85;
             const totalMembers = parseInt(String(data.memberCount ?? primaryShard.users ?? 10700).replace(/[^\d]/g, ''), 10) || 10700;
             const memoryRss = data.memory?.rssMB || primaryShard.memoryRssMB || primaryShard.memoryUsedMB || 128;
@@ -2010,7 +2015,7 @@
 
         function getQualityInfo(ping) {
             if (ping <= 0) return { label: 'Offline', cls: 'offline', icon: '' };
-            if (ping < 65) return { label: 'Optimal', cls: 'optimal', icon: '' };
+            if (ping < 65) return { label: 'Excellent', cls: 'optimal', icon: '' };
             if (ping <= 100) return { label: 'Good', cls: 'good', icon: '' };
             return { label: 'Elevated', cls: 'elevated', icon: '' };
         }
@@ -2041,6 +2046,9 @@
             } else if (tf === '1H') {
                 durationMs = 60 * 60 * 1000;
                 targetMaxPoints = 78;
+            } else if (tf === '6H') {
+                durationMs = 6 * 60 * 60 * 1000;
+                targetMaxPoints = 96;
             } else if (tf === '12H') {
                 durationMs = 12 * 60 * 60 * 1000;
                 targetMaxPoints = 110;
@@ -2250,12 +2258,12 @@
             renderStockCanvas();
         }
 
-        // Exact status palette: Red = Offline, Yellow = Elevated (>100ms), Blue = Good (65-100ms), Green = Optimal (<65ms)
+        // Exact status palette: Red = Offline, Yellow = Elevated (>100ms), Blue = Good (65-100ms), Green = Excellent (<65ms)
         function pingToHsl(ping, status) {
             if (ping <= 0 || status === 'offline') return { h: 0, s: 86, l: 58 };    // Red (Offline)
             if (ping > 100 || status === 'degraded') return { h: 45, s: 94, l: 54 };  // Yellow (Elevated)
             if (ping >= 65) return { h: 213, s: 90, l: 60 };                          // Blue (Good)
-            return { h: 152, s: 68, l: 50 };                                          // Green (Optimal)
+            return { h: 152, s: 68, l: 50 };                                          // Green (Excellent)
         }
 
         function sampleSmoothColorAtX(xTarget, coords, sigma, alpha = 1) {

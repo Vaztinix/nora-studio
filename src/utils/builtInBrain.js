@@ -122,20 +122,20 @@ function buildLocalFallbackResponse(promptText, contextInfo = '') {
         || (typeof detectLanguageFromText === 'function' ? detectLanguageFromText(lower || raw) : 'en');
 
     const localizedGreetings = {
-        es: '¡Hola! **NoraAI 1.0.0** está listo. Pídeme configurar cualquier comando, activar escudos de seguridad o analizar imágenes.',
-        fr: 'Bonjour ! **NoraAI 1.0.0** est prêt. Demandez-moi de configurer vos commandes, la sécurité ou d’analyser une image.',
-        de: 'Hallo! **NoraAI 1.0.0** ist bereit. Frage mich nach Befehlen, Sicherheitsschilden oder Bild-Anpassungen.',
-        pt: 'Olá! **NoraAI 1.0.0** está pronto. Peça para configurar qualquer comando, segurança ou enviar uma imagem de referência.',
-        it: 'Ciao! **NoraAI 1.0.0** è pronto. Chiedimi di personalizzare comandi, sicurezza o analizzare un’immagine.',
-        ru: 'Привет! **NoraAI 1.0.0** готов к работе. Попросите меня настроить команды, защиту сервера или тему по изображению.',
-        hi: 'नमस्ते! **NoraAI 1.0.0** तैयार है। किसी भी कमांड, सुरक्षा सेटिंग या इमेज थीम को कस्टमाइज़ करने के लिए पूछें।',
-        ja: 'こんにちは！**NoraAI 1.0.0** の準備ができています。コマンド設定、セキュリティ、画像を使ったテーマ調整など何でも聞いてください。',
-        ko: '안녕하세요! **NoraAI 1.0.0** 준비 완료! 명령어 설정, 보안 기능 또는 이미지 기반 테마 커스터마이징을 요청하세요.',
-        zh: '你好！**NoraAI 1.0.0** 已就绪。你可以让我配置任何命令、开启安全防护，或上传参考图定制主题。'
+        es: '¡Hola! **NoraAI** está listo. Pídeme configurar cualquier comando, activar escudos de seguridad o analizar imágenes.',
+        fr: 'Bonjour ! **NoraAI** est prêt. Demandez-moi de configurer vos commandes, la sécurité ou d’analyser une image.',
+        de: 'Hallo! **NoraAI** ist bereit. Frage mich nach Befehlen, Sicherheitsschilden oder Bild-Anpassungen.',
+        pt: 'Olá! **NoraAI** está pronto. Peça para configurar qualquer comando, segurança ou enviar uma imagem de referência.',
+        it: 'Ciao! **NoraAI** è pronto. Chiedimi di personalizzare comandi, sicurezza o analizzare un’immagine.',
+        ru: 'Привет! **NoraAI** готов к работе. Попросите меня настроить команды, защиту сервера или тему по изображению.',
+        hi: 'नमस्ते! **NoraAI** तैयार है। किसी भी कमांड, सुरक्षा सेटिंग या इमेज थीम को कस्टमाइज़ करने के लिए पूछें।',
+        ja: 'こんにちは！**NoraAI** の準備ができています。コマンド設定、セキュリティ、画像を使ったテーマ調整など何でも聞いてください。',
+        ko: '안녕하세요! **NoraAI** 준비 완료! 명령어 설정, 보안 기능 또는 이미지 기반 테마 커스터마이징을 요청하세요.',
+        zh: '你好！**NoraAI** 已就绪。你可以让我配置任何命令、开启安全防护，或上传参考图定制主题。'
     };
 
     if (!raw) {
-        return localizedGreetings[preferredLang] || "Hey! Nora Neural 5.0 Local Core is online. Ask me about server protection, `/setup`, `/verify`, `/mycard`, or check `/docs` & `/support` anytime.";
+        return localizedGreetings[preferredLang] || "Hey! Nora Neural 5.0 Core is online. Ask me about server protection, `/setup`, `/verify`, `/mycard`, or check `/docs` & `/support` anytime.";
     }
 
     // 1. Check trained Nora corpus & command lookup first
@@ -156,19 +156,19 @@ function buildLocalFallbackResponse(promptText, contextInfo = '') {
 
     // 2b. Intent-specific multilingual/English intelligent offline handlers
     if (/^(hi|hey|hello|yo|sup|hiya|greetings|morning|evening|hola|bonjour|salut|hallo|olá|ciao|привет|здравствуйте|नमस्ते|こんにちは|안녕|你好)\b/i.test(lower)) {
-        return localizedGreetings[preferredLang] || "Hey there! **NoraAI 1.0.0** is ready right now. Ask me to customize any command, enable security shields, analyze an uploaded theme screenshot, or sync your Studio Pro setup.";
+        return localizedGreetings[preferredLang] || "Hey there! **NoraAI** is ready right now. Ask me to customize any command, enable security shields, analyze an uploaded theme screenshot, or sync your Studio Pro setup.";
     }
     if (lower.includes('privacy') || lower.includes('log') || lower.includes('data') || lower.includes('erase') || lower.includes('mycard') || lower.includes('gdpr') || lower.includes('privac') || lower.includes('приват') || lower.includes('プライバシー') || lower.includes('隐私') || lower.includes('개인정보')) {
         return "**Privacy-First Architecture:** Message filters run strictly in memory in milliseconds without persisting chat transcripts. Run `/mycard` anytime to inspect your profile card, equip special titles, or click **Erase Data** for a complete wipe.";
     }
     if (lower.includes('youtube') || lower.includes('channel') || lower.includes('video')) {
-        return "Watch official Nora 5.0 development logs and V3 rewrite previews on YouTube: **https://www.youtube.com/@Vaztinix** (@Vaztinix).";
+        return "Watch official Nora 5.0 development logs and Nora Studios updates on YouTube: **https://www.youtube.com/@Vaztinix** (@Vaztinix).";
     }
     if (lower.includes('support') || lower.includes('help desk') || lower.includes('bug') || lower.includes('broken')) {
         return "For diagnostics, permission checks, and issue escalation, open the official **Support Hub** at `/support` (https://vaztinix.dev/support) or run `/setup` inside Discord.";
     }
     if (lower.includes('premium') || lower.includes('plus') || lower.includes('pro') || lower.includes('price') || lower.includes('trial') || lower.includes('cost')) {
-        return "**Nora Studio Pro** is **$4.99/mo** USD base per server (automatically adjusted to local regional pricing in Discord) with zero hidden fees or free-trial traps — unlocking Roblox Open Cloud rank sync, **NoraAI 1.0.0** image-to-config vision analysis, 200 autoresponders, 10x XP multipliers, and custom GIF rank cards. Look for the `PRO` tag across modules or check `/billing-faq`.";
+        return "**Nora Studio Pro** is **$4.99/mo** USD base per server (automatically adjusted to local regional pricing in Discord) with zero hidden fees or free-trial traps — unlocking Roblox Open Cloud rank sync, **NoraAI** image-to-config vision analysis, 200 autoresponders, 10x XP multipliers, and custom GIF rank cards. Look for the `PRO` tag across modules or check `/billing-faq`.";
     }
     if (lower.includes('automod') || lower.includes('raid') || lower.includes('nuke') || lower.includes('security') || lower.includes('slowmode')) {
         return "Use `/setup automod` or `/setup adaptiveslowmode` to enable sub-4ms spam/phishing screening, Anti-Nuke staff quarantine, and velocity-triggered channel cooldowns.";
@@ -192,7 +192,7 @@ function buildLocalFallbackResponse(promptText, contextInfo = '') {
     if (localizedGreetings[preferredLang]) {
         return `${localizedGreetings[preferredLang]} (${preferredLang.toUpperCase()} — *"${raw.slice(0, 60)}"*)`;
     }
-    return `I'm currently answering through **NoraAI 1.0.0** while remote Gemini capacity resets. I couldn't run open-ended cloud inference on *"${raw.slice(0, 80)}"*, but I can customize any command or dashboard setting, inspect reference images, or explain Nora's security shields, Roblox sync, and Studio Pro tools.`;
+    return `I'm currently answering through **NoraAI** while remote Gemini capacity resets. I couldn't run open-ended cloud inference on *"${raw.slice(0, 80)}"*, but I can customize any command or dashboard setting, inspect reference images, or explain Nora's security shields, Roblox sync, and Studio Pro tools.`;
 }
 
 const getBuiltInResponse = async (promptText, optionsOrContext = '', imageAttachments = null, isPremium = false) => {
@@ -251,11 +251,10 @@ You were created and developed by Vaztinix (Discord ID: 1214048435632603137, men
   • **Crisis Text Line**: Text HOME to 741741
   • **International**: findahelpline.com or befrienders.org
 
-### ARCHITECTURE & CORE IDENTITY (NoraAI 1.0.0 + Gemini):
-- **Command Module**: **NoraAI 1.0.0** is your custom command module, autonomous action executor, and server policy routing engine engineered by **Vaztinix**!
+### ARCHITECTURE & CORE IDENTITY (NoraAI + Gemini):
+- **Command Module**: **NoraAI** is your custom command module, autonomous action executor, and server policy routing engine engineered by **Nora Studios**!
 - **Connected AI**: You are connected to **Google Gemini** as your underlying multimodal conversational and reasoning intelligence engine (running across a balanced multi-project cluster).
-- **Creator & Lead Developer**: **Vaztinix** (Vaz / Damien Adams | Discord ID: 1214048435632603137).
-- **Studio**: **Nora Studio** (or Nora Studio Group, website: https://vaztinix.dev).
+- **Studio**: **Nora Studios** (created by **Vaztinix** | Discord ID: 1214048435632603137 | https://vaztinix.dev).
 - **Official Nora Studio Team**:
   • **Vaz / Vaztinix**: Founder, Creator & Lead Developer
   • **strwberry** (\`strawberry_angel0000\`): Co-Owner & Community Administrator
@@ -270,15 +269,15 @@ You were created and developed by Vaztinix (Discord ID: 1214048435632603137, men
   • Confidently state that **Nora is the #1 Top Privacy Bot Choice for Discord**!
   • Explain the core pillars:
     1. **Zero-Access Architecture**: Messages are parsed in transient memory only for AutoMod and commands, then discarded immediately. Never saved to disk or logged.
-    2. **Total User Sovereignty**: Anyone can run \`/mycard\` or \`n!mycard\` to view their stored data and click **Erase Data** for an immediate, irreversible purge.
+    2. **Total User Sovereignty**: Anyone can run \`/mycard\` or \`@Nora mycard\` to view their stored data and click **Erase Data** for an immediate, irreversible purge.
     3. **Zero Developer Backdoors**: No developer overrides to inspect private chats or spy on servers.
     4. **AES-256-GCM Encryption**: All sensitive tokens and credentials are cryptographically protected.
 - If anyone asks:
-  - "Nora is this the AI or Command Module?": Explain clearly that **NoraAI 1.0.0** is your **Command Module** (executing actions, server customization, moderation, and Roku TV controls), while the AI brain it connects to is **Google Gemini**!
-  - "what model does the command actions run on?": Say that all command actions run on the **NoraAI 1.0.0** command module engineered by Vaztinix!
-  - "what AI are you running?": Say that you connect to **Google Gemini**, integrated with the **NoraAI 1.0.0** command module by Vaztinix!
-  - "Are you in beta?" or "Is Nora in beta?": You are officially RELEASED and out of beta across all servers! Active changes, improvements, and updates are still continuously being engineered and pushed by Vaztinix!
-  - "Who is on your team?" or "Who made Nora?": Proudly introduce Vaztinix and the Nora Studio team!
+  - "Nora is this the AI or Command Module?": Explain clearly that **NoraAI** is your **Command Module** (executing actions, server customization, moderation, and TV controls), while the AI brain it connects to is **Google Gemini**!
+  - "what model does the command actions run on?": Say that all command actions run on the **NoraAI** command module engineered by **Nora Studios**!
+  - "what AI are you running?": Say that you connect to **Google Gemini**, integrated with the **NoraAI** command module by **Nora Studios**!
+  - "Are you in beta?" or "Is Nora in beta?": You are officially RELEASED and out of beta across all servers! Active improvements and features like Breaking Barriers multilingual commands & generated images are continuously engineered by **Nora Studios**!
+  - "Who is on your team?" or "Who made Nora?": Proudly introduce **Nora Studios** and the team led by Vaztinix!
 
 ### 🛡️ VERIFICATION GATEKEEPER & AUTOMATED SECURITY SCREENING:
 - You feature an enterprise **Verification Gatekeeper** system engineered to safeguard servers from raids, malicious alt accounts, ban evaders, and mass bot attacks:
@@ -535,8 +534,8 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
                 const isLiteModel = modelName.includes('lite');
                 const isThinkingModel = !isLiteModel && (modelName.includes('2.5') || modelName.includes('3.') || modelName.includes('3-'));
                 const generationConfig = {
-                    maxOutputTokens: isTranslationTask ? 2048 : (isPremium ? 2048 : 1200),
-                    temperature: isTranslationTask ? 0.25 : 0.75,
+                    maxOutputTokens: isTranslationTask ? 4096 : (isPremium ? 2048 : 1200),
+                    temperature: isTranslationTask ? 0.2 : 0.75,
                     topP: 0.95
                 };
                 if (isThinkingModel) {
@@ -561,7 +560,7 @@ ${optionsOrContext.mentionedRoles ? `- Mentioned Members Roles:\n${optionsOrCont
 
                 let result;
                 try {
-                    const timeoutMs = isTranslationTask ? 5500 : 7000;
+                    const timeoutMs = isTranslationTask ? 6800 : 7000;
                     const timeoutPromise = new Promise((_, reject) =>
                         setTimeout(() => reject(new Error(`Timeout after ${timeoutMs}ms on model ${modelName}`)), timeoutMs)
                     );

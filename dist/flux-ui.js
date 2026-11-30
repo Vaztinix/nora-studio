@@ -2,8 +2,8 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
 
 /**
  * Nora 5.0 — Linear Flux Interactive Runtime
- * Global ⌘K Command Palette, Pointer Spotlights, Reveal Observer & Founder Diagnostics
- * Engineered by Damien Adams (Vaztinix)
+ * Global ⌘K Command Palette, Pointer Spotlights, Reveal Observer & Studio Diagnostics
+ * Engineered by Nora Studios
  */
 (function () {
   if (typeof window === 'undefined') return;
@@ -81,7 +81,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
   const CMD_ITEMS = [
     { group: 'Navigation', label: 'Home Overview', hint: 'G then H', chord: 'gh', icon: 'fa-home', action: () => location.href = '/' },
     { group: 'Navigation', label: 'Server Manager & Dashboard', hint: 'G then D', chord: 'gd', icon: 'fa-sliders-h', action: () => location.href = '/dashboard' },
-    { group: 'Navigation', label: 'Documentation & 69 Commands', hint: 'G then O', chord: 'go', icon: 'fa-book', action: () => location.href = '/docs' },
+    { group: 'Navigation', label: 'Documentation & 72 Commands', hint: 'G then O', chord: 'go', icon: 'fa-book', action: () => location.href = '/docs' },
     { group: 'Navigation', label: 'System Status & Latency', hint: 'G then S', chord: 'gs', icon: 'fa-signal', action: () => location.href = '/status' },
     { group: 'Navigation', label: 'Support Hub & Ticket Guide', hint: 'G then U', chord: 'gu', icon: 'fa-life-ring', action: () => location.href = '/support' },
     { group: 'Navigation', label: 'Team & Engineering Roster', hint: 'G then T', chord: 'gt', icon: 'fa-users', action: () => location.href = '/team' },
@@ -1061,7 +1061,174 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     } catch (_) {}
   };
 
+  // 9. Global UI Glass Opacity (10-100), Blur (0-100), & Winter Event Mode (Locked Until Jan 27 — Zero-Santa Frost Theme)
+  function computeWinterLockUntilMs(nowMs = Date.now()) {
+    const d = new Date(nowMs);
+    let yr = d.getFullYear();
+    const thisJan27 = new Date(yr, 0, 27, 23, 59, 59, 999).getTime();
+    if (nowMs > thisJan27) yr += 1;
+    return new Date(yr, 0, 27, 23, 59, 59, 999).getTime();
+  }
+
+  window.getNoraUiAppearance = function() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('nora_ui_appearance_v1') || 'null');
+      if (raw && typeof raw === 'object') {
+        const opacity = Math.max(10, Math.min(100, parseInt(raw.opacity, 10) || 92));
+        const blur = Math.max(0, Math.min(100, Number.isFinite(parseInt(raw.blur, 10)) ? parseInt(raw.blur, 10) : 16));
+        return { opacity, blur, customized: Boolean(raw.customized) };
+      }
+    } catch (_) {}
+    return { opacity: 92, blur: 16, customized: false };
+  };
+
+  window.applyNoraUiAppearance = function(opacityPct, blurPx, persist = false) {
+    const op = Math.max(10, Math.min(100, parseInt(opacityPct, 10) || 92));
+    const bl = Math.max(0, Math.min(100, Number.isFinite(parseInt(blurPx, 10)) ? parseInt(blurPx, 10) : 16));
+    const root = document.documentElement;
+    if (root && root.style) {
+      const alpha = (op / 100).toFixed(2);
+      root.style.setProperty('--nora-ui-opacity', alpha);
+      root.style.setProperty('--nora-ui-blur', `${bl}px`);
+      root.style.setProperty('--nora-glass-bg', `rgba(14, 16, 21, ${alpha})`);
+      root.style.setProperty('--nora-glass-surface', `rgba(15, 16, 20, ${alpha})`);
+      root.style.setProperty('--nora-glass-backdrop', `blur(${bl}px) saturate(${bl > 0 ? 150 : 100}%)`);
+      root.classList.add('nora-has-glass-override');
+    }
+    if (persist) {
+      try {
+        localStorage.setItem('nora_ui_appearance_v1', JSON.stringify({ opacity: op, blur: bl, customized: true }));
+      } catch (_) {}
+    }
+    return { opacity: op, blur: bl };
+  };
+
+  function getStoredWinterEventState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('nora_winter_event_mode_v1') || 'null');
+      if (raw && raw.enabled && Number(raw.lockedUntil) > Date.now()) {
+        return raw;
+      }
+      if (raw && Number(raw.lockedUntil) <= Date.now()) {
+        localStorage.removeItem('nora_winter_event_mode_v1');
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  let winterSnowRaf = null;
+  function mountWinterAnimations() {
+    if (!document.body || !document.documentElement) return;
+    document.documentElement.classList.add('nora-winter-mode');
+
+    if (!document.getElementById('nora-winter-garland-bar')) {
+      const bar = document.createElement('div');
+      bar.id = 'nora-winter-garland-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      const bulbColors = ['#7dd3fc', '#bae6fd', '#34d399', '#e0f2fe', '#a5f3fc', '#fde68a'];
+      const totalBulbs = 28;
+      for (let i = 0; i < totalBulbs; i++) {
+        const b = document.createElement('span');
+        b.className = 'nora-winter-bulb';
+        const col = bulbColors[i % bulbColors.length];
+        b.style.background = col;
+        b.style.boxShadow = `0 0 8px ${col}`;
+        b.style.animationDelay = `${(i % 7) * 0.32}s`;
+        bar.appendChild(b);
+      }
+      document.body.appendChild(bar);
+    }
+
+    if (!document.getElementById('nora-winter-snow-canvas')) {
+      const canvas = document.createElement('canvas');
+      canvas.id = 'nora-winter-snow-canvas';
+      canvas.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(canvas);
+
+      const ctx = canvas.getContext && canvas.getContext('2d');
+      if (ctx) {
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        const flakes = Array.from({ length: 68 }, () => ({
+          x: Math.random() * (window.innerWidth || 1280),
+          y: Math.random() * (window.innerHeight || 720),
+          r: 1.1 + Math.random() * 2.6,
+          vy: 0.45 + Math.random() * 1.1,
+          vx: (Math.random() - 0.5) * 0.45,
+          sway: Math.random() * Math.PI * 2,
+          alpha: 0.35 + Math.random() * 0.5
+        }));
+
+        const tick = () => {
+          if (!document.documentElement.classList.contains('nora-winter-mode')) {
+            winterSnowRaf = null;
+            return;
+          }
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (const f of flakes) {
+            f.sway += 0.015;
+            f.x += f.vx + Math.sin(f.sway) * 0.35;
+            f.y += f.vy;
+            if (f.y > canvas.height + 6) {
+              f.y = -6;
+              f.x = Math.random() * canvas.width;
+            }
+            if (f.x > canvas.width + 6) f.x = -6;
+            if (f.x < -6) f.x = canvas.width + 6;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
+            ctx.fill();
+          }
+          winterSnowRaf = requestAnimationFrame(tick);
+        };
+        if (!winterSnowRaf) winterSnowRaf = requestAnimationFrame(tick);
+      }
+    }
+  }
+
+  window.isNoraWinterEventLocked = function() {
+    return Boolean(getStoredWinterEventState());
+  };
+
+  window.getNoraWinterEventLockDate = function() {
+    const st = getStoredWinterEventState();
+    return st ? st.lockedUntil : computeWinterLockUntilMs();
+  };
+
+  window.activateNoraWinterEventMode = function(customLockUntil = null) {
+    const lockedUntil = Number(customLockUntil) > Date.now() ? Number(customLockUntil) : computeWinterLockUntilMs();
+    try {
+      localStorage.setItem('nora_winter_event_mode_v1', JSON.stringify({
+        enabled: true,
+        lockedUntil,
+        activatedAt: Date.now()
+      }));
+    } catch (_) {}
+    mountWinterAnimations();
+    return lockedUntil;
+  };
+
+  // Apply persisted glass appearance & winter mode immediately on boot
+  try {
+    const initialGlass = window.getNoraUiAppearance();
+    if (initialGlass.customized) {
+      window.applyNoraUiAppearance(initialGlass.opacity, initialGlass.blur, false);
+    }
+    if (localStorage.getItem('nora_motion_mode') === 'reduced' && document.documentElement) {
+      document.documentElement.classList.add('nora-reduced-motion');
+    }
+  } catch (_) {}
+
   document.addEventListener('DOMContentLoaded', () => {
+    const ap = window.getNoraUiAppearance();
+    if (ap.customized) window.applyNoraUiAppearance(ap.opacity, ap.blur, false);
+    if (getStoredWinterEventState()) mountWinterAnimations();
   initSkyAuraBackdrop();
   if (typeof window.applyDeviceSearchShortcuts === 'function') window.applyDeviceSearchShortcuts();
   window.addEventListener('resize', () => {

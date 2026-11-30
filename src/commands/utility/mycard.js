@@ -147,6 +147,7 @@ async function buildMyCardPayload({ interaction, targetUser }) {
     }
 
     // Generate Card Image Only (all customization controlled in Profile on the site)
+    const activeLang = (typeof interaction?._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction?.noraLang) || 'en';
     const { generateUserIdCard } = require('../../utils/rankCardGenerator');
     let cardAttachment = null;
     try {
@@ -175,7 +176,8 @@ async function buildMyCardPayload({ interaction, targetUser }) {
             equippedTitle,
             accentColor: targetPrefs?.rankCardCustomColor || '#5865F2',
             backgroundImageUrl: targetPrefs?.rankCardThemeMode === 'image' ? targetPrefs?.rankCardBackgroundImage : null,
-            displayPrefs
+            displayPrefs,
+            lang: activeLang
         });
 
         cardAttachment = cardBuffer ? { attachment: cardBuffer, name: 'nora-id-card.png' } : null;

@@ -13,29 +13,37 @@ router.get('/vapid-key', (req, res) => {
     res.json({ publicKey: key });
 });
 
+async function resolveAuthenticatedNotifUser(req) {
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) return null;
+    const token = authHeader.slice(7).trim();
+    if (!token) return null;
+    try {
+        const { getDiscordUser } = require('../middleware/auth');
+        const user = await getDiscordUser(token).catch(() => null);
+        return (user && user.id) ? String(user.id) : null;
+    } catch (_) {
+        return null;
+    }
+}
+
 /**
  * GET User Notifications & Broadcasts
  */
 router.get('/', async (req, res) => {
     try {
-        let userId = req.query.userId || req.headers['x-user-id'];
-        const authHeader = req.headers.authorization;
-        if (!userId && authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (user && user.id) userId = user.id;
-            } catch (_) { }
-        }
+        const userId = await resolveAuthenticatedNotifUser(req);
         const { Op } = require('sequelize');
 
         const rawNotifications = await Notification.findAll({
-            where: {
-                [Op.or]: [
-                    { userId: userId || 'anonymous' },
-                    { userId: 'global' }
-                ]
-            },
+            where: userId
+                ? {
+                    [Op.or]: [
+                        { userId },
+                        { userId: 'global' }
+                    ]
+                }
+                : { userId: 'global' },
             order: [['createdAt', 'DESC']],
             limit: 50
         }).catch(() => []);
@@ -64,7 +72,7 @@ router.get('/', async (req, res) => {
             }
             let parsedMeta = null;
             if (plain.metadata && typeof plain.metadata === 'string') {
-                try { parsedMeta = JSON.parse(plain.metadata); } catch (_) {}
+                try { parsedMeta = JSON.parse(plain.metadata); } catch (_) { }
             } else if (plain.metadata && typeof plain.metadata === 'object') {
                 parsedMeta = plain.metadata;
             }
@@ -92,33 +100,36 @@ router.get('/', async (req, res) => {
  */
 router.post('/read', async (req, res) => {
     try {
-        let userId = req.query.userId || req.headers['x-user-id'] || (req.body && req.body.userId);
-        const authHeader = req.headers.authorization;
-        if (!userId && authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (user && user.id) userId = user.id;
-            } catch (_) { }
+        const userId = await resolveAuthenticatedNotifUser(req);
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required' });
         }
 
         const { id, all } = req.body || {};
-        const { Op } = require('sequelize');
-
         if (id) {
-            await Notification.update({ read: true }, { where: { id } }).catch(() => { });
+            await Notification.update({ read: true }, { where: { id, userId } }).catch(() => { });
         } else if (all) {
-            await Notification.update({ read: true }, {
-                where: {
-                    [Op.or]: [
-                        { userId: userId || 'anonymous' },
-                        { userId: 'global' }
-                    ]
-                }
-            }).catch(() => { });
+            await Notification.update({ read: true }, { where: { userId } }).catch(() => { });
         }
 
         res.json({ status: 'ok', message: 'Notifications marked as read.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+/**
+ * PATCH Individual Notification as Read
+ */
+router.patch('/:id/read', async (req, res) => {
+    try {
+        const userId = await resolveAuthenticatedNotifUser(req);
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required' });
+        }
+        const id = req.params.id;
+        await Notification.update({ read: true }, { where: { id, userId } }).catch(() => { });
+        res.json({ status: 'ok', id, read: true });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -129,14 +140,9 @@ router.post('/read', async (req, res) => {
  */
 router.post('/clear', async (req, res) => {
     try {
-        let userId = req.query.userId || req.headers['x-user-id'] || (req.body && req.body.userId);
-        const authHeader = req.headers.authorization;
-        if (!userId && authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (user && user.id) userId = user.id;
-            } catch (_) { }
+        const userId = await resolveAuthenticatedNotifUser(req);
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required' });
         }
 
         const { id, all } = req.body || {};
@@ -144,24 +150,35 @@ router.post('/clear', async (req, res) => {
 
         if (id) {
             await Notification.destroy({
-                where: {
-                    id,
-                    cannotDismiss: { [Op.ne]: true }
-                }
+                where: { id, userId, cannotDismiss: { [Op.ne]: true } }
             }).catch(() => { });
         } else if (all) {
             await Notification.destroy({
-                where: {
-                    [Op.or]: [
-                        { userId: userId || 'anonymous' },
-                        { userId: 'global' }
-                    ],
-                    cannotDismiss: { [Op.ne]: true }
-                }
+                where: { userId, cannotDismiss: { [Op.ne]: true } }
             }).catch(() => { });
         }
 
         res.json({ status: 'ok', message: 'Notifications cleared.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+/**
+ * DELETE Individual Notification
+ */
+router.delete('/:id', async (req, res) => {
+    try {
+        const userId = await resolveAuthenticatedNotifUser(req);
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required' });
+        }
+        const { Op } = require('sequelize');
+        const id = req.params.id;
+        await Notification.destroy({
+            where: { id, userId, cannotDismiss: { [Op.ne]: true } }
+        }).catch(() => { });
+        res.json({ status: 'ok', id, deleted: true });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -182,11 +199,12 @@ router.post('/claim-free-trial', (req, res) => {
  */
 router.post('/subscribe', async (req, res) => {
     try {
-        const { subscription, userId } = req.body || {};
+        const authedUserId = await resolveAuthenticatedNotifUser(req);
+        const { subscription } = req.body || {};
         if (!subscription || !subscription.endpoint) {
             return res.status(400).json({ error: 'Valid push subscription object required.' });
         }
-        const record = await pushManager.saveSubscription(userId || 'anonymous', subscription);
+        const record = await pushManager.saveSubscription(authedUserId || 'anonymous', subscription);
         res.json({ status: 'ok', message: 'Subscribed to Web Push Notifications successfully.', id: record ? record.id : null });
     } catch (err) {
         console.error('[Notifications API] Error saving subscription:', err);
@@ -199,14 +217,9 @@ router.post('/subscribe', async (req, res) => {
  */
 router.post('/test-push', async (req, res) => {
     try {
-        let userId = req.query.userId || req.headers['x-user-id'] || (req.body && req.body.userId);
-        const authHeader = req.headers.authorization;
-        if (!userId && authHeader && authHeader.startsWith('Bearer ')) {
-            try {
-                const { getDiscordUser } = require('../middleware/auth');
-                const user = await getDiscordUser(authHeader.split(' ')[1]).catch(() => null);
-                if (user && user.id) userId = user.id;
-            } catch (_) { }
+        const userId = await resolveAuthenticatedNotifUser(req);
+        if (!userId) {
+            return res.status(401).json({ error: 'Authentication required' });
         }
 
         const { endpoint, subscription } = req.body || {};
@@ -214,18 +227,15 @@ router.post('/test-push', async (req, res) => {
 
         let subRecord = null;
         if (subscription && subscription.endpoint && subscription.keys) {
-            subRecord = await pushManager.saveSubscription(userId || 'anonymous', subscription);
+            subRecord = await pushManager.saveSubscription(userId, subscription);
         }
 
         if (!subRecord && (endpoint || (subscription && subscription.endpoint))) {
             const targetEndpoint = endpoint || (subscription && subscription.endpoint);
-            subRecord = await PushSubscription.findOne({ where: { endpoint: targetEndpoint } });
-        }
-        if (!subRecord && userId && userId !== 'anonymous') {
-            subRecord = await PushSubscription.findOne({ where: { userId }, order: [['updatedAt', 'DESC']] });
+            subRecord = await PushSubscription.findOne({ where: { endpoint: targetEndpoint, userId } });
         }
         if (!subRecord) {
-            subRecord = await PushSubscription.findOne({ order: [['updatedAt', 'DESC']] });
+            subRecord = await PushSubscription.findOne({ where: { userId }, order: [['updatedAt', 'DESC']] });
         }
 
         const testPayload = {
@@ -300,7 +310,7 @@ router.get('/reminders', async (req, res) => {
             const plain = typeof r.toJSON === 'function' ? r.toJSON() : { ...r };
             let parsedPayload = null;
             if (plain.actionPayload) {
-                try { parsedPayload = JSON.parse(plain.actionPayload); } catch (_) {}
+                try { parsedPayload = JSON.parse(plain.actionPayload); } catch (_) { }
             }
             const g = plain.guildId && client?.guilds?.cache ? client.guilds.cache.get(plain.guildId) : null;
             return {
@@ -478,7 +488,7 @@ router.post('/reminders', async (req, res) => {
 
         let parsedBack = null;
         if (reminder.actionPayload) {
-            try { parsedBack = JSON.parse(reminder.actionPayload); } catch (_) {}
+            try { parsedBack = JSON.parse(reminder.actionPayload); } catch (_) { }
         }
         const plainOut = reminder.toJSON ? reminder.toJSON() : { ...reminder };
         plainOut.actionPayload = parsedBack;

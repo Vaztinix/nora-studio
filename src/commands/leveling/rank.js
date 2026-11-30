@@ -141,6 +141,7 @@ module.exports = {
                 cardAccent = targetPrefs.rankCardCustomColor;
             }
 
+            const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || 'en';
             const { generateRankCard } = require('../../utils/rankCardGenerator');
             const avatarUrl = target.displayAvatarURL ? target.displayAvatarURL({ extension: 'png', size: 256 }) : null;
 
@@ -159,7 +160,8 @@ module.exports = {
                     isPremium: hasStudioPlus,
                     userCustomBg: cardUserBg,
                     userShape: targetPrefs?.rankCardShape || null,
-                    serverCustomBg: settings?.levelingCardBackgroundImage || null
+                    serverCustomBg: settings?.levelingCardBackgroundImage || null,
+                    lang: activeLang
                 }),
                 new Promise((_, reject) => setTimeout(() => reject(new Error('Card generation timed out')), 25000))
             ]);

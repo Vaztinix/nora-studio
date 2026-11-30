@@ -43,7 +43,7 @@ module.exports = {
         if (options.title) embed.setTitle(options.title);
         if (options.description) embed.setDescription(options.description);
         
-        const footerText = options.footerText ? `Nora 5.0 • ${options.footerText}` : 'Nora 5.0 • Engineered by Damien Adams';
+        const footerText = options.footerText ? `Nora 5.0 • ${options.footerText}` : 'Nora 5.0 • Engineered by Nora Studios';
         embed.setFooter({ 
             text: footerText,
             iconURL: clientUser?.displayAvatarURL({ dynamic: true }) || undefined

@@ -235,7 +235,7 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
         healthScore = Math.max(0, Math.min(100, Number(healthScore.toFixed(1))));
 
         // Determine active separation/load reason
-        let separationStatus = 'Optimal Safe Zone (<1,800 Servers)';
+        let separationStatus = 'Excellent Safe Zone (<1,800 Servers)';
         let loadTier = 'OPTIMAL';
         if (isStandby) {
             separationStatus = 'Web-Only Standby (Cluster Snapshot Preserved)';
@@ -268,7 +268,7 @@ function evaluateDynamicShards(client, basePing = 28, isGatewayReady = true, wsS
             loadTier,
             healthScore,
             pingMs: effectiveShardPing,
-            pingQuality: effectiveShardPing < 75 ? 'Optimal' : (effectiveShardPing < 160 ? 'Good' : 'Elevated'),
+            pingQuality: effectiveShardPing < 75 ? 'Excellent' : (effectiveShardPing < 160 ? 'Good' : 'Elevated'),
             guilds: shardGuilds,
             guildsList: b.guildsList || [],
             users: shardUsers,

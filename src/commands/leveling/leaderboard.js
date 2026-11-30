@@ -96,6 +96,7 @@ module.exports = {
                 const settings = await GuildSettings.findOne({ where: { guildId: interaction.guild.id } });
 
                 if (settings?.levelingUseImages !== false) {
+                    const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || 'en';
                     const { generateLeaderboard } = require('../../utils/leaderboardGenerator');
                     const imageBuffer = await Promise.race([
                         generateLeaderboard({
@@ -105,7 +106,8 @@ module.exports = {
                             users: resolvedUsers,
                             bgColor: settings?.levelingCardBgColor || '#090a10',
                             accentColor: settings?.levelingCardAccentColor || '#6366f1',
-                            borderColor: settings?.levelingCardBorderColor || '#232538'
+                            borderColor: settings?.levelingCardBorderColor || '#232538',
+                            lang: activeLang
                         }),
                         new Promise((_, r) => setTimeout(() => r(new Error('Image render timeout')), 12000))
                     ]);

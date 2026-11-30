@@ -32,7 +32,7 @@ class VoteQueue {
 
     async processVote(payload) {
         const { bot, guild: serverId, user: userId, type, isWeekend, isTest } = payload;
-
+        
         console.log(`[VoteQueue] Processing vote: user=${userId}, bot=${bot || '-'}, server=${serverId || '-'}`);
 
         // Find all TopggConnection records where targetId matches bot or guild/server
@@ -66,7 +66,7 @@ class VoteQueue {
                     const xpBoost = settings.topggXpBoost || 1;
                     const count = (settings.topggDoubleXp && (isWeekend || [6, 0].includes(new Date().getDay()))) ? 2 : 1;
                     const baseXP = 50 * xpBoost * count;
-
+                    
                     await noraLeveling.addExperience(userRecord, baseXP);
                     userRecord.voteCount = (userRecord.voteCount || 0) + 1;
                     userRecord.lastVoteTimestamp = new Date();

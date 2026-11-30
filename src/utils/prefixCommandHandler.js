@@ -101,6 +101,56 @@ async function resolveRole(guild, input) {
     return guild.roles.cache.find(r => r.name.toLowerCase() === input.toLowerCase()) || null;
 }
 
+// Legacy text prefixes (n!, n?, !) sunset after December 30, 2026 due to updated Discord platform policies
+// (a mandatory platform requirement affecting Discord bot apps, not chosen by Nora Studios).
+const LEGACY_PREFIX_CUTOFF_MS = new Date('2026-12-31T04:59:59.999Z').getTime();
+
+function isLegacyPrefixAllowed(nowMs = Date.now()) {
+    return nowMs <= LEGACY_PREFIX_CUTOFF_MS;
+}
+
+function buildPrefixDeprecationNoticeText(cmdName = 'help', lang = 'en', retired = false) {
+    const safeCmd = String(cmdName || 'help').replace(/[`*]/g, '').trim() || 'help';
+    const guideUrl = 'https://vaztinix.dev/docs#mention-commands';
+    const discordGuideUrl = 'https://support.discord.com/hc/en-us/articles/1500000368501-Slash-Commands-FAQ';
+    const raw = retired
+        ? `⛔ **Legacy Prefix Commands Retired (Dec 30 Policy Update):** Standalone prefixes (\`n!\`, \`n?\`, \`!\`) were removed after **December 30** due to updated Discord platform policy (required across Discord bot apps, not a choice by Nora Studios). Please use **\`/${safeCmd}\`** or mention **@Nora ${safeCmd}** instead. • [How to Use @Nora & / Commands](${guideUrl}) • [Discord Slash Commands FAQ](${discordGuideUrl})`
+        : `⚠️ **Prefix Notice (Retires Dec 30):** Legacy prefixes (\`n!\`, \`n?\`, \`!\`) will stop working after **December 30** due to updated Discord platform policy (a platform rule required by Discord, not chosen by Nora Studios). Switch to **\`/${safeCmd}\`** or **@Nora ${safeCmd}** • [How to Use @Nora & / Commands](${guideUrl}) • [Discord Slash Commands FAQ](${discordGuideUrl})`;
+    try {
+        const I18n = require('./i18n');
+        return lang && lang !== 'en' ? I18n.localizePayload(raw, lang) : raw;
+    } catch (_) {
+        return raw;
+    }
+}
+
+function appendLegacyPrefixNotice(payload, { cmdName = 'help', lang = 'en' } = {}) {
+    if (!payload) return payload;
+    const noticeText = `-# ${buildPrefixDeprecationNoticeText(cmdName, lang, false)}`;
+    if (typeof payload === 'string') {
+        return `${payload}\n\n${noticeText}`;
+    }
+    const out = { ...payload };
+    // Append cleanly inside Components V2 Container below content when flags & 32768
+    if (((out.flags || 0) & 32768) && Array.isArray(out.components) && out.components[0] && out.components[0].type === 17 && Array.isArray(out.components[0].components)) {
+        const clonedRoot = { ...out.components[0], components: [...out.components[0].components] };
+        const alreadyHasNotice = clonedRoot.components.some(c => typeof c?.content === 'string' && c.content.includes('docs#mention-commands'));
+        if (!alreadyHasNotice) {
+            clonedRoot.components.push(
+                { type: 14, divider: true, spacing: 1 },
+                { type: 10, content: noticeText }
+            );
+        }
+        out.components = [clonedRoot, ...out.components.slice(1)];
+        return out;
+    }
+    const baseContent = typeof out.content === 'string' ? out.content : '';
+    if (!baseContent.includes('docs#mention-commands')) {
+        out.content = baseContent ? `${baseContent}\n\n${noticeText}` : noticeText;
+    }
+    return out;
+}
+
 /**
  * Splits command arguments respecting quotes
  */
@@ -151,7 +201,7 @@ function formatOptionsSyntax(optionDefs) {
 /**
  * Builds a compatible mock interaction object for slash commands
  */
-function createMockInteraction(message, commandName, subcommand, parsedOptions) {
+function createMockInteraction(message, commandName, subcommand, parsedOptions, legacyPrefixNoticeMeta = null) {
     let repliedMessage = null;
     let isDeferred = false;
     let isReplied = false;
@@ -346,14 +396,21 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions) 
     };
 
     const localizeOutgoing = (p) => {
+        let out = p;
         try {
             const I18n = require('./i18n');
             const activeLang = interaction.noraLang || 'en';
-            if (!activeLang || activeLang === 'en') return p;
-            return I18n.localizePayload(p, activeLang);
-        } catch (_) {
-            return p;
-        }
+            if (activeLang && activeLang !== 'en') {
+                out = I18n.localizePayload(out, activeLang);
+            }
+            if (legacyPrefixNoticeMeta && legacyPrefixNoticeMeta.usedLegacyPrefix) {
+                out = appendLegacyPrefixNotice(out, {
+                    cmdName: legacyPrefixNoticeMeta.cmdName || commandName,
+                    lang: activeLang
+                });
+            }
+        } catch (_) {}
+        return out;
     };
     for (const method of ['reply', 'editReply', 'followUp']) {
         const origFn = interaction[method];
@@ -374,7 +431,14 @@ const TICKET_BLACKLIST_ROLE_ID = '1487865300316590130';
 /**
  * Handles Milo's World Ticket Blacklist Prefix Command (n!bl @user / n!unbl @user)
  */
-async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
+async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens, usedLegacyPrefix = false) {
+    const replyBl = async (payload) => {
+        const finalPayload = usedLegacyPrefix
+            ? appendLegacyPrefixNotice(payload, { cmdName: rawCmdName })
+            : payload;
+        return message.reply(finalPayload).catch(() => {});
+    };
+
     // 1. Permission Verification (Only authorized operator roles or administrators)
     const hasAuthorizedRole = message.member?.roles?.cache?.some(r => TICKET_BLACKLIST_OPERATOR_ROLES.includes(r.id));
     const isAdmin = message.member?.permissions?.has(PermissionsBitField.Flags.Administrator) || message.guild.ownerId === message.author.id;
@@ -387,7 +451,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setFooter({ text: 'Nora Ticket Security' })
             .setTimestamp();
 
-        await message.reply({ embeds: [permEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [permEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -396,11 +460,11 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
     if (!targetInput) {
         const usageEmbed = new EmbedBuilder()
             .setTitle('⚠️ Missing Target User')
-            .setDescription('Please mention a user or provide their User ID to blacklist from creating tickets.\n\n**Usage:** `n!bl @user`')
+            .setDescription('Please mention a user or provide their User ID to blacklist from creating tickets.\n\n**Usage:** `@Nora bl @user`')
             .setColor(0xFEE75C)
             .setFooter({ text: 'Nora Ticket Security' });
 
-        await message.reply({ embeds: [usageEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [usageEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -411,7 +475,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setDescription(`Could not find a member matching \`${targetInput}\`.\n\nPlease provide a valid **@mention**, **Username**, or **Discord User ID**.`)
             .setColor(0xFEE75C);
 
-        await message.reply({ embeds: [notFoundEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [notFoundEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -422,7 +486,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setDescription(`**${targetUser.tag}** (\`${targetUser.id}\`) is not currently in this server.`)
             .setColor(0xFEE75C);
 
-        await message.reply({ embeds: [notInGuildEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [notInGuildEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -438,7 +502,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setDescription(`The Ticket Blacklist role (<@&${TICKET_BLACKLIST_ROLE_ID}> / \`${TICKET_BLACKLIST_ROLE_ID}\`) was not found in this server.`)
             .setColor(0xED4245);
 
-        await message.reply({ embeds: [missingRoleEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [missingRoleEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -452,7 +516,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
                 .setDescription(`**${targetUser.tag}** (<@${targetUser.id}>) is not blacklisted from creating tickets.`)
                 .setColor(0x5865F2);
 
-            await message.reply({ embeds: [notBlEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+            await replyBl({ embeds: [notBlEmbed], allowedMentions: { repliedUser: false } });
             return true;
         }
 
@@ -469,14 +533,14 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
                 .setFooter({ text: 'Nora Ticket Security' })
                 .setTimestamp();
 
-            await message.reply({ embeds: [unblEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+            await replyBl({ embeds: [unblEmbed], allowedMentions: { repliedUser: false } });
             return true;
         } catch (err) {
             const errEmbed = new EmbedBuilder()
                 .setTitle('⚠️ Action Failed')
                 .setDescription(`Failed to remove blacklist role: ${err.message}`)
                 .setColor(0xED4245);
-            await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+            await replyBl({ embeds: [errEmbed], allowedMentions: { repliedUser: false } });
             return true;
         }
     }
@@ -500,7 +564,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setFooter({ text: 'Nora Ticket Security' })
             .setTimestamp();
 
-        await message.reply({ embeds: [modProtectedEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [modProtectedEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -510,7 +574,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setDescription('Bots cannot be blacklisted from support tickets.')
             .setColor(0xED4245);
 
-        await message.reply({ embeds: [botProtectedEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [botProtectedEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -521,7 +585,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setColor(0xFEE75C)
             .setFooter({ text: 'Nora Ticket Security' });
 
-        await message.reply({ embeds: [alreadyBlEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [alreadyBlEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 
@@ -540,14 +604,14 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens) {
             .setFooter({ text: 'Nora Ticket Security' })
             .setTimestamp();
 
-        await message.reply({ embeds: [successEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [successEmbed], allowedMentions: { repliedUser: false } });
         return true;
     } catch (err) {
         const errEmbed = new EmbedBuilder()
             .setTitle('⚠️ Action Failed')
             .setDescription(`Failed to assign blacklist role: ${err.message}\nMake sure Nora's highest role is positioned above the <@&${TICKET_BLACKLIST_ROLE_ID}> role in Server Settings.`)
             .setColor(0xED4245);
-        await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        await replyBl({ embeds: [errEmbed], allowedMentions: { repliedUser: false } });
         return true;
     }
 }
@@ -568,19 +632,24 @@ async function handlePrefixCommand(message, client) {
 
     let prefix = null;
     let rawCommandText = '';
+    let usedLegacyPrefix = false;
 
     if (content.toLowerCase().startsWith('n!')) {
         prefix = 'n!';
+        usedLegacyPrefix = true;
         rawCommandText = content.slice(2).trim();
     } else if (content.toLowerCase().startsWith('n?')) {
         prefix = 'n?';
+        usedLegacyPrefix = true;
         rawCommandText = content.slice(2).trim();
     } else if (content.toLowerCase().startsWith('!bl') || content.toLowerCase().startsWith('!unbl')) {
         prefix = '!';
+        usedLegacyPrefix = true;
         rawCommandText = content.slice(1).trim();
     } else if (botMentionPrefix.test(content)) {
         const match = content.match(botMentionPrefix);
         prefix = match[0];
+        usedLegacyPrefix = false;
         rawCommandText = content.slice(prefix.length).trim();
     }
 
@@ -591,9 +660,33 @@ async function handlePrefixCommand(message, client) {
 
     const rawCmdName = tokens[0].toLowerCase();
 
-    // 🛡️ Milo's World Ticket Blacklist System (n!bl, n!unbl)
-    if (['bl', 'blacklist', 'ticketbl', 'ticketblacklist', 'unbl', 'unblacklist', 'ticketunbl'].includes(rawCmdName)) {
-        return await handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens);
+    // Enforce December 30, 2026 legacy prefix sunset while keeping @Nora mentions active
+    const isTicketBlacklistCmd = ['bl', 'blacklist', 'ticketbl', 'ticketblacklist', 'unbl', 'unblacklist', 'ticketunbl'].includes(rawCmdName);
+    const resolvedPreCheck = COMMAND_ALIASES[rawCmdName] || rawCmdName;
+    const isRecognizedCmd = isTicketBlacklistCmd || Boolean(client.commands.get(resolvedPreCheck));
+
+    if (usedLegacyPrefix && isRecognizedCmd && !isLegacyPrefixAllowed()) {
+        let langForNotice = 'en';
+        try {
+            const I18n = require('./i18n');
+            const UserPrefs = require('../database/models/UserPrefs');
+            const [uP, gS] = await Promise.all([
+                message.author?.id ? UserPrefs.findByPk(message.author.id).catch(() => null) : null,
+                message.guild?.id ? settingsCache.get(message.guild.id).catch(() => null) : null
+            ]);
+            langForNotice = I18n.getLanguage(gS, uP, { locale: message.guild?.preferredLocale }) || 'en';
+        } catch (_) {}
+        const cmdDisplay = client.commands.get(resolvedPreCheck)?.data?.name || resolvedPreCheck;
+        await message.reply({
+            content: buildPrefixDeprecationNoticeText(cmdDisplay, langForNotice, true),
+            allowedMentions: { repliedUser: false }
+        }).catch(() => {});
+        return true;
+    }
+
+    // 🛡️ Milo's World Ticket Blacklist System (@Nora bl / retired n!bl)
+    if (isTicketBlacklistCmd) {
+        return await handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens, usedLegacyPrefix);
     }
 
     const resolvedName = COMMAND_ALIASES[rawCmdName] || rawCmdName;
@@ -620,7 +713,8 @@ async function handlePrefixCommand(message, client) {
                     .setFooter({ text: 'Nora Security Protocol' })
                     .setTimestamp();
 
-                await message.reply({ embeds: [permEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+                const basePermPayload = { embeds: [permEmbed], allowedMentions: { repliedUser: false } };
+                await message.reply(usedLegacyPrefix ? appendLegacyPrefixNotice(basePermPayload, { cmdName: commandName }) : basePermPayload).catch(() => {});
                 return true;
             }
         } catch (e) {}
@@ -837,23 +931,24 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
     // Check if missing required options
     if (missingRequired.length > 0) {
         const missingNames = missingRequired.map(m => `\`<${m.name}>\``).join(', ');
-        const syntaxStr = `n!${commandName}${chosenSubcommand ? ' ' + chosenSubcommand : ''} ${formatOptionsSyntax(optionDefs)}`.trim();
+        const syntaxStr = `@Nora ${commandName}${chosenSubcommand ? ' ' + chosenSubcommand : ''} ${formatOptionsSyntax(optionDefs)}`.trim();
         const slashSyntaxStr = `/${commandName}${chosenSubcommand ? ' ' + chosenSubcommand : ''} ${formatOptionsSyntax(optionDefs)}`.trim();
 
         const missingEmbed = new EmbedBuilder()
             .setTitle('⚠️ Missing Required Information')
             .setDescription(
                 `You must provide the required parameter(s): ${missingNames}\n\n` +
-                `**Prefix Usage:** \`${syntaxStr}\`\n` +
+                `**Mention Usage:** \`${syntaxStr}\`\n` +
                 `**Slash Usage:** \`${slashSyntaxStr}\`\n\n` +
                 `**Parameter Details:**\n` +
                 missingRequired.map(m => `• **\`<${m.name}>\`**: ${m.description || 'No description'}`).join('\n') +
-                `\n\n*Type \`n!help ${commandName}\` for full instructions, aliases, and examples.*`
+                `\n\n*Type \`/help command:${commandName}\` or \`@Nora help ${commandName}\` for full instructions, aliases, and examples.*`
             )
             .setColor(0xFEE75C)
             .setFooter({ text: 'Nora Command Validator' });
 
-        await message.reply({ embeds: [missingEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+        const missingPayload = { embeds: [missingEmbed], allowedMentions: { repliedUser: false } };
+        await message.reply(usedLegacyPrefix ? appendLegacyPrefixNotice(missingPayload, { cmdName: commandName }) : missingPayload).catch(() => {});
         return true;
     }
 
@@ -869,8 +964,14 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
         activeLang = I18n.getLanguage(guildSettings, userPrefs, { locale: message.guild?.preferredLocale }) || 'en';
     } catch (_) {}
 
-    // Create mock interaction
-    const mockInteraction = createMockInteraction(message, commandName, chosenSubcommand, parsedOptions);
+    // Create mock interaction (attach legacy prefix deprecation notice below response until Dec 30)
+    const mockInteraction = createMockInteraction(
+        message,
+        commandName,
+        chosenSubcommand,
+        parsedOptions,
+        usedLegacyPrefix ? { usedLegacyPrefix: true, cmdName: commandName } : null
+    );
     mockInteraction.noraLang = activeLang;
 
     try {
@@ -881,10 +982,13 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
         console.error(`[Prefix Command Error] Failed executing ${commandName}:`, err);
         if (!mockInteraction.replied && !mockInteraction.deferred) {
             const I18n = require('./i18n');
-            const errPayload = I18n.localizePayload({
+            let errPayload = I18n.localizePayload({
                 content: `⚠️ An error occurred while executing **${prefix}${commandName}**: ${err.message || 'Unknown error'}`,
                 allowedMentions: { repliedUser: false }
             }, activeLang);
+            if (usedLegacyPrefix) {
+                errPayload = appendLegacyPrefixNotice(errPayload, { cmdName: commandName, lang: activeLang });
+            }
             await message.reply(errPayload).catch(() => {});
         }
         return true;
@@ -893,5 +997,8 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
 
 module.exports = {
     handlePrefixCommand,
-    COMMAND_ALIASES
+    COMMAND_ALIASES,
+    isLegacyPrefixAllowed,
+    buildPrefixDeprecationNoticeText,
+    appendLegacyPrefixNotice
 };

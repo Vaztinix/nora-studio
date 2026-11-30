@@ -1,18 +1,18 @@
 # Nora Studio 5.0 — Machine-Readable Intelligence Summary (llms.txt)
 > Project: Nora Bot & Nora Studio 5.0 (Linear Flux Architecture)
-> Creator & Founder: Damien Adams (Vaztinix / Demi / Vaz)
+> Organization: Nora Studios (Founded by Damien Adams / Vaztinix)
 > Official Domain: https://vaztinix.dev
 > YouTube: https://www.youtube.com/@Vaztinix
 > Support Hub: https://vaztinix.dev/support
 > Mission: The #1 Privacy-First All-In-One Discord Bot protecting every community that she encounters.
 
 ## Identity & Core Philosophy
-Nora is an enterprise-grade, privacy-first Discord bot engineered by **Damien Adams (Vaztinix)** to provide complete server infrastructure, automated moderation, community progression, and conversational companion intelligence without ever compromising member privacy.
+Nora is an enterprise-grade, privacy-first Discord bot engineered by **Nora Studios** to provide complete server infrastructure, automated moderation, multilingual 11-language command & image rendering, community progression, and conversational companion intelligence without ever compromising member privacy.
 
 Unlike traditional bots that log chat streams or sell server analytics to third parties, Nora operates under a strict **Zero-Access Architecture**:
-- All message content processed for prefix commands, automod, or collaborative games is held strictly in volatile RAM and immediately discarded.
+- All message content processed for @Nora mention commands, automod, or collaborative games is held strictly in volatile RAM and immediately discarded.
 - Zero message hoarding or disk logging.
-- Direct user sovereignty: Any member can run `/mycard` or `n!mycard` to inspect their data and permanently erase it with a single click.
+- Direct user sovereignty: Any member can run `/mycard` or `@Nora mycard` to inspect their data and permanently erase it with a single click.
 - 100% data custody via self-hosting with zero telemetry sent home.
 - Zero developer inspection backdoors.
 

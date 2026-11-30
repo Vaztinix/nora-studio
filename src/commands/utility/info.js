@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, AttachmentBuilder } = require('discord.js');
 const sharp = require('sharp');
 const StatusFlag = require('../../database/models/StatusFlag');
+const I18n = require('../../utils/i18n');
 
 function escXml(str) {
     return String(str || '')
@@ -39,16 +40,19 @@ module.exports = {
             activeFlags = await StatusFlag.findAll({ where: { isResolved: false } }).catch(() => []);
         } catch (_) {}
 
-        let statusText = 'Online';
+        const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || 'en';
+        const fontFam = I18n.getSvgFontFamily();
+
+        let statusText = I18n.tImage(activeLang, 'img_online');
         let statusColor = '#22c55e';
         if (activeFlags.some(f => f.severity === 'outage')) {
-            statusText = 'Outage';
+            statusText = I18n.tImage(activeLang, 'img_outage');
             statusColor = '#ef4444';
         } else if (activeFlags.some(f => f.severity === 'degraded') || ping > 250) {
-            statusText = 'Degraded';
+            statusText = I18n.tImage(activeLang, 'img_degraded');
             statusColor = '#eab308';
         } else if (activeFlags.some(f => f.severity === 'maintenance')) {
-            statusText = 'Maintenance';
+            statusText = I18n.tImage(activeLang, 'img_maintenance');
             statusColor = '#94a3b8';
         }
 
@@ -67,52 +71,52 @@ module.exports = {
             <rect width="${width}" height="${height}" rx="14" fill="#101218" stroke="#232734" stroke-width="1.5" />
 
             <!-- Header -->
-            <text x="28" y="42" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="20" font-weight="700" fill="#f7f8f8">${escXml(interaction.client.user?.username || 'Nora')}</text>
-            <text x="28" y="61" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="500" fill="#8a8f98">Bot Stats &amp; Live Status</text>
+            <text x="28" y="42" font-family="${fontFam}" font-size="20" font-weight="700" fill="#f7f8f8">${escXml(interaction.client.user?.username || 'Nora')}</text>
+            <text x="28" y="61" font-family="${fontFam}" font-size="12" font-weight="500" fill="#8a8f98">${escXml(I18n.tImage(activeLang, 'img_bot_stats_subtitle'))}</text>
 
             <!-- Status Pill -->
-            <rect x="606" y="24" width="126" height="32" rx="8" fill="#161922" stroke="${statusColor}" stroke-opacity="0.45" stroke-width="1" />
-            <circle cx="624" cy="40" r="4.5" fill="${statusColor}" />
-            <text x="638" y="44" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="700" fill="#f7f8f8">${escXml(statusText)}</text>
+            <rect x="594" y="24" width="138" height="32" rx="8" fill="#161922" stroke="${statusColor}" stroke-opacity="0.45" stroke-width="1" />
+            <circle cx="612" cy="40" r="4.5" fill="${statusColor}" />
+            <text x="626" y="44" font-family="${fontFam}" font-size="12.5" font-weight="700" fill="#f7f8f8">${escXml(statusText)}</text>
 
             <line x1="28" y1="80" x2="732" y2="80" stroke="#1e222e" stroke-width="1" />
 
             <!-- Row 1 -->
             <g transform="translate(28, 98)">
                 <rect width="222" height="84" rx="10" fill="#151821" stroke="#212533" stroke-width="1" />
-                <text x="16" y="28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">SERVERS</text>
-                <text x="16" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="26" font-weight="700" fill="#ffffff">${escXml(totalServers.toLocaleString())}</text>
+                <text x="16" y="28" font-family="${fontFam}" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">${escXml(I18n.tImage(activeLang, 'img_servers'))}</text>
+                <text x="16" y="60" font-family="${fontFam}" font-size="26" font-weight="700" fill="#ffffff">${escXml(totalServers.toLocaleString())}</text>
             </g>
 
             <g transform="translate(269, 98)">
                 <rect width="222" height="84" rx="10" fill="#151821" stroke="#212533" stroke-width="1" />
-                <text x="16" y="28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">MEMBERS</text>
-                <text x="16" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="26" font-weight="700" fill="#ffffff">${escXml(totalMembers.toLocaleString())}</text>
+                <text x="16" y="28" font-family="${fontFam}" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">${escXml(I18n.tImage(activeLang, 'img_members'))}</text>
+                <text x="16" y="60" font-family="${fontFam}" font-size="26" font-weight="700" fill="#ffffff">${escXml(totalMembers.toLocaleString())}</text>
             </g>
 
             <g transform="translate(510, 98)">
                 <rect width="222" height="84" rx="10" fill="#151821" stroke="#212533" stroke-width="1" />
-                <text x="16" y="28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">PING</text>
-                <text x="16" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="26" font-weight="700" fill="${statusColor}">${ping} ms</text>
+                <text x="16" y="28" font-family="${fontFam}" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">${escXml(I18n.tImage(activeLang, 'img_ping'))}</text>
+                <text x="16" y="60" font-family="${fontFam}" font-size="26" font-weight="700" fill="${statusColor}">${ping} ms</text>
             </g>
 
             <!-- Row 2 -->
             <g transform="translate(28, 196)">
                 <rect width="222" height="84" rx="10" fill="#151821" stroke="#212533" stroke-width="1" />
-                <text x="16" y="28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">UPTIME</text>
-                <text x="16" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">${escXml(uptimeStr)}</text>
+                <text x="16" y="28" font-family="${fontFam}" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">${escXml(I18n.tImage(activeLang, 'img_uptime'))}</text>
+                <text x="16" y="60" font-family="${fontFam}" font-size="24" font-weight="700" fill="#ffffff">${escXml(uptimeStr)}</text>
             </g>
 
             <g transform="translate(269, 196)">
                 <rect width="222" height="84" rx="10" fill="#151821" stroke="#212533" stroke-width="1" />
-                <text x="16" y="28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">SHARDS</text>
-                <text x="16" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">Shard 0 / ${shardCount}</text>
+                <text x="16" y="28" font-family="${fontFam}" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">${escXml(I18n.tImage(activeLang, 'img_shards'))}</text>
+                <text x="16" y="60" font-family="${fontFam}" font-size="22" font-weight="700" fill="#ffffff">${escXml(I18n.tImage(activeLang, 'img_shard_label', { n: 0, c: shardCount }))}</text>
             </g>
 
             <g transform="translate(510, 196)">
                 <rect width="222" height="84" rx="10" fill="#151821" stroke="#212533" stroke-width="1" />
-                <text x="16" y="28" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">MEMORY</text>
-                <text x="16" y="60" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="24" font-weight="700" fill="#ffffff">${heapUsedMB} MB</text>
+                <text x="16" y="28" font-family="${fontFam}" font-size="11" font-weight="600" fill="#8a8f98" letter-spacing="0.6">${escXml(I18n.tImage(activeLang, 'img_memory'))}</text>
+                <text x="16" y="60" font-family="${fontFam}" font-size="24" font-weight="700" fill="#ffffff">${heapUsedMB} MB</text>
             </g>
         </svg>
         `.trim();

@@ -133,8 +133,11 @@ async function generateRankCard({
     userShape = null,
     // Server fallbacks
     serverCustomBg = null,
-    serverShape = 'rounded-rect'
+    serverShape = 'rounded-rect',
+    lang = 'en'
 }) {
+    const I18n = require('./i18n');
+    const fontFam = I18n.getSvgFontFamily();
     const finalNextLevelXp = Number(nextLevelXp || requiredXp) || 100;
     const finalCurrentXp = Number(currentXp) || 0;
     // Member shape takes priority over server shape
@@ -342,19 +345,19 @@ async function generateRankCard({
         ${!avatarPngBuffer ? `<circle cx="106" cy="120" r="62" fill="#13141f" /><text x="106" y="132" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="900" fill="${accentColor}" text-anchor="middle">@</text>` : ''}
 
         <!-- Rank Pill Badge -->
-        <rect x="696" y="34" width="124" height="36" rx="18" fill="rgba(10, 12, 22, 0.65)" stroke="${accentColor}" stroke-width="1.5" filter="url(#crispShadow)" />
-        <circle cx="718" cy="52" r="4.5" fill="${accentColor}" />
-        <text x="764" y="57" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">RANK #${rank}</text>
+        <rect x="688" y="34" width="132" height="36" rx="18" fill="rgba(10, 12, 22, 0.65)" stroke="${accentColor}" stroke-width="1.5" filter="url(#crispShadow)" />
+        <circle cx="710" cy="52" r="4.5" fill="${accentColor}" />
+        <text x="760" y="57" font-family="${fontFam}" font-size="12.5" font-weight="900" fill="#ffffff" text-anchor="middle" letter-spacing="0.5">${String(I18n.tImage(lang, 'img_rank_pill', { rank })).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>
 
         <!-- Username Header -->
-        <text x="204" y="72" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="34" font-weight="900" fill="#ffffff" filter="url(#crispShadow)" letter-spacing="-0.3">@${safeUsername}</text>
+        <text x="204" y="72" font-family="${fontFam}" font-size="34" font-weight="900" fill="#ffffff" filter="url(#crispShadow)" letter-spacing="-0.3">@${safeUsername}</text>
 
         <!-- Level Pill & Stats -->
-        <rect x="204" y="94" width="112" height="28" rx="14" fill="rgba(10, 12, 22, 0.65)" stroke="${accentColor}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#crispShadow)" />
-        <text x="260" y="113" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="900" fill="#e0e7ff" text-anchor="middle" letter-spacing="0.5">LEVEL ${level}</text>
+        <rect x="204" y="94" width="124" height="28" rx="14" fill="rgba(10, 12, 22, 0.65)" stroke="${accentColor}" stroke-opacity="0.75" stroke-width="1.2" filter="url(#crispShadow)" />
+        <text x="266" y="113" font-family="${fontFam}" font-size="11.5" font-weight="900" fill="#e0e7ff" text-anchor="middle" letter-spacing="0.5">${String(I18n.tImage(lang, 'img_level_pill', { level })).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>
 
         <!-- XP Info with subtle glass backplate for extreme contrast -->
-        <text x="820" y="114" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="15" font-weight="800" text-anchor="end" filter="url(#crispShadow)">
+        <text x="820" y="114" font-family="${fontFam}" font-size="15" font-weight="800" text-anchor="end" filter="url(#crispShadow)">
             <tspan fill="#ffffff" font-weight="900">${finalCurrentXp.toLocaleString()}</tspan>
             <tspan fill="#cbd5e1" font-weight="700"> / ${finalNextLevelXp.toLocaleString()} XP </tspan>
             <tspan fill="${accentColor}" font-weight="900">(${Math.round(progressPercent)}%)</tspan>
@@ -366,7 +369,7 @@ async function generateRankCard({
         ${barWidth > 0 ? `<rect x="204" y="136" width="${barWidth}" height="22" rx="11" fill="url(#progressGrad)" />` : ''}
 
         <!-- Footer Tag -->
-        <text x="204" y="188" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="11" font-weight="800" fill="#cbd5e1" filter="url(#crispShadow)" letter-spacing="0.8">NORA PROGRESSION NETWORK • VAZTINIX.DEV</text>
+        <text x="204" y="188" font-family="${fontFam}" font-size="10.5" font-weight="800" fill="#cbd5e1" filter="url(#crispShadow)" letter-spacing="0.8">${String(I18n.tImage(lang, 'img_rank_footer')).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>
     </svg>
     `.trim();
 
@@ -451,8 +454,12 @@ async function generateUserIdCard({
     equippedTitle = '',
     accentColor = '#6366f1',
     backgroundImageUrl = null,
-    displayPrefs = {}
+    displayPrefs = {},
+    lang = 'en'
 }) {
+    const I18n = require('./i18n');
+    const fontFam = I18n.getSvgFontFamily();
+    const escXmlText = (v) => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const width = 900;
     const height = 520;
     const showBio = displayPrefs.showBio !== false;
@@ -506,16 +513,20 @@ async function generateUserIdCard({
     const progressPct = Math.min(100, Math.max(0, Math.floor((currentXp / Math.max(1, nextLevelXp)) * 100)));
     const barWidth = Math.floor((progressPct / 100) * 350);
 
-    const safeUser = String(username || 'User').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const safeGuild = String(guildName || 'Nora Network').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const safeBio = String(bio || 'Customize your bio in Profile on vaztinix.dev').substring(0, 75).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const safeClearance = (showClearance ? String(clearance || 'MEMBER') : 'MEMBER').toUpperCase().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const safeRoblox = (showRoblox ? String(robloxText || 'Not Verified') : 'Hidden in Profile').substring(0, 45).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeUser = escXmlText(username || 'User');
+    const safeGuild = escXmlText(guildName || 'Nora Network');
+    const defaultBioPlaceholder = I18n.tImage(lang, 'img_bio_placeholder');
+    const safeBio = escXmlText(String(bio || defaultBioPlaceholder).substring(0, 75));
+    const safeClearance = escXmlText((showClearance ? String(clearance || 'MEMBER') : 'MEMBER').toUpperCase());
+    const hiddenProfileText = I18n.tImage(lang, 'img_hidden_profile');
+    const notVerifiedText = I18n.tImage(lang, 'img_not_verified');
+    const rawRobloxVal = (robloxText === 'Hidden in Profile') ? hiddenProfileText : ((robloxText === 'Not Verified') ? notVerifiedText : robloxText);
+    const safeRoblox = escXmlText(String(showRoblox ? (rawRobloxVal || notVerifiedText) : hiddenProfileText).substring(0, 45));
 
     const titleAndBadges = [];
     if (showBadges && equippedTitle) titleAndBadges.push(String(equippedTitle).toUpperCase());
     if (showBadges && Array.isArray(badges) && badges.length > 0) titleAndBadges.push(...badges.slice(0, 3));
-    const badgesStr = (titleAndBadges.length > 0 ? titleAndBadges.join('  •  ') : 'STANDARD MEMBER').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const badgesStr = escXmlText(titleAndBadges.length > 0 ? titleAndBadges.join('  •  ') : I18n.tImage(lang, 'img_std_member'));
 
     const svg = `
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
@@ -539,63 +550,63 @@ async function generateUserIdCard({
       <line x1="16" y1="64" x2="${width - 16}" y2="64" stroke="rgba(255, 255, 255, 0.06)" stroke-width="1"/>
 
       <!-- Top Header Text -->
-      <text x="36" y="46" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="13" font-weight="700" fill="#94A3B8" letter-spacing="1">MEMBER IDENTIFICATION</text>
-      <text x="${width - 36}" y="46" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#64748B" text-anchor="end" letter-spacing="0.5">VERIFIED PASS</text>
+      <text x="36" y="46" font-family="${fontFam}" font-size="13" font-weight="700" fill="#94A3B8" letter-spacing="1">${escXmlText(I18n.tImage(lang, 'img_id_header'))}</text>
+      <text x="${width - 36}" y="46" font-family="${fontFam}" font-size="12" font-weight="600" fill="#64748B" text-anchor="end" letter-spacing="0.5">${escXmlText(I18n.tImage(lang, 'img_verified_pass'))}</text>
 
       <!-- Left Column: Avatar Border -->
       <rect x="40" y="88" width="148" height="148" rx="18" fill="rgba(255,255,255,0.03)" stroke="${accent}" stroke-width="2"/>
 
       <!-- Left Column: Clearance Pill -->
       <rect x="40" y="248" width="148" height="28" rx="8" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1"/>
-      <text x="114" y="266" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.8">${safeClearance}</text>
+      <text x="114" y="266" font-family="${fontFam}" font-size="10" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="0.8">${safeClearance}</text>
 
       ${showDates ? `
-      <text x="40" y="302" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">JOINED SERVER</text>
-      <text x="40" y="318" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#CBD5E1">${joinedAt}</text>
+      <text x="40" y="302" font-family="${fontFam}" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">${escXmlText(I18n.tImage(lang, 'img_joined_server'))}</text>
+      <text x="40" y="318" font-family="${fontFam}" font-size="12" font-weight="600" fill="#CBD5E1">${escXmlText(joinedAt)}</text>
 
-      <text x="40" y="348" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">ACCOUNT CREATED</text>
-      <text x="40" y="364" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="#CBD5E1">${createdAt}</text>
+      <text x="40" y="348" font-family="${fontFam}" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">${escXmlText(I18n.tImage(lang, 'img_account_created'))}</text>
+      <text x="40" y="364" font-family="${fontFam}" font-size="12" font-weight="600" fill="#CBD5E1">${escXmlText(createdAt)}</text>
       ` : `
-      <text x="40" y="302" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">DATES</text>
-      <text x="40" y="318" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="500" fill="#64748B">Hidden in Profile</text>
+      <text x="40" y="302" font-family="${fontFam}" font-size="10" font-weight="700" fill="#64748B" letter-spacing="0.8">${escXmlText(I18n.tImage(lang, 'img_dates'))}</text>
+      <text x="40" y="318" font-family="${fontFam}" font-size="12" font-weight="500" fill="#64748B">${escXmlText(hiddenProfileText)}</text>
       `}
 
       <!-- Right Main Panel -->
-      <text x="215" y="118" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="26" font-weight="800" fill="#F8FAFC" letter-spacing="-0.3">${safeUser}</text>
-      <text x="215" y="140" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-weight="600" fill="${accent}">${badgesStr}</text>
-      ${showBio ? `<text x="215" y="164" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="12" font-style="italic" fill="#94A3B8">"${safeBio}"</text>` : ''}
+      <text x="215" y="118" font-family="${fontFam}" font-size="26" font-weight="800" fill="#F8FAFC" letter-spacing="-0.3">${safeUser}</text>
+      <text x="215" y="140" font-family="${fontFam}" font-size="12" font-weight="600" fill="${accent}">${badgesStr}</text>
+      ${showBio ? `<text x="215" y="164" font-family="${fontFam}" font-size="12" font-style="italic" fill="#94A3B8">"${safeBio}"</text>` : ''}
 
       <line x1="215" y1="180" x2="860" y2="180" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
 
       <!-- Stats Box -->
       <rect x="215" y="194" width="645" height="120" rx="12" fill="rgba(0,0,0,0.42)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
       ${showStats ? `
-      <text x="235" y="224" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">LEVEL</text>
-      <text x="235" y="252" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="22" font-weight="800" fill="#F8FAFC">${level}</text>
+      <text x="235" y="224" font-family="${fontFam}" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">${escXmlText(I18n.tImage(lang, 'img_level'))}</text>
+      <text x="235" y="252" font-family="${fontFam}" font-size="22" font-weight="800" fill="#F8FAFC">${level}</text>
 
-      <text x="340" y="224" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">SERVER RANK</text>
-      <text x="340" y="252" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="22" font-weight="800" fill="${accent}">${rank}</text>
+      <text x="340" y="224" font-family="${fontFam}" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">${escXmlText(I18n.tImage(lang, 'img_server_rank'))}</text>
+      <text x="340" y="252" font-family="${fontFam}" font-size="22" font-weight="800" fill="${accent}">${escXmlText(rank)}</text>
 
-      <text x="490" y="224" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">PROGRESSION (${progressPct}%)</text>
-      <text x="490" y="248" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#CBD5E1">${currentXp.toLocaleString()} / ${nextLevelXp.toLocaleString()} XP <tspan font-size="11" fill="#64748B">(Total: ${totalXp.toLocaleString()})</tspan></text>
+      <text x="490" y="224" font-family="${fontFam}" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">${escXmlText(I18n.tImage(lang, 'img_progression', { pct: progressPct }))}</text>
+      <text x="490" y="248" font-family="${fontFam}" font-size="13" font-weight="600" fill="#CBD5E1">${currentXp.toLocaleString()} / ${nextLevelXp.toLocaleString()} XP <tspan font-size="11" fill="#64748B">(${escXmlText(I18n.tImage(lang, 'img_total'))}: ${totalXp.toLocaleString()})</tspan></text>
 
       <rect x="490" y="264" width="350" height="10" rx="5" fill="rgba(255,255,255,0.08)"/>
       <rect x="490" y="264" width="${barWidth}" height="10" rx="5" fill="${accent}"/>
       ` : `
-      <text x="537" y="260" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#64748B" text-anchor="middle">Level &amp; XP Progression Hidden via Profile Settings</text>
+      <text x="537" y="260" font-family="${fontFam}" font-size="13" font-weight="600" fill="#64748B" text-anchor="middle">${escXmlText(I18n.tImage(lang, 'img_stats_hidden'))}</text>
       `}
 
       <!-- Integrations Box -->
       <rect x="215" y="328" width="645" height="98" rx="12" fill="rgba(0,0,0,0.42)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-      <text x="235" y="354" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">ROBLOX IDENTITY</text>
-      <text x="235" y="378" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="13" font-weight="600" fill="#F8FAFC">${safeRoblox}</text>
-      <text x="235" y="402" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="500" fill="#64748B">CURRENT GUILD: <tspan fill="#CBD5E1">${safeGuild}</tspan></text>
+      <text x="235" y="354" font-family="${fontFam}" font-size="11" font-weight="700" fill="#64748B" letter-spacing="0.8">${escXmlText(I18n.tImage(lang, 'img_roblox_identity'))}</text>
+      <text x="235" y="378" font-family="${fontFam}" font-size="13" font-weight="600" fill="#F8FAFC">${safeRoblox}</text>
+      <text x="235" y="402" font-family="${fontFam}" font-size="11" font-weight="500" fill="#64748B">${escXmlText(I18n.tImage(lang, 'img_current_guild'))}: <tspan fill="#CBD5E1">${safeGuild}</tspan></text>
 
       <!-- Footer Divider -->
       <line x1="16" y1="446" x2="884" y2="446" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
 
-      <text x="36" y="480" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B" letter-spacing="0.5">USER ID: ${userId}</text>
-      <text x="${width - 36}" y="480" font-family="Segoe UI, Inter, -apple-system, sans-serif" font-size="11" font-weight="600" fill="#64748B" text-anchor="end" letter-spacing="0.5">NORA PROFILE PASS</text>
+      <text x="36" y="480" font-family="${fontFam}" font-size="11" font-weight="600" fill="#64748B" letter-spacing="0.5">${escXmlText(I18n.tImage(lang, 'img_user_id'))}: ${escXmlText(userId)}</text>
+      <text x="${width - 36}" y="480" font-family="${fontFam}" font-size="11" font-weight="600" fill="#64748B" text-anchor="end" letter-spacing="0.5">${escXmlText(I18n.tImage(lang, 'img_profile_pass'))}</text>
     </svg>
     `;
 

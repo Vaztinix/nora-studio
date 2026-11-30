@@ -259,36 +259,67 @@ module.exports = {
             return;
         }
 
-        // 🎙️ Nora Voice AI Text Summon & Dismiss Triggers (JoinNoraAI & LeaveNoraAI)
+        // 🎙️ Nora Voice AI Text Summon & Dismiss Triggers (JoinNoraAI & LeaveNoraAI; n! prefixes retire Dec 30)
         const trimmedContent = message.content.trim();
         if (/^(JoinNoraAI|join\s*nora\s*ai|n!joinai|!joinnoraai)\b/i.test(trimmedContent)) {
+            const { isLegacyPrefixAllowed, appendLegacyPrefixNotice, buildPrefixDeprecationNoticeText } = require('../utils/prefixCommandHandler');
+            const usedLegacyVoicePrefix = /^(n!joinai|!joinnoraai)\b/i.test(trimmedContent);
+            if (usedLegacyVoicePrefix && !isLegacyPrefixAllowed()) {
+                return message.reply({
+                    content: buildPrefixDeprecationNoticeText('voice-ai', 'en', true),
+                    allowedMentions: { repliedUser: false }
+                });
+            }
             const noraVoiceAIManager = require('../utils/noraVoiceAIManager');
             const voiceChannel = message.member?.voice?.channel;
             if (!voiceChannel) {
-                return message.reply({
-                    content: '❌ **You must be in a Voice Channel** before summoning Nora Voice AI!',
-                    allowedMentions: { repliedUser: false }
-                });
+                const payload = usedLegacyVoicePrefix
+                    ? appendLegacyPrefixNotice({ content: '❌ **You must be in a Voice Channel** before summoning Nora Voice AI!', allowedMentions: { repliedUser: false } }, { cmdName: 'voice-ai' })
+                    : { content: '❌ **You must be in a Voice Channel** before summoning Nora Voice AI!', allowedMentions: { repliedUser: false } };
+                return message.reply(payload);
             }
 
             const result = await noraVoiceAIManager.joinVoice(voiceChannel, message.channel, message.member);
             if (!result.success) {
-                return message.reply({ content: result.message || '❌ Failed to connect to voice channel.' });
+                const errPayload = usedLegacyVoicePrefix
+                    ? appendLegacyPrefixNotice({ content: result.message || '❌ Failed to connect to voice channel.', allowedMentions: { repliedUser: false } }, { cmdName: 'voice-ai' })
+                    : { content: result.message || '❌ Failed to connect to voice channel.', allowedMentions: { repliedUser: false } };
+                return message.reply(errPayload);
+            }
+            if (usedLegacyVoicePrefix) {
+                await message.reply({
+                    content: `🎙️ Nora Voice AI connected!\n\n-# ${buildPrefixDeprecationNoticeText('voice-ai', 'en', false)}`,
+                    allowedMentions: { repliedUser: false }
+                }).catch(() => {});
             }
             return message.react('🎙️').catch(() => {});
         }
 
         if (/^(LeaveNoraAI|leave\s*nora\s*ai|n!leaveai|!leavenoraai)\b/i.test(trimmedContent)) {
-            const noraVoiceAIManager = require('../utils/noraVoiceAIManager');
-            const session = noraVoiceAIManager.getSession(message.guild.id);
-            if (!session) {
+            const { isLegacyPrefixAllowed, appendLegacyPrefixNotice, buildPrefixDeprecationNoticeText } = require('../utils/prefixCommandHandler');
+            const usedLegacyVoicePrefix = /^(n!leaveai|!leavenoraai)\b/i.test(trimmedContent);
+            if (usedLegacyVoicePrefix && !isLegacyPrefixAllowed()) {
                 return message.reply({
-                    content: 'ℹ️ Nora Voice AI is not currently active in any voice channel in this server.',
+                    content: buildPrefixDeprecationNoticeText('voice-ai', 'en', true),
                     allowedMentions: { repliedUser: false }
                 });
             }
+            const noraVoiceAIManager = require('../utils/noraVoiceAIManager');
+            const session = noraVoiceAIManager.getSession(message.guild.id);
+            if (!session) {
+                const payload = usedLegacyVoicePrefix
+                    ? appendLegacyPrefixNotice({ content: 'ℹ️ Nora Voice AI is not currently active in any voice channel in this server.', allowedMentions: { repliedUser: false } }, { cmdName: 'voice-ai' })
+                    : { content: 'ℹ️ Nora Voice AI is not currently active in any voice channel in this server.', allowedMentions: { repliedUser: false } };
+                return message.reply(payload);
+            }
 
             noraVoiceAIManager.leaveVoice(message.guild.id, true);
+            if (usedLegacyVoicePrefix) {
+                await message.reply({
+                    content: `👋 Nora Voice AI disconnected.\n\n-# ${buildPrefixDeprecationNoticeText('voice-ai', 'en', false)}`,
+                    allowedMentions: { repliedUser: false }
+                }).catch(() => {});
+            }
             return message.react('👋').catch(() => {});
         }
 
@@ -449,6 +480,12 @@ module.exports = {
                 const customCmds = Array.isArray(ext.customCommands) ? ext.customCommands : [];
                 let matchedCmd = null;
                 let cmdArgs = '';
+                let customUsedLegacyPrefix = false;
+                const mentionCustRegex = client.user?.id ? new RegExp(`^<@!?${client.user.id}>\\s+`, 'i') : null;
+                const afterMentionMsg = mentionCustRegex && mentionCustRegex.test(rawMsg)
+                    ? rawMsg.replace(mentionCustRegex, '').trim()
+                    : null;
+                const lowerAfterMention = afterMentionMsg ? afterMentionMsg.toLowerCase() : '';
 
                 for (const cmd of customCmds) {
                     if (!cmd || cmd.enabled === false || !cmd.trigger || !cmd.response) continue;
@@ -459,7 +496,14 @@ module.exports = {
                         const withBang = lowerMsg.startsWith('!' + trig) ? '!' + trig : (lowerMsg.startsWith('n!' + trig) ? 'n!' + trig : '');
                         if (withBang && (lowerMsg.length === withBang.length || /\s/.test(lowerMsg[withBang.length]))) {
                             matchedCmd = cmd;
+                            customUsedLegacyPrefix = true;
                             cmdArgs = rawMsg.slice(withBang.length).trim();
+                            break;
+                        }
+                        if (lowerAfterMention && lowerAfterMention.startsWith(trig) && (lowerAfterMention.length === trig.length || /\s/.test(lowerAfterMention[trig.length]))) {
+                            matchedCmd = cmd;
+                            customUsedLegacyPrefix = false;
+                            cmdArgs = afterMentionMsg.slice(trig.length).trim();
                             break;
                         }
                     } else if (mode === 'exact' && lowerMsg === trig) {
@@ -471,9 +515,12 @@ module.exports = {
                     }
                 }
 
-                // Also resolve n!tag <key> from utility.tagDefinitions when tagsEnabled !== false
-                if (!matchedCmd && ext.utility?.tagsEnabled !== false && /^n?!tag\s+\S+/i.test(rawMsg) && ext.utility?.tagDefinitions) {
-                    const tagKey = rawMsg.replace(/^n?!tag\s+/i, '').trim().split(/\s+/)[0].toLowerCase();
+                // Also resolve @Nora tag <key> (plus legacy n!tag / !tag until Dec 30) from utility.tagDefinitions when tagsEnabled !== false
+                const tagLookupText = afterMentionMsg || rawMsg;
+                const isLegacyTagMatch = !afterMentionMsg && /^n?!tag\s+\S+/i.test(rawMsg);
+                const isMentionTagMatch = Boolean(afterMentionMsg && /^tag\s+\S+/i.test(afterMentionMsg));
+                if (!matchedCmd && ext.utility?.tagsEnabled !== false && (isLegacyTagMatch || isMentionTagMatch) && ext.utility?.tagDefinitions) {
+                    const tagKey = tagLookupText.replace(/^(?:n?!tag|tag)\s+/i, '').trim().split(/\s+/)[0].toLowerCase();
                     const lines = String(ext.utility.tagDefinitions).split(/\r?\n/);
                     for (const line of lines) {
                         const eqIdx = line.indexOf('=');
@@ -483,6 +530,7 @@ module.exports = {
                                 response: line.slice(eqIdx + 1).trim(),
                                 isEmbed: false
                             };
+                            customUsedLegacyPrefix = isLegacyTagMatch;
                             break;
                         }
                     }
@@ -494,6 +542,14 @@ module.exports = {
                         const reqRoles = Array.isArray(matchedCmd.allowedRoles) ? matchedCmd.allowedRoles : [];
                         const hasRole = reqRoles.length === 0 || (message.member && reqRoles.some(rid => message.member.roles.cache.has(rid)));
                         if (hasRole) {
+                            const { isLegacyPrefixAllowed, appendLegacyPrefixNotice, buildPrefixDeprecationNoticeText } = require('../utils/prefixCommandHandler');
+                            if (customUsedLegacyPrefix && !isLegacyPrefixAllowed()) {
+                                await message.reply({
+                                    content: buildPrefixDeprecationNoticeText(matchedCmd.trigger, settings?.language || 'en', true),
+                                    allowedMentions: { repliedUser: false }
+                                }).catch(() => {});
+                                return;
+                            }
                             const formatted = String(matchedCmd.response)
                                 .replace(/{user}/g, `<@${message.author.id}>`)
                                 .replace(/{username}/g, message.author.username)
@@ -503,13 +559,21 @@ module.exports = {
                                 .replace(/{membercount}/g, String(message.guild.memberCount || 0))
                                 .replace(/{args}/g, cmdArgs || '');
 
+                            let outPayload;
                             if (matchedCmd.isEmbed) {
                                 const { EmbedBuilder } = require('discord.js');
                                 const embed = new EmbedBuilder().setDescription(formatted).setColor(0x5e6ad2);
-                                await message.reply({ embeds: [embed], allowedMentions: { repliedUser: false } }).catch(() => {});
+                                outPayload = { embeds: [embed], allowedMentions: { repliedUser: false } };
                             } else {
-                                await message.reply({ content: formatted, allowedMentions: { repliedUser: false } }).catch(() => {});
+                                outPayload = { content: formatted, allowedMentions: { repliedUser: false } };
                             }
+                            if (customUsedLegacyPrefix) {
+                                outPayload = appendLegacyPrefixNotice(outPayload, {
+                                    cmdName: matchedCmd.trigger,
+                                    lang: settings?.language || 'en'
+                                });
+                            }
+                            await message.reply(outPayload).catch(() => {});
                             return;
                         }
                     }

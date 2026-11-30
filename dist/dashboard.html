@@ -5890,6 +5890,42 @@
         }
         window.loadWeeklyRewards = loadWeeklyRewards;
 
+        window.refreshDailyVoteStatus = async function(btn) {
+            const origHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-arrows-rotate fa-spin"></i> Checking...';
+            }
+            const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+            const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token');
+            try {
+                const res = await fetch(`${apiBase}/api/user/rewards/status?refresh=true`, {
+                    headers: t ? { 'Authorization': `Bearer ${t}` } : {}
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not verify vote status.');
+                await loadWeeklyRewards();
+                if (typeof showToast === 'function') {
+                    if (data.claimedToday) {
+                        showToast("Today's daily vote reward has already been claimed!", 'info', { simpleInfo: true });
+                    } else if (data.canClaim && data.hasVotedToday) {
+                        showToast('Top.gg vote verified! Your daily reward is ready to claim.', 'success', { simpleInfo: true });
+                    } else {
+                        showToast('Vote status checked: no new Top.gg vote detected yet.', 'info', { simpleInfo: true });
+                    }
+                }
+            } catch (err) {
+                if (typeof showToast === 'function') {
+                    showToast(err.message || 'Failed to check vote status.', 'error', { title: 'Vote Refresh Failed' });
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = origHtml || '<i class="fas fa-arrows-rotate"></i> Refresh Vote';
+                }
+            }
+        };
+
         async function claimDailyReward() {
             const btn = document.getElementById('btn-claim-daily-reward');
             if (btn) {
@@ -8702,7 +8738,10 @@
                                 <div style="font-size: 0.78rem; color: var(--muted);">
                                     <span id="rewards-claim-timer-text">Ready to vote and claim today's reward!</span>
                                 </div>
-                                <div style="display: flex; gap: 8px;">
+                                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                    <button type="button" id="btn-refresh-vote-status" onclick="refreshDailyVoteStatus(this)" class="btn-outline" style="padding: 7px 12px; font-size: 0.78rem; font-weight: 600; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Check if your latest vote has been recorded to claim today's reward">
+                                        <i class="fas fa-arrows-rotate"></i> Refresh Vote
+                                    </button>
                                     <a href="https://top.gg/bot/1375943730951098549/vote" target="_blank" rel="noopener noreferrer" class="btn-outline" style="padding: 7px 14px; font-size: 0.8rem; font-weight: 600; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
                                         <i class="fas fa-arrow-up-right-from-square"></i> Vote on Top.gg
                                     </a>
@@ -8908,13 +8947,14 @@
                 <div class="hero-banner nora-announcement-surface" style="background: rgba(14, 17, 28, 0.56); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 20px; padding: 22px 26px; margin-bottom: 22px; position: relative; overflow: hidden; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; text-align: left;">
                     <div style="flex: 1; min-width: 240px; text-align: left;">
                         <h1 style="font-size: 1.6rem; font-weight: 800; color: #ffffff; margin: 0 0 6px 0; letter-spacing: -0.02em; text-align: left;">Settings</h1>
-                        <p style="color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; font-weight: 400; line-height: 1.5; margin: 0; text-align: left;">Manage your account details, upload your own dashboard background, choose your premium server slot, and adjust notification settings.</p>
+                        <p style="color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; font-weight: 400; line-height: 1.5; margin: 0; text-align: left;">Manage your account details, glass appearance opacity &amp; blur, Website &amp; Discord In-App Languages, and notification settings.</p>
                     </div>
                     <div style="display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
                         <button type="button" onclick="loadUserEntitlements(); if(typeof loadUserProfile==='function') loadUserProfile();" class="nora-sleek-header-btn">
                             <i class="fas fa-sync-alt"></i> <span>Refresh Settings</span>
                         </button>
                     </div>
+                    <button type="button" id="nora-winter-snowflake-trigger" class="nora-winter-settings-snowflake" onclick="if(typeof window.handleSettingsSnowflakeClick==='function') window.handleSettingsSnowflakeClick(this)" title="Winter Frost Mode (press several times)" aria-label="Winter Frost Mode trigger">&#10052;&#65039;</button>
                 </div>
 
                 <!-- Wide 2-Column Responsive Layout -->
@@ -9003,22 +9043,40 @@
                                 </div>
                             </div>
 
-                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px;">
                                 <div>
-                                    <label style="display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.7); margin-bottom: 5px;">System Language</label>
+                                    <label style="display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.7); margin-bottom: 5px;">Website Language</label>
                                     <select id="pref-language" data-no-track="true" onchange="syncAndSaveLanguage(this.value, 'pref-language')" style="width: 100%; background: rgba(0,0,0,0.15); border: 1px solid var(--border); color: #fff; padding: 8px 11px; border-radius: 8px; box-sizing: border-box; font-size: 0.82rem; outline: none;">
-                                        <option value="en">English (English)</option>
-                                        <option value="es">Español (Spanish)</option>
-                                        <option value="fr">Français (French)</option>
-                                        <option value="de">Deutsch (German)</option>
-                                        <option value="pt">Português (Portuguese)</option>
-                                        <option value="it">Italiano (Italian)</option>
-                                        <option value="ru">Русский (Russian)</option>
-                                        <option value="hi">हिन्दी (Hindi)</option>
-                                        <option value="ja">日本語 (Japanese)</option>
-                                        <option value="ko">한국어 (Korean)</option>
-                                        <option value="zh">中文 (Chinese)</option>
+                                        <option value="en">English &#x1F1FA;&#x1F1F8;</option>
+                                        <option value="es">Espa&#241;ol &#x1F1EA;&#x1F1F8;</option>
+                                        <option value="fr">Fran&#231;ais &#x1F1EB;&#x1F1F7;</option>
+                                        <option value="de">Deutsch &#x1F1E9;&#x1F1EA;</option>
+                                        <option value="pt">Portugu&#234;s &#x1F1F5;&#x1F1F9;</option>
+                                        <option value="it">Italiano &#x1F1EE;&#x1F1F9;</option>
+                                        <option value="ru">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#x1F1F7;&#x1F1FA;</option>
+                                        <option value="hi">&#2361;&#2367;&#2344;&#2381;&#2342;&#2368; &#x1F1EE;&#x1F1F3;</option>
+                                        <option value="ja">&#26085;&#26412;&#35486; &#x1F1EF;&#x1F1F5;</option>
+                                        <option value="ko">&#54620;&#44397;&#50612; &#x1F1F0;&#x1F1F7;</option>
+                                        <option value="zh">&#20013;&#25991; &#x1F1E8;&#x1F1F3;</option>
                                     </select>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.7); margin-bottom: 5px;">In-App Language (Discord Commands)</label>
+                                    <select id="pref-inapp-language" data-no-track="true" onchange="if(typeof window.syncAndSaveInAppLanguage==='function') window.syncAndSaveInAppLanguage(this.value)" style="width: 100%; background: rgba(0,0,0,0.15); border: 1px solid var(--border); color: #fff; padding: 8px 11px; border-radius: 8px; box-sizing: border-box; font-size: 0.82rem; outline: none;">
+                                        <option value="auto">Follow Discord Client (Default)</option>
+                                        <option value="en">English &#x1F1FA;&#x1F1F8;</option>
+                                        <option value="es">Espa&#241;ol &#x1F1EA;&#x1F1F8;</option>
+                                        <option value="fr">Fran&#231;ais &#x1F1EB;&#x1F1F7;</option>
+                                        <option value="de">Deutsch &#x1F1E9;&#x1F1EA;</option>
+                                        <option value="pt">Portugu&#234;s &#x1F1F5;&#x1F1F9;</option>
+                                        <option value="it">Italiano &#x1F1EE;&#x1F1F9;</option>
+                                        <option value="ru">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081; &#x1F1F7;&#x1F1FA;</option>
+                                        <option value="hi">&#2361;&#2367;&#2344;&#2381;&#2342;&#2368; &#x1F1EE;&#x1F1F3;</option>
+                                        <option value="ja">&#26085;&#26412;&#35486; &#x1F1EF;&#x1F1F5;</option>
+                                        <option value="ko">&#54620;&#44397;&#50612; &#x1F1F0;&#x1F1F7;</option>
+                                        <option value="zh">&#20013;&#25991; &#x1F1E8;&#x1F1F3;</option>
+                                    </select>
+                                    <div style="font-size: 0.69rem; color: rgba(255,255,255,0.52); margin-top: 4px;">Locked to your account across devices so another device's browser locale never swaps Discord replies or generated cards.</div>
                                 </div>
                                 <div>
                                     <label style="display: flex; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; color: rgba(255,255,255,0.7); margin-bottom: 5px;">Workspace Data Sync</label>
@@ -18552,8 +18610,26 @@
 
             const isError = (type === 'error');
             let errorCode = isError ? (opts.errorCode || extractNoraErrorCode(rawMsg) || generateNoraErrorCode(rawMsg)) : (opts.errorCode || '');
+            const lowerMsg = rawMsg.toLowerCase();
+            const isRoutineSimpleMsg = opts.simpleInfo === true || (
+                !isError && (
+                    opts.hasExtraInfo === false ||
+                    /\b(language updated|in-app language|background (?:saved|updated|cleared|reset)|tutorial complete|tutorial finished|vote status|settings saved|reverted|copied|cache cleared|refreshed)\b/i.test(lowerMsg)
+                )
+            );
+            const hasExtraDetails = Boolean(
+                opts.requiresDetails === true ||
+                Boolean(opts.stack) ||
+                Boolean(opts.errorCode) ||
+                (opts.details && String(opts.details).trim() && String(opts.details).trim() !== rawMsg.trim())
+            );
+            const needsDetails = isError || (!isRoutineSimpleMsg && (
+                hasExtraDetails ||
+                (opts.isNotificationPopup === true && opts.hasExtraInfo !== false) ||
+                type === 'warning'
+            ));
 
-            // Record notification so clicking the popup goes straight to its exact Notifications detail card
+            // Record notification so Inbox keeps history, flagging hasExtraInfo accurately
             let notifId = opts.notifId || null;
             if (!notifId && !opts.skipNotification && typeof addNotification === 'function') {
                 notifId = addNotification(
@@ -18564,7 +18640,8 @@
                     {
                         silentToast: true,
                         errorCode,
-                        details: opts.details || rawMsg,
+                        details: (isError || hasExtraDetails) ? (opts.details || rawMsg) : '',
+                        hasExtraInfo: needsDetails,
                         source: opts.source || (isError ? 'Dashboard Action' : 'Live Activity'),
                         stack: opts.stack || '',
                         route: opts.route || window.location.pathname,
@@ -18590,10 +18667,11 @@
             if (!container) return notifId;
 
             const toast = document.createElement('div');
-            toast.className = `toast ${type}` + (notifId ? ' nora-toast-clickable' : '');
-            if (notifId) toast.dataset.notifId = String(notifId);
+            const clickableNotifId = needsDetails ? notifId : null;
+            toast.className = `toast ${type}` + (clickableNotifId ? ' nora-toast-clickable' : '');
+            if (clickableNotifId) toast.dataset.notifId = String(clickableNotifId);
             if (errorCode) toast.dataset.errorCode = String(errorCode);
-            if (notifId) toast.title = 'Click to view full details in Notifications';
+            if (clickableNotifId) toast.title = 'Click to view full details in Notifications';
 
             const inner = document.createElement('div');
             inner.style.cssText = 'display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; width: 100%;';
@@ -18657,7 +18735,7 @@
                 textSpan.textContent = (opts.title && opts.isNotificationPopup) ? `${opts.title}: ${rawMsg}` : rawMsg;
                 bodyCol.appendChild(textSpan);
 
-                if (notifId) {
+                if (clickableNotifId) {
                     const hint = document.createElement('div');
                     hint.style.cssText = 'font-size: 0.7rem; font-weight: 500; color: rgba(255,255,255,0.55);';
                     hint.textContent = 'Click to view details in Notifications →';
@@ -18680,7 +18758,7 @@
                 dismissToast(toast);
             };
 
-            if (notifId) {
+            if (clickableNotifId) {
                 toast.addEventListener('click', (e) => {
                     if (e.target.closest('.toast-close-btn, .toast-copy-code-btn')) return;
                     e.stopPropagation();
@@ -19613,13 +19691,29 @@
                 // Apply Dashboard UI Settings from Backend
                 try {
                     if (d.prefs?.dashboardSettings) {
-                        const parsedSettings = JSON.parse(d.prefs.dashboardSettings);
-                        for (const [k, v] of Object.entries(parsedSettings)) {
-                            localStorage.setItem(k, v);
-                            if (typeof currentDashboardSettings !== 'undefined') currentDashboardSettings[k] = v;
-                        }
-                        if (parsedSettings.tutorialCompleted === true || parsedSettings.tutorialCompleted === 'true') {
-                            localStorage.setItem('nora_tutorial_ever_completed', 'true');
+                        const parsedSettings = typeof d.prefs.dashboardSettings === 'string' ? JSON.parse(d.prefs.dashboardSettings) : d.prefs.dashboardSettings;
+                        if (parsedSettings && typeof parsedSettings === 'object') {
+                            for (const [k, v] of Object.entries(parsedSettings)) {
+                                if (k === 'nora_language') continue; // Keep per-device Website Language isolated from DB so devices stay independent
+                                localStorage.setItem(k, typeof v === 'object' ? JSON.stringify(v) : String(v));
+                                if (typeof currentDashboardSettings !== 'undefined') currentDashboardSettings[k] = v;
+                            }
+                            const inAppLangEl = document.getElementById('pref-inapp-language');
+                            if (inAppLangEl) inAppLangEl.value = parsedSettings.inAppLanguage || 'auto';
+                            if ((parsedSettings.uiOpacity !== undefined || parsedSettings.uiBlur !== undefined) && typeof window.applyNoraUiAppearance === 'function') {
+                                window.applyNoraUiAppearance(parsedSettings.uiOpacity, parsedSettings.uiBlur, true);
+                            }
+                            if (parsedSettings.winterModeLockedUntil) {
+                                const lockTs = Number(parsedSettings.winterModeLockedUntil) || 0;
+                                if (lockTs > Date.now()) {
+                                    try { localStorage.setItem('nora_winter_event_mode_v1', JSON.stringify({ lockedUntil: lockTs, enabledAt: Date.now() })); } catch (_) {}
+                                    if (typeof window.mountWinterAnimations === 'function') window.mountWinterAnimations();
+                                    if (typeof window.syncWinterSnowflakeTrigger === 'function') window.syncWinterSnowflakeTrigger();
+                                }
+                            }
+                            if (parsedSettings.tutorialCompleted === true || parsedSettings.tutorialCompleted === 'true') {
+                                localStorage.setItem('nora_tutorial_ever_completed', 'true');
+                            }
                         }
                         if (typeof syncTutorialButtonLabel === 'function') syncTutorialButtonLabel();
                         // Re-apply settings now that local storage has the remote values
@@ -20013,6 +20107,15 @@
             currentDashboardSettings['nora_time_format'] = timeFormat;
             currentDashboardSettings['nora_status_tagline'] = statusTagline;
 
+            const inAppLangEl = document.getElementById('pref-inapp-language');
+            const inAppLang = inAppLangEl ? (inAppLangEl.value || 'auto') : (currentDashboardSettings['inAppLanguage'] || 'auto');
+            currentDashboardSettings['inAppLanguage'] = inAppLang;
+            if (typeof window.getNoraUiAppearance === 'function') {
+                const app = window.getNoraUiAppearance();
+                currentDashboardSettings['uiOpacity'] = app.opacity;
+                currentDashboardSettings['uiBlur'] = app.blur;
+            }
+
             const t = sessionStorage.getItem('discord_token');
             const sessionHardenedEl = document.getElementById('pref-secure-session');
             const sessionHardened = sessionHardenedEl ? sessionHardenedEl.checked : false;
@@ -20023,7 +20126,8 @@
                     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
                     body: JSON.stringify({
                         dashboardSettings: JSON.stringify(currentDashboardSettings),
-                        displayName: displayName
+                        displayName: displayName,
+                        inAppLanguage: inAppLang
                     })
                 });
 
@@ -20035,9 +20139,10 @@
 
                 if (window.currentUser && window.currentUser.prefs) {
                     window.currentUser.prefs.displayName = displayName;
+                    window.currentUser.prefs.dashboardSettings = Object.assign({}, currentDashboardSettings);
                 }
                 
-                showToast('Personal preferences updated!', 'success');
+                showToast('Personal preferences updated!', 'success', { simpleInfo: true });
             } catch (e) {
                 console.error(e);
                 showToast('Failed to save personal preferences.', 'error');
@@ -23985,9 +24090,9 @@
             const sel = document.getElementById('reminder-task-guild');
             if (!sel) return;
             const prev = sel.value;
-            const guilds = (Array.isArray(window.userGuilds) ? window.userGuilds : []).filter(g => g && g.hasBot !== false);
+            const guilds = (Array.isArray(window.userGuilds) ? window.userGuilds : []).filter(g => g && g.hasNora !== false && g.isManaged === true && g.hasPermission !== false);
             if (!guilds.length) {
-                sel.innerHTML = '<option value="">No managed servers found yet</option>';
+                sel.innerHTML = '<option value="">No managed servers found where you have Manage Server permission</option>';
                 return;
             }
             sel.innerHTML = '<option value="">Select a server...</option>' + guilds.map(g => {
@@ -24559,9 +24664,31 @@
         window.toggleNotifDetail = function(notifId, event) {
             if (event && event.target && event.target.closest('button, a')) return;
             const targetId = String(notifId || '');
-            window._activeNotifDetailId = (window._activeNotifDetailId === targetId) ? '' : targetId;
+            const cardEl = event && event.currentTarget ? event.currentTarget : null;
+            const hasDetails = cardEl && cardEl.dataset && cardEl.dataset.hasDetails === '1';
+            window._activeNotifActionsId = (window._activeNotifActionsId === targetId && !hasDetails) ? '' : targetId;
+            if (hasDetails) {
+                window._activeNotifDetailId = (window._activeNotifDetailId === targetId) ? '' : targetId;
+                if (!window._activeNotifDetailId) window._activeNotifActionsId = '';
+            } else {
+                window._activeNotifDetailId = '';
+            }
             renderNotifications();
         };
+
+        function isRoutineSimpleNotif(n, cat, errorCode, meta) {
+            if (cat === 'error' || errorCode || meta.stack || cat === 'warning') return false;
+            if (meta && meta.hasExtraInfo === true) return false;
+            if (meta && meta.hasExtraInfo === false) return true;
+            const textBlob = `${n.title || ''} ${n.content || n.message || ''}`.toLowerCase();
+            if (/\b(language updated|in-app language|background (?:saved|updated|cleared|reset)|tutorial complete|tutorial finished|vote status|settings saved|reverted|copied|cache cleared|refreshed)\b/i.test(textBlob)) {
+                return true;
+            }
+            const rawBody = String(n.content || n.message || '').trim();
+            const rawDetails = String(meta?.details || '').trim();
+            if (!rawDetails || rawDetails === rawBody) return true;
+            return false;
+        }
 
         function renderNotifCardHtml(n, isRead) {
             const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString() : (n.timestamp ? new Date(n.timestamp).toLocaleString() : 'Recent');
@@ -24571,7 +24698,14 @@
             const errorCode = String(n.errorCode || meta.errorCode || '').trim();
             const safeId = escapeHtml(String(n.id || ''));
             const safeDomId = 'notif-card-' + String(n.id || '').replace(/[^a-zA-Z0-9_-]/g, '_');
-            const isExpanded = Boolean(window._activeNotifDetailId && String(window._activeNotifDetailId) === String(n.id));
+
+            const tradeMeta = n.tradeMeta || meta;
+            const canActTrade = tradeMeta && tradeMeta.tradeId && tradeMeta.kind === 'trade_request' && tradeMeta.status === 'PENDING';
+            const routineSimple = !canActTrade && isRoutineSimpleNotif(n, cat, errorCode, meta);
+            const hasDetailInfo = Boolean(!routineSimple || canActTrade || cat === 'error' || errorCode || meta.stack || ['security', 'billing', 'moderation', 'trade'].includes(String(n.groupKey || n.type || '').toLowerCase()));
+
+            const isExpanded = Boolean(hasDetailInfo && window._activeNotifDetailId && String(window._activeNotifDetailId) === String(n.id));
+            const isActionsVisible = Boolean(isExpanded || (window._activeNotifActionsId && String(window._activeNotifActionsId) === String(n.id)));
             
             let icon = 'fas fa-bell';
             let iconColor = 'var(--primary, #5865f2)';
@@ -24601,12 +24735,10 @@
                 }
             }
 
-            if (isExpanded) {
+            if (isExpanded || isActionsVisible) {
                 cardBorder = cat === 'error' ? 'rgba(239, 68, 68, 0.7)' : 'rgba(94, 106, 210, 0.75)';
             }
 
-            const tradeMeta = n.tradeMeta || meta;
-            const canActTrade = tradeMeta && tradeMeta.tradeId && tradeMeta.kind === 'trade_request' && tradeMeta.status === 'PENDING';
             const tradeButtonsHtml = canActTrade ? `
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
                     <button type="button" onclick="respondToTradeFromUi('${escapeHtml(tradeMeta.tradeId)}', 'accept', this)" style="padding:6px 12px;border-radius:7px;background:#ffffff;color:#08090a;font-weight:700;font-size:0.76rem;border:none;cursor:pointer;">Accept Trade</button>
@@ -24625,7 +24757,7 @@
             const detailSource = meta.source || (cat === 'error' ? 'Nora Studio Diagnostics' : 'Nora System');
             const detailRoute = meta.route || '';
             const detailBody = meta.details || meta.stack || n.content || n.message || '';
-            const detailDrawerHtml = isExpanded ? `
+            const detailDrawerHtml = (hasDetailInfo && isExpanded) ? `
                 <div style="margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: rgba(0, 0, 0, 0.34); border: 1px solid rgba(255, 255, 255, 0.08); display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem; color: #cbd5e1;">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); padding-bottom: 6px;">
                         <span style="font-weight: 700; color: #fff;"><i class="fas fa-info-circle" style="margin-right: 5px; color: ${iconColor};"></i>Detailed Event Information</span>
@@ -24643,12 +24775,12 @@
             ` : '';
 
             return `
-                <div id="${safeDomId}" data-notif-id="${safeId}" onclick="toggleNotifDetail('${safeId}', event)" style="padding: 16px; border-radius: 12px; border: 1px solid ${cardBorder}; background: ${cardBg}; display: flex; gap: 14px; align-items: flex-start; transition: 0.2s; cursor: pointer;">
+                <div id="${safeDomId}" class="notif-card${isActionsVisible ? ' notif-actions-visible' : ''}" data-notif-id="${safeId}" data-has-details="${hasDetailInfo ? '1' : '0'}" onclick="toggleNotifDetail('${safeId}', event)" style="padding: 16px; border-radius: 12px; border: 1px solid ${cardBorder}; background: ${cardBg}; display: flex; gap: 14px; align-items: flex-start; transition: 0.2s; cursor: pointer;">
                     <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; color: ${iconColor}; font-size: 1.1rem; flex-shrink: 0;">
                         <i class="${icon}"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <strong style="color: #fff; font-size: 0.92rem;">${escapeHtml(n.title || 'Notification')}</strong>
                             <span style="font-size: 0.72rem; color: var(--muted); white-space: nowrap;">${timeStr}</span>
                         </div>
@@ -24656,9 +24788,12 @@
                         ${errorActionsHtml}
                         ${tradeButtonsHtml}
                         ${detailDrawerHtml}
-                        <div style="font-size: 0.7rem; color: rgba(255,255,255,0.42); margin-top: 6px;">${isExpanded ? 'Click card to collapse details' : 'Click card for full details'}</div>
+                        ${hasDetailInfo ? `<div style="font-size: 0.7rem; color: rgba(255,255,255,0.42); margin-top: 6px;">${isExpanded ? 'Click card to collapse details' : 'Click card for full details'}</div>` : ''}
                     </div>
-                    ${!isRead ? `<button onclick="markNotificationRead('${safeId}', event)" class="btn-outline" style="padding: 5px 10px; font-size: 0.72rem; border-radius: 6px; white-space: nowrap;">Mark Read</button>` : ''}
+                    <div class="notif-card-actions">
+                        ${!isRead ? `<button type="button" onclick="markNotificationRead('${safeId}', event)" class="btn-outline" style="padding: 5px 10px; font-size: 0.72rem; border-radius: 6px; white-space: nowrap; cursor: pointer;" title="Mark notification as read"><i class="fas fa-check"></i> Mark Read</button>` : ''}
+                        <button type="button" onclick="deleteNotification('${safeId}', event)" class="btn-outline" style="padding: 5px 10px; font-size: 0.72rem; border-radius: 6px; border-color: rgba(248,113,113,0.35); color: #fca5a5; white-space: nowrap; cursor: pointer;" title="Delete notification"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
                 </div>
             `;
         }
@@ -29805,23 +29940,61 @@
                         transform: translateY(-1px);
                     }
 
-                    /* Linear Obsidian Panels Across Every Workspace Section */
+                    /* Linear Obsidian Panels & Uniform Glass Transparency/Blur Across Every Workspace Section */
                     .panel,
                     .config-card,
                     .server-card,
+                    .nora-sm-card,
                     .hero-banner,
                     #view-config .panel,
                     #view-config .config-card,
                     #view-profile .panel,
                     #view-prefs .panel,
                     #view-notifications .panel,
-                    #profile-card-preview {
-                        background: #0e1015 !important;
+                    #profile-card-preview,
+                    .notif-card,
+                    .toast,
+                    .linear-card,
+                    .stat-card,
+                    .nora-copilot-window,
+                    #nora-tour-card,
+                    .topbar,
+                    .sidebar,
+                    .modal-box {
+                        background: var(--nora-glass-bg, #0e1015) !important;
+                        backdrop-filter: var(--nora-glass-backdrop, blur(16px)) !important;
+                        -webkit-backdrop-filter: var(--nora-glass-backdrop, blur(16px)) !important;
                         border: 1px solid rgba(255, 255, 255, 0.09) !important;
                         border-radius: 16px !important;
                         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(255, 255, 255, 0.03) inset !important;
                         position: relative;
-                        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+                        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.22s ease, background 0.18s ease, backdrop-filter 0.18s ease;
+                    }
+                    .notif-card {
+                        position: relative;
+                    }
+                    .notif-card-actions {
+                        display: flex;
+                        align-items: center;
+                        gap: 6px;
+                        opacity: 0;
+                        pointer-events: none;
+                        transform: translateY(1px);
+                        transition: opacity 0.16s ease, transform 0.16s ease;
+                        flex-shrink: 0;
+                    }
+                    .notif-card:hover .notif-card-actions,
+                    .notif-card:focus-within .notif-card-actions,
+                    .notif-card.notif-actions-visible .notif-card-actions {
+                        opacity: 1;
+                        pointer-events: auto;
+                        transform: translateY(0);
+                    }
+                    @media (hover: none) and (pointer: coarse) {
+                        .notif-card .notif-card-actions {
+                            opacity: 1;
+                            pointer-events: auto;
+                        }
                     }
                     #view-config .panel:hover,
                     #view-config .config-card:hover,
@@ -30445,13 +30618,43 @@
                     <div id="dashboard-bg-studio-card-settings" class="panel" style="margin-bottom: 0; padding: 22px; position: relative; overflow: hidden; text-align: left;">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
                             <h3 style="margin: 0; font-size: 1.05rem; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 8px;">
-                                <i class="fas fa-image" style="color: #f7f8f8;"></i> Dashboard Background
+                                <i class="fas fa-image" style="color: #f7f8f8;"></i> Dashboard Background &amp; Glass UI
                             </h3>
-                            <span style="font-size: 0.72rem; color: var(--muted); font-weight: 600;">Images &amp; Animated GIFs</span>
+                            <span style="font-size: 0.72rem; color: var(--muted); font-weight: 600;">Images, GIFs &amp; Uniform Glass</span>
                         </div>
                         <p style="color: var(--muted); font-size: 0.82rem; margin: 0 0 14px 0; line-height: 1.45; text-align: left;">
-                            Upload your own image or animated GIF to use as your personal dashboard background.
+                            Upload your own image or animated GIF background, and tune uniform Opacity (10&ndash;100%) and Blur (0&ndash;100px) across every UI element.
                         </p>
+
+                        <!-- Uniform Interface Opacity & Blur Controls (All UI Elements) -->
+                        <div style="background: rgba(0,0,0,0.26); padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(56,189,248,0.22); margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                <div style="font-weight: 700; font-size: 0.82rem; color: #fff; display: flex; align-items: center; gap: 7px;">
+                                    <i class="fas fa-layer-group" style="color: #7dd3fc;"></i> Interface Glass Appearance (All UI)
+                                </div>
+                                <span id="nora-winter-event-status-badge" style="display: none; font-size: 0.68rem; font-weight: 700; color: #bae6fd; background: rgba(56,189,248,0.14); border: 1px solid rgba(125,211,252,0.35); padding: 2px 8px; border-radius: 999px;">&#10052;&#65039; Winter Frost Active</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: #cbd5e1; margin-bottom: 4px;">
+                                        <span>UI Opacity (10&ndash;100)</span>
+                                        <span id="user-pref-uiOpacity-lbl" style="color: #7dd3fc;">88%</span>
+                                    </div>
+                                    <input type="range" id="user-pref-uiOpacity" data-no-track="true" min="10" max="100" value="88" style="width: 100%; accent-color: #7dd3fc; cursor: pointer;" oninput="window.handleUiAppearanceSliderChange(false)" onchange="window.handleUiAppearanceSliderChange(true)">
+                                </div>
+                                <div>
+                                    <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 700; color: #cbd5e1; margin-bottom: 4px;">
+                                        <span>UI Blur (0&ndash;100)</span>
+                                        <span id="user-pref-uiBlur-lbl" style="color: #c4b5fd;">18px</span>
+                                    </div>
+                                    <input type="range" id="user-pref-uiBlur" data-no-track="true" min="0" max="100" value="18" style="width: 100%; accent-color: #c4b5fd; cursor: pointer;" oninput="window.handleUiAppearanceSliderChange(false)" onchange="window.handleUiAppearanceSliderChange(true)">
+                                </div>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-size: 0.7rem; color: var(--muted);">Applies uniform transparency &amp; frosted blur to all panels, modals, toasts, and cards.</span>
+                                <button type="button" class="btn-outline" onclick="window.resetUiAppearanceDefaults()" style="padding: 4px 10px; font-size: 0.72rem; border-radius: 7px; white-space: nowrap; cursor: pointer;">Reset Glass</button>
+                            </div>
+                        </div>
 
                         <!-- Live Mini 16:9 Preview -->
                         <div id="settings-dash-bg-preview" style="width: 100%; aspect-ratio: 16 / 6.5; border-radius: 14px; background: rgba(9, 11, 18, 0.65); border: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; padding: 10px 14px; box-sizing: border-box;">
@@ -30521,6 +30724,134 @@
                 `;
             }
 
+            window.handleUiAppearanceSliderChange = async function(persistToServer = false) {
+                const rawOp = parseInt(document.getElementById('user-pref-uiOpacity')?.value ?? '88', 10);
+                const rawBl = parseInt(document.getElementById('user-pref-uiBlur')?.value ?? '18', 10);
+                const op = Math.max(10, Math.min(100, Number.isFinite(rawOp) ? rawOp : 88));
+                const bl = Math.max(0, Math.min(100, Number.isFinite(rawBl) ? rawBl : 18));
+
+                const opLbl = document.getElementById('user-pref-uiOpacity-lbl');
+                const blLbl = document.getElementById('user-pref-uiBlur-lbl');
+                if (opLbl) opLbl.textContent = op + '%';
+                if (blLbl) blLbl.textContent = bl + 'px';
+
+                if (typeof window.applyNoraUiAppearance === 'function') {
+                    window.applyNoraUiAppearance(op, bl, true);
+                } else {
+                    const alpha = (op / 100).toFixed(2);
+                    const root = document.documentElement;
+                    root.style.setProperty('--nora-ui-opacity', alpha);
+                    root.style.setProperty('--nora-ui-blur', bl + 'px');
+                    root.style.setProperty('--nora-glass-bg', `rgba(14, 17, 26, ${alpha})`);
+                    root.style.setProperty('--nora-glass-backdrop', bl > 0 ? `blur(${bl}px)` : 'none');
+                    root.classList.add('nora-has-glass-override');
+                    try { localStorage.setItem('nora_ui_appearance_v1', JSON.stringify({ opacity: op, blur: bl })); } catch (_) {}
+                }
+
+                if (typeof currentDashboardSettings === 'object' && currentDashboardSettings) {
+                    currentDashboardSettings.uiOpacity = op;
+                    currentDashboardSettings.uiBlur = bl;
+                }
+
+                if (persistToServer) {
+                    const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token');
+                    if (t) {
+                        try {
+                            const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                            const mergedSettings = Object.assign({}, (typeof currentDashboardSettings === 'object' ? currentDashboardSettings : {}), { uiOpacity: op, uiBlur: bl });
+                            await fetch(apiBase + '/api/user/profile', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+                                body: JSON.stringify({ uiOpacity: op, uiBlur: bl, dashboardSettings: JSON.stringify(mergedSettings) })
+                            });
+                        } catch (_) {}
+                    }
+                    if (typeof showToast === 'function') {
+                        showToast(`UI glass updated (${op}% opacity, ${bl}px blur).`, 'success', { simpleInfo: true });
+                    }
+                }
+            };
+
+            window.resetUiAppearanceDefaults = function() {
+                const opEl = document.getElementById('user-pref-uiOpacity');
+                const blEl = document.getElementById('user-pref-uiBlur');
+                if (opEl) opEl.value = 88;
+                if (blEl) blEl.value = 18;
+                window.handleUiAppearanceSliderChange(true);
+            };
+
+            window.syncWinterSnowflakeTrigger = function() {
+                const locked = typeof window.isNoraWinterEventLocked === 'function' ? window.isNoraWinterEventLocked() : false;
+                const trig = document.getElementById('nora-winter-snowflake-trigger');
+                const badge = document.getElementById('nora-winter-event-status-badge');
+                if (trig) {
+                    trig.classList.toggle('is-locked', locked);
+                    trig.title = locked
+                        ? 'Winter Frost Mode is locked active until January 27th!'
+                        : 'Press several times to unlock Winter Frost Mode';
+                }
+                if (badge) {
+                    badge.style.display = locked ? 'inline-flex' : 'none';
+                }
+            };
+
+            window._winterSnowflakeClickCount = 0;
+            window._winterSnowflakeResetTimer = null;
+            window.handleSettingsSnowflakeClick = async function(btn) {
+                const el = btn || document.getElementById('nora-winter-snowflake-trigger');
+                if (el) {
+                    el.classList.remove('is-shaking');
+                    void el.offsetWidth;
+                    el.classList.add('is-shaking');
+                    clearTimeout(el._shakeT);
+                    el._shakeT = setTimeout(() => el.classList.remove('is-shaking'), 520);
+                }
+
+                const alreadyLocked = typeof window.isNoraWinterEventLocked === 'function' ? window.isNoraWinterEventLocked() : false;
+                if (alreadyLocked) {
+                    window.syncWinterSnowflakeTrigger();
+                    if (typeof showToast === 'function') {
+                        showToast('Winter Frost Mode is active and cannot be turned off until January 27th!', 'info', { simpleInfo: true });
+                    }
+                    return;
+                }
+
+                window._winterSnowflakeClickCount = (window._winterSnowflakeClickCount || 0) + 1;
+                clearTimeout(window._winterSnowflakeResetTimer);
+                window._winterSnowflakeResetTimer = setTimeout(() => { window._winterSnowflakeClickCount = 0; }, 5000);
+
+                if (window._winterSnowflakeClickCount < 5) {
+                    if (window._winterSnowflakeClickCount >= 3 && typeof showToast === 'function') {
+                        const rem = 5 - window._winterSnowflakeClickCount;
+                        showToast(`Winter Frost stirs... (${rem} more press${rem === 1 ? '' : 'es'})`, 'info', { simpleInfo: true });
+                    }
+                    return;
+                }
+
+                window._winterSnowflakeClickCount = 0;
+                const lockTs = typeof window.activateNoraWinterEventMode === 'function'
+                    ? window.activateNoraWinterEventMode()
+                    : Date.now() + 30 * 24 * 60 * 60 * 1000;
+                window.syncWinterSnowflakeTrigger();
+
+                const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token');
+                if (t) {
+                    try {
+                        const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+                        const merged = Object.assign({}, (typeof currentDashboardSettings === 'object' ? currentDashboardSettings : {}), { winterModeLockedUntil: lockTs });
+                        await fetch(apiBase + '/api/user/profile', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+                            body: JSON.stringify({ winterModeLockedUntil: lockTs, dashboardSettings: JSON.stringify(merged) })
+                        });
+                    } catch (_) {}
+                }
+
+                if (typeof showToast === 'function') {
+                    showToast('Winter Frost Mode activated! The seasonal theme stays locked on until January 27th.', 'success', { simpleInfo: true });
+                }
+            };
+
             window.injectDashboardBackgroundStudioUI = function() {
                 if (!document.getElementById('dashboard-bg-file-input')) {
                     const fi = document.createElement('input');
@@ -30547,6 +30878,23 @@
                     wrapper.innerHTML = buildDashboardBgStudioCardHtml();
                     pushCard.parentElement.insertBefore(wrapper.firstElementChild, pushCard);
                 }
+
+                // Restore saved Glass UI Appearance (Opacity 10-100, Blur 0-100) + Winter lock status
+                try {
+                    const appState = typeof window.getNoraUiAppearance === 'function' ? window.getNoraUiAppearance() : { opacity: 88, blur: 18 };
+                    const uiOpEl = document.getElementById('user-pref-uiOpacity');
+                    const uiOpLbl = document.getElementById('user-pref-uiOpacity-lbl');
+                    const uiBlEl = document.getElementById('user-pref-uiBlur');
+                    const uiBlLbl = document.getElementById('user-pref-uiBlur-lbl');
+                    if (uiOpEl) uiOpEl.value = appState.opacity;
+                    if (uiOpLbl) uiOpLbl.textContent = appState.opacity + '%';
+                    if (uiBlEl) uiBlEl.value = appState.blur;
+                    if (uiBlLbl) uiBlLbl.textContent = appState.blur + 'px';
+                    if (typeof window.applyNoraUiAppearance === 'function') {
+                        window.applyNoraUiAppearance(appState.opacity, appState.blur, true);
+                    }
+                    window.syncWinterSnowflakeTrigger();
+                } catch (_) {}
 
                 // Restore saved background from localStorage or currentUser.prefs
                 try {
@@ -32506,32 +32854,59 @@
 
         async function syncAndSaveLanguage(val, source) {
             const cleanVal = String(val || 'en').split(/[-_]/)[0].toLowerCase() || 'en';
-            localStorage.setItem('nora_language', cleanVal);
+            try { localStorage.setItem('nora_language', cleanVal); } catch (_) {}
             const prefSelect = document.getElementById('pref-language');
             if (prefSelect && prefSelect.value !== cleanVal) prefSelect.value = cleanVal;
             if (typeof window.applyLanguageTranslations === 'function') {
                 window.applyLanguageTranslations(cleanVal);
             }
-            const t = sessionStorage.getItem('discord_token');
-            if (t) {
-                try {
-                    await fetch((typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '') + '/api/user/profile', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
-                        body: JSON.stringify({ language: cleanVal })
-                    });
-                    if (window.currentUser) {
-                        if (!window.currentUser.prefs) window.currentUser.prefs = {};
-                        window.currentUser.prefs.language = cleanVal;
-                    }
-                    const toastMsg = typeof window.translateText === 'function' ? window.translateText('Language updated!') : 'Language updated!';
-                    showToast(toastMsg, 'success');
-                } catch (e) {
-                    console.error('Failed to sync language to backend', e);
-                }
-            }
+            const toastMsg = typeof window.translateText === 'function' ? window.translateText('Language updated!') : 'Language updated!';
+            showToast(toastMsg, 'success', { simpleInfo: true });
         }
         window.syncAndSaveLanguage = syncAndSaveLanguage;
+
+        async function syncAndSaveInAppLanguage(val) {
+            const raw = String(val || 'auto').trim().toLowerCase();
+            const cleanVal = (raw === 'auto' || raw === 'discord') ? raw : (raw.split(/[-_]/)[0] || 'auto');
+            if (typeof currentDashboardSettings === 'object' && currentDashboardSettings) {
+                currentDashboardSettings.inAppLanguage = cleanVal;
+            }
+            try { localStorage.setItem('inAppLanguage', cleanVal); } catch (_) {}
+            const el = document.getElementById('pref-inapp-language');
+            if (el && el.value !== cleanVal) el.value = cleanVal;
+
+            const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token');
+            if (t) {
+                try {
+                    const nextDashSettings = Object.assign({}, (typeof currentDashboardSettings === 'object' ? currentDashboardSettings : {}), { inAppLanguage: cleanVal });
+                    const payload = {
+                        inAppLanguage: cleanVal,
+                        dashboardSettings: JSON.stringify(nextDashSettings)
+                    };
+                    if (cleanVal !== 'auto' && cleanVal !== 'discord') {
+                        payload.language = cleanVal;
+                    }
+                    const res = await fetch((typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '') + '/api/user/profile', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${t}` },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!res.ok) throw new Error('Could not save In-App Language preference.');
+                    if (window.currentUser) {
+                        if (!window.currentUser.prefs) window.currentUser.prefs = {};
+                        window.currentUser.prefs.dashboardSettings = nextDashSettings;
+                        if (payload.language) window.currentUser.prefs.language = payload.language;
+                    }
+                    showToast('In-App Command Language saved across all devices!', 'success', { simpleInfo: true });
+                } catch (e) {
+                    console.error('Failed to sync in-app language to backend', e);
+                    showToast(e.message || 'Failed to save In-App Language.', 'error');
+                }
+            } else {
+                showToast('In-App Command Language updated!', 'success', { simpleInfo: true });
+            }
+        }
+        window.syncAndSaveInAppLanguage = syncAndSaveInAppLanguage;
 
         // DASHBOARD_I18N is loaded globally from /translate.js
 
@@ -41877,7 +42252,7 @@ window.fetchRobloxStatus = async function(t) {
                 </div>
             </div>
             <div style="font-size: 0.8rem; color: #7dd3fc; margin-bottom: 20px;">
-                🌟 Official Channels: YouTube <strong>@Vaztinix</strong> • Support <strong>/support</strong> • Creator <strong>Damien Adams</strong>
+                🌟 Official Channels: YouTube <strong>@Vaztinix</strong> • Support <strong>/support</strong> • Engineered by <strong>Nora Studios</strong>
             </div>
             <button onclick="document.getElementById('nora-secret-vault-modal').style.display='none'" style="background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; border: none; padding: 10px 28px; border-radius: 999px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(56, 189, 248, 0.35);">Keep It Secret 🤫</button>
         </div>

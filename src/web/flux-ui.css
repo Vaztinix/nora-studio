@@ -345,7 +345,9 @@ body {
 /* ===== LINEAR SURFACES & POINTER SPOTLIGHT CARDS ===== */
 .linear-card {
   position: relative;
-  background: var(--nora-surface);
+  background: var(--nora-glass-bg, var(--nora-surface));
+  backdrop-filter: var(--nora-glass-backdrop, none);
+  -webkit-backdrop-filter: var(--nora-glass-backdrop, none);
   border: 1px solid var(--nora-border);
   border-radius: var(--nora-radius-lg);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
@@ -984,4 +986,161 @@ pre code {
 
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { transition: none !important; }
+}
+
+/* ==========================================================================
+   GLOBAL GLASS OPACITY (10-100) & BLUR (0-100) + WINTER FROST EVENT THEME
+   ========================================================================== */
+:root {
+  --nora-ui-opacity: 0.92;
+  --nora-ui-blur: 16px;
+  --nora-glass-bg: rgba(14, 16, 21, var(--nora-ui-opacity, 0.92));
+  --nora-glass-surface: rgba(15, 16, 20, var(--nora-ui-opacity, 0.92));
+  --nora-glass-backdrop: blur(var(--nora-ui-blur, 16px)) saturate(150%);
+}
+
+html.nora-has-glass-override .linear-card,
+html.nora-has-glass-override .panel,
+html.nora-has-glass-override .config-card,
+html.nora-has-glass-override .server-card,
+html.nora-has-glass-override .nora-sm-card,
+html.nora-has-glass-override .hero-banner,
+html.nora-has-glass-override .modal-box,
+html.nora-has-glass-override .linear-nav-dropdown,
+html.nora-has-glass-override .linear-cmdk-modal,
+html.nora-has-glass-override .status-hero,
+html.nora-has-glass-override .component-card,
+html.nora-has-glass-override .latency-chart-card,
+html.nora-has-glass-override .shard-card,
+html.nora-has-glass-override .incident-card,
+html.nora-has-glass-override .docs-aside,
+html.nora-has-glass-override .legal-aside {
+  background: var(--nora-glass-bg) !important;
+  backdrop-filter: var(--nora-glass-backdrop) !important;
+  -webkit-backdrop-filter: var(--nora-glass-backdrop) !important;
+}
+
+/* Reduced Motion Mode (Shared Sitewide) */
+html.nora-reduced-motion *,
+body.nora-reduced-motion * {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Winter Frost & Starlight Event Theme (Dec 5 – Jan 27, Non-Santa / Festive Wonderland) */
+@keyframes noraWinterAuroraShift {
+  0% { transform: translateX(-50%) translateY(0px) scale(1); opacity: 0.72; }
+  50% { transform: translateX(-48%) translateY(8px) scale(1.04); opacity: 0.96; }
+  100% { transform: translateX(-50%) translateY(0px) scale(1); opacity: 0.72; }
+}
+
+@keyframes noraWinterGarlandTwinkle {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+
+@keyframes noraSnowflakeIdleWiggle {
+  0%, 84%, 100% { transform: rotate(0deg) scale(1); }
+  88% { transform: rotate(-11deg) scale(1.06); }
+  92% { transform: rotate(11deg) scale(1.08); }
+  96% { transform: rotate(-6deg) scale(1.04); }
+}
+
+@keyframes noraSnowflakeShakeHard {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  15% { transform: translate(-3px, -1px) rotate(-18deg) scale(1.22); }
+  30% { transform: translate(3px, 1px) rotate(18deg) scale(1.24); }
+  45% { transform: translate(-3px, 1px) rotate(-14deg) scale(1.2); }
+  60% { transform: translate(3px, -1px) rotate(14deg) scale(1.18); }
+  75% { transform: translate(-2px, 0) rotate(-8deg) scale(1.12); }
+}
+
+html.nora-winter-mode .linear-horizon {
+  background: radial-gradient(ellipse 72% 56% at 50% 35%, rgba(125, 211, 252, 0.24) 0%, rgba(52, 211, 153, 0.14) 45%, rgba(192, 132, 252, 0.08) 72%, transparent 85%) !important;
+  animation: noraWinterAuroraShift 9s ease-in-out infinite;
+}
+
+html.nora-winter-mode .linear-header,
+html.nora-winter-mode .topbar {
+  border-bottom-color: rgba(125, 211, 252, 0.28) !important;
+  box-shadow: 0 8px 28px rgba(56, 189, 248, 0.12) !important;
+}
+
+html.nora-winter-mode .linear-card,
+html.nora-winter-mode .panel,
+html.nora-winter-mode .config-card,
+html.nora-winter-mode .nora-sm-card,
+html.nora-winter-mode .hero-banner {
+  border-color: rgba(125, 211, 252, 0.22) !important;
+  box-shadow: 0 12px 34px rgba(2, 12, 27, 0.55), inset 0 1px 0 rgba(224, 242, 254, 0.12) !important;
+}
+
+#nora-winter-snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 99980;
+  opacity: 0.92;
+}
+
+#nora-winter-garland-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  pointer-events: none;
+  z-index: 99985;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+}
+
+.nora-winter-bulb {
+  width: 6px;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 50%;
+  animation: noraWinterGarlandTwinkle 2.4s ease-in-out infinite;
+}
+
+.nora-winter-settings-snowflake {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(125, 211, 252, 0.08);
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  color: #bae6fd;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  z-index: 20;
+  user-select: none;
+  animation: noraSnowflakeIdleWiggle 4.5s ease-in-out infinite;
+  transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.nora-winter-settings-snowflake:hover {
+  background: rgba(125, 211, 252, 0.18);
+  border-color: rgba(186, 230, 253, 0.55);
+  box-shadow: 0 0 18px rgba(125, 211, 252, 0.35);
+}
+
+.nora-winter-settings-snowflake.shaking {
+  animation: noraSnowflakeShakeHard 0.42s ease !important;
+}
+
+.nora-winter-settings-snowflake.locked {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(186, 230, 253, 0.65);
+  color: #ffffff;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
 }

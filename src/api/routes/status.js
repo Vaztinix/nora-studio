@@ -911,7 +911,7 @@ module.exports = function(client) {
                 lastWorkingPing: lastKnownGoodPing,
                 deadPing: isGatewayReady ? null : 0,
                 pingQuality: isGatewayReady
-                    ? (wsPing < 75 ? 'Optimal' : (wsPing < 160 ? 'Good' : 'Elevated'))
+                    ? (wsPing < 75 ? 'Excellent' : (wsPing < 160 ? 'Good' : 'Elevated'))
                     : `Offline (Last Working: ${lastKnownGoodPing} ms)`,
                 memory: {
                     heapUsedMB,
