@@ -54,7 +54,8 @@ module.exports = {
             const allowedRoles = allowedRole ? JSON.stringify([allowedRole.id]) : '[]';
 
             const { isPremium, getBenefits, getLocalizedStudioProPricing } = require('../../utils/premiumManager');
-            const activeLang = (typeof interaction._getNoraLanguage === 'function' ? await interaction._getNoraLanguage() : interaction.noraLang) || interaction.locale || 'en-US';
+            const langSource = typeof interaction._getNoraLanguage === 'function' ? interaction._getNoraLanguage() : interaction.noraLang;
+            const activeLang = (await Promise.resolve(langSource)) || interaction.locale || 'en-US';
             const premium = Boolean(isPremium(interaction));
             const benefits = getBenefits(premium, activeLang);
             const proPricing = getLocalizedStudioProPricing(activeLang);
