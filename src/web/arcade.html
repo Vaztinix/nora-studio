@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <script>
+      (function () {
+        var p = (window.location.pathname || '').replace(/\/+$/, '');
+        var s = window.location.search || '';
+        if (p === '/arcade' && !s.includes('frame_id') && !s.includes('instance_id')) {
+          window.location.replace('/games' + s);
+        }
+      })();
+    </script>
     <title>Nora Overdrive: Cyber Assault • Official Nora Arcade</title>
   <meta name="author" content="Damien Adams (Vaztinix)">
     <link rel="icon" type="image/png" href="/nora.png">
@@ -930,8 +939,8 @@
     <script src="https://cdn.jsdelivr.net/npm/@discord/embedded-app-sdk@1.0.0/output/index.min.js"></script>
     <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
 
-  <link rel="stylesheet" href="/flux-ui.css">
-  <script src="/flux-ui.js" defer></script>
+  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
+  <script src="/flux-ui.js?v=5.5" defer></script>
   <style id="nora-linear-page-override">
     :root {
       --bg-base: #08090a !important;
@@ -986,6 +995,9 @@
                 <button type="button" class="arcade-btn" onclick="openLeaderboard()">
                     <i class="fas fa-trophy"></i> Rankings
                 </button>
+                <a href="/games" class="arcade-btn">
+                    <i class="fas fa-gamepad"></i> All Games
+                </a>
                 <a href="/dashboard" class="arcade-btn">
                     <i class="fas fa-arrow-left"></i> Dashboard
                 </a>
@@ -4399,8 +4411,10 @@
                 
                 const customInput = document.getElementById('custom-discord-name');
                 const customName = customInput ? customInput.value.trim() : '';
+                const ah = (window.location.hostname || '').toLowerCase();
+                const arcadeApiBase = (ah === 'discordsays.com' || ah.endsWith('.discordsays.com')) ? '' : ((ah === 'localhost' || ah === '127.0.0.1' || ah === 'api.vaztinix.dev') ? window.location.origin : 'https://api.vaztinix.dev');
 
-                const res = await fetch('/api/arcade/score', {
+                const res = await fetch(arcadeApiBase + '/api/arcade/score', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -4446,7 +4460,9 @@
             container.innerHTML = '<div style="padding: 20px; color: var(--text-muted);">Fetching Top Nora Pilots...</div>';
 
             try {
-                const res = await fetch('/api/arcade/leaderboard');
+                const ah = (window.location.hostname || '').toLowerCase();
+                const arcadeApiBase = (ah === 'discordsays.com' || ah.endsWith('.discordsays.com')) ? '' : ((ah === 'localhost' || ah === '127.0.0.1' || ah === 'api.vaztinix.dev') ? window.location.origin : 'https://api.vaztinix.dev');
+                const res = await fetch(arcadeApiBase + '/api/arcade/leaderboard');
                 if (res.ok) {
                     const data = await res.json();
                     if (data && data.leaderboard && data.leaderboard.length > 0) {

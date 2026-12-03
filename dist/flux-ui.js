@@ -1629,11 +1629,20 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     }
   }
 
+  window.getNoraApiBase = function() {
+    if (typeof window.getApiBaseUrl === 'function') return String(window.getApiBaseUrl() || '').replace(/\/$/, '');
+    const h = ((window.location && window.location.hostname) || '').toLowerCase();
+    if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === 'api.vaztinix.dev') {
+      return (window.location && window.location.origin) || '';
+    }
+    return (window.__NORA_API_BASE_URL__ || 'https://api.vaztinix.dev').replace(/\/$/, '');
+  };
+
   async function persistWinterRemotePrefs(prefs) {
     try {
       const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token');
       if (!t) return;
-      const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+      const apiBase = window.getNoraApiBase();
       await fetch(apiBase + '/api/user/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
@@ -1716,10 +1725,36 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     }
   } catch (_) {}
 
+  function mountHeaderWinterToggle() {
+    const actionsEl = document.querySelector('.linear-header-actions');
+    if (!actionsEl || document.getElementById('nora-header-winter-toggle')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'nora-header-winter-toggle';
+    btn.className = 'linear-winter-header-btn';
+    btn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.34" y1="7" x2="20.66" y2="17"/><line x1="20.66" y1="7" x2="3.34" y2="17"/><path d="m9.5 4.5 2.5 2.5 2.5-2.5"/><path d="m9.5 19.5 2.5-2.5 2.5 2.5"/><path d="m4.5 9.5 3.3 1-1 3.3"/><path d="m19.5 14.5-3.3-1 1-3.3"/></svg>';
+    const syncBtnState = () => {
+      const active = typeof window.isNoraWinterModeActive === 'function' && window.isNoraWinterModeActive();
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      btn.setAttribute('title', active ? 'Winter Mode: ON (Click to turn OFF)' : 'Winter Mode: OFF (Click to turn ON)');
+    };
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (typeof window.toggleNoraWinterMode === 'function') window.toggleNoraWinterMode();
+      syncBtnState();
+    });
+    window.addEventListener('nora:winterchange', syncBtnState);
+    syncBtnState();
+    const searchBtn = actionsEl.querySelector('.linear-cmdk-trigger');
+    if (searchBtn) actionsEl.insertBefore(btn, searchBtn);
+    else actionsEl.prepend(btn);
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
     const ap = window.getNoraUiAppearance();
     if (ap.customized) window.applyNoraUiAppearance(ap.opacity, ap.blur, false);
     if (getStoredWinterEventState()) mountWinterAnimations();
+    mountHeaderWinterToggle();
   initSkyAuraBackdrop();
   if (typeof window.applyDeviceSearchShortcuts === 'function') window.applyDeviceSearchShortcuts();
   window.addEventListener('resize', () => {
@@ -1959,7 +1994,7 @@ window.applyDeviceSearchShortcuts = function() {
         if (_reportedPublicErr.has(cleanMsg)) return;
         _reportedPublicErr.add(cleanMsg);
         const code = 'ERR-' + Date.now().toString(36).toUpperCase().slice(-5) + '-WEB';
-        const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '').replace(/\/$/, '');
+        const apiBase = typeof window.getNoraApiBase === 'function' ? window.getNoraApiBase() : (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '').replace(/\/$/, '');
         fetch(apiBase + '/api/telemetry/error-report', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

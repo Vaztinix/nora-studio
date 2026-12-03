@@ -11,8 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
-  <script src="/flux-ui.js?v=5.4" defer></script>
+  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
+  <script src="/flux-ui.js?v=5.5" defer></script>
   <style>
     .games-shell {
       max-width: 1240px;
@@ -744,6 +744,14 @@
         return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       }
 
+      function getGamesApiBase() {
+        const h = (window.location.hostname || '').toLowerCase();
+        if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === 'api.vaztinix.dev') {
+          return window.location.origin;
+        }
+        return window.__NORA_API_BASE_URL__ || 'https://api.vaztinix.dev';
+      }
+
       const isMobileDevice = window.matchMedia('(pointer: coarse)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
       const CURRENT_DEVICE = isMobileDevice ? 'mobile' : 'pc';
       const chipEl = document.getElementById('detected-device-chip');
@@ -780,7 +788,7 @@
             || localStorage.getItem('token');
           if (!tok) return;
           currentToken = tok;
-          const res = await fetch('/api/user/me', { headers: { Authorization: 'Bearer ' + tok } });
+          const res = await fetch(getGamesApiBase() + '/api/user/me', { headers: { Authorization: 'Bearer ' + tok } });
           if (!res.ok) return;
           const data = await res.json();
           const u = data.user || data;
@@ -833,7 +841,7 @@
         if (statusEl) statusEl.textContent = 'Saving score...';
 
         try {
-          const res = await fetch('/api/games/score', {
+          const res = await fetch(getGamesApiBase() + '/api/games/score', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -897,7 +905,7 @@
         const labelEl = document.getElementById('lb-summary-label');
         if (!listEl) return;
         try {
-          const url = '/api/games/leaderboard?game=' + encodeURIComponent(activeLbGame) + '&device=' + encodeURIComponent(activeDeviceFilter) + '&limit=25';
+          const url = getGamesApiBase() + '/api/games/leaderboard?game=' + encodeURIComponent(activeLbGame) + '&device=' + encodeURIComponent(activeDeviceFilter) + '&limit=25';
           const res = await fetch(url);
           const data = await res.json();
           const rows = data.leaderboard || [];

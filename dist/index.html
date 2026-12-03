@@ -46,10 +46,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
-  <script src="/flux-ui.js?v=5.4" defer></script>
+  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
+  <script src="/flux-ui.js?v=5.5" defer></script>
   <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
-  <script src="/nora-sentinel.js?v=5.0" defer></script>
+  <script src="/nora-sentinel.js?v=5.5" defer></script>
 
   <style>
     /* Home Page Layout & Linear Showcase Styles */
@@ -575,6 +575,7 @@
           <a href="/" class="linear-nav-trigger active">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
             <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/games" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Games Hub</span><span class="linear-dropdown-desc">2048, Cyber Serpent, Memory, Reflex &amp; Overdrive</span></a>
             <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">72-Command Explorer</span><span class="linear-dropdown-desc">Slash (/) &amp; @Nora mention triggers</span></a>
             <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Zero-Access architecture &amp; /mycard</span></a>
             <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI Engine</span><span class="linear-dropdown-desc">NoraAI Copilot &amp; Gemini Hybrid</span></a>
@@ -607,7 +608,7 @@
           <div class="linear-nav-dropdown">
             <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
             <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">LIVE, 6H &amp; 24H telemetry charts</span></a>
-            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="https://api.vaztinix.dev/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>
         </div>
@@ -646,6 +647,8 @@
     <a href="/" class="linear-nav-link">Home Overview</a>
     <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
     <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/slash-commands" class="linear-nav-link">Slash Commands Guide</a>
+    <a href="/games" class="linear-nav-link">Nora Games Hub</a>
     <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
     <a href="/status" class="linear-nav-link">System Status</a>
     <a href="/team" class="linear-nav-link">Team Directory</a>
@@ -1287,7 +1290,7 @@
       { name: 'youtube', cat: 'moderation', desc: 'Subscribe Discord channels to YouTube uploads (@Vaztinix).' },
       { name: 'rank', cat: 'leveling', desc: 'Render crisp custom SVG/PNG server rank progress card.' },
       { name: 'leaderboard', cat: 'leveling', desc: 'Browse top active text and voice XP members cleanly.' },
-      { name: 'arcade', cat: 'fun', desc: 'Launch Nora Overdrive Roguelite Discord Activity.' },
+      { name: 'arcade', cat: 'fun', desc: 'Open Nora Games Hub (2048, Serpent, Memory, Reflex & Overdrive).' },
       { name: 'counting', cat: 'fun', desc: 'Sequential counting game with full expression math engine.' },
       { name: 'onewordstory', cat: 'fun', desc: 'Collaborative one-word-at-a-time story generator.' },
       { name: 'starboard', cat: 'fun', desc: 'Manage starboard highlights, thresholds, and ignored channels.' },
@@ -1343,17 +1346,31 @@
     };
     renderHomeCommands();
 
-    // 3. Safe Telemetry Hydration (works cleanly in WEB_ONLY localhost mode without console errors)
-    fetch('/telemetry.json')
-      .then(r => r.ok ? r.json() : null)
-      .then(data => {
-        if (!data) return;
-        const sEl = document.getElementById('stat-servers');
-        const cEl = document.getElementById('stat-commands');
-        if (sEl && data.serverCount) sEl.textContent = data.serverCount + '+ Servers';
-        if (cEl && data.commandCount) cEl.textContent = data.commandCount + ' Commands';
-      })
-      .catch(() => {});
+    // 3. Live & Fallback Telemetry Hydration (resolves api.vaztinix.dev on GitHub Pages, local origin on localhost)
+    (async function hydrateHomeStats() {
+      const h = (window.location && window.location.hostname || '').toLowerCase();
+      const apiBase = (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === 'api.vaztinix.dev')
+        ? window.location.origin
+        : 'https://api.vaztinix.dev';
+      let data = null;
+      try {
+        const res = await fetch(apiBase + '/api/public/stats');
+        if (res.ok) data = await res.json();
+      } catch (_) {}
+      if (!data) {
+        try {
+          const res = await fetch('/telemetry.json');
+          if (res.ok) data = await res.json();
+        } catch (_) {}
+      }
+      if (!data) return;
+      const srv = data.servers || data.serverCount;
+      const cmds = data.commands || data.commandCount;
+      const sEl = document.getElementById('stat-servers');
+      const cEl = document.getElementById('stat-commands');
+      if (sEl && srv) sEl.textContent = srv + '+ Servers';
+      if (cEl && cmds) cEl.textContent = cmds + ' Commands';
+    })();
   </script>
 </body>
 </html>

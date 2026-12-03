@@ -12,8 +12,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
-  <script src="/flux-ui.js?v=5.4" defer></script>
+  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
+  <script src="/flux-ui.js?v=5.5" defer></script>
 </head>
 
 <body style="min-height:100vh;display:flex;flex-direction:column;background:#08090a;color:#f7f8f8;">
@@ -260,6 +260,14 @@
       }).join('');
     }
 
+    function getOfflineApiBase() {
+      const h = (window.location && window.location.hostname || '').toLowerCase();
+      if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === 'api.vaztinix.dev') {
+        return window.location.origin;
+      }
+      return 'https://api.vaztinix.dev';
+    }
+
     async function probeStandbyHealth() {
       let fallbackTelem = null;
       try {
@@ -267,39 +275,47 @@
         if (tr.ok) fallbackTelem = await tr.json();
       } catch (_) {}
 
-      try {
-        const r = await fetch('/api/status/public', { cache: 'no-store' });
-        const d = await r.json();
-        if (d && d.serverCount) document.getElementById('off-srv-count').textContent = Number(d.serverCount).toLocaleString();
-        const showPing = (d.lastWorkingPing && d.lastWorkingPing > 0) ? d.lastWorkingPing : (d.ping || fallbackTelem?.lastWorkingPing || 38);
-        document.getElementById('off-last-ping').textContent = showPing + ' ms';
-        if (d && d.components && d.components.noraDatabase) {
-          document.getElementById('off-db-status').textContent = d.components.noraDatabase.label || 'Operational';
-        }
-        _offSinceIso = d.offlineSince || fallbackTelem?.offlineSince || localStorage.getItem('nora_offline_since_v1') || null;
-        if (_offSinceIso) {
-          updateOffDurationUi();
-          if (!_offTickId) _offTickId = setInterval(updateOffDurationUi, 1000);
-        } else {
-          document.getElementById('off-duration').textContent = d.isGatewayOnline ? 'Online' : '--';
-          document.getElementById('off-went-offline').textContent = d.isGatewayOnline ? 'Gateway Connected' : 'Standby';
-        }
-        const incIdEl = document.getElementById('off-incident-id');
-        const activeCode = d.activeIncidentCode || fallbackTelem?.activeIncidentCode || null;
-        if (incIdEl) incIdEl.textContent = activeCode || (d.isGatewayOnline ? 'NO ACTIVE OUTAGE' : 'INC-STANDBY');
-        renderOffIncidents(Array.isArray(d.incidents) && d.incidents.length ? d.incidents : (fallbackTelem?.recentIncidents || []));
-        if (r.ok && d && d.systemStatus !== 'outage') {
-          document.getElementById('off-online-banner').style.display = 'block';
-          const pill = document.getElementById('off-state-pill');
-          if (pill) {
-            pill.textContent = d.systemStatus === 'online' ? 'GATEWAY ONLINE' : 'WEB STUDIO ONLINE (BOT STANDBY)';
-            pill.style.background = 'rgba(76,183,130,0.12)';
-            pill.style.borderColor = 'rgba(76,183,130,0.38)';
-            pill.style.color = '#86efac';
+      const statusEndpoints = [getOfflineApiBase() + '/api/status/public'];
+      if (getOfflineApiBase() !== window.location.origin) {
+        statusEndpoints.push('/api/status/public');
+      }
+
+      for (const ep of statusEndpoints) {
+        try {
+          const r = await fetch(ep, { cache: 'no-store' });
+          if (!r.ok && r.status === 404) continue;
+          const d = await r.json();
+          if (d && d.serverCount) document.getElementById('off-srv-count').textContent = Number(d.serverCount).toLocaleString();
+          const showPing = (d.lastWorkingPing && d.lastWorkingPing > 0) ? d.lastWorkingPing : (d.ping || fallbackTelem?.lastWorkingPing || 38);
+          document.getElementById('off-last-ping').textContent = showPing + ' ms';
+          if (d && d.components && d.components.noraDatabase) {
+            document.getElementById('off-db-status').textContent = d.components.noraDatabase.label || 'Operational';
           }
-        }
-        return;
-      } catch (_) {}
+          _offSinceIso = d.offlineSince || fallbackTelem?.offlineSince || localStorage.getItem('nora_offline_since_v1') || null;
+          if (_offSinceIso) {
+            updateOffDurationUi();
+            if (!_offTickId) _offTickId = setInterval(updateOffDurationUi, 1000);
+          } else {
+            document.getElementById('off-duration').textContent = d.isGatewayOnline ? 'Online' : '--';
+            document.getElementById('off-went-offline').textContent = d.isGatewayOnline ? 'Gateway Connected' : 'Standby';
+          }
+          const incIdEl = document.getElementById('off-incident-id');
+          const activeCode = d.activeIncidentCode || fallbackTelem?.activeIncidentCode || null;
+          if (incIdEl) incIdEl.textContent = activeCode || (d.isGatewayOnline ? 'NO ACTIVE OUTAGE' : 'INC-STANDBY');
+          renderOffIncidents(Array.isArray(d.incidents) && d.incidents.length ? d.incidents : (fallbackTelem?.recentIncidents || []));
+          if (r.ok && d && d.systemStatus !== 'outage') {
+            document.getElementById('off-online-banner').style.display = 'block';
+            const pill = document.getElementById('off-state-pill');
+            if (pill) {
+              pill.textContent = d.systemStatus === 'online' ? 'GATEWAY ONLINE' : 'WEB STUDIO ONLINE (BOT STANDBY)';
+              pill.style.background = 'rgba(76,183,130,0.12)';
+              pill.style.borderColor = 'rgba(76,183,130,0.38)';
+              pill.style.color = '#86efac';
+            }
+          }
+          return;
+        } catch (_) {}
+      }
 
       if (fallbackTelem) {
         if (fallbackTelem.serverCount) document.getElementById('off-srv-count').textContent = Number(fallbackTelem.serverCount).toLocaleString();

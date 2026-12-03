@@ -1350,3 +1350,39 @@ html.nora-winter-mode ::selection {
   color: #ffffff;
   box-shadow: 0 0 24px rgba(56, 189, 248, 0.5);
 }
+
+.linear-winter-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--nora-border);
+  color: #8a8f98;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+
+.linear-winter-header-btn:hover {
+  border-color: rgba(125, 211, 252, 0.45);
+  color: #bae6fd;
+  background: rgba(56, 189, 248, 0.1);
+}
+
+html.nora-winter-mode .linear-winter-header-btn {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: rgba(125, 211, 252, 0.52);
+  color: #e0f2fe;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+}
+
+@media (max-width: 640px) {
+  .linear-winter-header-btn {
+    min-height: 40px;
+    width: 40px;
+  }
+}
