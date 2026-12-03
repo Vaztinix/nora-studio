@@ -1,3 +1,13 @@
+<!-- HTML / Website Footer or Server Portal -->
+<img src="https://vaztinix.dev/api/public/badge/servers.svg" alt="Nora Servers">
+<img src="https://vaztinix.dev/api/public/badge/status.svg" alt="Nora Status">
+
+<!-- GitHub README Markdown / Shields.io Dynamic Endpoint -->
+![Nora Servers](https://img.shields.io/endpoint?url=https://vaztinix.dev/api/public/badge?metric=servers&format=shields)
+
+
+
+
 <div align="center">
 
 # Nora 5.0 (`v5.0.0-rc.1`)
