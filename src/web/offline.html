@@ -166,21 +166,36 @@
         </p>
 
         <div id="offline-snapshot-box"
-          style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+          style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px;">
           <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
             <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">Servers Tracked
             </div>
-            <div id="off-srv-count" style="font-size:1.15rem;font-weight:600;color:#ffffff;margin-top:4px;">105</div>
+            <div id="off-srv-count" style="font-size:1.1rem;font-weight:600;color:#ffffff;margin-top:4px;">105</div>
           </div>
           <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
             <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">SQLite Vaults
             </div>
-            <div id="off-db-status" style="font-size:1.15rem;font-weight:600;color:#4cb782;margin-top:4px;">Intact</div>
+            <div id="off-db-status" style="font-size:1.1rem;font-weight:600;color:#4cb782;margin-top:4px;">Intact</div>
           </div>
           <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
-            <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">Last Sync</div>
-            <div id="off-last-ping" style="font-size:1.15rem;font-weight:600;color:#ffffff;margin-top:4px;">24 ms</div>
+            <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">Last Working Ping</div>
+            <div id="off-last-ping" style="font-size:1.1rem;font-weight:600;color:#ffffff;margin-top:4px;">38 ms</div>
           </div>
+          <div style="background:#08090a;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px;">
+            <div style="font-size:0.7rem;color:#62666d;text-transform:uppercase;letter-spacing:0.05em;">Offline Elapsed</div>
+            <div id="off-duration" style="font-size:1.1rem;font-weight:600;color:#fca5a5;margin-top:4px;font-family:var(--nora-font-mono);">--</div>
+          </div>
+        </div>
+
+        <div id="off-incident-meta"
+          style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);margin-bottom:16px;font-size:0.76rem;color:#94a3b8;">
+          <span>Went offline: <strong id="off-went-offline" style="color:#ffffff;">Preserving timestamp...</strong></span>
+          <span id="off-incident-id" style="font-family:var(--nora-font-mono);font-size:0.72rem;padding:2px 8px;border-radius:5px;background:rgba(235,87,87,0.12);border:1px solid rgba(235,87,87,0.3);color:#fca5a5;">INC-STANDBY</span>
+        </div>
+
+        <div id="off-recent-incidents" style="margin-bottom:18px;display:none;">
+          <div style="font-size:0.72rem;font-weight:600;color:#8a8f98;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:8px;">Recent Offline &amp; Degraded Incidents</div>
+          <div id="off-recent-incidents-list" style="display:flex;flex-direction:column;gap:6px;max-height:175px;overflow-y:auto;"></div>
         </div>
 
         <div id="off-online-banner"
@@ -200,15 +215,79 @@
   </main>
 
   <script>
+    let _offSinceIso = null;
+    let _offTickId = null;
+
+    function formatOffDur(sec) {
+      const s = Math.max(0, Math.round(sec || 0));
+      if (s < 60) return s + 's';
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (d > 0) return d + 'd ' + h + 'h ' + m + 'm';
+      if (h > 0) return h + 'h ' + m + 'm ' + (s % 60) + 's';
+      return m + 'm ' + (s % 60) + 's';
+    }
+
+    function updateOffDurationUi() {
+      if (!_offSinceIso) return;
+      const ms = new Date(_offSinceIso).getTime();
+      if (!Number.isFinite(ms)) return;
+      const el = document.getElementById('off-duration');
+      if (el) el.textContent = formatOffDur((Date.now() - ms) / 1000);
+      const wentEl = document.getElementById('off-went-offline');
+      if (wentEl) wentEl.textContent = new Date(ms).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
+    function renderOffIncidents(list) {
+      const wrap = document.getElementById('off-recent-incidents');
+      const box = document.getElementById('off-recent-incidents-list');
+      if (!wrap || !box || !Array.isArray(list) || list.length === 0) return;
+      wrap.style.display = 'block';
+      box.innerHTML = list.slice(0, 6).map(inc => {
+        const code = String(inc.incidentCode || inc.id || 'INC-AUTO').replace(/</g, '&lt;');
+        const sev = String(inc.severity || 'info').toUpperCase();
+        const st = inc.isResolved ? 'RESOLVED' : 'ONGOING';
+        const title = String(inc.title || 'Status Event').replace(/</g, '&lt;');
+        const ts = inc.createdAt ? new Date(inc.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:7px;background:#08090a;border:1px solid rgba(255,255,255,0.07);font-size:0.75rem;">' +
+          '<div style="display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;">' +
+          '<span style="font-family:var(--nora-font-mono);font-size:0.67rem;color:#cbd5e1;background:rgba(255,255,255,0.06);padding:1px 5px;border-radius:4px;">' + code + '</span>' +
+          '<span style="color:#f7f8f8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + title + '</span>' +
+          '</div>' +
+          '<span style="font-family:var(--nora-font-mono);font-size:0.67rem;color:#8a8f98;flex-shrink:0;">' + sev + ' • ' + st + (ts ? ' • ' + ts : '') + '</span>' +
+          '</div>';
+      }).join('');
+    }
+
     async function probeStandbyHealth() {
+      let fallbackTelem = null;
+      try {
+        const tr = await fetch('/telemetry.json', { cache: 'no-store' });
+        if (tr.ok) fallbackTelem = await tr.json();
+      } catch (_) {}
+
       try {
         const r = await fetch('/api/status/public', { cache: 'no-store' });
         const d = await r.json();
         if (d && d.serverCount) document.getElementById('off-srv-count').textContent = Number(d.serverCount).toLocaleString();
-        if (d && d.ping) document.getElementById('off-last-ping').textContent = d.ping + ' ms';
+        const showPing = (d.lastWorkingPing && d.lastWorkingPing > 0) ? d.lastWorkingPing : (d.ping || fallbackTelem?.lastWorkingPing || 38);
+        document.getElementById('off-last-ping').textContent = showPing + ' ms';
         if (d && d.components && d.components.noraDatabase) {
           document.getElementById('off-db-status').textContent = d.components.noraDatabase.label || 'Operational';
         }
+        _offSinceIso = d.offlineSince || fallbackTelem?.offlineSince || localStorage.getItem('nora_offline_since_v1') || null;
+        if (_offSinceIso) {
+          updateOffDurationUi();
+          if (!_offTickId) _offTickId = setInterval(updateOffDurationUi, 1000);
+        } else {
+          document.getElementById('off-duration').textContent = d.isGatewayOnline ? 'Online' : '--';
+          document.getElementById('off-went-offline').textContent = d.isGatewayOnline ? 'Gateway Connected' : 'Standby';
+        }
+        const incIdEl = document.getElementById('off-incident-id');
+        const activeCode = d.activeIncidentCode || fallbackTelem?.activeIncidentCode || null;
+        if (incIdEl) incIdEl.textContent = activeCode || (d.isGatewayOnline ? 'NO ACTIVE OUTAGE' : 'INC-STANDBY');
+        renderOffIncidents(Array.isArray(d.incidents) && d.incidents.length ? d.incidents : (fallbackTelem?.recentIncidents || []));
         if (r.ok && d && d.systemStatus !== 'outage') {
           document.getElementById('off-online-banner').style.display = 'block';
           const pill = document.getElementById('off-state-pill');
@@ -219,7 +298,27 @@
             pill.style.color = '#86efac';
           }
         }
-      } catch (_) { }
+        return;
+      } catch (_) {}
+
+      if (fallbackTelem) {
+        if (fallbackTelem.serverCount) document.getElementById('off-srv-count').textContent = Number(fallbackTelem.serverCount).toLocaleString();
+        const showPing = fallbackTelem.lastWorkingPing || fallbackTelem.ping || 38;
+        document.getElementById('off-last-ping').textContent = showPing + ' ms';
+        _offSinceIso = fallbackTelem.offlineSince || localStorage.getItem('nora_offline_since_v1') || new Date().toISOString();
+        updateOffDurationUi();
+        if (!_offTickId) _offTickId = setInterval(updateOffDurationUi, 1000);
+        if (fallbackTelem.activeIncidentCode) document.getElementById('off-incident-id').textContent = fallbackTelem.activeIncidentCode;
+        renderOffIncidents(fallbackTelem.recentIncidents || []);
+      } else {
+        try {
+          const cachedInc = JSON.parse(localStorage.getItem('nora_status_incidents_v1') || '[]');
+          _offSinceIso = localStorage.getItem('nora_offline_since_v1') || new Date().toISOString();
+          updateOffDurationUi();
+          if (!_offTickId) _offTickId = setInterval(updateOffDurationUi, 1000);
+          renderOffIncidents(cachedInc);
+        } catch (_) {}
+      }
     }
     probeStandbyHealth();
   </script>

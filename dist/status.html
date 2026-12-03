@@ -960,6 +960,126 @@
             padding-top: 10px;
         }
 
+        .hero-offline-meta {
+            display: none;
+            margin-top: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.76rem;
+        }
+        .hero-offline-meta.visible {
+            display: flex;
+        }
+        .offline-meta-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 7px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.28);
+            color: #fca5a5;
+            font-weight: 600;
+            font-family: 'Roboto Mono', 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+        }
+        .offline-meta-pill.standby {
+            background: rgba(56, 189, 248, 0.1);
+            border-color: rgba(56, 189, 248, 0.3);
+            color: #bae6fd;
+        }
+        .incident-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .incident-filter-pills {
+            display: inline-flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .inc-filter-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #949ba4;
+            padding: 5px 11px;
+            border-radius: 7px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+        .inc-filter-btn:hover {
+            color: #ffffff;
+            border-color: rgba(255, 255, 255, 0.18);
+        }
+        .inc-filter-btn.active {
+            background: rgba(94, 106, 210, 0.18);
+            border-color: rgba(94, 106, 210, 0.45);
+            color: #f7f8f8;
+        }
+        .inc-search-input {
+            background: rgba(15, 16, 20, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #f7f8f8;
+            border-radius: 8px;
+            padding: 6px 12px;
+            font-size: 0.78rem;
+            min-width: 240px;
+            outline: none;
+        }
+        .inc-search-input:focus {
+            border-color: rgba(94, 106, 210, 0.6);
+        }
+        .inc-id-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: 'Roboto Mono', 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .inc-id-pill:hover {
+            border-color: rgba(94, 106, 210, 0.65);
+            background: rgba(94, 106, 210, 0.18);
+            color: #ffffff;
+        }
+        .inc-component-pill {
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-size: 0.69rem;
+            font-weight: 600;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+        }
+        .inc-dev-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+            margin-top: 10px;
+            padding-top: 9px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.08);
+            font-family: 'Roboto Mono', 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            color: #8a8f98;
+        }
+        .inc-dev-meta strong {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
         .resolution-box {
             margin-top: 12px;
             background: rgba(16, 185, 129, 0.08);
@@ -1223,6 +1343,7 @@
                 <div class="hero-info">
                     <h1 id="hero-status-title">Checking System Status...</h1>
                     <p id="hero-status-desc">Checking system connections across Nora shards.</p>
+                    <div id="hero-offline-meta" class="hero-offline-meta" aria-live="polite"></div>
                 </div>
             </div>
             <div class="hero-right">
@@ -1335,7 +1456,21 @@
 
         <!-- Incident History -->
         <div class="section-header">
-            <div class="section-title">Incident History</div>
+            <div class="section-title">
+                Incident History
+                <span id="incident-total-badge" style="font-size:0.72rem;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);color:#94a3b8;">0 recorded</span>
+            </div>
+        </div>
+
+        <div class="incident-toolbar">
+            <div class="incident-filter-pills" id="incident-filter-pills">
+                <button type="button" class="inc-filter-btn active" onclick="setIncidentFilter('all', this)">All</button>
+                <button type="button" class="inc-filter-btn" onclick="setIncidentFilter('outage', this)">Offline / Outage</button>
+                <button type="button" class="inc-filter-btn" onclick="setIncidentFilter('degraded', this)">Degraded</button>
+                <button type="button" class="inc-filter-btn" onclick="setIncidentFilter('maintenance', this)">Maintenance</button>
+                <button type="button" class="inc-filter-btn" onclick="setIncidentFilter('ongoing', this)">Ongoing</button>
+            </div>
+            <input type="text" id="status-incident-search" class="inc-search-input" placeholder="Search INC- ID, component, or trigger..." oninput="setIncidentQuery(this.value)">
         </div>
 
         <div id="incidents-container" class="incident-list">
@@ -1364,7 +1499,7 @@
           <li><a href="/dashboard">Server Manager</a></li>
           <li><a href="/docs">Documentation</a></li>
           <li><a href="/verify">Roblox Verify</a></li>
-          <li><a href="/arcade">Overdrive Arcade</a></li>
+          <li><a href="/games">Nora Games</a></li>
         </ul>
       </div>
       <div class="linear-footer-col">
@@ -1421,22 +1556,204 @@
                 .replace(/'/g, '&#39;');
         }
 
+        function formatDurationDetailed(seconds) {
+            const s = Math.max(0, Math.round(Number(seconds) || 0));
+            if (s < 60) return `${s}s`;
+            const days = Math.floor(s / 86400);
+            const hours = Math.floor((s % 86400) / 3600);
+            const minutes = Math.floor((s % 3600) / 60);
+            const remS = s % 60;
+            if (days > 0) return `${days}d ${hours}h ${minutes}m`;
+            if (hours > 0) return `${hours}h ${minutes}m ${remS}s`;
+            return `${minutes}m ${remS}s`;
+        }
+
+        function deriveClientIncidentCode(inc) {
+            if (!inc || typeof inc !== 'object') return 'INC-AUTO';
+            if (inc.incidentCode && /^INC-/i.test(String(inc.incidentCode))) return String(inc.incidentCode).toUpperCase();
+            const rawId = String(inc.id ?? '').trim();
+            if (/^INC-/i.test(rawId)) return rawId.toUpperCase();
+            const rawDt = inc.createdAt || inc.startedAt || inc.timestamp || inc.resolvedAt;
+            const ms = rawDt ? new Date(rawDt).getTime() : NaN;
+            const stamp = Number.isFinite(ms) ? new Date(ms).toISOString().slice(0, 10).replace(/-/g, '') : '00000000';
+            if (/^\d+$/.test(rawId)) return `INC-${stamp}-DB${rawId.padStart(4, '0')}`;
+            if (/^tr-/i.test(rawId)) return `INC-${stamp}-${rawId.slice(3).toUpperCase().slice(0, 8)}`;
+            return `INC-${stamp}-${(rawId.replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(-4) || 'AUTO')}`;
+        }
+
         function sortIncidentsNewestFirst(list) {
             if (!Array.isArray(list)) return [];
             const deduped = [];
             const seen = new Set();
-            list.forEach(inc => {
-                if (!inc || typeof inc !== 'object') return;
-                const k = String(inc.id || (inc.title + '::' + String(inc.createdAt || inc.timestamp || '').slice(0, 16)));
+            list.forEach(rawInc => {
+                if (!rawInc || typeof rawInc !== 'object') return;
+                const inc = {
+                    ...rawInc,
+                    incidentCode: deriveClientIncidentCode(rawInc)
+                };
+                const k = String(inc.incidentCode || inc.id || (inc.title + '::' + String(inc.createdAt || inc.timestamp || '').slice(0, 16)));
                 if (seen.has(k)) return;
                 seen.add(k);
                 deduped.push(inc);
             });
             return deduped.sort((a, b) => {
-                const aMs = new Date(a.createdAt || a.timestamp || a.startedAt || a.resolvedAt || 0).getTime() || 0;
-                const bMs = new Date(b.createdAt || b.timestamp || b.startedAt || b.resolvedAt || 0).getTime() || 0;
+                const aMs = new Date(a.createdAt || a.startedAt || a.timestamp || a.resolvedAt || 0).getTime() || 0;
+                const bMs = new Date(b.createdAt || b.startedAt || b.timestamp || b.resolvedAt || 0).getTime() || 0;
                 if (bMs !== aMs) return bMs - aMs;
                 return (a.isResolved ? 1 : 0) - (b.isResolved ? 1 : 0);
+            });
+        }
+
+        const StatusIncidentsUI = {
+            all: [],
+            filter: 'all',
+            query: '',
+            offlineTickerId: null,
+            offlineSinceIso: null,
+            offlineCode: null,
+            isStandby: false
+        };
+
+        function copyIncidentId(btn, code) {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code);
+                }
+                const orig = btn.innerHTML;
+                btn.textContent = `Copied ${code}`;
+                setTimeout(() => { btn.innerHTML = orig; }, 1400);
+            } catch (_) {}
+        }
+
+        function setIncidentFilter(filterKey, btnEl) {
+            StatusIncidentsUI.filter = filterKey || 'all';
+            document.querySelectorAll('#incident-filter-pills .inc-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderFilteredIncidents();
+        }
+
+        function setIncidentQuery(q) {
+            StatusIncidentsUI.query = String(q || '').toLowerCase().trim();
+            renderFilteredIncidents();
+        }
+
+        function updateHeroOfflineTicker() {
+            const box = document.getElementById('hero-offline-meta');
+            if (!box || !StatusIncidentsUI.offlineSinceIso) return;
+            const startedMs = new Date(StatusIncidentsUI.offlineSinceIso).getTime();
+            const durSec = Number.isFinite(startedMs) ? Math.max(0, Math.round((Date.now() - startedMs) / 1000)) : 0;
+            const wentStr = Number.isFinite(startedMs)
+                ? new Date(startedMs).toLocaleString([], { dateStyle: 'medium', timeStyle: 'medium' })
+                : 'Just now';
+            const cls = StatusIncidentsUI.isStandby ? 'offline-meta-pill standby' : 'offline-meta-pill';
+            const codePill = StatusIncidentsUI.offlineCode
+                ? `<button type="button" class="inc-id-pill" onclick="copyIncidentId(this, '${escapeStatusHtml(StatusIncidentsUI.offlineCode)}')" title="Click to copy Dev Incident ID">${escapeStatusHtml(StatusIncidentsUI.offlineCode)}</button>`
+                : '';
+            box.className = 'hero-offline-meta visible';
+            box.innerHTML = `
+                <span class="${cls}">Went offline: ${escapeStatusHtml(wentStr)}</span>
+                <span class="${cls}">Duration: ${escapeStatusHtml(formatDurationDetailed(durSec))}</span>
+                ${codePill}
+            `;
+        }
+
+        function renderFilteredIncidents() {
+            const incidentsContainer = document.getElementById('incidents-container');
+            const totalBadge = document.getElementById('incident-total-badge');
+            if (!incidentsContainer) return;
+
+            const all = StatusIncidentsUI.all || [];
+            if (totalBadge) totalBadge.textContent = `${all.length} recorded`;
+
+            const filterKey = StatusIncidentsUI.filter || 'all';
+            const query = StatusIncidentsUI.query || '';
+
+            const filtered = all.filter(inc => {
+                const sev = String(inc.severity || 'info').toLowerCase();
+                if (filterKey === 'outage' && sev !== 'outage') return false;
+                if (filterKey === 'degraded' && sev !== 'degraded') return false;
+                if (filterKey === 'maintenance' && sev !== 'maintenance') return false;
+                if (filterKey === 'ongoing' && inc.isResolved) return false;
+                if (query) {
+                    const hay = `${inc.incidentCode || ''} ${inc.id || ''} ${inc.title || ''} ${inc.message || ''} ${inc.component || ''} ${inc.trigger || ''} ${inc.source || ''} ${inc.author || ''}`.toLowerCase();
+                    if (!hay.includes(query)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                incidentsContainer.innerHTML = `
+                    <div class="no-incidents">
+                        ${all.length === 0 ? 'No recent incidents or disruptions reported.' : 'No incidents match the selected filter or Incident ID query.'}
+                    </div>
+                `;
+                return;
+            }
+
+            incidentsContainer.innerHTML = '';
+            filtered.forEach(inc => {
+                const card = document.createElement('div');
+                card.className = 'incident-card';
+
+                const rawDate = inc.startedAt || inc.createdAt || inc.timestamp;
+                const startMs = rawDate ? new Date(rawDate).getTime() : NaN;
+                const dateStr = rawDate ? new Date(rawDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent';
+                const resolvedStr = inc.resolvedAt ? new Date(inc.resolvedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : null;
+                const rawSeverity = String(inc.severity || 'info').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                const sevLabel = rawSeverity === 'outage' ? 'OUTAGE' : (rawSeverity === 'degraded' ? 'DEGRADED' : (rawSeverity === 'maintenance' ? 'MAINTENANCE' : 'NOTICE'));
+                const incCode = deriveClientIncidentCode(inc);
+
+                let durText = '';
+                if (Number.isFinite(inc.durationSeconds) && inc.durationSeconds >= 0) {
+                    durText = formatDurationDetailed(inc.durationSeconds);
+                } else if (inc.resolvedAt && Number.isFinite(startMs)) {
+                    durText = formatDurationDetailed(Math.round((new Date(inc.resolvedAt).getTime() - startMs) / 1000));
+                } else if (!inc.isResolved && Number.isFinite(startMs)) {
+                    durText = formatDurationDetailed(Math.round((Date.now() - startMs) / 1000)) + ' (ongoing)';
+                }
+
+                const stateBadge = inc.isResolved
+                    ? `<span class="severity-tag resolved">RESOLVED</span>`
+                    : `<span class="severity-tag ${escapeStatusHtml(rawSeverity || 'outage')}">ONGOING</span>`;
+                const sevBadge = `<span class="severity-tag ${escapeStatusHtml(rawSeverity || 'info')}">${escapeStatusHtml(sevLabel)}</span>`;
+                const componentPill = inc.component
+                    ? `<span class="inc-component-pill">${escapeStatusHtml(inc.component)}</span>`
+                    : '';
+
+                const metaParts = [];
+                metaParts.push(`<span><strong>Shard</strong> #${escapeStatusHtml(inc.shardId ?? 0)}</span>`);
+                if (durText) metaParts.push(`<span><strong>Duration</strong> ${escapeStatusHtml(durText)}</span>`);
+                if (inc.trigger) metaParts.push(`<span><strong>Trigger</strong> ${escapeStatusHtml(inc.trigger)}</span>`);
+                if (Number.isFinite(inc.latencyMs) && inc.latencyMs > 0) metaParts.push(`<span><strong>Latency</strong> ${escapeStatusHtml(inc.latencyMs)} ms</span>`);
+                if (Number.isFinite(inc.peakLatencyMs) && inc.peakLatencyMs > (inc.latencyMs || 0)) metaParts.push(`<span><strong>Peak</strong> ${escapeStatusHtml(inc.peakLatencyMs)} ms</span>`);
+                if (Number.isFinite(inc.lastWorkingPingMs) && inc.lastWorkingPingMs > 0) metaParts.push(`<span><strong>Last Working Ping</strong> ${escapeStatusHtml(inc.lastWorkingPingMs)} ms</span>`);
+                if (inc.closeCode !== undefined && inc.closeCode !== null) metaParts.push(`<span><strong>Close Code</strong> ${escapeStatusHtml(inc.closeCode)}</span>`);
+                if (inc.wsStatus) metaParts.push(`<span><strong>WS</strong> ${escapeStatusHtml(inc.wsStatus)}</span>`);
+                if (inc.source || inc.author) metaParts.push(`<span><strong>Source</strong> ${escapeStatusHtml(inc.source || inc.author)}</span>`);
+
+                const resolutionHtml = inc.isResolved ? `
+                    <div class="resolution-box">
+                        <strong>Resolved (${escapeStatusHtml(resolvedStr || dateStr)}${durText ? ' • Duration: ' + escapeStatusHtml(durText) : ''}):</strong><br>
+                        ${escapeStatusHtml(inc.resolutionNote || 'The issue was resolved and services are online.')}
+                    </div>
+                ` : '';
+
+                card.innerHTML = `
+                    <div class="incident-header">
+                        <div class="incident-title" style="flex-wrap:wrap;">
+                            <button type="button" class="inc-id-pill" onclick="copyIncidentId(this, '${escapeStatusHtml(incCode)}')" title="Click to copy Dev Incident ID">${escapeStatusHtml(incCode)}</button>
+                            ${sevBadge}
+                            ${stateBadge}
+                            ${componentPill}
+                            <span>${escapeStatusHtml(inc.title || 'Status Event')}</span>
+                        </div>
+                        <span style="font-size: 0.76rem; color: var(--text-muted);">Started ${escapeStatusHtml(dateStr)}</span>
+                    </div>
+                    <div class="incident-body">${escapeStatusHtml(inc.message || '')}</div>
+                    ${resolutionHtml}
+                    <div class="inc-dev-meta">${metaParts.join('')}</div>
+                `;
+                incidentsContainer.appendChild(card);
             });
         }
 
@@ -1498,9 +1815,18 @@
 
             const cachedServers = parseInt(String(cachedFull?.serverCount ?? cachedTelem?.serverCount ?? 85).replace(/[^\d]/g, ''), 10) || 85;
             const cachedMembers = parseInt(String(cachedFull?.memberCount ?? cachedTelem?.memberCount ?? 10700).replace(/[^\d]/g, ''), 10) || 10700;
-            const lastWorkingPing = Number(cachedFull?.lastWorkingPing || cachedFull?.ping || cachedTelem?.ping) > 0
-                ? Number(cachedFull?.lastWorkingPing || cachedFull?.ping || cachedTelem?.ping)
+            const lastWorkingPing = Number(cachedFull?.lastWorkingPing || cachedFull?.ping || cachedTelem?.lastWorkingPing || cachedTelem?.ping) > 0
+                ? Number(cachedFull?.lastWorkingPing || cachedFull?.ping || cachedTelem?.lastWorkingPing || cachedTelem?.ping)
                 : 24;
+
+            let persistedOfflineSince = cachedTelem?.offlineSince || cachedFull?.offlineSince || null;
+            try {
+                if (!persistedOfflineSince) persistedOfflineSince = localStorage.getItem('nora_offline_since_v1');
+                if (!persistedOfflineSince) persistedOfflineSince = new Date().toISOString();
+                localStorage.setItem('nora_offline_since_v1', persistedOfflineSince);
+            } catch (_) {
+                persistedOfflineSince = persistedOfflineSince || new Date().toISOString();
+            }
 
             // Preserve prior historical latency points + append dead offline marker cleanly
             const prevHistory = Array.isArray(cachedFull?.latencyHistory) && cachedFull.latencyHistory.length > 0
@@ -1525,7 +1851,7 @@
                 status: 'offline'
             });
 
-            // Preserve previous incidents list (from both cache & dedicated local incident ledger) and prepend offline disconnection event cleanly
+            // Preserve previous incidents list (from cache, telemetry.json & dedicated local incident ledger)
             let savedLocalIncidents = [];
             try {
                 savedLocalIncidents = JSON.parse(localStorage.getItem('nora_status_incidents_v1') || '[]');
@@ -1533,26 +1859,36 @@
             } catch (_) { savedLocalIncidents = []; }
 
             let priorIncidents = sortIncidentsNewestFirst([
+                ...(Array.isArray(cachedTelem?.recentIncidents) ? cachedTelem.recentIncidents : []),
                 ...(Array.isArray(cachedFull?.incidents) ? cachedFull.incidents : []),
                 ...savedLocalIncidents
             ]);
 
-            const topInc = priorIncidents[0];
-            if (!topInc || topInc.isResolved || topInc.title !== 'Backend Gateway Disconnected') {
+            const openOfflineInc = priorIncidents.find(i => i && !i.isResolved);
+            if (!openOfflineInc) {
+                const stamp = new Date(persistedOfflineSince).toISOString().slice(0, 10).replace(/-/g, '');
+                const genCode = cachedTelem?.activeIncidentCode || (`INC-${stamp}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`);
                 priorIncidents.unshift({
-                    id: 'offline-' + Date.now(),
+                    id: genCode,
+                    incidentCode: genCode,
                     title: 'Backend Gateway Disconnected',
                     message: `Nora Core API, Database link, Discord Gateway, and Discord REST API checks are unreachable while the site/backend is offline. Last working latency before downtime: ${lastWorkingPing} ms.`,
                     severity: 'outage',
+                    component: 'Nora Infrastructure',
+                    trigger: 'api_unreachable',
+                    source: 'Client Watchdog',
                     isResolved: false,
                     author: 'Cluster Watchdog',
                     shardId: 0,
-                    createdAt: new Date().toISOString()
+                    lastWorkingPingMs: lastWorkingPing,
+                    wsStatus: 'UNREACHABLE',
+                    createdAt: persistedOfflineSince,
+                    startedAt: persistedOfflineSince
                 });
                 priorIncidents = sortIncidentsNewestFirst(priorIncidents);
             }
             try {
-                localStorage.setItem('nora_status_incidents_v1', JSON.stringify(priorIncidents.slice(0, 25)));
+                localStorage.setItem('nora_status_incidents_v1', JSON.stringify(priorIncidents.slice(0, 100)));
             } catch (_) {}
 
             // Build explicit offline component statuses so none stay stuck on "Operational"
@@ -1563,13 +1899,17 @@
                 discordRest: { name: 'Discord REST API', status: 'offline', label: 'Offline' }
             };
 
-            // Render offline state while keeping older working trajectory, 90-day markers, & incident history intact
+            const activeIncCode = cachedTelem?.activeIncidentCode || (priorIncidents.find(i => i && !i.isResolved) || {}).incidentCode || null;
+
+            // Render offline state while keeping older working trajectory, 90-day markers, offline timestamp & full incident history intact
             renderStatus({
                 systemStatus: 'offline',
                 statusText: 'Offline',
-                statusDesc: `API gateway unreachable. Last working ping (${lastWorkingPing} ms) and ${priorIncidents.length} incident record(s) preserved locally.`,
+                statusDesc: `API gateway unreachable. Went offline ${new Date(persistedOfflineSince).toLocaleString()} — preserving ${lastWorkingPing} ms baseline & ${priorIncidents.length} incident record(s).`,
                 isPreservedOfflineData: true,
                 isGatewayOnline: false,
+                offlineSince: persistedOfflineSince,
+                activeIncidentCode: activeIncCode,
                 components: offlineComponents,
                 serverCount: cachedServers,
                 memberCount: cachedMembers,
@@ -1592,7 +1932,7 @@
                         lastPingTimestamp: cachedFull?.updatedAt || null
                     }
                 ],
-                incidents: priorIncidents.slice(0, 12),
+                incidents: priorIncidents.slice(0, 100),
                 activeCount: priorIncidents.filter(i => !i.isResolved).length || 1,
                 updatedAt: new Date().toISOString()
             });
@@ -1672,15 +2012,23 @@
                     const incomingInc = Array.isArray(data.incidents) ? data.incidents : [];
                     const mergedIncList = sortIncidentsNewestFirst(incomingInc.length ? incomingInc : existingInc);
                     if (mergedIncList.length > 0) {
-                        localStorage.setItem('nora_status_incidents_v1', JSON.stringify(mergedIncList.slice(0, 25)));
+                        localStorage.setItem('nora_status_incidents_v1', JSON.stringify(mergedIncList.slice(0, 100)));
+                    }
+                    const isNowOff = Boolean(data.isPreservedOfflineData || String(data.systemStatus || '').toLowerCase() === 'offline' || String(data.systemStatus || '').toLowerCase() === 'outage');
+                    if (isNowOff) {
+                        const offIso = data.offlineSince || prevCache.offlineSince || localStorage.getItem('nora_offline_since_v1') || new Date().toISOString();
+                        localStorage.setItem('nora_offline_since_v1', offIso);
+                    } else {
+                        localStorage.removeItem('nora_offline_since_v1');
                     }
                     localStorage.setItem('nora_status_full_cache_v3', JSON.stringify({
                         serverCount: data.serverCount ?? prevCache.serverCount ?? 85,
                         memberCount: data.memberCount ?? prevCache.memberCount ?? 10700,
                         ping: data.lastWorkingPing || (data.ping > 0 ? data.ping : prevCache.ping) || 24,
                         lastWorkingPing: data.lastWorkingPing || (data.ping > 0 ? data.ping : prevCache.lastWorkingPing) || 24,
+                        offlineSince: isNowOff ? (data.offlineSince || prevCache.offlineSince || localStorage.getItem('nora_offline_since_v1')) : null,
                         latencyHistory: (hasPositiveHistory ? data.latencyHistory : (prevCache.latencyHistory || [])).slice(-360),
-                        incidents: mergedIncList.slice(0, 25),
+                        incidents: mergedIncList.slice(0, 100),
                         memory: data.memory || prevCache.memory || {},
                         updatedAt: data.updatedAt || new Date().toISOString()
                     }));
@@ -1944,59 +2292,43 @@
                 });
             }
 
-            // Render Incidents (always sort newest-first and fall back to locally saved incident ledger if empty)
-            const incidentsContainer = document.getElementById('incidents-container');
-            if (incidentsContainer) {
-                incidentsContainer.innerHTML = '';
-                let incList = Array.isArray(data.incidents) ? data.incidents : [];
-                if (incList.length === 0) {
-                    try {
-                        const savedInc = JSON.parse(localStorage.getItem('nora_status_incidents_v1') || '[]');
-                        if (Array.isArray(savedInc) && savedInc.length > 0) incList = savedInc;
-                    } catch (_) {}
+            // Render Incidents (always sort newest-first, preserve all offline/degraded history & Dev Incident IDs)
+            let incList = Array.isArray(data.incidents) ? data.incidents : [];
+            if (incList.length === 0) {
+                try {
+                    const savedInc = JSON.parse(localStorage.getItem('nora_status_incidents_v1') || '[]');
+                    if (Array.isArray(savedInc) && savedInc.length > 0) incList = savedInc;
+                } catch (_) {}
+            }
+            incList = sortIncidentsNewestFirst(incList);
+            StatusIncidentsUI.all = incList;
+
+            const heroMetaBox = document.getElementById('hero-offline-meta');
+            const isHeroOffline = rawStatus === 'offline' || rawStatus === 'outage' || sector === 'upstream_outage' || sector === 'outage' || Boolean(data.isBotDisabled);
+            if (isHeroOffline) {
+                const effOffline = data.offlineSince || localStorage.getItem('nora_offline_since_v1') || new Date().toISOString();
+                const openInc = incList.find(i => i && !i.isResolved);
+                StatusIncidentsUI.offlineSinceIso = effOffline;
+                StatusIncidentsUI.offlineCode = data.activeIncidentCode || (openInc ? openInc.incidentCode : null);
+                StatusIncidentsUI.isStandby = Boolean(data.isBotDisabled);
+                updateHeroOfflineTicker();
+                if (!StatusIncidentsUI.offlineTickerId) {
+                    StatusIncidentsUI.offlineTickerId = setInterval(updateHeroOfflineTicker, 1000);
                 }
-                incList = sortIncidentsNewestFirst(incList);
-                if (incList.length === 0) {
-                    incidentsContainer.innerHTML = `
-                        <div class="no-incidents">
-                            No recent incidents or disruptions reported.
-                        </div>
-                    `;
-                } else {
-                    incList.forEach(inc => {
-                        const card = document.createElement('div');
-                        card.className = 'incident-card';
-
-                        const rawDate = inc.createdAt || inc.timestamp || inc.startedAt;
-                        const dateStr = rawDate ? new Date(rawDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent';
-                        const resolvedStr = inc.resolvedAt ? new Date(inc.resolvedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : null;
-
-                        const rawSeverity = String(inc.severity || 'info').toLowerCase().replace(/[^a-z0-9_-]/g, '');
-                        const tagClass = inc.isResolved ? 'resolved' : (rawSeverity || 'info');
-                        const tagText = inc.isResolved ? 'RESOLVED' : (inc.severity ? String(inc.severity).toUpperCase() : 'ALERT');
-
-                        const resolutionHtml = inc.isResolved ? `
-                            <div class="resolution-box">
-                                <strong>Resolved (${escapeStatusHtml(resolvedStr || dateStr)}):</strong><br>
-                                ${escapeStatusHtml(inc.resolutionNote || 'The issue was resolved and services are online.')}
-                            </div>
-                        ` : '';
-
-                        card.innerHTML = `
-                            <div class="incident-header">
-                                <div class="incident-title">
-                                    <span class="severity-tag ${escapeStatusHtml(tagClass)}">${escapeStatusHtml(tagText)}</span>
-                                    ${escapeStatusHtml(inc.title || 'Status Event')}
-                                </div>
-                                <span style="font-size: 0.76rem; color: var(--text-muted);">${escapeStatusHtml(dateStr)}</span>
-                            </div>
-                            <div class="incident-body">${escapeStatusHtml(inc.message || '')}</div>
-                            ${resolutionHtml}
-                        `;
-                        incidentsContainer.appendChild(card);
-                    });
+            } else {
+                StatusIncidentsUI.offlineSinceIso = null;
+                StatusIncidentsUI.offlineCode = null;
+                if (StatusIncidentsUI.offlineTickerId) {
+                    clearInterval(StatusIncidentsUI.offlineTickerId);
+                    StatusIncidentsUI.offlineTickerId = null;
+                }
+                if (heroMetaBox) {
+                    heroMetaBox.className = 'hero-offline-meta';
+                    heroMetaBox.innerHTML = '';
                 }
             }
+
+            renderFilteredIncidents();
         }
 
         // ===== INTERACTIVE SMOOTH WEBSOCKET LATENCY CONTROLLER =====

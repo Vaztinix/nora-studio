@@ -1,8 +1,8 @@
-const { 
-    EmbedBuilder, 
-    ActionRowBuilder, 
-    PermissionsBitField, 
-    ChannelType 
+const {
+    EmbedBuilder,
+    ActionRowBuilder,
+    PermissionsBitField,
+    ChannelType
 } = require('discord.js');
 const settingsCache = require('./settingsCache');
 const { handleError } = require('./embeds');
@@ -70,7 +70,7 @@ async function resolveUser(guild, input) {
         if (cached) return cached;
         return await guild.client.users.fetch(cleanId).catch(() => null);
     }
-    const member = guild.members.cache.find(m => 
+    const member = guild.members.cache.find(m =>
         m.user.username.toLowerCase() === input.toLowerCase() ||
         m.displayName.toLowerCase() === input.toLowerCase()
     );
@@ -101,9 +101,9 @@ async function resolveRole(guild, input) {
     return guild.roles.cache.find(r => r.name.toLowerCase() === input.toLowerCase()) || null;
 }
 
-// Legacy text prefixes (n!, n?, !) sunset after December 30, 2026 due to updated Discord platform policies
+// Legacy text prefixes (n!, n?, !) sunset after February 25, 2027 due to updated Discord platform policies
 // (a mandatory platform requirement affecting Discord bot apps, not chosen by Nora Studios).
-const LEGACY_PREFIX_CUTOFF_MS = new Date('2026-12-31T04:59:59.999Z').getTime();
+const LEGACY_PREFIX_CUTOFF_MS = new Date('2027-02-26T04:59:59.999Z').getTime();
 
 function isLegacyPrefixAllowed(nowMs = Date.now()) {
     return nowMs <= LEGACY_PREFIX_CUTOFF_MS;
@@ -113,34 +113,34 @@ function buildPrefixDeprecationNoticeText(cmdName = 'help', lang = 'en', retired
     const safeCmd = String(cmdName || 'help').replace(/[`*]/g, '').trim() || 'help';
     const baseLang = String(lang || 'en').split(/[-_]/)[0].toLowerCase() || 'en';
     const guideUrl = '<https://vaztinix.dev/docs#mention-commands>';
-    const discordGuideUrl = '<https://support.discord.com/hc/en-us/articles/1500000368501-Slash-Commands-FAQ>';
+    const discordGuideUrl = '<https://vaztinix.dev/slash-commands>';
 
     const retiredTemplates = {
-        en: `⛔ **Legacy Prefix Commands Retired (Dec 30 Policy Update):** Standalone prefixes (\`n!\`, \`n?\`, \`!\`) were removed after **December 30** due to updated Discord platform policy (required across Discord bot apps, not a choice by Nora Studios). Please use **\`/${safeCmd}\`** or mention **@Nora ${safeCmd}** instead. • [How to Use @Nora & / Commands](${guideUrl}) • [Discord Slash Commands FAQ](${discordGuideUrl})`,
-        es: `⛔ **Comandos de prefijo retirados (actualización del 30 de dic.):** Los prefijos (\`n!\`, \`n?\`, \`!\`) se eliminaron tras el **30 de diciembre** por la nueva política de Discord (regla obligatoria de Discord, no elegida por Nora Studios). Usa **\`/${safeCmd}\`** o menciona **@Nora ${safeCmd}**. • [Cómo usar @Nora y /](${guideUrl}) • [FAQ de comandos de Discord](${discordGuideUrl})`,
-        fr: `⛔ **Commandes préfixées retirées (mise à jour du 30 déc.) :** Les préfixes (\`n!\`, \`n?\`, \`!\`) ont été supprimés après le **30 décembre** suite à la nouvelle politique de Discord (règle imposée par Discord, et non choisie par Nora Studios). Utilisez **\`/${safeCmd}\`** ou mentionnez **@Nora ${safeCmd}**. • [Utiliser @Nora & /](${guideUrl}) • [FAQ Commandes Slash Discord](${discordGuideUrl})`,
-        de: `⛔ **Präfix-Befehle eingestellt (30. Dez. Richtlinien-Update):** Eigenständige Präfixe (\`n!\`, \`n?\`, \`!\`) wurden nach dem **30. Dezember** aufgrund der aktualisierten Discord-Plattformrichtlinie entfernt (von Discord vorgeschrieben, nicht von Nora Studios gewählt). Nutze stattdessen **\`/${safeCmd}\`** oder erwähne **@Nora ${safeCmd}**. • [@Nora & / Befehle nutzen](${guideUrl}) • [Discord Slash-Befehle FAQ](${discordGuideUrl})`,
-        pt: `⛔ **Comandos de prefixo encerrados (atualização de 30 de dez.):** Os prefixos (\`n!\`, \`n?\`, \`!\`) foram removidos após **30 de dezembro** devido à nova política do Discord (regra exigida pelo Discord, não escolhida pela Nora Studios). Use **\`/${safeCmd}\`** ou mencione **@Nora ${safeCmd}**. • [Como usar @Nora e /](${guideUrl}) • [FAQ Comandos Barra do Discord](${discordGuideUrl})`,
-        it: `⛔ **Comandi con prefisso ritirati (aggiornamento 30 dic):** I prefissi (\`n!\`, \`n?\`, \`!\`) sono stati rimossi dopo il **30 dicembre** per la nuova policy di Discord (regola imposta da Discord, non scelta da Nora Studios). Usa **\`/${safeCmd}\`** o menziona **@Nora ${safeCmd}**. • [Come usare @Nora e /](${guideUrl}) • [FAQ Comandi Slash Discord](${discordGuideUrl})`,
-        ru: `⛔ **Команды с префиксом отключены (обновление от 30 дек.):** Префиксы (\`n!\`, \`n?\`, \`!\`) удалены после **30 декабря** из-за новой политики Discord (требование платформы Discord, а не выбор Nora Studios). Используйте **\`/${safeCmd}\`** или упомяните **@Nora ${safeCmd}**. • [Как использовать @Nora и /](${guideUrl}) • [FAQ по слэш-командам Discord](${discordGuideUrl})`,
-        hi: `⛔ **प्रिफिक्स कमांड बंद हो गए हैं (30 दिसं. नीति अपडेट):** Discord की नई नीति के कारण (\`n!\`, \`n?\`, \`!\`) **30 दिसंबर** के बाद हटा दिए गए हैं (यह Discord का नियम है, Nora Studios का नहीं)। कृपया **\`/${safeCmd}\`** या **@Nora ${safeCmd}** का उपयोग करें। • [@Nora और / कमांड गाइड](${guideUrl}) • [Discord Slash Commands FAQ](${discordGuideUrl})`,
-        ja: `⛔ **プレフィックスコマンド終了 (12月30日ポリシー改定):** Discordプラットフォームのポリシー改定に伴い（Nora Studiosの判断ではなくDiscordの必須規定）、**12月30日**以降 \`n!\` / \`n?\` / \`!\` は廃止されました。代わりに **\`/${safeCmd}\`** または **@Nora ${safeCmd}** をご利用ください。 • [@Nora と / の使い方](${guideUrl}) • [Discord スラッシュコマンド FAQ](${discordGuideUrl})`,
-        ko: `⛔ **접두사 명령어 지원 종료 (12월 30일 정책 변경):** Discord 플랫폼 정책 변경(Nora Studios의 선택이 아닌 Discord 필수 규정)으로 인해 **12월 30일** 이후 \`n!\`, \`n?\`, \`!\` 접두사가 제거되었습니다. 대신 **\`/${safeCmd}\`** 또는 **@Nora ${safeCmd}** 멘션을 사용해 주세요. • [@Nora 및 / 명령어 안내](${guideUrl}) • [Discord 슬래시 명령어 FAQ](${discordGuideUrl})`,
-        zh: `⛔ **前缀命令已停用（12月30日政策更新）：** 根据 Discord 平台新政策（由 Discord 强制要求，并非 Nora Studios 主动更改），**12月30日**后已移除独立前缀（\`n!\`、\`n?\`、\`!\`）。请改用 **\`/${safeCmd}\`** 或提及 **@Nora ${safeCmd}**。 • [@Nora 与 / 命令使用指南](${guideUrl}) • [Discord 斜杠命令 FAQ](${discordGuideUrl})`
+        en: `⛔ **Legacy Prefix Commands Retired (Feb 25, 2027 Policy Update):** Standalone prefixes (\`n!\`, \`n?\`, \`!\`) were removed after **February 25, 2027** due to updated Discord platform policy (required across Discord bot apps, not a choice by Nora Studios). Please use **\`/${safeCmd}\`** or mention **@Nora ${safeCmd}** instead. • [How to Use @Nora & / Commands](${guideUrl}) • [Discord Slash Commands Guide](${discordGuideUrl})`,
+        es: `⛔ **Comandos de prefijo retirados (actualización del 25 de feb. de 2027):** Los prefijos (\`n!\`, \`n?\`, \`!\`) se eliminaron tras el **25 de febrero de 2027** por la nueva política de Discord (regla obligatoria de Discord, no elegida por Nora Studios). Usa **\`/${safeCmd}\`** o menciona **@Nora ${safeCmd}**. • [Cómo usar @Nora y /](${guideUrl}) • [Guía de Comandos Slash de Discord](${discordGuideUrl})`,
+        fr: `⛔ **Commandes préfixées retirées (mise à jour du 25 févr. 2027) :** Les préfixes (\`n!\`, \`n?\`, \`!\`) ont été supprimés après le **25 février 2027** suite à la nouvelle politique de Discord (règle imposée par Discord, et non choisie par Nora Studios). Utilisez **\`/${safeCmd}\`** ou mentionnez **@Nora ${safeCmd}**. • [Utiliser @Nora & /](${guideUrl}) • [Guide des Commandes Slash Discord](${discordGuideUrl})`,
+        de: `⛔ **Präfix-Befehle eingestellt (25. Feb. 2027 Richtlinien-Update):** Eigenständige Präfixe (\`n!\`, \`n?\`, \`!\`) wurden nach dem **25. Februar 2027** aufgrund der aktualisierten Discord-Plattformrichtlinie entfernt (von Discord vorgeschrieben, nicht von Nora Studios gewählt). Nutze stattdessen **\`/${safeCmd}\`** oder erwähne **@Nora ${safeCmd}**. • [@Nora & / Befehle nutzen](${guideUrl}) • [Discord Slash-Befehle Leitfaden](${discordGuideUrl})`,
+        pt: `⛔ **Comandos de prefixo encerrados (atualização de 25 de fev. de 2027):** Os prefixos (\`n!\`, \`n?\`, \`!\`) foram removidos após **25 de fevereiro de 2027** devido à nova política do Discord (regra exigida pelo Discord, não escolhida pela Nora Studios). Use **\`/${safeCmd}\`** ou mencione **@Nora ${safeCmd}**. • [Como usar @Nora e /](${guideUrl}) • [Guia de Comandos de Barra do Discord](${discordGuideUrl})`,
+        it: `⛔ **Comandi con prefisso ritirati (aggiornamento 25 feb 2027):** I prefissi (\`n!\`, \`n?\`, \`!\`) sono stati rimossi dopo il **25 febbraio 2027** per la nuova policy di Discord (regola imposta da Discord, non scelta da Nora Studios). Usa **\`/${safeCmd}\`** o menziona **@Nora ${safeCmd}**. • [Come usare @Nora e /](${guideUrl}) • [Guida ai Comandi Slash Discord](${discordGuideUrl})`,
+        ru: `⛔ **Команды с префиксом отключены (обновление от 25 февр. 2027):** Префиксы (\`n!\`, \`n?\`, \`!\`) удалены после **25 февраля 2027** из-за новой политики Discord (требование платформы Discord, а не выбор Nora Studios). Используйте **\`/${safeCmd}\`** или упомяните **@Nora ${safeCmd}**. • [Как использовать @Nora и /](${guideUrl}) • [Руководство по слэш-командам Discord](${discordGuideUrl})`,
+        hi: `⛔ **प्रिफिक्स कमांड बंद हो गए हैं (25 फ़र. 2027 नीति अपडेट):** Discord की नई नीति के कारण (\`n!\`, \`n?\`, \`!\`) **25 फ़रवरी 2027** के बाद हटा दिए गए हैं (यह Discord का नियम है, Nora Studios का नहीं)। कृपया **\`/${safeCmd}\`** या **@Nora ${safeCmd}** का उपयोग करें। • [@Nora और / कमांड गाइड](${guideUrl}) • [Discord Slash Commands गाइड](${discordGuideUrl})`,
+        ja: `⛔ **プレフィックスコマンド終了 (2027年2月25日ポリシー改定):** Discordプラットフォームのポリシー改定に伴い（Nora Studiosの判断ではなくDiscordの必須規定）、**2027年2月25日**以降 \`n!\` / \`n?\` / \`!\` は廃止されました。代わりに **\`/${safeCmd}\`** または **@Nora ${safeCmd}** をご利用ください。 • [@Nora と / の使い方](${guideUrl}) • [Discord スラッシュコマンドガイド](${discordGuideUrl})`,
+        ko: `⛔ **접두사 명령어 지원 종료 (2027년 2월 25일 정책 변경):** Discord 플랫폼 정책 변경(Nora Studios의 선택이 아닌 Discord 필수 규정)으로 인해 **2027년 2월 25일** 이후 \`n!\`, \`n?\`, \`!\` 접두사가 제거되었습니다. 대신 **\`/${safeCmd}\`** 또는 **@Nora ${safeCmd}** 멘션을 사용해 주세요. • [@Nora 및 / 명령어 안내](${guideUrl}) • [Discord 슬래시 명령어 가이드](${discordGuideUrl})`,
+        zh: `⛔ **前缀命令已停用（2027年2月25日政策更新）：** 根据 Discord 平台新政策（由 Discord 强制要求，并非 Nora Studios 主动更改），**2027年2月25日**后已移除独立前缀（\`n!\`、\`n?\`、\`!\`）。请改用 **\`/${safeCmd}\`** 或提及 **@Nora ${safeCmd}**。 • [@Nora 与 / 命令使用指南](${guideUrl}) • [Discord 斜杠命令指南](${discordGuideUrl})`
     };
 
     const noticeTemplates = {
-        en: `⚠️ **Prefix Notice (Retires Dec 30):** Legacy prefixes (\`n!\`, \`n?\`, \`!\`) will stop working after **December 30** due to updated Discord platform policy (a platform rule required by Discord, not chosen by Nora Studios). Switch to **\`/${safeCmd}\`** or **@Nora ${safeCmd}** • [How to Use @Nora & / Commands](${guideUrl}) • [Discord Slash Commands FAQ](${discordGuideUrl})`,
-        es: `⚠️ **Aviso de prefijo (se retira el 30 de dic.):** Los prefijos (\`n!\`, \`n?\`, \`!\`) dejarán de funcionar tras el **30 de diciembre** por política de Discord (regla exigida por Discord, no elegida por Nora Studios). Cambia a **\`/${safeCmd}\`** o **@Nora ${safeCmd}** • [Cómo usar @Nora y /](${guideUrl}) • [FAQ de comandos de Discord](${discordGuideUrl})`,
-        fr: `⚠️ **Avis de préfixe (fin le 30 déc.) :** Les préfixes (\`n!\`, \`n?\`, \`!\`) cesseront de fonctionner après le **30 décembre** suite à la politique de Discord (règle imposée par Discord, non choisie par Nora Studios). Passez à **\`/${safeCmd}\`** ou **@Nora ${safeCmd}** • [Utiliser @Nora & /](${guideUrl}) • [FAQ Commandes Slash Discord](${discordGuideUrl})`,
-        de: `⚠️ **Präfix-Hinweis (endet am 30. Dez.):** Präfixe (\`n!\`, \`n?\`, \`!\`) funktionieren nach dem **30. Dezember** aufgrund der Discord-Richtlinie nicht mehr (von Discord vorgeschrieben, nicht von Nora Studios gewählt). Wechsle zu **\`/${safeCmd}\`** oder **@Nora ${safeCmd}** • [@Nora & / nutzen](${guideUrl}) • [Discord Slash-Befehle FAQ](${discordGuideUrl})`,
-        pt: `⚠️ **Aviso de prefixo (encerra em 30 de dez.):** Os prefixos (\`n!\`, \`n?\`, \`!\`) pararão de funcionar após **30 de dezembro** devido à política do Discord (regra exigida pelo Discord, não escolhida pela Nora Studios). Use **\`/${safeCmd}\`** ou **@Nora ${safeCmd}** • [Como usar @Nora e /](${guideUrl}) • [FAQ Comandos Barra do Discord](${discordGuideUrl})`,
-        it: `⚠️ **Avviso prefisso (termina il 30 dic):** I prefissi (\`n!\`, \`n?\`, \`!\`) smetteranno di funzionare dopo il **30 dicembre** per la policy di Discord (regola imposta da Discord, non scelta da Nora Studios). Passa a **\`/${safeCmd}\`** o **@Nora ${safeCmd}** • [Come usare @Nora e /](${guideUrl}) • [FAQ Comandi Slash Discord](${discordGuideUrl})`,
-        ru: `⚠️ **Предупреждение о префиксах (до 30 дек.):** Префиксы (\`n!\`, \`n?\`, \`!\`) перестанут работать после **30 декабря** из-за политики Discord (требование Discord, а не выбор Nora Studios). Переходите на **\`/${safeCmd}\`** или **@Nora ${safeCmd}** • [Как использовать @Nora и /](${guideUrl}) • [FAQ Discord](${discordGuideUrl})`,
-        hi: `⚠️ **प्रिफिक्स सूचना (30 दिसं. को बंद):** Discord प्लेटफॉर्म नीति (Discord का नियम, Nora Studios का निर्णय नहीं) के कारण \`n!\`, \`n?\`, \`!\` **30 दिसंबर** के बाद बंद हो जाएंगे। **\`/${safeCmd}\`** या **@Nora ${safeCmd}** का उपयोग करें • [@Nora और / गाइड](${guideUrl}) • [Discord FAQ](${discordGuideUrl})`,
-        ja: `⚠️ **プレフィックス終了予定 (12月30日):** Discordプラットフォームのポリシー（Nora Studiosの判断ではなくDiscordの必須規定）により、\`n!\` / \`n?\` / \`!\` は **12月30日** 以降使用できなくなります。**\`/${safeCmd}\`** または **@Nora ${safeCmd}** へ移行してください • [@Nora と / の使い方](${guideUrl}) • [Discord FAQ](${discordGuideUrl})`,
-        ko: `⚠️ **접두사 지원 종료 예정 (12월 30일):** Discord 플랫폼 정책(Nora Studios의 결정이 아닌 Discord 필수 규정)에 따라 \`n!\`, \`n?\`, \`!\` 접두사는 **12월 30일** 이후 중단됩니다. **\`/${safeCmd}\`** 또는 **@Nora ${safeCmd}** 로 전환해 주세요 • [@Nora 및 / 안내](${guideUrl}) • [Discord 슬래시 FAQ](${discordGuideUrl})`,
-        zh: `⚠️ **前缀停用通知（12月30日）：** 根据 Discord 平台政策（由 Discord 强制要求，并非 Nora Studios 主动决定），\`n!\`、\`n?\`、\`!\` 将于 **12月30日** 后停用。请改用 **\`/${safeCmd}\`** 或 **@Nora ${safeCmd}** • [@Nora 与 / 指南](${guideUrl}) • [Discord FAQ](${discordGuideUrl})`
+        en: `⚠️ **Prefix Notice (Retires Feb 25, 2027):** Legacy prefixes (\`n!\`, \`n?\`, \`!\`) will stop working after **February 25, 2027** due to updated Discord platform policy (a platform rule required by Discord, not chosen by Nora Studios). Switch to **\`/${safeCmd}\`** or **@Nora ${safeCmd}** • [How to Use @Nora & / Commands](${guideUrl}) • [Discord Slash Commands Guide](${discordGuideUrl})`,
+        es: `⚠️ **Aviso de prefijo (se retira el 25 de feb. de 2027):** Los prefijos (\`n!\`, \`n?\`, \`!\`) dejarán de funcionar tras el **25 de febrero de 2027** por política de Discord (regla exigida por Discord, no elegida por Nora Studios). Cambia a **\`/${safeCmd}\`** o **@Nora ${safeCmd}** • [Cómo usar @Nora y /](${guideUrl}) • [Guía de Comandos Slash de Discord](${discordGuideUrl})`,
+        fr: `⚠️ **Avis de préfixe (fin le 25 févr. 2027) :** Les préfixes (\`n!\`, \`n?\`, \`!\`) cesseront de fonctionner après le **25 février 2027** suite à la politique de Discord (règle imposée par Discord, non choisie par Nora Studios). Passez à **\`/${safeCmd}\`** ou **@Nora ${safeCmd}** • [Utiliser @Nora & /](${guideUrl}) • [Guide des Commandes Slash Discord](${discordGuideUrl})`,
+        de: `⚠️ **Präfix-Hinweis (endet am 25. Feb. 2027):** Präfixe (\`n!\`, \`n?\`, \`!\`) funktionieren nach dem **25. Februar 2027** aufgrund der Discord-Richtlinie nicht mehr (von Discord vorgeschrieben, nicht von Nora Studios gewählt). Wechsle zu **\`/${safeCmd}\`** oder **@Nora ${safeCmd}** • [@Nora & / nutzen](${guideUrl}) • [Discord Slash-Befehle Leitfaden](${discordGuideUrl})`,
+        pt: `⚠️ **Aviso de prefixo (encerra em 25 de fev. de 2027):** Os prefixos (\`n!\`, \`n?\`, \`!\`) pararão de funcionar após **25 de fevereiro de 2027** devido à política do Discord (regra exigida pelo Discord, não escolhida pela Nora Studios). Use **\`/${safeCmd}\`** ou **@Nora ${safeCmd}** • [Como usar @Nora e /](${guideUrl}) • [Guia de Comandos de Barra do Discord](${discordGuideUrl})`,
+        it: `⚠️ **Avviso prefisso (termina il 25 feb 2027):** I prefissi (\`n!\`, \`n?\`, \`!\`) smetteranno di funzionare dopo il **25 febbraio 2027** per la policy di Discord (regola imposta da Discord, non scelta da Nora Studios). Passa a **\`/${safeCmd}\`** o **@Nora ${safeCmd}** • [Come usare @Nora e /](${guideUrl}) • [Guida ai Comandi Slash Discord](${discordGuideUrl})`,
+        ru: `⚠️ **Предупреждение о префиксах (до 25 февр. 2027):** Префиксы (\`n!\`, \`n?\`, \`!\`) перестанут работать после **25 февраля 2027** из-за политики Discord (требование Discord, а не выбор Nora Studios). Переходите на **\`/${safeCmd}\`** или **@Nora ${safeCmd}** • [Как использовать @Nora и /](${guideUrl}) • [Руководство Discord](${discordGuideUrl})`,
+        hi: `⚠️ **प्रिफिक्स सूचना (25 फ़र. 2027 को बंद):** Discord प्लेटफॉर्म नीति (Discord का नियम, Nora Studios का निर्णय नहीं) के कारण \`n!\`, \`n?\`, \`!\` **25 फ़रवरी 2027** के बाद बंद हो जाएंगे। **\`/${safeCmd}\`** या **@Nora ${safeCmd}** का उपयोग करें • [@Nora और / गाइड](${guideUrl}) • [Discord Slash गाइड](${discordGuideUrl})`,
+        ja: `⚠️ **プレフィックス終了予定 (2027年2月25日):** Discordプラットフォームのポリシー（Nora Studiosの判断ではなくDiscordの必須規定）により、\`n!\` / \`n?\` / \`!\` は **2027年2月25日** 以降使用できなくなります。**\`/${safeCmd}\`** または **@Nora ${safeCmd}** へ移行してください • [@Nora と / の使い方](${guideUrl}) • [Discord ガイド](${discordGuideUrl})`,
+        ko: `⚠️ **접두사 지원 종료 예정 (2027년 2월 25일):** Discord 플랫폼 정책(Nora Studios의 결정이 아닌 Discord 필수 규정)에 따라 \`n!\`, \`n?\`, \`!\` 접두사는 **2027년 2월 25일** 이후 중단됩니다. **\`/${safeCmd}\`** 또는 **@Nora ${safeCmd}** 로 전환해 주세요 • [@Nora 및 / 안내](${guideUrl}) • [Discord 슬래시 가이드](${discordGuideUrl})`,
+        zh: `⚠️ **前缀停用通知（2027年2月25日）：** 根据 Discord 平台政策（由 Discord 强制要求，并非 Nora Studios 主动决定），\`n!\`、\`n?\`、\`!\` 将于 **2027年2月25日** 后停用。请改用 **\`/${safeCmd}\`** 或 **@Nora ${safeCmd}** • [@Nora 与 / 指南](${guideUrl}) • [Discord 斜杠命令指南](${discordGuideUrl})`
     };
 
     const pool = retired ? retiredTemplates : noticeTemplates;
@@ -213,7 +213,7 @@ function appendLegacyPrefixNotice(payload, { cmdName = 'help', lang = 'en' } = {
  */
 
 const LONG_TEXT_OPTION_NAMES = new Set([
-    'reason', 'message', 'text', 'content', 'description', 
+    'reason', 'message', 'text', 'content', 'description',
     'title', 'status', 'query', 'prompt', 'question', 'story', 'input', 'note'
 ]);
 
@@ -344,7 +344,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
         deferReply: async (opts = {}) => {
             if (isDeferred || isReplied) return;
             isDeferred = true;
-            await message.channel.sendTyping().catch(() => {});
+            await message.channel.sendTyping().catch(() => { });
             return;
         },
 
@@ -353,7 +353,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
             isDeferred = false;
             let normalized = typeof payload === 'string' ? { content: payload } : { ...payload };
             normalized.allowedMentions = normalized.allowedMentions || { repliedUser: false };
-            
+
             // Modern Components V2 Auto-formatting
             if (normalized.embeds && Array.isArray(normalized.embeds) && normalized.embeds.length > 0) {
                 try {
@@ -366,7 +366,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
                         components: v2.components,
                         flags: (normalized.flags || 0) | 32768
                     };
-                } catch (e) {}
+                } catch (e) { }
             }
 
             try {
@@ -395,7 +395,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
                         components: v2.components,
                         flags: (normalized.flags || 0) | 32768
                     };
-                } catch (e) {}
+                } catch (e) { }
             }
 
             if (repliedMessage) {
@@ -404,7 +404,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
                 } catch (e) {
                     const classic = typeof payload === 'string' ? { content: payload } : { ...payload };
                     classic.allowedMentions = classic.allowedMentions || { repliedUser: false };
-                    try { return await repliedMessage.edit(classic); } catch (e2) {}
+                    try { return await repliedMessage.edit(classic); } catch (e2) { }
                 }
             }
             isReplied = true;
@@ -434,7 +434,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
                         components: v2.components,
                         flags: (normalized.flags || 0) | 32768
                     };
-                } catch (e) {}
+                } catch (e) { }
             }
             return await message.channel.send(normalized).catch(async () => {
                 const classic = typeof payload === 'string' ? { content: payload } : { ...payload };
@@ -445,7 +445,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
 
         deleteReply: async () => {
             if (repliedMessage && repliedMessage.deletable) {
-                await repliedMessage.delete().catch(() => {});
+                await repliedMessage.delete().catch(() => { });
             }
         },
 
@@ -467,7 +467,7 @@ function createMockInteraction(message, commandName, subcommand, parsedOptions, 
                     lang: activeLang
                 });
             }
-        } catch (_) {}
+        } catch (_) { }
         return out;
     };
     for (const method of ['reply', 'editReply', 'followUp']) {
@@ -494,7 +494,7 @@ async function handleTicketBlacklistPrefixCommand(message, rawCmdName, tokens, u
         const finalPayload = usedLegacyPrefix
             ? appendLegacyPrefixNotice(payload, { cmdName: rawCmdName })
             : payload;
-        return message.reply(finalPayload).catch(() => {});
+        return message.reply(finalPayload).catch(() => { });
     };
 
     // 1. Permission Verification (Only authorized operator roles or administrators)
@@ -718,7 +718,7 @@ async function handlePrefixCommand(message, client) {
 
     const rawCmdName = tokens[0].toLowerCase();
 
-    // Enforce December 30, 2026 legacy prefix sunset while keeping @Nora mentions active
+    // Enforce February 25, 2027 legacy prefix sunset while keeping @Nora mentions active
     const isTicketBlacklistCmd = ['bl', 'blacklist', 'ticketbl', 'ticketblacklist', 'unbl', 'unblacklist', 'ticketunbl'].includes(rawCmdName);
     const resolvedPreCheck = COMMAND_ALIASES[rawCmdName] || rawCmdName;
     const isRecognizedCmd = isTicketBlacklistCmd || Boolean(client.commands.get(resolvedPreCheck));
@@ -733,12 +733,12 @@ async function handlePrefixCommand(message, client) {
                 message.guild?.id ? settingsCache.get(message.guild.id).catch(() => null) : null
             ]);
             langForNotice = I18n.getLanguage(gS, uP, { locale: message.guild?.preferredLocale }) || 'en';
-        } catch (_) {}
+        } catch (_) { }
         const cmdDisplay = client.commands.get(resolvedPreCheck)?.data?.name || resolvedPreCheck;
         await message.reply({
             content: buildPrefixDeprecationNoticeText(cmdDisplay, langForNotice, true),
             allowedMentions: { repliedUser: false }
-        }).catch(() => {});
+        }).catch(() => { });
         return true;
     }
 
@@ -772,10 +772,10 @@ async function handlePrefixCommand(message, client) {
                     .setTimestamp();
 
                 const basePermPayload = { embeds: [permEmbed], allowedMentions: { repliedUser: false } };
-                await message.reply(usedLegacyPrefix ? appendLegacyPrefixNotice(basePermPayload, { cmdName: commandName }) : basePermPayload).catch(() => {});
+                await message.reply(usedLegacyPrefix ? appendLegacyPrefixNotice(basePermPayload, { cmdName: commandName }) : basePermPayload).catch(() => { });
                 return true;
             }
-        } catch (e) {}
+        } catch (e) { }
     }
 
     // Inspect command options from SlashCommandBuilder schema
@@ -808,7 +808,7 @@ async function handlePrefixCommand(message, client) {
 
             const preferredDefault = defaultSubcommandMap[commandName] || subcommands[0].name;
             const subDef = subcommands.find(s => s.name.toLowerCase() === preferredDefault);
-            
+
             chosenSubcommand = preferredDefault;
             optionDefs = subDef ? (subDef.options || []) : [];
         }
@@ -878,7 +878,7 @@ async function handlePrefixCommand(message, client) {
                         .setTitle('⚠️ Invalid Number')
                         .setDescription(`Expected a number for \`<${def.name}>\`, but received \`${rawArg}\`.`)
                         .setColor(0xFEE75C);
-                    await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+                    await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => { });
                     return true;
                 }
             }
@@ -937,7 +937,7 @@ async function handlePrefixCommand(message, client) {
 
 Please provide a valid **@mention**, **Username**, or **18-digit Discord User ID**.`)
                     .setColor(0xFEE75C);
-                await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+                await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => { });
                 return true;
             }
             parsedOptions[defName] = user || message.author;
@@ -951,7 +951,7 @@ Please provide a valid **@mention**, **Username**, or **18-digit Discord User ID
 
 Please provide a valid **#channel** mention, channel name, or **Channel ID**.`)
                     .setColor(0xFEE75C);
-                await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+                await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => { });
                 return true;
             }
             parsedOptions[defName] = channel || message.channel;
@@ -965,7 +965,7 @@ Please provide a valid **#channel** mention, channel name, or **Channel ID**.`)
 
 Please provide a valid **@role** mention, role name, or **Role ID**.`)
                     .setColor(0xFEE75C);
-                await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => {});
+                await message.reply({ embeds: [errEmbed], allowedMentions: { repliedUser: false } }).catch(() => { });
                 return true;
             }
             parsedOptions[defName] = role;
@@ -1006,7 +1006,7 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
             .setFooter({ text: 'Nora Command Validator' });
 
         const missingPayload = { embeds: [missingEmbed], allowedMentions: { repliedUser: false } };
-        await message.reply(usedLegacyPrefix ? appendLegacyPrefixNotice(missingPayload, { cmdName: commandName }) : missingPayload).catch(() => {});
+        await message.reply(usedLegacyPrefix ? appendLegacyPrefixNotice(missingPayload, { cmdName: commandName }) : missingPayload).catch(() => { });
         return true;
     }
 
@@ -1020,9 +1020,9 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
             message.guild?.id ? settingsCache.get(message.guild.id).catch(() => null) : null
         ]);
         activeLang = I18n.getLanguage(guildSettings, userPrefs, { locale: message.guild?.preferredLocale }) || 'en';
-    } catch (_) {}
+    } catch (_) { }
 
-    // Create mock interaction (attach legacy prefix deprecation notice below response until Dec 30)
+    // Create mock interaction (attach legacy prefix deprecation notice below response until Feb 25, 2027)
     const mockInteraction = createMockInteraction(
         message,
         commandName,
@@ -1047,7 +1047,7 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
             if (usedLegacyPrefix) {
                 errPayload = appendLegacyPrefixNotice(errPayload, { cmdName: commandName, lang: activeLang });
             }
-            await message.reply(errPayload).catch(() => {});
+            await message.reply(errPayload).catch(() => { });
         }
         return true;
     }

@@ -5,6 +5,29 @@ const os = require('os');
 const fs = require('fs');
 const path = require('path');
 
+const {
+    generateIncidentCode,
+    normalizeSeverity,
+    formatDurationCompact,
+    normalizeIncidentRecord
+} = require('../../utils/incidentId');
+const {
+    updateTelemetrySnapshot,
+    markTelemetryOffline
+} = require('../../utils/telemetrySnapshot');
+
+const MAX_PERSISTED_INCIDENTS = 150;
+const MAX_PUBLIC_INCIDENTS = 100;
+const OFFLINE_GROUP_TRIGGERS = new Set([
+    'shardDisconnect',
+    'gateway_disconnected',
+    'process_shutdown',
+    'cold_reboot_gap',
+    'web_only_standby',
+    'gateway_transition'
+]);
+let _latestArtifactsGetter = null;
+
 const statusPublicRateLimiter = rateLimit({
     windowMs: 60 * 1000,
     max: 60,
@@ -30,10 +53,20 @@ function safeReadJson(filePath) {
 
 function getIncidentSortTimestampMs(inc) {
     if (!inc || typeof inc !== 'object') return 0;
-    const raw = inc.createdAt || inc.timestamp || inc.startedAt || inc.resolvedAt;
+    const raw = inc.createdAt || inc.startedAt || inc.timestamp || inc.resolvedAt;
     if (!raw) return 0;
     const ms = new Date(raw).getTime();
     return Number.isFinite(ms) ? ms : 0;
+}
+
+function isAutomatedIncidentRecord(inc) {
+    if (!inc || typeof inc !== 'object') return false;
+    const rawId = String(inc.id || '');
+    const author = String(inc.author || '');
+    const source = String(inc.source || '');
+    return rawId.startsWith('tr-') ||
+        rawId.startsWith('INC-') ||
+        /status monitor|cluster watchdog|boot gap|shutdown hook|latency sentinel|rest probe|db health/i.test(author + ' ' + source);
 }
 
 function mergeAndSortIncidentsNewestFirst(...lists) {
@@ -41,9 +74,10 @@ function mergeAndSortIncidentsNewestFirst(...lists) {
     const seen = new Set();
     for (const list of lists) {
         if (!Array.isArray(list)) continue;
-        for (const inc of list) {
-            if (!inc || typeof inc !== 'object') continue;
-            const k = String(inc.id || (inc.title + '::' + String(inc.createdAt || inc.timestamp || '').slice(0, 16)));
+        for (const rawInc of list) {
+            const inc = normalizeIncidentRecord(rawInc);
+            if (!inc) continue;
+            const k = String(inc.incidentCode || inc.id || (inc.title + '::' + String(inc.createdAt || inc.timestamp || '').slice(0, 16)));
             if (seen.has(k)) continue;
             seen.add(k);
             deduped.push(inc);
@@ -56,6 +90,17 @@ function mergeAndSortIncidentsNewestFirst(...lists) {
         const bRes = b.isResolved ? 1 : 0;
         return aRes - bRes;
     });
+}
+
+function severityRank(st) {
+    const s = String(st || '').toLowerCase();
+    if (s === 'offline' || s === 'outage') return 3;
+    if (s === 'degraded' || s === 'slow') return 2;
+    return 1;
+}
+
+function worstStatusState(prev, next) {
+    return severityRank(prev) >= severityRank(next) ? (prev || 'operational') : (next || 'operational');
 }
 
 module.exports = function(client) {
@@ -84,12 +129,75 @@ module.exports = function(client) {
         statusTransitions: []
     };
     if (Array.isArray(persistedSnapshot.incidents)) {
-        persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25);
+        persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, MAX_PERSISTED_INCIDENTS);
+    } else {
+        persistedSnapshot.incidents = [];
     }
 
     let lastKnownGoodPing = Number(persistedSnapshot.lastKnownGoodPing || persistedSnapshot.ping) || 24;
     if (lastKnownGoodPing <= 0) lastKnownGoodPing = 24;
     let lastSnapshotSaveTime = 0;
+    let shutdownFlushed = false;
+
+    function markDailyHistoryRange(startMs, endMs, fields = {}) {
+        if (!persistedSnapshot.dailyHistory90d || typeof persistedSnapshot.dailyHistory90d !== 'object' || Array.isArray(persistedSnapshot.dailyHistory90d)) {
+            persistedSnapshot.dailyHistory90d = {};
+        }
+        const safeStart = Number.isFinite(startMs) && startMs > 0 ? startMs : Date.now();
+        const safeEnd = Number.isFinite(endMs) && endMs >= safeStart ? endMs : safeStart;
+        const dayCursor = new Date(new Date(safeStart).toISOString().slice(0, 10) + 'T00:00:00Z').getTime();
+        const maxDay = new Date(new Date(safeEnd).toISOString().slice(0, 10) + 'T00:00:00Z').getTime();
+        for (let d = dayCursor; d <= maxDay; d += 86400000) {
+            const key = new Date(d).toISOString().slice(0, 10);
+            const cur = persistedSnapshot.dailyHistory90d[key] || {};
+            persistedSnapshot.dailyHistory90d[key] = {
+                overall: worstStatusState(cur.overall, fields.overall || 'operational'),
+                noraApi: worstStatusState(cur.noraApi, fields.noraApi || 'operational'),
+                noraDatabase: worstStatusState(cur.noraDatabase, fields.noraDatabase || 'operational'),
+                discordGateway: worstStatusState(cur.discordGateway, fields.discordGateway || 'operational'),
+                discordRest: worstStatusState(cur.discordRest, fields.discordRest || 'operational')
+            };
+        }
+    }
+
+    // Reconcile historical open gateway incidents that preceded recorded recoveries
+    function reconcileStaleOpenIncidents() {
+        const transitionsAsc = (Array.isArray(persistedSnapshot.statusTransitions) ? persistedSnapshot.statusTransitions : [])
+            .filter(t => t && t.mode === 'live' && t.timestamp)
+            .map(t => ({ ms: new Date(t.timestamp).getTime(), iso: t.timestamp }))
+            .filter(t => Number.isFinite(t.ms))
+            .sort((a, b) => a.ms - b.ms);
+        const lastOnlineMs = Date.parse(persistedSnapshot.lastOnlineAt || '') || 0;
+
+        let changed = false;
+        persistedSnapshot.incidents = persistedSnapshot.incidents.map(raw => {
+            const inc = normalizeIncidentRecord(raw);
+            if (!inc || inc.isResolved || !isAutomatedIncidentRecord(inc)) return inc;
+            const startMs = getIncidentSortTimestampMs(inc);
+            if (!startMs) return inc;
+            const nextLive = transitionsAsc.find(t => t.ms > startMs);
+            let resolvedIso = null;
+            if (nextLive) {
+                resolvedIso = nextLive.iso;
+            } else if (lastOnlineMs > startMs && persistedSnapshot.mode === 'live') {
+                resolvedIso = persistedSnapshot.lastOnlineAt;
+            }
+            if (!resolvedIso) return inc;
+            const endMs = new Date(resolvedIso).getTime();
+            const durSec = Math.max(0, Math.round((endMs - startMs) / 1000));
+            changed = true;
+            return {
+                ...inc,
+                isResolved: true,
+                resolvedAt: resolvedIso,
+                durationSeconds: durSec,
+                resolutionNote: inc.resolutionNote || `Gateway connection restored after ${formatDurationCompact(durSec)} (${lastKnownGoodPing} ms ping).`
+            };
+        });
+        return changed;
+    }
+
+    reconcileStaleOpenIncidents();
 
     // Rolling gateway websocket latency history buffer (24-Hour window, preserves working curve alongside dead markers)
     const MAX_LATENCY_DURATION_MS = 24 * 60 * 60 * 1000;
@@ -140,7 +248,7 @@ module.exports = function(client) {
                 ...persistedSnapshot,
                 lastKnownGoodPing,
                 latencyHistory: latencyHistory.slice(-480),
-                incidents: mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25),
+                incidents: mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, MAX_PERSISTED_INCIDENTS),
                 savedAt: new Date(now).toISOString()
             };
             fs.writeFileSync(SNAPSHOT_PATH, JSON.stringify(payload, null, 2), 'utf8');
@@ -149,42 +257,198 @@ module.exports = function(client) {
         }
     }
 
-    function recordStatusTransition(newMode, summaryText) {
+    function openAutoIncident(opts = {}) {
+        const nowMs = opts.createdAt ? (new Date(opts.createdAt).getTime() || Date.now()) : Date.now();
+        const createdIso = new Date(nowMs).toISOString();
+        const trigger = String(opts.trigger || 'automated_check');
+        const severity = normalizeSeverity(opts.severity || 'outage');
+        const shardId = Number.isFinite(Number(opts.shardId)) ? Number(opts.shardId) : 0;
+        const isOfflineTrigger = OFFLINE_GROUP_TRIGGERS.has(trigger);
+
+        persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents);
+        const existingOpen = persistedSnapshot.incidents.find(inc => {
+            if (!inc || inc.isResolved || !isAutomatedIncidentRecord(inc)) return false;
+            if (isOfflineTrigger && OFFLINE_GROUP_TRIGGERS.has(String(inc.trigger || ''))) return true;
+            return String(inc.trigger || '') === trigger && Number(inc.shardId || 0) === shardId;
+        });
+
+        if (existingOpen) {
+            if (severityRank(severity) > severityRank(existingOpen.severity)) {
+                existingOpen.severity = severity;
+            }
+            if (opts.closeCode !== undefined && opts.closeCode !== null) existingOpen.closeCode = opts.closeCode;
+            if (opts.closeReason) existingOpen.closeReason = opts.closeReason;
+            if (opts.wsStatus) existingOpen.wsStatus = opts.wsStatus;
+            if (Number.isFinite(opts.latencyMs) && opts.latencyMs > 0) {
+                existingOpen.latencyMs = opts.latencyMs;
+                existingOpen.peakLatencyMs = Math.max(Number(existingOpen.peakLatencyMs) || 0, opts.latencyMs);
+            }
+            if (opts.title && trigger === 'shardDisconnect') existingOpen.title = opts.title;
+            if (opts.message && opts.updateMessageIfBetter) existingOpen.message = opts.message;
+            existingOpen.updatedAt = new Date().toISOString();
+            cachedStatusData = null;
+            return existingOpen;
+        }
+
+        const code = generateIncidentCode(nowMs);
+        const created = normalizeIncidentRecord({
+            id: code,
+            incidentCode: code,
+            title: opts.title || 'Automated Service Event',
+            message: opts.message || `Automated monitor flagged an issue on ${opts.component || 'Nora Infrastructure'}.`,
+            severity,
+            component: opts.component || undefined,
+            trigger,
+            source: opts.source || 'Status Monitor',
+            author: opts.author || 'Status Monitor',
+            shardId,
+            isResolved: false,
+            createdAt: createdIso,
+            startedAt: createdIso,
+            lastWorkingPingMs: lastKnownGoodPing,
+            latencyMs: Number.isFinite(opts.latencyMs) ? opts.latencyMs : undefined,
+            peakLatencyMs: Number.isFinite(opts.peakLatencyMs) ? opts.peakLatencyMs : (Number.isFinite(opts.latencyMs) ? opts.latencyMs : undefined),
+            closeCode: opts.closeCode !== undefined ? opts.closeCode : undefined,
+            closeReason: opts.closeReason || undefined,
+            wsStatus: opts.wsStatus || undefined
+        });
+
+        persistedSnapshot.incidents.unshift(created);
+        persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, MAX_PERSISTED_INCIDENTS);
+        cachedStatusData = null;
+        return created;
+    }
+
+    function resolveAutoIncidents(matchFn, noteBuilder, resolvedAtIso = new Date().toISOString()) {
+        const resolvedMs = new Date(resolvedAtIso).getTime() || Date.now();
+        let resolvedCount = 0;
+        persistedSnapshot.incidents = (Array.isArray(persistedSnapshot.incidents) ? persistedSnapshot.incidents : []).map(raw => {
+            const inc = normalizeIncidentRecord(raw);
+            if (!inc || inc.isResolved || !isAutomatedIncidentRecord(inc)) return inc;
+            if (!matchFn(inc)) return inc;
+            const startMs = getIncidentSortTimestampMs(inc) || resolvedMs;
+            const durSec = Math.max(0, Math.round((resolvedMs - startMs) / 1000));
+            const note = typeof noteBuilder === 'function' ? noteBuilder(inc, durSec) : String(noteBuilder || 'Operations restored.');
+            resolvedCount++;
+            return {
+                ...inc,
+                isResolved: true,
+                resolvedAt: resolvedAtIso,
+                durationSeconds: durSec,
+                resolutionNote: note
+            };
+        });
+        if (resolvedCount > 0) {
+            persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, MAX_PERSISTED_INCIDENTS);
+            cachedStatusData = null;
+        }
+        return resolvedCount;
+    }
+
+    function getActiveOpenAutoIncident(triggerOrGroup = null) {
+        const list = Array.isArray(persistedSnapshot.incidents) ? persistedSnapshot.incidents : [];
+        if (!triggerOrGroup) {
+            return list.find(i => i && !i.isResolved) || null;
+        }
+        return list.find(i => i && !i.isResolved && isAutomatedIncidentRecord(i) && (
+            triggerOrGroup === 'offline' ? OFFLINE_GROUP_TRIGGERS.has(String(i.trigger || '')) : String(i.trigger || '') === triggerOrGroup
+        )) || null;
+    }
+
+    function detectBootDowntimeGap() {
+        const nowMs = Date.now();
+        const prevMode = String(persistedSnapshot.mode || 'initializing');
+        const lastOnlineMs = Date.parse(persistedSnapshot.lastOnlineAt || '') || 0;
+        const savedMs = Date.parse(persistedSnapshot.savedAt || '') || 0;
+        const offlineSinceMs = Date.parse(persistedSnapshot.offlineSince || '') || 0;
+
+        if (prevMode === 'live') {
+            const lastSeenMs = Math.max(lastOnlineMs, savedMs);
+            if (lastSeenMs > 0 && (nowMs - lastSeenMs) > 60 * 1000) {
+                const gapIso = new Date(lastSeenMs).toISOString();
+                if (!persistedSnapshot.offlineSince) persistedSnapshot.offlineSince = gapIso;
+                persistedSnapshot.mode = 'cold_reboot_gap';
+                markDailyHistoryRange(lastSeenMs, nowMs, {
+                    overall: 'offline',
+                    noraApi: 'offline',
+                    discordGateway: 'outage'
+                });
+                openAutoIncident({
+                    trigger: 'cold_reboot_gap',
+                    component: 'Bot Process',
+                    severity: 'outage',
+                    title: 'Bot Process Offline / Unexpected Restart',
+                    message: `No heartbeat persisted after ${new Date(lastSeenMs).toUTCString()}. Downtime window retained cleanly until gateway reconnection.`,
+                    createdAt: gapIso,
+                    wsStatus: 'REBOOTING',
+                    source: 'Boot Gap Detector'
+                });
+                persistSnapshotToDisk(true);
+            }
+        } else if (offlineSinceMs > 0) {
+            markDailyHistoryRange(offlineSinceMs, nowMs, {
+                overall: 'offline',
+                discordGateway: prevMode === 'web_only_standby' || prevMode === 'web_only_offline' ? 'degraded' : 'outage'
+            });
+            if (!getActiveOpenAutoIncident('offline')) {
+                const isStandby = prevMode === 'web_only_standby' || prevMode === 'web_only_offline';
+                openAutoIncident({
+                    trigger: isStandby ? 'web_only_standby' : 'gateway_disconnected',
+                    component: isStandby ? 'Discord Gateway' : 'Bot Process',
+                    severity: isStandby ? 'degraded' : 'outage',
+                    title: isStandby ? 'Bot Gateway in Offline Standby' : 'Bot Gateway Offline',
+                    message: `Preserved offline start from ${new Date(offlineSinceMs).toUTCString()}. Last working ping: ${lastKnownGoodPing} ms.`,
+                    createdAt: persistedSnapshot.offlineSince,
+                    wsStatus: isStandby ? 'WEB_ONLY_STANDBY' : 'DISCONNECTED',
+                    source: 'Boot Gap Detector'
+                });
+            }
+            persistSnapshotToDisk(true);
+        }
+    }
+
+    detectBootDowntimeGap();
+
+    function recordStatusTransition(newMode, summaryText, opts = {}) {
         if (!Array.isArray(persistedSnapshot.statusTransitions)) persistedSnapshot.statusTransitions = [];
         const prev = persistedSnapshot.statusTransitions[0];
-        if (prev && prev.mode === newMode) return;
-        const tsIso = new Date().toISOString();
-        persistedSnapshot.statusTransitions.unshift({
-            mode: newMode,
-            summary: summaryText,
-            timestamp: tsIso
-        });
-        if (persistedSnapshot.statusTransitions.length > 20) {
-            persistedSnapshot.statusTransitions.length = 20;
-        }
-        // Preserve historical timeline events in persistedSnapshot.incidents so going offline never erases older history
-        persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents);
+        const tsIso = opts.timestamp || new Date().toISOString();
         const isLive = newMode === 'live';
-        if (isLive) {
-            const latestUnresolved = persistedSnapshot.incidents.find(inc => inc && !inc.isResolved && (String(inc.id || '').startsWith('tr-') || inc.author === 'Status Monitor'));
-            if (latestUnresolved) {
-                latestUnresolved.isResolved = true;
-                latestUnresolved.resolvedAt = tsIso;
-                latestUnresolved.resolutionNote = `Gateway reconnected (${lastKnownGoodPing} ms latency).`;
-            }
-            persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25);
-        } else {
-            persistedSnapshot.incidents.unshift({
-                id: 'tr-' + Date.now().toString(36),
-                title: newMode === 'web_only_offline' ? 'Bot Gateway in Offline Standby' : 'Discord Gateway Offline',
-                message: `${summaryText} Last working latency before offline: ${lastKnownGoodPing} ms.`,
-                severity: newMode === 'web_only_offline' ? 'degraded' : 'outage',
-                isResolved: false,
-                author: 'Status Monitor',
-                shardId: 0,
-                createdAt: tsIso
+
+        if (!prev || prev.mode !== newMode) {
+            persistedSnapshot.statusTransitions.unshift({
+                mode: newMode,
+                summary: summaryText,
+                timestamp: tsIso
             });
-            persistedSnapshot.incidents = mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents).slice(0, 25);
+            if (persistedSnapshot.statusTransitions.length > 40) {
+                persistedSnapshot.statusTransitions.length = 40;
+            }
+        }
+
+        if (isLive) {
+            const countResolved = resolveAutoIncidents(
+                inc => OFFLINE_GROUP_TRIGGERS.has(String(inc.trigger || '')) || /gateway offline|standby|process shutdown|unexpected restart/i.test(String(inc.title || '')),
+                (inc, durSec) => `Gateway reconnected (${lastKnownGoodPing} ms ping) after ${formatDurationCompact(durSec)} offline.`,
+                tsIso
+            );
+            if (countResolved > 0) persistSnapshotToDisk(true);
+        } else {
+            const existing = getActiveOpenAutoIncident('offline');
+            if (!existing) {
+                const isStandby = newMode === 'web_only_offline';
+                openAutoIncident({
+                    trigger: isStandby ? 'web_only_standby' : 'gateway_disconnected',
+                    component: isStandby ? 'Discord Gateway' : (newMode === 'process_shutdown' ? 'Bot Process' : 'Discord Gateway'),
+                    severity: isStandby ? 'degraded' : 'outage',
+                    title: isStandby ? 'Bot Gateway in Offline Standby' : 'Discord Gateway Offline',
+                    message: `${summaryText} Last working latency before offline: ${lastKnownGoodPing} ms.`,
+                    createdAt: persistedSnapshot.offlineSince || tsIso,
+                    wsStatus: opts.wsStatus || (isStandby ? 'WEB_ONLY_STANDBY' : 'DISCONNECTED'),
+                    source: opts.source || 'Status Monitor'
+                });
+                persistSnapshotToDisk(true);
+            }
         }
     }
 
@@ -232,6 +496,96 @@ module.exports = function(client) {
     const CONFIRMATION_MS = 25000; // 25s confirmation debounce to eliminate transient blips
     const SECTOR_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes between same-sector notifications to prevent spam
     const sectorUpdatesHistory = [];
+    router.sectorUpdatesHistory = sectorUpdatesHistory;
+    _latestArtifactsGetter = () => ({
+        sectorUpdatesHistory: [...sectorUpdatesHistory],
+        persistedIncidents: mergeAndSortIncidentsNewestFirst(persistedSnapshot.incidents)
+    });
+
+    let elevatedPingStreak = 0;
+    let restIssueStreak = 0;
+    let lastKnownWsConnected = null;
+
+    if (client && typeof client.on === 'function' && !client.__noraStatusEventsBound) {
+        client.__noraStatusEventsBound = true;
+
+        client.on('shardDisconnect', (closeEvent, shardId) => {
+            try {
+                const nowIso = new Date().toISOString();
+                const isBotDisabled = process.env.DISCORD_BOT_DISABLED === 'true' || process.env.WEB_ONLY === 'true';
+                if (!persistedSnapshot.offlineSince) persistedSnapshot.offlineSince = nowIso;
+                persistedSnapshot.mode = isBotDisabled ? 'web_only_offline' : 'gateway_disconnected';
+                recordLatency(0, false);
+                const inc = openAutoIncident({
+                    trigger: 'shardDisconnect',
+                    component: 'Discord Gateway',
+                    severity: 'outage',
+                    title: `Discord Gateway Disconnected (Shard #${shardId || 0})`,
+                    message: `WebSocket closed with code ${closeEvent?.code ?? 'unknown'}${closeEvent?.reason ? ` (${closeEvent.reason})` : ''}. Last working latency: ${lastKnownGoodPing} ms.`,
+                    closeCode: closeEvent?.code ?? null,
+                    closeReason: closeEvent?.reason || null,
+                    wsStatus: 'DISCONNECTED',
+                    shardId: shardId || 0,
+                    source: 'Gateway Event',
+                    updateMessageIfBetter: true
+                });
+                markDailyHistoryRange(Date.now(), Date.now(), { overall: 'offline', discordGateway: 'outage' });
+                persistSnapshotToDisk(true);
+                markTelemetryOffline({
+                    reason: inc.message,
+                    offlineSince: persistedSnapshot.offlineSince,
+                    incidentCode: inc.incidentCode,
+                    serverCount: persistedSnapshot.serverCount,
+                    memberCount: persistedSnapshot.memberCount,
+                    commandCount: persistedSnapshot.commandCount,
+                    lastWorkingPing: lastKnownGoodPing,
+                    lastOnlineAt: persistedSnapshot.lastOnlineAt,
+                    recentIncidents: persistedSnapshot.incidents.slice(0, 6)
+                });
+            } catch (_) {}
+        });
+
+        client.on('shardError', (err, shardId) => {
+            try {
+                const inc = openAutoIncident({
+                    trigger: 'shardError',
+                    component: 'Discord Gateway',
+                    severity: 'degraded',
+                    title: `Discord Gateway Socket Error (Shard #${shardId || 0})`,
+                    message: `Shard socket error detected: ${err?.message || 'Unknown transport error'}. Last working ping: ${lastKnownGoodPing} ms.`,
+                    wsStatus: 'ERROR',
+                    shardId: shardId || 0,
+                    source: 'Gateway Event'
+                });
+                markDailyHistoryRange(Date.now(), Date.now(), { overall: 'degraded', discordGateway: 'degraded' });
+                if (inc) persistSnapshotToDisk(true);
+            } catch (_) {}
+        });
+
+        const handleGatewayRecovered = (shardId, viaEvent) => {
+            try {
+                const nowIso = new Date().toISOString();
+                const wsPing = (client.ws && Number.isFinite(Number(client.ws.ping)) && client.ws.ping > 0)
+                    ? Math.round(client.ws.ping)
+                    : lastKnownGoodPing;
+                if (wsPing > 0) lastKnownGoodPing = wsPing;
+                persistedSnapshot.lastOnlineAt = nowIso;
+                persistedSnapshot.offlineSince = null;
+                persistedSnapshot.mode = 'live';
+                recordLatency(wsPing, true);
+                resolveAutoIncidents(
+                    inc => OFFLINE_GROUP_TRIGGERS.has(String(inc.trigger || '')) || String(inc.trigger || '') === 'shardError',
+                    (inc, durSec) => `Recovered via ${viaEvent} (Shard #${shardId || 0}, ${wsPing} ms ping) after ${formatDurationCompact(durSec)}.`,
+                    nowIso
+                );
+                persistSnapshotToDisk(true);
+                updateTelemetrySnapshot(client, { lastOnlineAt: nowIso, offlineSince: null, activeIncidentCode: null });
+            } catch (_) {}
+        };
+
+        client.on('shardResume', (shardId) => handleGatewayRecovered(shardId, 'shardResume'));
+        client.on('shardReady', (shardId) => handleGatewayRecovered(shardId, 'shardReady'));
+    }
 
     // Discord REST API Reachability Probe
     let lastDiscordRestStatus = 'operational'; // 'operational' | 'degraded' | 'outage'
@@ -310,8 +664,97 @@ module.exports = function(client) {
 
         const allIncidents = await StatusFlag.findAll({
             order: [['createdAt', 'DESC']],
-            limit: 6
+            limit: MAX_PUBLIC_INCIDENTS
         });
+
+        // Automated degraded / REST / DB incident tracking
+        if (isWsConnected) {
+            if (wsPing > 250) {
+                elevatedPingStreak++;
+                if (elevatedPingStreak >= 2 || wsPing > 400) {
+                    openAutoIncident({
+                        trigger: 'ws_elevated_latency',
+                        component: 'Discord Gateway',
+                        severity: 'degraded',
+                        title: 'Degraded Performance: Elevated Gateway Latency',
+                        message: `Discord WebSocket latency spiked to ${wsPing} ms (threshold: 250 ms). Commands may respond slightly slower than normal.`,
+                        latencyMs: wsPing,
+                        peakLatencyMs: wsPing,
+                        wsStatus: 'READY',
+                        shardId: 0,
+                        source: 'Latency Sentinel'
+                    });
+                }
+            } else if (wsPing <= 200) {
+                elevatedPingStreak = 0;
+                resolveAutoIncidents(
+                    inc => String(inc.trigger || '') === 'ws_elevated_latency',
+                    (inc, durSec) => `Gateway latency stabilized at ${wsPing} ms after ${formatDurationCompact(durSec)} (peak: ${inc.peakLatencyMs || inc.latencyMs || wsPing} ms).`,
+                    nowIso
+                );
+            }
+        }
+
+        if (restInfo.status === 'outage' || restInfo.status === 'degraded') {
+            restIssueStreak++;
+            if (restInfo.status === 'outage' || restIssueStreak >= 2) {
+                openAutoIncident({
+                    trigger: 'discord_rest_issue',
+                    component: 'Discord REST API',
+                    severity: restInfo.status === 'outage' ? 'outage' : 'degraded',
+                    title: restInfo.status === 'outage' ? 'Discord REST API Unreachable / Outage' : 'Discord REST API Elevated Latency',
+                    message: restInfo.status === 'outage'
+                        ? `Discord REST v10 probe failed or returned server errors (${restInfo.latency || 0} ms probe time).`
+                        : `Discord REST v10 probe experiencing elevated response delay (${restInfo.latency || 0} ms).`,
+                    latencyMs: restInfo.latency || 0,
+                    source: 'REST Probe'
+                });
+            }
+        } else {
+            restIssueStreak = 0;
+            resolveAutoIncidents(
+                inc => String(inc.trigger || '') === 'discord_rest_issue',
+                (inc, durSec) => `Discord REST API probe healthy (${restInfo.latency || 0} ms) after ${formatDurationCompact(durSec)}.`,
+                nowIso
+            );
+        }
+
+        if (!dbInfo.ok) {
+            openAutoIncident({
+                trigger: 'sqlite_health_error',
+                component: 'Database Vault',
+                severity: 'degraded',
+                title: 'SQLite Database Health Warning',
+                message: `Database health probe returned an error: ${dbInfo.error || 'Transient lock or I/O warning'}.`,
+                source: 'DB Health Probe'
+            });
+        } else {
+            resolveAutoIncidents(
+                inc => String(inc.trigger || '') === 'sqlite_health_error',
+                (inc, durSec) => `SQLite Vault connection verified healthy after ${formatDurationCompact(durSec)}.`,
+                nowIso
+            );
+        }
+
+        if (lastKnownWsConnected !== null && lastKnownWsConnected !== isWsConnected) {
+            const activeInc = getActiveOpenAutoIncident();
+            if (isWsConnected) {
+                updateTelemetrySnapshot(client, { lastOnlineAt: nowIso, offlineSince: null, activeIncidentCode: null });
+            } else {
+                markTelemetryOffline({
+                    reason: activeInc?.message || 'Gateway disconnected.',
+                    offlineSince: persistedSnapshot.offlineSince,
+                    incidentCode: activeInc?.incidentCode || null,
+                    serverCount: persistedSnapshot.serverCount,
+                    memberCount: persistedSnapshot.memberCount,
+                    commandCount: persistedSnapshot.commandCount,
+                    lastWorkingPing: lastKnownGoodPing,
+                    lastOnlineAt: persistedSnapshot.lastOnlineAt,
+                    recentIncidents: persistedSnapshot.incidents.slice(0, 6)
+                });
+            }
+        }
+        lastKnownWsConnected = isWsConnected;
 
         const activeMaint = flags.find(f => f.severity === 'maintenance');
         const activeOutage = flags.find(f => f.severity === 'outage');
@@ -363,14 +806,6 @@ module.exports = function(client) {
             ? Math.max(0, Math.round((Date.now() - new Date(persistedSnapshot.offlineSince).getTime()) / 1000))
             : 0;
 
-        const severityRank = (st) => {
-            const s = String(st || '').toLowerCase();
-            if (s === 'offline' || s === 'outage') return 3;
-            if (s === 'degraded' || s === 'slow') return 2;
-            return 1;
-        };
-        const worstState = (prev, next) => (severityRank(prev) >= severityRank(next) ? (prev || 'operational') : (next || 'operational'));
-
         if (!persistedSnapshot.dailyHistory90d || typeof persistedSnapshot.dailyHistory90d !== 'object' || Array.isArray(persistedSnapshot.dailyHistory90d)) {
             persistedSnapshot.dailyHistory90d = {};
         }
@@ -381,11 +816,11 @@ module.exports = function(client) {
             : ((wsPing > 250 || activeDegraded || restInfo.status === 'degraded' || !dbInfo.ok) ? 'degraded' : 'operational');
 
         persistedSnapshot.dailyHistory90d[todayKey] = {
-            overall: worstState(existingDay.overall, overallNow),
-            noraApi: worstState(existingDay.noraApi, noraApiStatus),
-            noraDatabase: worstState(existingDay.noraDatabase, noraDbStatus),
-            discordGateway: worstState(existingDay.discordGateway, gatewayStatus),
-            discordRest: worstState(existingDay.discordRest, restInfo.status)
+            overall: worstStatusState(existingDay.overall, overallNow),
+            noraApi: worstStatusState(existingDay.noraApi, noraApiStatus),
+            noraDatabase: worstStatusState(existingDay.noraDatabase, noraDbStatus),
+            discordGateway: worstStatusState(existingDay.discordGateway, gatewayStatus),
+            discordRest: worstStatusState(existingDay.discordRest, restInfo.status)
         };
 
         // Prune keys older than 90 days
@@ -471,6 +906,7 @@ module.exports = function(client) {
             isWsConnected,
             dbInfo,
             offlineDurationSeconds,
+            activeIncidentCode: (getActiveOpenAutoIncident() || {}).incidentCode || null,
             reportSummary,
             activeFlags: flags,
             allIncidents,
@@ -764,6 +1200,7 @@ module.exports = function(client) {
             } else {
                 pendingSector = null;
             }
+            persistSnapshotToDisk(false);
         } catch (err) {
             console.error('[Sentinel Monitor Error]:', err.message);
         }
@@ -885,8 +1322,11 @@ module.exports = function(client) {
                 : [];
             const histIncidents = Array.isArray(persistedSnapshot.incidents) ? persistedSnapshot.incidents : [];
             const mergedIncidents = mergeAndSortIncidentsNewestFirst(dbIncidents, histIncidents);
-            persistedSnapshot.incidents = mergedIncidents.slice(0, 25);
+            persistedSnapshot.incidents = mergedIncidents.slice(0, MAX_PERSISTED_INCIDENTS);
             persistSnapshotToDisk(false);
+
+            const activeOpenInc = mergedIncidents.find(i => i && !i.isResolved) || null;
+            const totalActiveCount = mergedIncidents.filter(i => i && !i.isResolved).length;
 
             cachedStatusData = {
                 systemStatus,
@@ -903,6 +1343,7 @@ module.exports = function(client) {
                 lastOnlineAt: persistedSnapshot.lastOnlineAt,
                 offlineSince: persistedSnapshot.offlineSince,
                 offlineDurationSeconds: evaluation.offlineDurationSeconds,
+                activeIncidentCode: activeOpenInc ? activeOpenInc.incidentCode : (evaluation.activeIncidentCode || null),
                 configuredGuildCount: evaluation.dbInfo.configuredGuilds || 0,
                 serverCount: totalGuilds,
                 memberCount: totalMembers,
@@ -928,8 +1369,9 @@ module.exports = function(client) {
                 dailyHistory90d: evaluation.dailyHistory90d || [],
                 statusTransitions: persistedSnapshot.statusTransitions || [],
                 latencyHistory: [...latencyHistory],
-                incidents: mergedIncidents.slice(0, 12),
-                activeCount: (evaluation.activeFlags || []).length,
+                incidents: mergedIncidents.slice(0, MAX_PUBLIC_INCIDENTS),
+                totalIncidentsCount: mergedIncidents.length,
+                activeCount: totalActiveCount,
                 updatedAt: new Date().toISOString()
             };
             lastCacheTimestamp = now;
@@ -1072,6 +1514,7 @@ module.exports = function(client) {
                     lastOnlineAt: persistedSnapshot.lastOnlineAt,
                     offlineSince: persistedSnapshot.offlineSince,
                     offlineDurationSeconds: evaluation.offlineDurationSeconds,
+                    activeIncidentCode: evaluation.activeIncidentCode || null,
                     snapshotSavedAt: persistedSnapshot.savedAt || null
                 },
                 runtime: {
@@ -1084,7 +1527,7 @@ module.exports = function(client) {
                 incidents: mergeAndSortIncidentsNewestFirst(
                     (evaluation.allIncidents || []).map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f)),
                     persistedSnapshot.incidents
-                ).slice(0, 12),
+                ).slice(0, MAX_PUBLIC_INCIDENTS),
                 recentTransitions: persistedSnapshot.statusTransitions || [],
                 generatedAt: new Date().toISOString()
             });
@@ -1138,11 +1581,35 @@ module.exports = function(client) {
         try {
             const flags = await StatusFlag.findAll({
                 order: [['createdAt', 'DESC']],
-                limit: 50
+                limit: MAX_PUBLIC_INCIDENTS
             }).catch(() => []);
             const dbList = Array.isArray(flags) ? flags.map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f)) : [];
-            const incidents = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents).slice(0, 50);
-            res.json({ incidents });
+            const incidents = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents).slice(0, MAX_PUBLIC_INCIDENTS);
+            res.json({ incidents, totalCount: incidents.length });
+        } catch (err) {
+            res.status(500).json({ error: err.message });
+        }
+    });
+
+    /**
+     * GET /api/status/incidents/:id
+     * Look up an incident by Dev Incident ID (INC-...) or database ID
+     */
+    router.get('/incidents/:id', async (req, res) => {
+        try {
+            const target = String(req.params.id || '').trim().toUpperCase();
+            const flags = await StatusFlag.findAll({
+                order: [['createdAt', 'DESC']],
+                limit: MAX_PUBLIC_INCIDENTS
+            }).catch(() => []);
+            const dbList = Array.isArray(flags) ? flags.map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f)) : [];
+            const incidents = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents);
+            const found = incidents.find(i =>
+                String(i.incidentCode || '').toUpperCase() === target ||
+                String(i.id || '').toUpperCase() === target
+            );
+            if (!found) return res.status(404).json({ error: 'Incident not found' });
+            res.json({ incident: found });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
@@ -1167,7 +1634,7 @@ module.exports = function(client) {
             const flag = await StatusFlag.create({
                 title,
                 message,
-                severity: severity || 'info',
+                severity: normalizeSeverity(severity || 'info'),
                 shardId: shardId || 0,
                 author: author || 'System Flag',
                 isResolved: false
@@ -1176,7 +1643,7 @@ module.exports = function(client) {
             cachedStatusData = null;
             lastCacheTimestamp = 0;
 
-            res.json({ status: 'ok', flag });
+            res.json({ status: 'ok', flag: normalizeIncidentRecord(flag) });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
@@ -1208,12 +1675,145 @@ module.exports = function(client) {
             cachedStatusData = null;
             lastCacheTimestamp = 0;
 
-            res.json({ status: 'ok', flag });
+            res.json({ status: 'ok', flag: normalizeIncidentRecord(flag) });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
     });
 
+    router.getPublicStatsSnapshot = async function(optionalGuildId = null) {
+        const evaluation = await evaluateSystemSector();
+        const isGatewayReady = evaluation.isWsConnected;
+        const wsPing = evaluation.wsPing;
+        const servers = isGatewayReady && client?.guilds?.cache?.size > 0
+            ? client.guilds.cache.size
+            : (parseInt(String(persistedSnapshot.serverCount ?? (evaluation.dbInfo.configuredGuilds || 85)).replace(/[^\d]/g, ''), 10) || 85);
+        const members = isGatewayReady && client?.guilds?.cache?.size > 0
+            ? client.guilds.cache.reduce((acc, g) => acc + (g.memberCount || 0), 0)
+            : (parseInt(String(persistedSnapshot.memberCount ?? 10700).replace(/[^\d]/g, ''), 10) || 10700);
+        const commands = (client && client.commands && client.commands.size > 0)
+            ? client.commands.size
+            : (persistedSnapshot.commandCount || 73);
+        const bucketList = Array.isArray(evaluation.dailyHistory90d) && evaluation.dailyHistory90d.length > 0
+            ? evaluation.dailyHistory90d.map(d => d.overall)
+            : (persistedSnapshot.uptimeBuckets || Array(90).fill('operational'));
+        const opDays = bucketList.filter(s => s === 'operational').length;
+        const uptimePct90d = Number(((opDays / Math.max(bucketList.length, 1)) * 100).toFixed(2));
+        const shardsTotal = Math.max(1, Number(persistedSnapshot.shardingSummary?.totalShards || 1));
+        const shardsReady = isGatewayReady ? shardsTotal : 0;
+
+        let systemStatus = 'online';
+        let statusText = 'Online';
+        if (!isGatewayReady) {
+            systemStatus = 'offline';
+            statusText = evaluation.isBotDisabled ? 'Offline (Web-Only Standby)' : 'Offline (Snapshot Preserved)';
+        } else if (evaluation.sector === 'outage' || (evaluation.activeFlags || []).some(f => f.severity === 'outage')) {
+            systemStatus = 'outage';
+            statusText = 'Disruption';
+        } else if (evaluation.sector === 'degraded' || (evaluation.activeFlags || []).some(f => f.severity === 'degraded')) {
+            systemStatus = 'degraded';
+            statusText = 'Degraded';
+        }
+
+        let guildStats = null;
+        if (optionalGuildId && client?.guilds?.cache) {
+            const g = client.guilds.cache.get(String(optionalGuildId));
+            if (g) {
+                guildStats = {
+                    id: g.id,
+                    name: g.name,
+                    memberCount: g.memberCount || 0,
+                    boostTier: g.premiumTier || 0,
+                    boostCount: g.premiumSubscriptionCount || 0,
+                    icon: g.iconURL({ size: 128 }) || null
+                };
+            }
+        }
+
+        return {
+            bot: 'Nora',
+            version: '5.0.0',
+            status: systemStatus,
+            statusText,
+            isOnline: isGatewayReady,
+            isPreservedSnapshot: !isGatewayReady,
+            servers,
+            members,
+            configuredGuilds: evaluation.dbInfo.configuredGuilds || 0,
+            commands,
+            shardsReady,
+            shardsTotal,
+            pingMs: isGatewayReady ? wsPing : 0,
+            lastWorkingPingMs: lastKnownGoodPing,
+            pingQuality: isGatewayReady
+                ? (wsPing < 75 ? 'Excellent' : (wsPing < 160 ? 'Good' : 'Elevated'))
+                : `Offline (Last: ${lastKnownGoodPing} ms)`,
+            uptimePct90d,
+            processUptimeSeconds: Math.round(process.uptime()),
+            lastOnlineAt: persistedSnapshot.lastOnlineAt || null,
+            offlineSince: persistedSnapshot.offlineSince || null,
+            offlineDurationSeconds: evaluation.offlineDurationSeconds || 0,
+            activeIncidentCode: evaluation.activeIncidentCode || null,
+            activeIncidents: (evaluation.activeFlags || []).length + (persistedSnapshot.incidents || []).filter(i => i && !i.isResolved && isAutomatedIncidentRecord(i)).length,
+            prefixCutoffDate: '2027-02-25',
+            guild: guildStats,
+            updatedAt: new Date().toISOString()
+        };
+    };
+
+    router.flushOnShutdown = function(signal = 'SIGTERM') {
+        if (shutdownFlushed) return;
+        shutdownFlushed = true;
+        try {
+            const nowIso = new Date().toISOString();
+            const isBotDisabled = process.env.DISCORD_BOT_DISABLED === 'true' || process.env.WEB_ONLY === 'true';
+            if (!persistedSnapshot.offlineSince) persistedSnapshot.offlineSince = nowIso;
+            persistedSnapshot.mode = 'process_shutdown';
+            recordLatency(0, false);
+            recordStatusTransition(
+                'process_shutdown',
+                `Bot process received ${signal} shutdown signal; preserving offline state.`,
+                { timestamp: nowIso, wsStatus: 'SHUTDOWN', source: 'Shutdown Hook' }
+            );
+            const inc = openAutoIncident({
+                trigger: 'process_shutdown',
+                component: 'Bot Process',
+                severity: isBotDisabled ? 'degraded' : 'outage',
+                title: 'Bot Process Offline / Shutdown',
+                message: `Process received ${signal} shutdown signal at ${new Date(nowIso).toUTCString()}. Last working latency before shutdown: ${lastKnownGoodPing} ms.`,
+                createdAt: persistedSnapshot.offlineSince,
+                wsStatus: 'SHUTDOWN',
+                shardId: 0,
+                source: 'Shutdown Hook',
+                updateMessageIfBetter: true
+            });
+            markDailyHistoryRange(Date.now(), Date.now(), {
+                overall: 'offline',
+                noraApi: 'offline',
+                discordGateway: isBotDisabled ? 'degraded' : 'outage'
+            });
+            persistSnapshotToDisk(true);
+            markTelemetryOffline({
+                reason: inc?.message || `Process shutdown (${signal})`,
+                offlineSince: persistedSnapshot.offlineSince,
+                incidentCode: inc?.incidentCode || null,
+                serverCount: persistedSnapshot.serverCount,
+                memberCount: persistedSnapshot.memberCount,
+                commandCount: persistedSnapshot.commandCount,
+                lastWorkingPing: lastKnownGoodPing,
+                lastOnlineAt: persistedSnapshot.lastOnlineAt,
+                recentIncidents: persistedSnapshot.incidents.slice(0, 6)
+            });
+        } catch (err) {
+            console.warn('[Status Shutdown Flush Warning]:', err.message);
+        }
+    };
+
+    global.__noraFlushStatusOnShutdown = router.flushOnShutdown;
     persistSnapshotToDisk(true);
     return router;
 };
+
+module.exports.getLatestStatusArtifacts = () => (
+    _latestArtifactsGetter ? _latestArtifactsGetter() : { sectorUpdatesHistory: [], persistedIncidents: [] }
+);

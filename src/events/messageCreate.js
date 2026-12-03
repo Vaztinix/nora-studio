@@ -56,7 +56,7 @@ module.exports = {
                     messageId: message.id
                 });
             }
-        } catch (e) {}
+        } catch (e) { }
 
         // 📊 High-Performance Activity Tracking across all servers
         try {
@@ -102,7 +102,7 @@ module.exports = {
                         }).catch(() => null);
 
                         if (welcomeMsg && (settings?.afkCleanMessage !== false)) {
-                            setTimeout(() => welcomeMsg.delete().catch(() => {}), 7000);
+                            setTimeout(() => welcomeMsg.delete().catch(() => { }), 7000);
                         }
                     }
                 }
@@ -124,7 +124,7 @@ module.exports = {
                             }).catch(() => null);
 
                             if (appWelcomeMsg && (settings?.afkCleanMessage !== false)) {
-                                setTimeout(() => appWelcomeMsg.delete().catch(() => {}), 7000);
+                                setTimeout(() => appWelcomeMsg.delete().catch(() => { }), 7000);
                             }
                         }
                     }
@@ -166,7 +166,7 @@ module.exports = {
                                 }).catch(() => null));
 
                                 if (noticeMsg && (settings?.afkCleanMessage !== false)) {
-                                    setTimeout(() => noticeMsg.delete().catch(() => {}), 10000);
+                                    setTimeout(() => noticeMsg.delete().catch(() => { }), 10000);
                                 }
                             }
                         }
@@ -182,14 +182,14 @@ module.exports = {
             const voiceChannel = message.member?.voice?.channel;
             if (!voiceChannel) {
                 return message.reply({ content: '❌ You need to be in a voice channel first!', allowedMentions: { repliedUser: false } })
-                    .then(m => setTimeout(() => m.delete().catch(() => {}), 4000));
+                    .then(m => setTimeout(() => m.delete().catch(() => { }), 4000));
             }
             try {
                 // Ensure FFMPEG_PATH is available for audio transcoding
                 try {
                     const ffmpegPath = require('ffmpeg-static');
                     if (ffmpegPath) process.env.FFMPEG_PATH = ffmpegPath;
-                } catch (_) {}
+                } catch (_) { }
 
                 const { joinVoiceChannel, createAudioPlayer, createAudioResource, AudioPlayerStatus } = require('@discordjs/voice');
                 const fs = require('fs');
@@ -200,8 +200,8 @@ module.exports = {
                 // Clean up any existing connection for this user
                 if (message.client.vajjyVC.has(message.author.id)) {
                     const existing = message.client.vajjyVC.get(message.author.id);
-                    try { existing.player?.stop(true); } catch (_) {}
-                    try { existing.connection?.destroy(); } catch (_) {}
+                    try { existing.player?.stop(true); } catch (_) { }
+                    try { existing.connection?.destroy(); } catch (_) { }
                     message.client.vajjyVC.delete(message.author.id);
                 }
 
@@ -251,15 +251,15 @@ module.exports = {
                 }
 
                 message.client.vajjyVC.set(message.author.id, { connection, player, guildId: message.guild.id });
-                await message.react('👀').catch(() => {});
-                message.delete().catch(() => {});
+                await message.react('👀').catch(() => { });
+                message.delete().catch(() => { });
             } catch (err) {
                 console.error('[VajjyVC] Failed to join VC / play sound:', err.message);
             }
             return;
         }
 
-        // 🎙️ Nora Voice AI Text Summon & Dismiss Triggers (JoinNoraAI & LeaveNoraAI; n! prefixes retire Dec 30)
+        // 🎙️ Nora Voice AI Text Summon & Dismiss Triggers (JoinNoraAI & LeaveNoraAI; n! prefixes retire Feb 25, 2027)
         const trimmedContent = message.content.trim();
         if (/^(JoinNoraAI|join\s*nora\s*ai|n!joinai|!joinnoraai)\b/i.test(trimmedContent)) {
             const { isLegacyPrefixAllowed, appendLegacyPrefixNotice, buildPrefixDeprecationNoticeText } = require('../utils/prefixCommandHandler');
@@ -290,9 +290,9 @@ module.exports = {
                 await message.reply({
                     content: `🎙️ Nora Voice AI connected!\n\n-# ${buildPrefixDeprecationNoticeText('voice-ai', 'en', false)}`,
                     allowedMentions: { repliedUser: false }
-                }).catch(() => {});
+                }).catch(() => { });
             }
-            return message.react('🎙️').catch(() => {});
+            return message.react('🎙️').catch(() => { });
         }
 
         if (/^(LeaveNoraAI|leave\s*nora\s*ai|n!leaveai|!leavenoraai)\b/i.test(trimmedContent)) {
@@ -318,9 +318,9 @@ module.exports = {
                 await message.reply({
                     content: `👋 Nora Voice AI disconnected.\n\n-# ${buildPrefixDeprecationNoticeText('voice-ai', 'en', false)}`,
                     allowedMentions: { repliedUser: false }
-                }).catch(() => {});
+                }).catch(() => { });
             }
-            return message.react('👋').catch(() => {});
+            return message.react('👋').catch(() => { });
         }
 
         // 🛡️ Proactive Nora AutoMod & Threat Engine
@@ -338,12 +338,12 @@ module.exports = {
 
                 if (threat && threat.actionRequired) {
                     // 1. Delete the violating message immediately
-                    await message.delete().catch(() => {});
+                    await message.delete().catch(() => { });
 
                     // 2. Execute timeout if recommended
                     if (threat.recommendedAction === 'DELETE_AND_TIMEOUT' && message.member?.moderatable) {
                         const duration = threat.durationMs || 60000;
-                        await message.member.timeout(duration, `Nora AutoMod: ${threat.reason}`).catch(() => {});
+                        await message.member.timeout(duration, `Nora AutoMod: ${threat.reason}`).catch(() => { });
                     }
 
                     // 3. Send direct message notice to user if enabled
@@ -354,14 +354,14 @@ module.exports = {
                             .setDescription(`Your message was automatically removed for violating server safety rules.\n\n**Reason:** ${threat.reason}\n**Action Taken:** \`${threat.recommendedAction.replace(/_/g, ' ')}\``)
                             .setFooter({ text: 'Please adhere to the server guidelines.' })
                             .setTimestamp();
-                        await message.author.send({ embeds: [dmEmbed] }).catch(() => {});
+                        await message.author.send({ embeds: [dmEmbed] }).catch(() => { });
                     }
 
                     // 4. Temporary channel notification
                     const warnNotice = await message.channel.send({
                         content: `🛡️ **AutoMod**: ${message.author}, your message was removed: *${threat.reason}*`
                     }).catch(() => null);
-                    if (warnNotice) setTimeout(() => warnNotice.delete().catch(() => {}), 6000);
+                    if (warnNotice) setTimeout(() => warnNotice.delete().catch(() => { }), 6000);
 
                     // 5. Send Audit Log to dedicated Mod Log or Logging Channel
                     const modLogId = guildSettings.modLogChannelId || guildSettings.loggingChannelId;
@@ -379,7 +379,7 @@ module.exports = {
                                     { name: 'Content Snippet', value: message.content ? `\`\`\`${message.content.slice(0, 900)}\`\`\`` : '*Empty/Embed*' }
                                 )
                                 .setTimestamp();
-                            await logChannel.send({ embeds: [modLogEmbed] }).catch(() => {});
+                            await logChannel.send({ embeds: [modLogEmbed] }).catch(() => { });
                         }
                     }
 
@@ -418,21 +418,21 @@ module.exports = {
                         try {
                             const chans = JSON.parse(responder.ignoredChannels || '[]');
                             if (chans.includes(message.channel.id)) continue;
-                        } catch (e) {}
+                        } catch (e) { }
                     }
 
                     if (responder.ignoredRoles && message.member) {
                         try {
                             const igRoles = JSON.parse(responder.ignoredRoles || '[]');
                             if (igRoles.some(roleId => message.member.roles.cache.has(roleId))) continue;
-                        } catch (e) {}
+                        } catch (e) { }
                     }
 
                     if (responder.allowedRoles && message.member) {
                         try {
                             const alRoles = JSON.parse(responder.allowedRoles || '[]');
                             if (alRoles.length > 0 && !alRoles.some(roleId => message.member.roles.cache.has(roleId))) continue;
-                        } catch (e) {}
+                        } catch (e) { }
                     }
                     const formattedResponse = responder.response
                         .replace(/{user}/g, `<@${message.author.id}>`)
@@ -451,10 +451,10 @@ module.exports = {
                             const v2 = buildEmbedV2Container(embed);
                             await message.reply({ ...v2 });
                         } catch (_) {
-                            await message.reply({ embeds: [embed] }).catch(() => {});
+                            await message.reply({ embeds: [embed] }).catch(() => { });
                         }
                     } else {
-                        await message.reply(formattedResponse).catch(() => {});
+                        await message.reply(formattedResponse).catch(() => { });
                     }
                     return; // Match found, exit processing
                 }
@@ -515,7 +515,7 @@ module.exports = {
                     }
                 }
 
-                // Also resolve @Nora tag <key> (plus legacy n!tag / !tag until Dec 30) from utility.tagDefinitions when tagsEnabled !== false
+                // Also resolve @Nora tag <key> (plus legacy n!tag / !tag until Feb 25, 2027) from utility.tagDefinitions when tagsEnabled !== false
                 const tagLookupText = afterMentionMsg || rawMsg;
                 const isLegacyTagMatch = !afterMentionMsg && /^n?!tag\s+\S+/i.test(rawMsg);
                 const isMentionTagMatch = Boolean(afterMentionMsg && /^tag\s+\S+/i.test(afterMentionMsg));
@@ -547,7 +547,7 @@ module.exports = {
                                 await message.reply({
                                     content: buildPrefixDeprecationNoticeText(matchedCmd.trigger, settings?.language || 'en', true),
                                     allowedMentions: { repliedUser: false }
-                                }).catch(() => {});
+                                }).catch(() => { });
                                 return;
                             }
                             const formatted = String(matchedCmd.response)
@@ -573,7 +573,7 @@ module.exports = {
                                     lang: settings?.language || 'en'
                                 });
                             }
-                            await message.reply(outPayload).catch(() => {});
+                            await message.reply(outPayload).catch(() => { });
                             return;
                         }
                     }
@@ -629,7 +629,7 @@ module.exports = {
                     if (Array.isArray(ignoredChannels) && (ignoredChannels.includes(message.channel.id) || (message.channel.parentId && ignoredChannels.includes(message.channel.parentId)))) {
                         return;
                     }
-                } catch (_) {}
+                } catch (_) { }
             }
 
             if (settings?.levelingIgnoredRoles && message.member) {
@@ -640,7 +640,7 @@ module.exports = {
                     if (Array.isArray(ignoredRoles) && ignoredRoles.some(roleId => message.member.roles.cache.has(roleId))) {
                         return;
                     }
-                } catch (_) {}
+                } catch (_) { }
             }
 
             // 🛡️ Minimum Message Length Anti-Spam Check
@@ -675,10 +675,10 @@ module.exports = {
 
             if (settings?.xpRoleMultipliers) {
                 try {
-                    const rawMultipliers = typeof settings.xpRoleMultipliers === 'string' 
-                        ? JSON.parse(settings.xpRoleMultipliers || '{}') 
+                    const rawMultipliers = typeof settings.xpRoleMultipliers === 'string'
+                        ? JSON.parse(settings.xpRoleMultipliers || '{}')
                         : (settings.xpRoleMultipliers || {});
-                    
+
                     for (const [targetId, multVal] of Object.entries(rawMultipliers)) {
                         const parsedMult = parseFloat(multVal);
                         if (isNaN(parsedMult) || parsedMult <= 0) continue;
@@ -735,12 +735,12 @@ module.exports = {
                             if (userLevel.level >= milestone) {
                                 if (shouldStack || milestone === highestEarnedLevel) {
                                     if (!member.roles.cache.has(roleId)) {
-                                        await member.roles.add(role).catch(() => {});
+                                        await member.roles.add(role).catch(() => { });
                                     }
                                 } else if (!shouldStack && milestone < highestEarnedLevel) {
                                     // Remove lower milestone role if stacking is disabled
                                     if (member.roles.cache.has(roleId)) {
-                                        await member.roles.remove(role).catch(() => {});
+                                        await member.roles.remove(role).catch(() => { });
                                     }
                                 }
                             }
@@ -753,7 +753,7 @@ module.exports = {
             if (res.didLevelUp) {
                 const level = res.newLevel;
                 const announceMode = settings?.levelingAnnounceMode || 'channel'; // 'channel', 'current', 'dm', 'disabled'
-                
+
                 let notifyChannel = null;
                 if (announceMode === 'current') {
                     notifyChannel = message.channel;
@@ -763,7 +763,7 @@ module.exports = {
 
                 const template = settings?.levelUpMessage;
                 let desc = template ? formatMessage(template, message.member || message.author, level) : `<@${message.author.id}> has reached level **${level}**. GG!`;
-                
+
                 // AI Enhance: Celebratory AI title/accolade on level up (10s fallback to normal announcement)
                 if (settings?.noraAiEnabled !== false && settings?.levelingAiEnabled !== false) {
                     try {
@@ -774,7 +774,7 @@ module.exports = {
                             new Promise(resolve => setTimeout(() => resolve(null), 10000))
                         ]);
                         if (accolade) desc += `\n✨ *"${accolade}"*`;
-                    } catch (_) {}
+                    } catch (_) { }
                 }
 
                 const showPfp = settings?.levelingPfpEnabled !== false;
@@ -822,7 +822,7 @@ module.exports = {
                         if (imageBuffer) {
                             payload.files = [{ attachment: imageBuffer, name: 'level-up.png' }];
                         }
-                        await message.author.send(payload).catch(() => {});
+                        await message.author.send(payload).catch(() => { });
                     } catch (dmErr) {
                         console.error('Failed to send level-up DM:', dmErr.message);
                     }

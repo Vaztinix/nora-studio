@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord Slash Commands &amp; @Nora Guide — Nora 5.0</title>
+  <meta name="description" content="Complete guide to Discord Slash Commands (/), @Nora mention parity, permissions, mobile autocomplete, and the February 25, 2027 legacy prefix transition.">
+  <meta name="author" content="Nora Studios">
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.4">
+  <script src="/flux-ui.js?v=5.4" defer></script>
+  <style>
+    .sc-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 40px 24px 96px;
+      position: relative;
+      z-index: 2;
+    }
+    .sc-back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #9aa5ff;
+      text-decoration: none;
+      margin-bottom: 18px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 106, 210, 0.35);
+      background: rgba(94, 106, 210, 0.1);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .sc-back-link:hover {
+      background: rgba(94, 106, 210, 0.2);
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+    }
+    .sc-hero {
+      background: rgba(13, 15, 22, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 30px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(18px);
+    }
+    .sc-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--nora-font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.04em;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .sc-hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 3.6vw, 2.55rem);
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .sc-hero p {
+      margin: 0;
+      color: #b4bac5;
+      font-size: 0.96rem;
+      line-height: 1.65;
+      max-width: 780px;
+    }
+    .sc-notice-banner {
+      margin-top: 20px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.32);
+      border-left: 3px solid #f59e0b;
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #fde68a;
+    }
+    .sc-notice-banner strong { color: #ffffff; }
+    .sc-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .sc-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 860px) {
+      .sc-grid-2, .sc-grid-3 { grid-template-columns: 1fr; }
+      .sc-hero { padding: 22px 18px; }
+    }
+    .sc-card {
+      background: rgba(13, 15, 20, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+    }
+    .sc-card h2 {
+      margin: 0 0 10px;
+      font-size: 1.12rem;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .sc-card p, .sc-card li {
+      color: #9ca3af;
+      font-size: 0.88rem;
+      line-height: 1.62;
+    }
+    .sc-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sc-sim-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: var(--nora-font-mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sc-sim-btn:hover {
+      border-color: rgba(125, 211, 252, 0.45);
+      color: #ffffff;
+    }
+    .sc-sim-btn.active {
+      background: rgba(94, 106, 210, 0.25);
+      border-color: #7dd3fc;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .sc-discord-mock {
+      background: #1a1b22;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      font-size: 0.85rem;
+    }
+    .sc-discord-input-bar {
+      background: #111218;
+      border: 1px solid rgba(94, 106, 210, 0.4);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: var(--nora-font-mono);
+      color: #f8fafc;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .sc-tag-badge {
+      font-size: 0.7rem;
+      font-family: var(--nora-font-mono);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(76, 183, 130, 0.14);
+      color: #4cb782;
+      border: 1px solid rgba(76, 183, 130, 0.35);
+    }
+    .sc-discord-reply {
+      border-left: 3px solid #5e6ad2;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 14px;
+      color: #d1d5db;
+      line-height: 1.58;
+    }
+    .sc-timeline-step {
+      display: flex;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .sc-timeline-step:last-child { border-bottom: none; padding-bottom: 0; }
+    .sc-date-chip {
+      flex-shrink: 0;
+      height: fit-content;
+      min-width: 118px;
+      text-align: center;
+      font-family: var(--nora-font-mono);
+      font-size: 0.74rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(94, 106, 210, 0.14);
+      border: 1px solid rgba(94, 106, 210, 0.35);
+      color: #c7d2fe;
+    }
+  </style>
+</head>
+<body>
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
+
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item">
+          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
+            <a href="/games" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Games</span><span class="linear-dropdown-desc">2048, Serpent, Memory, Reflex &amp; Overdrive</span></a>
+            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI Neural Engine</span><span class="linear-dropdown-desc">NoraAI &amp; Gemini Hybrid</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/docs" class="linear-nav-trigger active">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/slash-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Slash Commands Guide</span><span class="linear-dropdown-desc">/ commands, @Nora &amp; Feb 25, 2027 sunset</span></a>
+            <a href="/docs#mention-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">@Nora Mention Routing</span><span class="linear-dropdown-desc">Policy disclosure &amp; fallback guide</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 73 commands</span></a>
+            <a href="/docs#public-api" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats &amp; Badges API</span><span class="linear-dropdown-desc">Server counts, SVG badges &amp; bot embeds</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
+            <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Nora's Store</span><span class="linear-dropdown-desc">Manage plans &amp; Discord subscriptions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Incident IDs</span></a>
+            <a href="/status#incidents" class="linear-dropdown-link"><span class="linear-dropdown-title">Incident History</span><span class="linear-dropdown-desc">Offline &amp; degraded dev logs</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Nora Studios core team &amp; card studio</span></a>
+          </div>
+        </div>
+        <div class="linear-nav-item">
+          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
+          <div class="linear-nav-dropdown">
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">RAM-only processing &amp; /mycard</span></a>
+          </div>
+        </div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation</a>
+    <a href="/slash-commands" class="linear-nav-link active">Slash Commands Guide</a>
+    <a href="/games" class="linear-nav-link">Nora Games</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
+  </div>
+
+  <main class="sc-wrap">
+    <a href="/docs#mention-commands" class="sc-back-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Docs &amp; @Nora Routing</a>
+
+    <section class="sc-hero">
+      <div class="sc-eyebrow"><i class="fas fa-terminal" aria-hidden="true"></i> Discord Slash Commands Guide &bull; Updated Cutoff: Feb 25, 2027</div>
+      <h1>Discord Slash Commands (<code>/</code>) &amp; <code>@Nora</code> Mentions</h1>
+      <p>
+        Use native Discord Slash Commands (<code>/</code>) and explicit bot mentions (<code>@Nora &lt;command&gt;</code>) for instant autocomplete, role-aware Discord permissions, and zero-snooping privacy across desktop and mobile.
+      </p>
+      <div class="sc-notice-banner">
+        <strong>Why Legacy Text Prefixes Are Retiring on February 25, 2027:</strong>
+        Nora Studios did <strong>not</strong> choose to remove standalone prefixes (<code>n!</code>, <code>n?</code>, <code>!</code>).
+        Like other verified Discord applications, Discord platform policy requires transitioning away from arbitrary message prefixes toward Interactions (<code>/</code>) and explicit <code>@Nora</code> mentions. We extended our transition window to <strong>February 25, 2027</strong> so every community has plenty of time to switch smoothly.
+      </div>
+    </section>
+
+    <section class="sc-card" style="margin-bottom:24px;">
+      <h2><i class="fas fa-sliders-h" style="color:#7dd3fc;"></i> Interactive Command Comparison Simulator</h2>
+      <p style="margin-top:0;">Pick a command below to preview how native <strong><code>/</code> Slash</strong>, conversational <strong><code>@Nora</code> Mention</strong>, and transitioning legacy prefixes behave in Discord.</p>
+      <div class="sc-pill-row" id="sc-sim-pills">
+        <button type="button" class="sc-sim-btn active" onclick="selectSlashDemo('setup', this)">/setup</button>
+        <button type="button" class="sc-sim-btn" onclick="selectSlashDemo('rank', this)">/rank</button>
+        <button type="button" class="sc-sim-btn" onclick="selectSlashDemo('verify', this)">/verify</button>
+        <button type="button" class="sc-sim-btn" onclick="selectSlashDemo('ban', this)">/ban</button>
+        <button type="button" class="sc-sim-btn" onclick="selectSlashDemo('mycard', this)">/mycard</button>
+        <button type="button" class="sc-sim-btn" onclick="selectSlashDemo('help', this)">/help</button>
+      </div>
+      <div class="sc-grid-2" style="margin-bottom:0;">
+        <div class="sc-discord-mock">
+          <div class="sc-discord-input-bar">
+            <span id="sc-slash-cmd">/setup automod</span>
+            <span class="sc-tag-badge">Recommended &bull; Native UI</span>
+          </div>
+          <div class="sc-discord-reply" id="sc-slash-out">
+            <strong>Autocomplete Options:</strong> Subcommand picker lists <code>automod</code>, <code>verify</code>, <code>leveling</code>, <code>ticket</code>, and <code>antinuke</code> before you press Enter. Ephemeral privacy supported automatically.
+          </div>
+        </div>
+        <div class="sc-discord-mock">
+          <div class="sc-discord-input-bar" style="border-color:rgba(125,211,252,0.35);">
+            <span id="sc-mention-cmd">@Nora setup automod</span>
+            <span class="sc-tag-badge" style="background:rgba(125,211,252,0.12);color:#7dd3fc;border-color:rgba(125,211,252,0.3);">Always Active &bull; No Sunset</span>
+          </div>
+          <div class="sc-discord-reply" id="sc-mention-out">
+            <strong>Direct Mention Dispatch:</strong> Typing <code>@Nora</code> only pings Nora when you explicitly ask for it—no background snooping on regular server messages. Works identically alongside <code>/setup</code> even after Feb 25, 2027.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sc-grid-3">
+      <div class="sc-card">
+        <h2><i class="fas fa-bolt" style="color:#a5b4fc;"></i> 1. Native Autocomplete</h2>
+        <p>Type <code>/</code> in any channel on PC, Mac, iOS, or Android. Discord displays every valid Nora subcommand, required argument, and choice dropdown right inside the chat bar—zero syntax guessing required.</p>
+      </div>
+      <div class="sc-card">
+        <h2><i class="fas fa-shield-alt" style="color:#4cb782;"></i> 2. Role &amp; Channel Scopes</h2>
+        <p>Server admins can lock or unlock specific slash commands per channel or role natively in <strong>Server Settings &rarr; Integrations &rarr; Nora</strong> without touching complex prefix blacklists.</p>
+      </div>
+      <div class="sc-card">
+        <h2><i class="fas fa-lock" style="color:#38bdf8;"></i> 3. Zero-Access Privacy</h2>
+        <p>Slash interactions and <code>@Nora</code> mentions ensure Discord dispatches only intentional commands to Nora—protecting community chat privacy by default without scanning casual messages.</p>
+      </div>
+    </section>
+
+    <section class="sc-grid-2">
+      <div class="sc-card">
+        <h2><i class="fas fa-calendar-check" style="color:#f59e0b;"></i> Legacy Prefix Sunset Schedule</h2>
+        <div class="sc-timeline-step">
+          <div class="sc-date-chip">Now &ndash; Feb 24, 2027</div>
+          <div>
+            <strong style="color:#ffffff;">Graceful Migration Window</strong>
+            <p style="margin:4px 0 0;"><code>n!</code>, <code>n?</code>, <code>!bl</code>, and <code>!tag</code> continue working with a lightweight transition reminder below responses linking back to <code>/command</code> &amp; <code>@Nora</code>.</p>
+          </div>
+        </div>
+        <div class="sc-timeline-step">
+          <div class="sc-date-chip" style="background:rgba(235,87,87,0.15);border-color:rgba(235,87,87,0.4);color:#fca5a5;">After Feb 25, 2027</div>
+          <div>
+            <strong style="color:#ffffff;">Standalone Prefixes Retired</strong>
+            <p style="margin:4px 0 0;">Standalone <code>n!</code> / <code>n?</code> triggers stop executing and reply cleanly with a quick button-style hint to run <code>/command</code> or <code>@Nora command</code> instead.</p>
+          </div>
+        </div>
+        <div class="sc-timeline-step">
+          <div class="sc-date-chip" style="background:rgba(76,183,130,0.14);border-color:rgba(76,183,130,0.35);color:#6ee7b7;">Forever Active</div>
+          <div>
+            <strong style="color:#ffffff;">Slash <code>/</code> &amp; <code>@Nora</code> Parity</strong>
+            <p style="margin:4px 0 0;">All 73 commands—plus custom server tags via <code>@Nora tag &lt;name&gt;</code> and 11-language localization—remain permanently supported on both interfaces.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="sc-card">
+        <h2><i class="fas fa-wrench" style="color:#7dd3fc;"></i> Troubleshooting Missing <code>/</code> Commands</h2>
+        <ul style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:10px;">
+          <li><strong>Check Member Permissions:</strong> Ensure members have Discord's <strong>Use Application Commands</strong> permission enabled in channel &amp; role settings.</li>
+          <li><strong>Refresh Discord Client Cache:</strong> On Desktop press <code>Ctrl + R</code> (Windows) or <code>Cmd + R</code> (Mac); on mobile force-close and reopen Discord once to sync newly registered guild commands.</li>
+          <li><strong>Check Integration Overrides:</strong> Open <em>Server Settings &rarr; Integrations &rarr; Nora</em> to confirm the command isn't restricted to staff roles or hidden channels.</li>
+          <li><strong>Re-Authorize OAuth Scope:</strong> If Nora was invited years ago without <code>applications.commands</code>, visit <a href="/install" style="color:#7dd3fc;">vaztinix.dev/install</a> to refresh scopes without losing any server data.</li>
+        </ul>
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07);display:flex;flex-wrap:wrap;gap:10px;">
+          <a href="/docs#commands" class="linear-btn linear-btn-primary" style="font-size:0.82rem;padding:8px 14px;">Browse Command Matrix</a>
+          <a href="https://support.discord.com/hc/en-us/articles/1500000368501-Slash-Commands-FAQ" target="_blank" rel="noopener" class="linear-btn linear-btn-ghost" style="font-size:0.82rem;padding:8px 14px;">Official Discord FAQ &nearr;</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="linear-footer">
+    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+      <span>&copy; 2026 Nora Studios &bull; Slash Commands &amp; Mention Routing</span>
+      <span><a href="/docs" style="color:#8a8f98;text-decoration:none;">Documentation</a> &bull; <a href="/games" style="color:#8a8f98;text-decoration:none;">Games</a> &bull; <a href="/status" style="color:#8a8f98;text-decoration:none;">Status</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Legal</a></span>
+    </div>
+  </footer>
+
+  <script>
+    const SLASH_DEMOS = {
+      setup: {
+        slash: '/setup module:automod',
+        slashOut: '<strong>Autocomplete Options:</strong> Subcommand picker lists <code>automod</code>, <code>verify</code>, <code>leveling</code>, <code>ticket</code>, and <code>antinuke</code> before you press Enter. Ephemeral privacy supported automatically.',
+        mention: '@Nora setup automod',
+        mentionOut: '<strong>Direct Mention Dispatch:</strong> Typing <code>@Nora</code> only pings Nora when you explicitly invoke it—no background snooping on regular server messages. Works identically alongside <code>/setup</code> even after Feb 25, 2027.'
+      },
+      rank: {
+        slash: '/rank user:@Member',
+        slashOut: '<strong>Validated Member Picker:</strong> Discord highlights matching server members visually while typing, then renders Nora\'s localized XP Rank Card via Components V2.',
+        mention: '@Nora rank @Member',
+        mentionOut: '<strong>Quick Mention Card:</strong> Accepts a user mention, username, or ID and posts the exact same high-res Rank Card localized to your Discord language.'
+      },
+      verify: {
+        slash: '/verify link username:RobloxName',
+        slashOut: '<strong>Guided Subcommands:</strong> Separates <code>link</code>, <code>check</code>, and <code>unlink</code> into clean clickable Discord choices.',
+        mention: '@Nora verify link RobloxName',
+        mentionOut: '<strong>Parity Arguments:</strong> Resolves subcommand tokens automatically using the exact same Open Cloud encryption flow.'
+      },
+      ban: {
+        slash: '/ban target:@User delete_days:1 reason:Raid spam',
+        slashOut: '<strong>Permission-Gated &amp; Typed:</strong> Only users with Ban Members permission even see this command in Discord\'s <code>/</code> menu, preventing accidental misuse.',
+        mention: '@Nora ban @User Raid spam',
+        mentionOut: '<strong>Moderator Safeguard:</strong> Verifies Ban Members permission &amp; role hierarchy cleanly and ignores bot-managed roles with Nora\'s friendly humor.'
+      },
+      mycard: {
+        slash: '/mycard',
+        slashOut: '<strong>Private Ephemeral Vault:</strong> Displays your stored XP, AFK note, Roblox link &amp; Inventory with a 1-click Erase Data action.',
+        mention: '@Nora mycard',
+        mentionOut: '<strong>User Sovereignty Anywhere:</strong> Opens your live profile summary card with full Zero-Access controls.'
+      },
+      help: {
+        slash: '/help command:counting',
+        slashOut: '<strong>Command Inspector:</strong> Instant syntax, permissions, math parser cheat-sheet, and interactive Components V2 navigation.',
+        mention: '@Nora help counting',
+        mentionOut: '<strong>Full Alias Resolution:</strong> Understands shorthand aliases like <code>@Nora h</code>, <code>@Nora lb</code>, and <code>@Nora cfg</code> permanently.'
+      }
+    };
+
+    window.selectSlashDemo = function(key, btn) {
+      const demo = SLASH_DEMOS[key] || SLASH_DEMOS.setup;
+      document.querySelectorAll('#sc-sim-pills .sc-sim-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const sCmd = document.getElementById('sc-slash-cmd');
+      const sOut = document.getElementById('sc-slash-out');
+      const mCmd = document.getElementById('sc-mention-cmd');
+      const mOut = document.getElementById('sc-mention-out');
+      if (sCmd) sCmd.textContent = demo.slash;
+      if (sOut) sOut.innerHTML = demo.slashOut;
+      if (mCmd) mCmd.textContent = demo.mention;
+      if (mOut) mOut.innerHTML = demo.mentionOut;
+    };
+  </script>
+</body>
+</html>

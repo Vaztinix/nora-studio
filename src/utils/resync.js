@@ -1,4 +1,5 @@
 const NoraLeveling = require('./noraLeveling');
+const { formatDurationCompact } = require('./incidentId');
 
 /**
  * Nora Core Re-Sync Engine - V17.3 Catch-Up Unit
@@ -12,29 +13,40 @@ module.exports = {
         try {
             const fs = require('fs');
             const path = require('path');
-            const DB_PATH = path.join(__dirname, '..', '..', 'database', 'database.sqlite');
+            const DB_PATH = path.join(__dirname, '..', 'database', 'database.sqlite');
 
             if (!fs.existsSync(DB_PATH)) return;
             const stats = fs.statSync(DB_PATH);
             const lastModified = stats.mtime;
             const now = new Date();
-            const diffMins = Math.floor((now - lastModified) / 1000 / 60);
+            const diffSecs = Math.max(0, Math.floor((now - lastModified) / 1000));
+            const diffMins = Math.floor(diffSecs / 60);
 
             if (diffMins < 5) return; // Ignore micro-reboots under 5 mins
 
-            // Automatically log status incident flag for downtime > 5 mins
+            // Avoid duplicating an automated downtime note if StatusFlag or status_snapshot already logged this reboot
             try {
                 const StatusFlag = require('../database/models/StatusFlag');
-                await StatusFlag.create({
-                    title: `Automatic Gateway Downtime Note (${diffMins}m)`,
-                    message: `Automated monitor recorded ${diffMins} minutes of gateway downtime before successful reconnection.`,
-                    severity: 'degraded',
-                    shardId: 0,
-                    author: 'System Auto-Monitor',
-                    isResolved: true,
-                    resolvedAt: new Date(),
-                    resolutionNote: 'System connection re-established and catch-up sync completed.'
+                const { Op } = require('sequelize');
+                const tenMinsAgo = new Date(Date.now() - 10 * 60 * 1000);
+                const recentAuto = await StatusFlag.findOne({
+                    where: {
+                        author: 'System Auto-Monitor',
+                        createdAt: { [Op.gte]: tenMinsAgo }
+                    }
                 });
+                if (!recentAuto) {
+                    await StatusFlag.create({
+                        title: `Automatic Gateway Downtime Recovery (${formatDurationCompact(diffSecs)})`,
+                        message: `Automated catch-up sync recorded ${formatDurationCompact(diffSecs)} of offline time before gateway reconnection.`,
+                        severity: 'outage',
+                        shardId: 0,
+                        author: 'System Auto-Monitor',
+                        isResolved: true,
+                        resolvedAt: new Date(),
+                        resolutionNote: `System connection re-established after ${formatDurationCompact(diffSecs)} and voice XP catch-up completed.`
+                    });
+                }
             } catch (e) {}
 
             // Cap catch-up at 60 mins to prevent extreme XP inflation

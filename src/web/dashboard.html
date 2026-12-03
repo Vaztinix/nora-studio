@@ -19712,11 +19712,17 @@
                             if ((parsedSettings.uiOpacity !== undefined || parsedSettings.uiBlur !== undefined) && typeof window.applyNoraUiAppearance === 'function') {
                                 window.applyNoraUiAppearance(parsedSettings.uiOpacity, parsedSettings.uiBlur, true);
                             }
-                            if (parsedSettings.winterModeLockedUntil) {
+                            if (parsedSettings.winterModeEnabled !== undefined) {
+                                const wEnabled = Boolean(parsedSettings.winterModeEnabled);
+                                const wPrefs = Object.assign({ enabled: wEnabled }, parsedSettings.winterModePrefs || {});
+                                if (typeof window.setNoraWinterMode === 'function') {
+                                    window.setNoraWinterMode(wEnabled, { prefs: wPrefs, burst: false });
+                                }
+                                if (typeof window.syncWinterSnowflakeTrigger === 'function') window.syncWinterSnowflakeTrigger();
+                            } else if (parsedSettings.winterModeLockedUntil) {
                                 const lockTs = Number(parsedSettings.winterModeLockedUntil) || 0;
-                                if (lockTs > Date.now()) {
-                                    try { localStorage.setItem('nora_winter_event_mode_v1', JSON.stringify({ lockedUntil: lockTs, enabledAt: Date.now() })); } catch (_) {}
-                                    if (typeof window.mountWinterAnimations === 'function') window.mountWinterAnimations();
+                                if (lockTs > Date.now() && typeof window.setNoraWinterMode === 'function') {
+                                    window.setNoraWinterMode(true, { burst: false });
                                     if (typeof window.syncWinterSnowflakeTrigger === 'function') window.syncWinterSnowflakeTrigger();
                                 }
                             }
@@ -30673,6 +30679,45 @@
                             </div>
                         </div>
 
+                        <!-- Interactive Winter Mode Studio (With ON/OFF Switch & Effects) -->
+                        <div style="background: linear-gradient(135deg, rgba(14, 165, 233, 0.1), rgba(139, 92, 246, 0.08)); padding: 14px 16px; border-radius: 14px; border: 1px solid rgba(125,211,252,0.28); margin-bottom: 14px; display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                                <div style="display: flex; align-items: center; gap: 9px;">
+                                    <span style="font-size: 1.05rem;">&#10052;&#65039;</span>
+                                    <div>
+                                        <div style="font-weight: 800; font-size: 0.84rem; color: #f0f9ff; display: flex; align-items: center; gap: 8px;">
+                                            Winter Frost &amp; Starlight Mode
+                                            <span id="nora-winter-event-status-badge" style="display: none; font-size: 0.66rem; font-weight: 700; color: #bae6fd; background: rgba(56,189,248,0.16); border: 1px solid rgba(125,211,252,0.42); padding: 2px 8px; border-radius: 999px;">Active</span>
+                                        </div>
+                                        <div style="font-size: 0.72rem; color: #94a3b8;">Northern aurora glow, falling crystal snowflakes, twinkle garland &amp; click bursts.</div>
+                                    </div>
+                                </div>
+                                <button type="button" id="user-pref-winterModeToggle" onclick="window.toggleWinterModeFromSettings()" style="padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(125,211,252,0.35); background: rgba(15, 23, 42, 0.75); color: #e2e8f0; font-size: 0.75rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 7px;">
+                                    <span id="user-pref-winterModeDot" style="width: 8px; height: 8px; border-radius: 50%; background: #64748b;"></span>
+                                    <span id="user-pref-winterModeText">Turn On Winter Mode</span>
+                                </button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; align-items: center;">
+                                <select id="user-pref-winterIntensity" data-no-track="true" onchange="window.handleWinterPrefsControlChange()" style="background: rgba(8, 12, 24, 0.75); border: 1px solid rgba(125,211,252,0.25); border-radius: 8px; color: #e0f2fe; padding: 6px 10px; font-size: 0.75rem; font-weight: 600;">
+                                    <option value="gentle">Cozy Snowfall Drift</option>
+                                    <option value="blizzard">Arctic Blizzard Flurry</option>
+                                </select>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.73rem; color: #cbd5e1; cursor: pointer;">
+                                    <input type="checkbox" id="user-pref-winterAurora" data-no-track="true" checked onchange="window.handleWinterPrefsControlChange()"> Northern Aurora
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.73rem; color: #cbd5e1; cursor: pointer;">
+                                    <input type="checkbox" id="user-pref-winterGarland" data-no-track="true" checked onchange="window.handleWinterPrefsControlChange()"> Starlight Lights
+                                </label>
+                                <label style="display: flex; align-items: center; gap: 6px; font-size: 0.73rem; color: #cbd5e1; cursor: pointer;">
+                                    <input type="checkbox" id="user-pref-winterSparks" data-no-track="true" checked onchange="window.handleWinterPrefsControlChange()"> Click Frost Sparks
+                                </label>
+                            </div>
+                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-size: 0.7rem; color: #7dd3fc;">Tip: Use the Settings snowflake icon, this switch, Ctrl+K, or the floating pill to turn Winter Mode on/off anytime.</span>
+                                <button type="button" class="btn-outline" onclick="if(typeof window.spawnWinterFrostBurst==='function'){const r=this.getBoundingClientRect();window.spawnWinterFrostBurst(r.left+r.width/2,r.top,14);}" style="padding: 4px 10px; font-size: 0.71rem; border-radius: 7px; border-color: rgba(125,211,252,0.35); color: #bae6fd; cursor: pointer;">Pop Frost Burst</button>
+                            </div>
+                        </div>
+
                         <!-- Live Mini 16:9 Preview -->
                         <div id="settings-dash-bg-preview" style="width: 100%; aspect-ratio: 16 / 6.5; border-radius: 14px; background: rgba(9, 11, 18, 0.65); border: 1px solid rgba(255,255,255,0.12); margin-bottom: 14px; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; padding: 10px 14px; box-sizing: border-box;">
                             <img id="settings-dash-bg-preview-img" src="" alt="Background Preview" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; display: none; z-index: 1; pointer-events: none;">
@@ -30798,75 +30843,98 @@
             };
 
             window.syncWinterSnowflakeTrigger = function() {
-                const locked = typeof window.isNoraWinterEventLocked === 'function' ? window.isNoraWinterEventLocked() : false;
+                const prefs = typeof window.getNoraWinterPrefs === 'function'
+                    ? window.getNoraWinterPrefs()
+                    : { enabled: false, intensity: 'gentle', aurora: true, garland: true, interactiveSparks: true };
+                const active = Boolean(prefs.enabled);
                 const trig = document.getElementById('nora-winter-snowflake-trigger');
                 const badge = document.getElementById('nora-winter-event-status-badge');
+                const toggleBtn = document.getElementById('user-pref-winterModeToggle');
+                const toggleDot = document.getElementById('user-pref-winterModeDot');
+                const toggleText = document.getElementById('user-pref-winterModeText');
+                const intSel = document.getElementById('user-pref-winterIntensity');
+                const aurCb = document.getElementById('user-pref-winterAurora');
+                const garCb = document.getElementById('user-pref-winterGarland');
+                const spkCb = document.getElementById('user-pref-winterSparks');
+
                 if (trig) {
-                    trig.classList.toggle('is-locked', locked);
-                    trig.title = locked
-                        ? 'Winter Frost Mode is locked active until January 27th!'
-                        : 'Press several times to unlock Winter Frost Mode';
+                    trig.classList.toggle('active', active);
+                    trig.classList.toggle('is-locked', active);
+                    trig.title = active
+                        ? 'Winter Mode is ON — click to turn OFF'
+                        : 'Click to turn ON Winter Frost Mode';
                 }
                 if (badge) {
-                    badge.style.display = locked ? 'inline-flex' : 'none';
+                    badge.style.display = active ? 'inline-flex' : 'none';
+                    badge.textContent = prefs.intensity === 'blizzard' ? 'Blizzard Active' : 'Winter On';
+                }
+                if (toggleBtn && toggleDot && toggleText) {
+                    toggleBtn.style.background = active ? 'rgba(56, 189, 248, 0.22)' : 'rgba(15, 23, 42, 0.75)';
+                    toggleBtn.style.borderColor = active ? 'rgba(125, 211, 252, 0.65)' : 'rgba(255, 255, 255, 0.16)';
+                    toggleDot.style.background = active ? '#38bdf8' : '#64748b';
+                    toggleDot.style.boxShadow = active ? '0 0 10px #38bdf8' : 'none';
+                    toggleText.textContent = active ? 'Winter Mode: ON (Click for Off)' : 'Winter Mode: OFF (Click for On)';
+                }
+                if (intSel) intSel.value = prefs.intensity || 'gentle';
+                if (aurCb) aurCb.checked = prefs.aurora !== false;
+                if (garCb) garCb.checked = prefs.garland !== false;
+                if (spkCb) spkCb.checked = prefs.interactiveSparks !== false;
+            };
+
+            window.addEventListener('nora:winterchange', () => {
+                if (typeof window.syncWinterSnowflakeTrigger === 'function') window.syncWinterSnowflakeTrigger();
+            });
+
+            window.toggleWinterModeFromSettings = function(forceNext) {
+                const nextState = typeof forceNext === 'boolean'
+                    ? forceNext
+                    : !(typeof window.isNoraWinterModeActive === 'function' && window.isNoraWinterModeActive());
+                const prefsPayload = {
+                    intensity: document.getElementById('user-pref-winterIntensity')?.value || 'gentle',
+                    aurora: document.getElementById('user-pref-winterAurora')?.checked !== false,
+                    garland: document.getElementById('user-pref-winterGarland')?.checked !== false,
+                    interactiveSparks: document.getElementById('user-pref-winterSparks')?.checked !== false
+                };
+                if (typeof window.setNoraWinterMode === 'function') {
+                    window.setNoraWinterMode(nextState, { prefs: prefsPayload, persistRemote: true });
+                }
+                window.syncWinterSnowflakeTrigger();
+                if (typeof showToast === 'function') {
+                    showToast(
+                        nextState ? 'Winter Mode activated! Toggle off anytime here or via the bottom-right pill.' : 'Winter Mode turned off.',
+                        nextState ? 'success' : 'info',
+                        { simpleInfo: true }
+                    );
                 }
             };
 
-            window._winterSnowflakeClickCount = 0;
-            window._winterSnowflakeResetTimer = null;
-            window.handleSettingsSnowflakeClick = async function(btn) {
+            window.handleWinterPrefsControlChange = function() {
+                const prefsPayload = {
+                    intensity: document.getElementById('user-pref-winterIntensity')?.value || 'gentle',
+                    aurora: document.getElementById('user-pref-winterAurora')?.checked !== false,
+                    garland: document.getElementById('user-pref-winterGarland')?.checked !== false,
+                    interactiveSparks: document.getElementById('user-pref-winterSparks')?.checked !== false
+                };
+                if (typeof window.updateNoraWinterPrefs === 'function') {
+                    window.updateNoraWinterPrefs(prefsPayload, { persistRemote: true });
+                }
+                window.syncWinterSnowflakeTrigger();
+            };
+
+            window.handleSettingsSnowflakeClick = function(btn) {
                 const el = btn || document.getElementById('nora-winter-snowflake-trigger');
                 if (el) {
-                    el.classList.remove('is-shaking');
+                    el.classList.remove('shaking', 'is-shaking');
                     void el.offsetWidth;
-                    el.classList.add('is-shaking');
+                    el.classList.add('shaking', 'is-shaking');
                     clearTimeout(el._shakeT);
-                    el._shakeT = setTimeout(() => el.classList.remove('is-shaking'), 520);
-                }
-
-                const alreadyLocked = typeof window.isNoraWinterEventLocked === 'function' ? window.isNoraWinterEventLocked() : false;
-                if (alreadyLocked) {
-                    window.syncWinterSnowflakeTrigger();
-                    if (typeof showToast === 'function') {
-                        showToast('Winter Frost Mode is active and cannot be turned off until January 27th!', 'info', { simpleInfo: true });
+                    el._shakeT = setTimeout(() => el.classList.remove('shaking', 'is-shaking'), 460);
+                    if (typeof window.spawnWinterFrostBurst === 'function') {
+                        const rect = el.getBoundingClientRect();
+                        window.spawnWinterFrostBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
                     }
-                    return;
                 }
-
-                window._winterSnowflakeClickCount = (window._winterSnowflakeClickCount || 0) + 1;
-                clearTimeout(window._winterSnowflakeResetTimer);
-                window._winterSnowflakeResetTimer = setTimeout(() => { window._winterSnowflakeClickCount = 0; }, 5000);
-
-                if (window._winterSnowflakeClickCount < 5) {
-                    if (window._winterSnowflakeClickCount >= 3 && typeof showToast === 'function') {
-                        const rem = 5 - window._winterSnowflakeClickCount;
-                        showToast(`Winter Frost stirs... (${rem} more press${rem === 1 ? '' : 'es'})`, 'info', { simpleInfo: true });
-                    }
-                    return;
-                }
-
-                window._winterSnowflakeClickCount = 0;
-                const lockTs = typeof window.activateNoraWinterEventMode === 'function'
-                    ? window.activateNoraWinterEventMode()
-                    : Date.now() + 30 * 24 * 60 * 60 * 1000;
-                window.syncWinterSnowflakeTrigger();
-
-                const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token');
-                if (t) {
-                    try {
-                        const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
-                        const merged = Object.assign({}, (typeof currentDashboardSettings === 'object' ? currentDashboardSettings : {}), { winterModeLockedUntil: lockTs });
-                        await fetch(apiBase + '/api/user/profile', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-                            body: JSON.stringify({ winterModeLockedUntil: lockTs, dashboardSettings: JSON.stringify(merged) })
-                        });
-                    } catch (_) {}
-                }
-
-                if (typeof showToast === 'function') {
-                    showToast('Winter Frost Mode activated! The seasonal theme stays locked on until January 27th.', 'success', { simpleInfo: true });
-                }
+                window.toggleWinterModeFromSettings();
             };
 
             window.injectDashboardBackgroundStudioUI = function() {

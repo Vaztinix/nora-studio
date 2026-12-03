@@ -284,8 +284,10 @@
           <a href="/docs" class="linear-nav-trigger active">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
             <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
+            <a href="/slash-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Discord Slash Commands Guide</span><span class="linear-dropdown-desc">Autocomplete, permissions &amp; Feb 25, 2027 sunset</span></a>
             <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
-            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 73 commands</span></a>
+            <a href="/docs#public-api" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats &amp; Badges API</span><span class="linear-dropdown-desc">Embed server counts, SVG badges &amp; fun stats</span></a>
             <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
           </div>
@@ -344,6 +346,8 @@
     <a href="/" class="linear-nav-link">Home Overview</a>
     <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
     <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/slash-commands" class="linear-nav-link">Slash Commands Guide</a>
+    <a href="/games" class="linear-nav-link">Nora Games</a>
     <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
     <a href="/status" class="linear-nav-link">System Status</a>
     <a href="/team" class="linear-nav-link">Team Directory</a>
@@ -358,7 +362,7 @@
         <input id="docs-find-input" class="docs-find-input" type="search" placeholder="Find in docs..." oninput="filterDocsSections(this.value)" aria-label="Find in Documentation">
         <button type="button" id="docs-find-clear" class="docs-find-clear" onclick="clearDocsFilter()" title="Clear search">&times;</button>
       </div>
-      <div class="docs-find-meta" id="docs-find-count">14 sections</div>
+      <div class="docs-find-meta" id="docs-find-count">15 sections</div>
 
       <nav id="docs-nav-list">
         <a href="#quickstart" class="docs-nav-item active" data-sec="quickstart">1. Quickstart &amp; Routing</a>
@@ -372,9 +376,10 @@
         <a href="#profile-rewards" class="docs-nav-item" data-sec="profile-rewards">9. Profile &amp; Streaks</a>
         <a href="#notifications" class="docs-nav-item" data-sec="notifications">10. Alerts &amp; Reminders</a>
         <a href="#team-studio" class="docs-nav-item" data-sec="team-studio">11. Team Card Studio</a>
-        <a href="#commands" class="docs-nav-item" data-sec="commands">12. All 72 Commands</a>
-        <a href="#api-reference" class="docs-nav-item" data-sec="api-reference">13. REST &amp; Studio API</a>
-        <a href="#self-hosting" class="docs-nav-item" data-sec="self-hosting">14. Self-Hosting Manual</a>
+        <a href="#commands" class="docs-nav-item" data-sec="commands">12. Interactive Command Matrix</a>
+        <a href="#public-api" class="docs-nav-item" data-sec="public-api">13. Public Stats &amp; Embeds API</a>
+        <a href="#api-reference" class="docs-nav-item" data-sec="api-reference">14. Full Studio REST API</a>
+        <a href="#self-hosting" class="docs-nav-item" data-sec="self-hosting">15. Self-Hosting Manual</a>
       </nav>
 
       <div class="docs-aside-tools">
@@ -403,9 +408,9 @@
       </section>
 
       <section id="mention-commands" class="docs-section">
-        <h2>2. Using <code>@Nora</code> Mention Commands &amp; Legacy Prefix Removal (December 30)</h2>
+        <h2>2. Using <code>@Nora</code> Mention Commands &amp; Legacy Prefix Removal (February 25, 2027)</h2>
         <div class="docs-notice">
-          <strong>Important Disclosure:</strong> Nora Studios did <strong>not</strong> choose to remove standalone text prefixes (<code>n!</code>, <code>n?</code>, <code>!</code>). Alongside many other verified Discord application owners, Nora Studios was required to make this change due to updated Discord platform policies.
+          <strong>Important Disclosure:</strong> Nora Studios did <strong>not</strong> choose to remove standalone text prefixes (<code>n!</code>, <code>n?</code>, <code>!</code>). Alongside many other verified Discord application owners, Nora Studios was required to make this change due to updated Discord platform policies. We extended our transition cutoff to <strong>February 25, 2027</strong>.
         </div>
         <h3>How <code>@bot_mention &lt;command&gt;</code> Works</h3>
         <p>Instead of typing a standalone punctuation prefix like <code>n!help</code>, mention Nora directly followed by any command name or alias and its arguments:</p>
@@ -419,11 +424,14 @@
         <p>Discord transitioned verified bot applications away from arbitrary text prefixes toward Slash Commands (<code>/</code>) and explicit bot mentions (<code>@bot_mention</code>) under its <strong>Message Content Privileged Intent</strong> and Interaction policies in order to:</p>
         <ul>
           <li><strong>Protect Member Privacy by Default:</strong> Reading raw text prefixes forces bots to receive and inspect every single unmentioned message sent in a channel just to test whether it starts with <code>!</code> or <code>n!</code>. Moving to <code>/</code> and <code>@Nora</code> ensures Discord only dispatches commands explicitly directed at the app.</li>
-          <li><strong>Enforce Native Discord Permissions &amp; Discovery:</strong> Slash commands respect server role/channel permission overrides inside Discord's client UI and provide autocomplete menus across desktop and mobile (<a href="https://support.discord.com/hc/en-us/articles/1500000368501-Slash-Commands-FAQ" target="_blank" rel="noopener" style="color:#7dd3fc;">Discord Slash Commands Guide &nearr;</a>).</li>
+          <li><strong>Enforce Native Discord Permissions &amp; Discovery:</strong> Slash commands respect server role/channel permission overrides inside Discord's client UI and provide autocomplete menus across desktop and mobile (<a href="/slash-commands" style="color:#7dd3fc;">Discord Slash Commands Guide &rarr;</a>).</li>
           <li><strong>Prevent Prefix Collisions:</strong> Multiple bots in the same server can share <code>@bot_mention</code> safely without colliding over <code>!help</code> or <code>!ban</code>.</li>
         </ul>
-        <h3>Transition Timeline Through December 30</h3>
-        <p>Legacy text prefixes (<code>n!</code>, <code>n?</code>, <code>!bl</code>, <code>!tag</code>, and custom <code>!</code> triggers) remain operational through <strong>December 30, 2026</strong>, displaying an automatic migration reminder and direct guide links underneath every response so communities can transition smoothly. Starting after December 30, legacy prefixes stop executing commands and redirect members to <code>/command</code> and <code>@Nora command</code>.</p>
+        <h3>Transition Timeline Through February 25, 2027</h3>
+        <p>Legacy text prefixes (<code>n!</code>, <code>n?</code>, <code>!bl</code>, <code>!tag</code>, and custom <code>!</code> triggers) remain operational through <strong>February 25, 2027</strong>, displaying an automatic migration reminder and direct guide links underneath every response so communities can transition smoothly. Starting after February 25, 2027, legacy prefixes stop executing commands and redirect members to <code>/command</code> and <code>@Nora command</code>.</p>
+        <div style="margin-top:14px;">
+          <a href="/slash-commands" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;font-size:0.83rem;text-decoration:none;"><i class="fas fa-terminal" aria-hidden="true"></i> Open Full Discord Slash Commands Guide &rarr;</a>
+        </div>
       </section>
 
       <section id="privacy" class="docs-section">
@@ -452,7 +460,7 @@
             <tr><td><strong>Overview &amp; Analytics</strong></td><td>Core</td><td>Live guild velocity metrics, readiness bar, quick templates, safety score, and command-level toggles.</td></tr>
             <tr><td><strong>Security Fortress</strong> &bull; <code>/setup automod</code></td><td>Security</td><td>AutoMod Shield, Adaptive Slowmode (3s&ndash;10s), Anti-Raid Gate, Anti-Nuke Quarantine, Captcha &amp; In-Site Verify, and Split Audit Trails.</td></tr>
             <tr><td><strong>Community &amp; Interaction</strong> &bull; <code>/setup ticket</code></td><td>Interaction</td><td>Support Tickets, Role Menus, Auto-Responders, Sticky Messages, Suggestions Board, Thread Auto-Manager, and Components V2 Builder.</td></tr>
-            <tr><td><strong>Entertainment &amp; Arcade</strong> &bull; <code>/setup leveling</code></td><td>Entertainment</td><td>XP &amp; Rank Card Studio, Starboard V3, MyTV Lounge, Server Economy &amp; Shop, Trivia &amp; Tournaments, Giveaways, Counting &amp; Seasonal Events.</td></tr>
+            <tr><td><strong>Entertainment &amp; Games</strong> &bull; <code>/setup leveling</code></td><td>Entertainment</td><td>XP &amp; Rank Card Studio, Nora Games (<a href="/games" style="color:#7dd3fc;">/games</a>), Starboard V3, MyTV Lounge, Server Economy &amp; Shop, Trivia, Giveaways, Counting &amp; Seasonal Events.</td></tr>
             <tr><td><strong>Utility &amp; Automation</strong> &bull; <code>/verify</code></td><td>Utility</td><td>Welcomer &amp; Goodbye cards, Scheduled Tasks (managed servers only), Social Feeds, Webhook Relays, Promoter Status Rewards, Activity VC Lock, AFK &amp; Roblox Open Cloud.</td></tr>
           </tbody>
         </table>
@@ -499,7 +507,7 @@
       </section>
 
       <section id="commands" class="docs-section">
-        <h2>13. Interactive Command Reference (All 72 Commands)</h2>
+        <h2>12. Interactive Command Reference (All 73 Commands)</h2>
         <p>Filter Nora's slash (<code>/</code>) &amp; mention (<code>@Nora</code>) command surface by module, alias, or capability.</p>
         <div style="position:relative;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#62666d" stroke-width="2" style="position:absolute;left:12px;top:21px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -517,9 +525,82 @@
             <tr><td><code>/verify</code> &bull; <code>/roblox</code></td><td>Roblox Sync</td><td>Bind Roblox Open Cloud identity, inspect avatar verification, and auto-assign group rank roles.</td></tr>
             <tr><td><code>/rank</code> &bull; <code>/leaderboard</code></td><td>Leveling</td><td>Render vector rank progression cards and server activity standings.</td></tr>
             <tr><td><code>/starboard</code> &bull; <code>/ticket</code> &bull; <code>/giveaway</code></td><td>Community</td><td>Manage reaction highlight boards, private staff support panels, and verifiable winner draws.</td></tr>
-            <tr><td><code>/count</code> &bull; <code>/afk</code> &bull; <code>/remind</code></td><td>Utility &amp; Arcade</td><td>Collaborative math counting (e.g. <code>sqrt(16) + 2</code>), auto-away notices, and scheduled timers.</td></tr>
+            <tr><td><code>/count</code> &bull; <code>/afk</code> &bull; <code>/remind</code></td><td>Utility &amp; Games</td><td>Collaborative math counting (e.g. <code>sqrt(16) + 2</code>), auto-away notices, and scheduled timers.</td></tr>
           </tbody>
         </table>
+      </section>
+
+      <section id="public-api" class="docs-section">
+        <h2>13. Public Developer API &mdash; Embeds, Server Counts &amp; Fun Stats</h2>
+        <p>Nora Studios exposes CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), zero-auth public telemetry endpoints for <strong>server owners</strong>, <strong>partner dashboards</strong>, and <strong>other bot developers</strong> to query live server counts, total members, WebSocket ping, uptime, fun community stats, or embed live SVG badges without needing an API key.</p>
+        <div class="docs-notice">
+          <strong>Rate Limit &amp; Snapshot Continuity:</strong> Public endpoints allow 60 requests/minute per IP and never return private guild messages or user secrets. When Discord Gateway is offline or rebooting, preserved server/member metrics and accurate <code>offlineSince</code> / <code>isOnline</code> flags continue serving seamlessly.
+        </div>
+
+        <table class="docs-table">
+          <thead><tr><th>Public Endpoint</th><th>Format</th><th>What It Returns &amp; Embed Use Cases</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>/api/public/stats</code><br><small style="color:#6b7280;">Optional: <code>?guildId=ID</code></small></td>
+              <td><span class="docs-badge">JSON</span></td>
+              <td>Returns <code>status</code>, <code>isOnline</code>, <code>servers</code>, <code>members</code>, <code>commands</code>, <code>pingMs</code>, <code>lastWorkingPingMs</code>, <code>uptimePct90d</code>, <code>activeIncidents</code>, <code>offlineSince</code>, and optional public guild badge metadata.</td>
+            </tr>
+            <tr>
+              <td><code>/api/public/badge/:metric.svg</code><br><small style="color:#6b7280;"><code>servers</code>, <code>members</code>, <code>status</code>, <code>ping</code>, <code>commands</code>, <code>uptime</code></small></td>
+              <td><span class="docs-badge">SVG / JSON</span></td>
+              <td>Renders an Obsidian/Flux SVG status pill badge safe to embed in Markdown READMEs or HTML pages. Append <code>?format=shields</code> for <strong>Shields.io endpoint JSON</strong>.</td>
+            </tr>
+            <tr>
+              <td><code>/api/public/fun</code></td>
+              <td><span class="docs-badge">JSON</span></td>
+              <td>Fun ecosystem data: <code>quoteOfTheMoment</code>, <code>supportedLanguages: 11</code>, <code>zeroAccessRamRetentionMs: 0</code>, <code>gamesCatalog</code>, and live <code>topGameLeaders</code>.</td>
+            </tr>
+            <tr>
+              <td><code>/api/games/leaderboard?game=all&amp;limit=10</code></td>
+              <td><span class="docs-badge">JSON</span></td>
+              <td>Public leaderboard entries across 2048, Cyber Serpent, Frost Memory, Reflex Blitz, and Overdrive (with PC/Mobile tags).</td>
+            </tr>
+            <tr>
+              <td><code>/api/public/guilds/:guildId</code> &bull; <code>/api/public/user/:userId</code></td>
+              <td><span class="docs-badge">JSON</span></td>
+              <td>Public server icon/Roblox verification toggle and public Discord user avatar/display name resolution.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Embed SVG Badges in Markdown or Websites</h3>
+        <pre class="code-box">&lt;!-- HTML / Website Footer or Server Portal --&gt;
+&lt;img src="https://vaztinix.dev/api/public/badge/servers.svg" alt="Nora Servers"&gt;
+&lt;img src="https://vaztinix.dev/api/public/badge/status.svg" alt="Nora Status"&gt;
+
+&lt;!-- GitHub README Markdown / Shields.io Dynamic Endpoint --&gt;
+![Nora Servers](https://img.shields.io/endpoint?url=https://vaztinix.dev/api/public/badge?metric=servers&amp;format=shields)</pre>
+
+        <h3>Fetch Live Stats in JavaScript / Other Bot Commands (Discord.js v14)</h3>
+        <pre class="code-box">// Inside any bot slash command or Node.js web widget:
+const [stats, fun] = await Promise.all([
+  fetch('https://vaztinix.dev/api/public/stats').then(r =&gt; r.json()),
+  fetch('https://vaztinix.dev/api/public/fun').then(r =&gt; r.json())
+]);
+
+const embed = new EmbedBuilder()
+  .setTitle('Nora Live Telemetry &amp; Fun Stats')
+  .setColor(stats.isOnline ? 0x4CB782 : 0xEB5757)
+  .addFields(
+    { name: 'Servers', value: stats.servers.toLocaleString(), inline: true },
+    { name: 'Users Protected', value: stats.members.toLocaleString(), inline: true },
+    { name: 'Gateway Ping', value: stats.isOnline ? `${stats.pingMs} ms` : 'Offline Standby', inline: true },
+    { name: 'Zero-Access Memory', value: `${fun.zeroAccessRamRetentionMs} ms retention`, inline: true },
+    { name: 'Top Game Champion', value: fun.topGameLeaders?.[0]?.username || 'Open Leaderboard', inline: true }
+  )
+  .setFooter({ text: fun.quoteOfTheMoment });</pre>
+
+        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <button type="button" class="linear-btn linear-btn-primary" style="font-size:0.82rem;padding:8px 14px;" onclick="previewPublicStatsApi()"><i class="fas fa-play" aria-hidden="true"></i> Test Live <code>/api/public/stats</code></button>
+          <a href="/api/public/stats" target="_blank" class="docs-tool-btn" style="width:auto;padding:8px 12px;">Open Raw JSON &nearr;</a>
+          <a href="/api/public/fun" target="_blank" class="docs-tool-btn" style="width:auto;padding:8px 12px;">Open <code>/api/public/fun</code> &nearr;</a>
+        </div>
+        <pre id="docs-public-api-preview" class="code-box" style="display:none;color:#a5f3fc;border-color:rgba(56,189,248,0.35);"></pre>
       </section>
 
       <section id="api-reference" class="docs-section">
@@ -634,6 +715,24 @@ function filterDocsSections(rawQuery) {
       navItems.forEach(n => n.classList.remove('active'));
       firstNav.classList.add('active');
     }
+  }
+}
+
+async function previewPublicStatsApi() {
+  const pre = document.getElementById('docs-public-api-preview');
+  if (!pre) return;
+  pre.style.display = 'block';
+  pre.textContent = 'Fetching live GET /api/public/stats & GET /api/public/fun...';
+  try {
+    const [statsRes, funRes] = await Promise.all([
+      fetch('/api/public/stats'),
+      fetch('/api/public/fun')
+    ]);
+    const stats = await statsRes.json();
+    const fun = await funRes.json();
+    pre.textContent = JSON.stringify({ stats, fun }, null, 2);
+  } catch (err) {
+    pre.textContent = 'Request failed: ' + (err && err.message ? err.message : 'Network error');
   }
 }
 

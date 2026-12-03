@@ -67,6 +67,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     h: '/',
     d: '/dashboard',
     o: '/docs',
+    c: '/slash-commands',
     s: '/status',
     u: '/support',
     t: '/team',
@@ -75,29 +76,263 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     a: '/ai',
     b: '/billing',
     v: '/verify',
+    g: '/games',
     p: '/tester'
   };
 
-  const CMD_ITEMS = [
-    { group: 'Navigation', label: 'Home Overview', hint: 'G then H', chord: 'gh', icon: 'fa-home', action: () => location.href = '/' },
-    { group: 'Navigation', label: 'Server Manager & Dashboard', hint: 'G then D', chord: 'gd', icon: 'fa-sliders-h', action: () => location.href = '/dashboard' },
-    { group: 'Navigation', label: 'Documentation & 72 Commands', hint: 'G then O', chord: 'go', icon: 'fa-book', action: () => location.href = '/docs' },
-    { group: 'Navigation', label: 'System Status & Latency', hint: 'G then S', chord: 'gs', icon: 'fa-signal', action: () => location.href = '/status' },
-    { group: 'Navigation', label: 'Support Hub & Ticket Guide', hint: 'G then U', chord: 'gu', icon: 'fa-life-ring', action: () => location.href = '/support' },
-    { group: 'Navigation', label: 'Team & Engineering Roster', hint: 'G then T', chord: 'gt', icon: 'fa-users', action: () => location.href = '/team' },
-    { group: 'Navigation', label: 'Zero-Access Legal & Privacy', hint: 'G then L', chord: 'gl', icon: 'fa-shield-halved', action: () => location.href = '/legal' },
-    { group: 'Navigation', label: 'Install Bot & Setup Assistant', hint: 'G then I', chord: 'gi', icon: 'fa-download', action: () => location.href = '/install' },
-    { group: 'Navigation', label: 'Tester Portal & Stage', hint: 'G then P', chord: 'gp', icon: 'fa-vial', action: () => location.href = '/tester' },
-    { group: 'Nora Modules', label: 'Neural AI Studio Showcase', hint: 'G then A', chord: 'ga', icon: 'fa-microchip', action: () => location.href = '/ai' },
-    { group: 'Nora Modules', label: 'Roblox Identity Portal', hint: 'G then V', chord: 'gv', icon: 'fa-cubes', action: () => location.href = '/verify' },
-    { group: 'Nora Modules', label: 'Overdrive Arcade Activity', hint: '/arcade', chord: 'arcade', icon: 'fa-gamepad', action: () => location.href = '/arcade' },
-    { group: 'Nora Modules', label: 'Billing & Nora\'s Store', hint: 'G then B', chord: 'gb', icon: 'fa-gem', action: () => location.href = '/billing' },
-    { group: 'Creator & Community', label: 'YouTube (@Vaztinix)', hint: 'External', chord: 'youtube', icon: 'fa-play', action: () => window.open('https://www.youtube.com/@Vaztinix', '_blank', 'noopener') },
-    { group: 'Creator & Community', label: 'Join Nora Discord Community', hint: 'External', chord: 'discord', icon: 'fa-comments', action: () => window.open('https://discord.gg/m9WPYV287q', '_blank', 'noopener') },
-    { group: 'Quick Actions', label: 'Copy Localhost Address', hint: 'Clipboard', chord: 'copy', icon: 'fa-copy', action: () => {
-      navigator.clipboard?.writeText(window.location.origin).then(() => window.noraToast('Copied ' + window.location.origin, 'success'));
-    }}
-  ];
+  const CMD_SVG_ICONS = {
+    nora: '<img src="/nora.png" alt="" width="20" height="20" style="border-radius:5px;object-fit:cover;display:block;">',
+    dashboard: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>',
+    docs: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
+    slash: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="rgba(94,106,210,0.22)" stroke="#818cf8" stroke-width="1.8"/><path d="M14.4 7L9.6 17" stroke="#f8fafc" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    status: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4cb782" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 20 9 4 6 12 2 12"/></svg>',
+    support: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>',
+    team: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    legal: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4cb782" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    install: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+    tester: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v6l-4.5 8A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-3L14 9V3"/><path d="M7.5 15h9"/></svg>',
+    ai: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3z"/></svg>',
+    roblox: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><g transform="rotate(-14 12 12)"><rect x="4" y="4" width="16" height="16" rx="2.4" fill="#e2e8f0"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx="0.8" fill="#12141a"/></g></svg>',
+    games: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4"/><path d="M5 12h4"/><circle cx="15.5" cy="11" r="1" fill="#34d399"/><circle cx="18" cy="13" r="1" fill="#34d399"/></svg>',
+    api: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/><line x1="14" y1="4" x2="10" y2="20"/></svg>',
+    billing: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20"/></svg>',
+    offline: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.8" fill="#f87171"/></svg>',
+    winter: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="22"/><line x1="3.34" y1="7" x2="20.66" y2="17"/><line x1="20.66" y1="7" x2="3.34" y2="17"/><path d="m9.5 4.5 2.5 2.5 2.5-2.5"/><path d="m9.5 19.5 2.5-2.5 2.5 2.5"/><path d="m4.5 9.5 3.3 1-1 3.3"/><path d="m19.5 14.5-3.3-1 1-3.3"/></svg>',
+    youtube: '<svg width="18" height="18" viewBox="0 0 24 24" fill="#ff3b3b"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-5.8.5-5.8s0-3.9-.5-5.8zM9.6 15.6V8.4L15.8 12l-6.2 3.6z"/></svg>',
+    discord: '<svg width="18" height="18" viewBox="0 0 24 24" fill="#5865F2"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.061 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.06.06 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>',
+    github: '<svg width="17" height="17" viewBox="0 0 24 24" fill="#f1f5f9"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3z"/></svg>',
+    copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>'
+  };
+
+  function getCmdItems() {
+    const winterActive = typeof window.isNoraWinterModeActive === 'function' ? window.isNoraWinterModeActive() : false;
+    return [
+      {
+        group: 'Core Navigation',
+        label: 'Home Overview',
+        desc: 'Zero-Access Flux showcase, live metrics & 73-command matrix',
+        hint: 'G then H',
+        chord: 'gh',
+        iconKey: 'nora',
+        keywords: 'home landing privacy zero access overview',
+        action: () => location.href = '/'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Server Manager & Dashboard',
+        desc: 'Configure AutoMod, Anti-Nuke, Roblox Sync, NoraAI & Winter UI',
+        hint: 'G then D',
+        chord: 'gd',
+        iconKey: 'dashboard',
+        keywords: 'dashboard settings config automod antinuke server panel',
+        action: () => location.href = '/dashboard'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Documentation & 73 Commands',
+        desc: 'Full architecture spec, command catalog, public API & self-hosting',
+        hint: 'G then O',
+        chord: 'go',
+        iconKey: 'docs',
+        keywords: 'docs documentation commands guide components v2 setup',
+        action: () => location.href = '/docs'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Discord Slash Commands & @Nora Guide',
+        desc: 'Slash (/) autocomplete, @Nora parity & Feb 25, 2027 prefix transition',
+        badge: 'Feb 25, 2027',
+        hint: 'G then C',
+        chord: 'gc',
+        iconKey: 'slash',
+        keywords: 'slash commands prefix sunset feb 25 2027 mention nora guide',
+        action: () => location.href = '/slash-commands'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'System Status & Incident History',
+        desc: 'Live gateway ping, 90d uptime ledger & Dev Incident IDs (INC-...)',
+        hint: 'G then S',
+        chord: 'gs',
+        iconKey: 'status',
+        keywords: 'status uptime ping shards incidents outage degraded inc id',
+        action: () => location.href = '/status'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Support Hub & Diagnostics',
+        desc: 'Interactive permissions checklist, tickets & troubleshooting guides',
+        hint: 'G then U',
+        chord: 'gu',
+        iconKey: 'support',
+        keywords: 'support help permissions ticket troubleshooting',
+        action: () => location.href = '/support'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Team & Engineering Roster',
+        desc: 'Nora Studios staff profiles, social links & Team Card Studio',
+        hint: 'G then T',
+        chord: 'gt',
+        iconKey: 'team',
+        keywords: 'team vaztinix staff developers card studio',
+        action: () => location.href = '/team'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Zero-Access Legal & Privacy',
+        desc: 'RAM-only processing policy, child safety, ToS & /mycard erasure',
+        hint: 'G then L',
+        chord: 'gl',
+        iconKey: 'legal',
+        keywords: 'legal privacy terms child safety gdpr mycard erase',
+        action: () => location.href = '/legal'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Install Bot & Setup Assistant',
+        desc: 'Add Nora to Discord or download Nora-Setup-Assistant.zip',
+        hint: 'G then I',
+        chord: 'gi',
+        iconKey: 'install',
+        keywords: 'install invite oauth setup assistant zip self host',
+        action: () => location.href = '/install'
+      },
+      {
+        group: 'Core Navigation',
+        label: 'Tester Portal & Stage',
+        desc: 'Authorized QA tester environment & stage verification',
+        hint: 'G then P',
+        chord: 'gp',
+        iconKey: 'tester',
+        keywords: 'tester qa beta stage',
+        action: () => location.href = '/tester'
+      },
+      {
+        group: 'Nora Games, Modules & Developer API',
+        label: 'Nora Games & Leaderboards',
+        desc: 'Play 2048 Merge, Cyber Serpent, Frost Memory, Reflex Blitz & Overdrive',
+        badge: '5 Games',
+        badgeOn: true,
+        hint: 'G then G',
+        chord: 'gg',
+        iconKey: 'games',
+        keywords: 'games arcade 2048 snake serpent memory reflex overdrive mobile pc leaderboard',
+        action: () => location.href = '/games'
+      },
+      {
+        group: 'Nora Games, Modules & Developer API',
+        label: 'Public Stats & Embeds API',
+        desc: 'JSON stats, SVG count badges, Shields.io & Discord.js embed snippets',
+        badge: 'REST + SVG',
+        hint: '/docs#public-api',
+        chord: 'api',
+        iconKey: 'api',
+        keywords: 'public api embed badge svg shields server count stats json bot dev',
+        action: () => location.href = '/docs#public-api'
+      },
+      {
+        group: 'Nora Games, Modules & Developer API',
+        label: 'Incident Log & Diagnostics Filter',
+        desc: 'Inspect all outage/degraded events with Dev Incident IDs (INC-...)',
+        hint: '/status#incidents',
+        chord: 'incidents',
+        iconKey: 'offline',
+        keywords: 'incidents outage degraded offline id telemetry snapshot',
+        action: () => location.href = '/status#incidents'
+      },
+      {
+        group: 'Nora Games, Modules & Developer API',
+        label: 'Neural AI Studio Showcase',
+        desc: 'NoraAI conversational & multimodal Gemini server assistant',
+        hint: 'G then A',
+        chord: 'ga',
+        iconKey: 'ai',
+        keywords: 'ai noraai gemini copilot neural',
+        action: () => location.href = '/ai'
+      },
+      {
+        group: 'Nora Games, Modules & Developer API',
+        label: 'Roblox Open Cloud Portal',
+        desc: 'Link Roblox accounts & sync community group ranks to Discord roles',
+        hint: 'G then V',
+        chord: 'gv',
+        iconKey: 'roblox',
+        keywords: 'roblox verify open cloud group rank sync',
+        action: () => location.href = '/verify'
+      },
+      {
+        group: 'Nora Games, Modules & Developer API',
+        label: 'Billing & Nora\'s Store',
+        desc: 'Studio Pro ($4.99/mo) workspace quotas & Discord subscriptions',
+        hint: 'G then B',
+        chord: 'gb',
+        iconKey: 'billing',
+        keywords: 'billing store studio pro subscription pricing',
+        action: () => location.href = '/billing'
+      },
+      {
+        group: 'Quick Actions & Themes',
+        label: winterActive ? 'Turn Off Winter Frost Mode' : 'Turn On Winter Frost Mode',
+        desc: winterActive
+          ? 'Disable snowfall, Northern aurora glow & Frost Mode UI styling'
+          : 'Enable snowfall, aurora horizon, crystal garland & frost bursts',
+        badge: winterActive ? 'ON' : 'OFF',
+        badgeOn: winterActive,
+        hint: 'Theme Toggle',
+        chord: 'winter',
+        iconKey: 'winter',
+        keywords: 'winter frost snow aurora garland theme toggle off on',
+        action: () => {
+          if (typeof window.toggleNoraWinterMode === 'function') {
+            window.toggleNoraWinterMode();
+          }
+        }
+      },
+      {
+        group: 'Quick Actions & Themes',
+        label: 'Copy Current Origin URL',
+        desc: 'Copy ' + window.location.origin + ' to your clipboard',
+        hint: 'Clipboard',
+        chord: 'copy',
+        iconKey: 'copy',
+        keywords: 'copy url origin link share',
+        action: () => {
+          navigator.clipboard?.writeText(window.location.origin).then(() => window.noraToast('Copied ' + window.location.origin, 'success'));
+        }
+      },
+      {
+        group: 'Creator & Community Channels',
+        label: 'YouTube (@Vaztinix)',
+        desc: 'Devlogs, feature updates & walkthroughs on YouTube',
+        hint: 'External',
+        chord: 'youtube',
+        iconKey: 'youtube',
+        keywords: 'youtube vaztinix video channel tutorial',
+        action: () => window.open('https://www.youtube.com/@Vaztinix', '_blank', 'noopener')
+      },
+      {
+        group: 'Creator & Community Channels',
+        label: 'Join Nora Discord Community',
+        desc: 'Official support guild, announcements, suggestions & tester news',
+        hint: 'Discord',
+        chord: 'discord',
+        iconKey: 'discord',
+        keywords: 'discord server community invite support',
+        action: () => window.open('https://discord.gg/m9WPYV287q', '_blank', 'noopener')
+      },
+      {
+        group: 'Creator & Community Channels',
+        label: 'GitHub Repository (nora-studio)',
+        desc: 'Open-source packages, setup guides & release notes on GitHub',
+        hint: 'External',
+        chord: 'github',
+        iconKey: 'github',
+        keywords: 'github source code repo vaztinix self host',
+        action: () => window.open('https://github.com/Vaztinix/nora-studio', '_blank', 'noopener')
+      }
+    ];
+  }
 
   let cmdkActiveIdx = 0;
   let lastGKeyTime = 0;
@@ -114,7 +349,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     if (!hud && document.body) {
       hud = document.createElement('div');
       hud.id = 'nora-global-chord-hud';
-      hud.innerHTML = '<strong>G &rarr;</strong> <span>[H] Home</span> &bull; <span>[D] Dashboard</span> &bull; <span>[O] Docs</span> &bull; <span>[S] Status</span> &bull; <span>[U] Support</span> &bull; <span>[T] Team</span> &bull; <span>[L] Legal</span> &bull; <span>[I] Install</span>';
+      hud.innerHTML = '<strong>G &rarr;</strong> <span>[H] Home</span> &bull; <span>[D] Dashboard</span> &bull; <span>[O] Docs</span> &bull; <span>[C] Slash Guide</span> &bull; <span>[G] Games</span> &bull; <span>[S] Status</span> &bull; <span>[T] Team</span> &bull; <span>[L] Legal</span>';
       document.body.appendChild(hud);
     }
     if (hud) {
@@ -137,10 +372,10 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     const modal = document.createElement('div');
     modal.id = 'nora-cmdk-modal';
     modal.innerHTML = `
-      <div class="nora-cmdk-box" role="dialog" aria-modal="true" aria-label="Nora Command Menu">
+      <div class="nora-cmdk-box" role="dialog" aria-modal="true" aria-label="Nora Search Hub">
         <div class="nora-cmdk-input-wrap">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#62666d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="nora-cmdk-input" class="nora-cmdk-input" placeholder="Search or press G then H / D / O / S / U / T / L..." autocomplete="off">
+          <input type="text" id="nora-cmdk-input" class="nora-cmdk-input" placeholder="Search pages, games, Public API, Slash guide, Winter Mode, or press G..." autocomplete="off">
           <span class="linear-kbd">ESC</span>
         </div>
         <div id="nora-cmdk-chord-bar" class="nora-cmdk-chord-bar" style="display:none;">
@@ -148,15 +383,16 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
           <a href="/">H Home</a>
           <a href="/dashboard">D Dashboard</a>
           <a href="/docs">O Docs</a>
+          <a href="/slash-commands">C Slash Guide</a>
+          <a href="/games">G Games</a>
           <a href="/status">S Status</a>
           <a href="/support">U Support</a>
           <a href="/team">T Team</a>
           <a href="/legal">L Legal</a>
-          <a href="/install">I Install</a>
         </div>
         <div class="nora-cmdk-list" id="nora-cmdk-list"></div>
         <div class="nora-cmdk-footer">
-          <span>Nora 5.0 Search Center</span>
+          <span>Nora 5.0 Search Hub</span>
           <span>&uarr;&darr; Navigate &nbsp; &#8629; Open &nbsp; G+Key Jump</span>
         </div>
       </div>
@@ -283,15 +519,18 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     const list = document.getElementById('nora-cmdk-list');
     if (!list) return;
     const q = query.trim().toLowerCase();
-    const filtered = CMD_ITEMS.filter(item =>
+    const allItems = getCmdItems();
+    const filtered = allItems.filter(item =>
       !q ||
       item.label.toLowerCase().includes(q) ||
+      (item.desc && item.desc.toLowerCase().includes(q)) ||
       item.group.toLowerCase().includes(q) ||
       (item.hint && item.hint.toLowerCase().includes(q)) ||
-      (item.chord && item.chord.toLowerCase().includes(q))
+      (item.chord && item.chord.toLowerCase().includes(q)) ||
+      (item.keywords && item.keywords.toLowerCase().includes(q))
     );
     if (!filtered.length) {
-      list.innerHTML = '<div style="padding:24px;text-align:center;color:#62666d;font-size:0.85rem;">No matching destinations or modules found.</div>';
+      list.innerHTML = '<div style="padding:24px;text-align:center;color:#62666d;font-size:0.85rem;">No matching destinations, games, APIs, or actions found.</div>';
       return;
     }
     const groups = {};
@@ -310,12 +549,24 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
         const idx = globalIdx++;
         const row = document.createElement('div');
         row.className = 'nora-cmdk-item' + (idx === cmdkActiveIdx ? ' active' : '');
+        const svgHtml = CMD_SVG_ICONS[item.iconKey] || CMD_SVG_ICONS.nora;
+        const badgeHtml = item.badge
+          ? `<span class="nora-cmdk-item-badge${item.badgeOn ? ' on' : ''}">${item.badge}</span>`
+          : '';
         row.innerHTML = `
           <div class="nora-cmdk-item-left">
-            <i class="fas ${item.icon}" style="width:16px;text-align:center;color:#5e6ad2;"></i>
-            <span>${item.label}</span>
+            <div class="nora-cmdk-icon" aria-hidden="true">${svgHtml}</div>
+            <div class="nora-cmdk-item-info">
+              <div class="nora-cmdk-item-title-row">
+                <span class="nora-cmdk-item-title">${item.label}</span>
+                ${badgeHtml}
+              </div>
+              <div class="nora-cmdk-item-desc">${item.desc || ''}</div>
+            </div>
           </div>
-          <span class="linear-kbd">${item.hint}</span>
+          <div class="nora-cmdk-item-right">
+            <span class="linear-kbd">${item.hint}</span>
+          </div>
         `;
         row.addEventListener('click', () => {
           closeCmdk();
@@ -1061,7 +1312,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     } catch (_) {}
   };
 
-  // 9. Global UI Glass Opacity (10-100), Blur (0-100), & Winter Event Mode (Locked Until Jan 27 — Zero-Santa Frost Theme)
+  // 9. Global UI Glass Opacity (10-100), Blur (0-100), & Interactive Winter Mode (with ON/OFF Switch — Non-Santa Frost & Northern Starlight)
   function computeWinterLockUntilMs(nowMs = Date.now()) {
     const d = new Date(nowMs);
     let yr = d.getFullYear();
@@ -1103,115 +1354,355 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     return { opacity: op, blur: bl };
   };
 
+  function getDefaultWinterPrefs() {
+    return {
+      enabled: false,
+      intensity: 'gentle',
+      aurora: true,
+      garland: true,
+      interactiveSparks: true,
+      showFloatingPill: true,
+      updatedAt: 0
+    };
+  }
+
   function getStoredWinterEventState() {
     try {
       const raw = JSON.parse(localStorage.getItem('nora_winter_event_mode_v1') || 'null');
-      if (raw && raw.enabled && Number(raw.lockedUntil) > Date.now()) {
-        return raw;
-      }
-      if (raw && Number(raw.lockedUntil) <= Date.now()) {
-        localStorage.removeItem('nora_winter_event_mode_v1');
+      if (raw && typeof raw === 'object') {
+        const merged = Object.assign(getDefaultWinterPrefs(), raw);
+        if (merged.enabled) return merged;
       }
     } catch (_) {}
     return null;
   }
 
-  let winterSnowRaf = null;
-  function mountWinterAnimations() {
-    if (!document.body || !document.documentElement) return;
-    document.documentElement.classList.add('nora-winter-mode');
+  window.getNoraWinterPrefs = function() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('nora_winter_event_mode_v1') || 'null');
+      if (raw && typeof raw === 'object') {
+        return Object.assign(getDefaultWinterPrefs(), raw);
+      }
+    } catch (_) {}
+    return getDefaultWinterPrefs();
+  };
 
-    if (!document.getElementById('nora-winter-garland-bar')) {
+  function saveWinterPrefs(nextObj) {
+    try {
+      const prev = window.getNoraWinterPrefs();
+      const merged = Object.assign(prev, nextObj || {}, { updatedAt: Date.now() });
+      localStorage.setItem('nora_winter_event_mode_v1', JSON.stringify(merged));
+      return merged;
+    } catch (_) {
+      return Object.assign(getDefaultWinterPrefs(), nextObj || {});
+    }
+  }
+
+  window.spawnWinterFrostBurst = function(x, y, count = 10) {
+    if (!document.body) return;
+    const cx = Number.isFinite(x) ? x : (window.innerWidth / 2);
+    const cy = Number.isFinite(y) ? y : (window.innerHeight / 2);
+    const glyphs = ['❄', '✦', '✧', '✶', '❅'];
+    const total = Math.max(4, Math.min(20, count));
+    for (let i = 0; i < total; i++) {
+      const el = document.createElement('span');
+      el.className = 'nora-winter-frost-spark';
+      const angle = (Math.PI * 2 * i) / total + (Math.random() * 0.4 - 0.2);
+      const dist = 26 + Math.random() * 44;
+      el.textContent = glyphs[i % glyphs.length];
+      el.style.left = `${cx}px`;
+      el.style.top = `${cy}px`;
+      el.style.color = ['#bae6fd', '#e0f2fe', '#7dd3fc', '#a7f3d0'][i % 4];
+      el.style.setProperty('--fx', `${Math.round(Math.cos(angle) * dist)}px`);
+      el.style.setProperty('--fy', `${Math.round(Math.sin(angle) * dist)}px`);
+      el.style.setProperty('--fr', `${Math.round((Math.random() - 0.5) * 180)}deg`);
+      document.body.appendChild(el);
+      setTimeout(() => { try { el.remove(); } catch (_) {} }, 760);
+    }
+  };
+
+  let winterSnowRaf = null;
+  let winterResizeHandler = null;
+  let winterPointerHandler = null;
+  let winterClickBurstHandler = null;
+  let winterPointerWind = 0;
+
+  function syncWinterFloatingPill(prefs) {
+    const existing = document.getElementById('nora-winter-floating-pill');
+    if (!prefs || !prefs.enabled || prefs.showFloatingPill === false || window.location.pathname.startsWith('/arcade') || window.location.pathname.startsWith('/games')) {
+      if (existing) existing.remove();
+      return;
+    }
+    let pill = existing;
+    if (!pill && document.body) {
+      pill = document.createElement('div');
+      pill.id = 'nora-winter-floating-pill';
+      pill.innerHTML = `
+        <span style="display:inline-flex;align-items:center;gap:5px;">&#10052;&#65039; <span>Winter</span></span>
+        <button type="button" id="nora-winter-pill-intensity" title="Switch snow intensity"></button>
+        <button type="button" class="winter-off-btn" id="nora-winter-pill-off" title="Turn off Winter Mode">Off</button>
+      `;
+      document.body.appendChild(pill);
+      const intBtn = pill.querySelector('#nora-winter-pill-intensity');
+      const offBtn = pill.querySelector('#nora-winter-pill-off');
+      if (intBtn) {
+        intBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const cur = window.getNoraWinterPrefs();
+          const nextMode = cur.intensity === 'blizzard' ? 'gentle' : 'blizzard';
+          window.updateNoraWinterPrefs({ intensity: nextMode });
+          const rect = intBtn.getBoundingClientRect();
+          window.spawnWinterFrostBurst(rect.left + rect.width / 2, rect.top, 8);
+        });
+      }
+      if (offBtn) {
+        offBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          window.setNoraWinterMode(false, { persistRemote: true });
+          if (typeof window.noraToast === 'function') {
+            window.noraToast('Winter Mode turned off. You can re-enable it anytime in Settings or Ctrl+K.', 'info');
+          }
+        });
+      }
+    }
+    const labelBtn = document.getElementById('nora-winter-pill-intensity');
+    if (labelBtn) {
+      labelBtn.textContent = prefs.intensity === 'blizzard' ? 'Blizzard' : 'Cozy Snow';
+    }
+  }
+
+  function unmountWinterAnimations() {
+    if (winterSnowRaf) {
+      cancelAnimationFrame(winterSnowRaf);
+      winterSnowRaf = null;
+    }
+    if (winterResizeHandler) {
+      window.removeEventListener('resize', winterResizeHandler);
+      winterResizeHandler = null;
+    }
+    if (winterPointerHandler) {
+      window.removeEventListener('pointermove', winterPointerHandler);
+      winterPointerHandler = null;
+    }
+    if (winterClickBurstHandler) {
+      document.removeEventListener('click', winterClickBurstHandler);
+      winterClickBurstHandler = null;
+    }
+    winterPointerWind = 0;
+    if (document.documentElement) {
+      document.documentElement.classList.remove('nora-winter-mode', 'nora-winter-no-aurora');
+    }
+    ['nora-winter-garland-bar', 'nora-winter-snow-canvas', 'nora-winter-floating-pill'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+  }
+
+  function drawCrystalFlake(ctx, x, y, r, rot, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.strokeStyle = `rgba(224, 242, 254, ${alpha})`;
+    ctx.lineWidth = Math.max(0.8, r * 0.22);
+    ctx.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {
+      ctx.rotate(Math.PI / 3);
+      ctx.beginPath();
+      ctx.moveTo(-r, 0);
+      ctx.lineTo(r, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function mountWinterAnimations(customPrefs) {
+    if (!document.body || !document.documentElement) return;
+    const prefs = customPrefs || window.getNoraWinterPrefs();
+    document.documentElement.classList.add('nora-winter-mode');
+    document.documentElement.classList.toggle('nora-winter-no-aurora', prefs.aurora === false);
+
+    // Clear previous elements when re-configuring density/garland
+    if (winterSnowRaf) { cancelAnimationFrame(winterSnowRaf); winterSnowRaf = null; }
+    const oldCanvas = document.getElementById('nora-winter-snow-canvas');
+    if (oldCanvas) oldCanvas.remove();
+
+    const oldGarland = document.getElementById('nora-winter-garland-bar');
+    if (prefs.garland === false) {
+      if (oldGarland) oldGarland.remove();
+    } else if (!oldGarland) {
       const bar = document.createElement('div');
       bar.id = 'nora-winter-garland-bar';
       bar.setAttribute('aria-hidden', 'true');
-      const bulbColors = ['#7dd3fc', '#bae6fd', '#34d399', '#e0f2fe', '#a5f3fc', '#fde68a'];
-      const totalBulbs = 28;
+      const bulbColors = ['#7dd3fc', '#bae6fd', '#34d399', '#e0f2fe', '#a5f3fc', '#c4b5fd'];
+      const totalBulbs = 30;
       for (let i = 0; i < totalBulbs; i++) {
         const b = document.createElement('span');
         b.className = 'nora-winter-bulb';
         const col = bulbColors[i % bulbColors.length];
         b.style.background = col;
-        b.style.boxShadow = `0 0 8px ${col}`;
-        b.style.animationDelay = `${(i % 7) * 0.32}s`;
+        b.style.boxShadow = `0 0 10px ${col}`;
+        b.style.animationDelay = `${(i % 7) * 0.28}s`;
         bar.appendChild(b);
       }
       document.body.appendChild(bar);
     }
 
-    if (!document.getElementById('nora-winter-snow-canvas')) {
-      const canvas = document.createElement('canvas');
-      canvas.id = 'nora-winter-snow-canvas';
-      canvas.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(canvas);
+    syncWinterFloatingPill(prefs);
 
-      const ctx = canvas.getContext && canvas.getContext('2d');
-      if (ctx) {
-        const resize = () => {
-          canvas.width = window.innerWidth;
-          canvas.height = window.innerHeight;
-        };
-        resize();
-        window.addEventListener('resize', resize, { passive: true });
+    if (!winterClickBurstHandler) {
+      winterClickBurstHandler = (e) => {
+        const cur = window.getNoraWinterPrefs();
+        if (!cur.enabled || cur.interactiveSparks === false) return;
+        if (e.target && e.target.closest('a, button, input, select, textarea, canvas, [role="button"]')) return;
+        window.spawnWinterFrostBurst(e.clientX, e.clientY, 6);
+      };
+      document.addEventListener('click', winterClickBurstHandler);
+    }
 
-        const flakes = Array.from({ length: 68 }, () => ({
-          x: Math.random() * (window.innerWidth || 1280),
-          y: Math.random() * (window.innerHeight || 720),
-          r: 1.1 + Math.random() * 2.6,
-          vy: 0.45 + Math.random() * 1.1,
-          vx: (Math.random() - 0.5) * 0.45,
-          sway: Math.random() * Math.PI * 2,
-          alpha: 0.35 + Math.random() * 0.5
-        }));
+    const canvas = document.createElement('canvas');
+    canvas.id = 'nora-winter-snow-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
 
-        const tick = () => {
-          if (!document.documentElement.classList.contains('nora-winter-mode')) {
-            winterSnowRaf = null;
-            return;
+    const ctx = canvas.getContext && canvas.getContext('2d');
+    if (ctx) {
+      const isBlizzard = prefs.intensity === 'blizzard';
+      const resize = () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      };
+      resize();
+      if (winterResizeHandler) window.removeEventListener('resize', winterResizeHandler);
+      winterResizeHandler = resize;
+      window.addEventListener('resize', winterResizeHandler, { passive: true });
+
+      if (winterPointerHandler) window.removeEventListener('pointermove', winterPointerHandler);
+      winterPointerHandler = (ev) => {
+        const ratio = (ev.clientX / Math.max(1, window.innerWidth)) - 0.5;
+        winterPointerWind = ratio * (isBlizzard ? 1.8 : 0.8);
+      };
+      window.addEventListener('pointermove', winterPointerHandler, { passive: true });
+
+      const flakeCount = isBlizzard ? 118 : 64;
+      const flakes = Array.from({ length: flakeCount }, (_, idx) => ({
+        x: Math.random() * (window.innerWidth || 1280),
+        y: Math.random() * (window.innerHeight || 720),
+        r: isBlizzard ? (1.4 + Math.random() * 3.4) : (1.2 + Math.random() * 2.8),
+        vy: isBlizzard ? (1.0 + Math.random() * 1.9) : (0.45 + Math.random() * 1.05),
+        vx: (Math.random() - 0.5) * (isBlizzard ? 1.1 : 0.45),
+        sway: Math.random() * Math.PI * 2,
+        rot: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 0.025,
+        crystal: idx % 5 === 0,
+        alpha: 0.35 + Math.random() * 0.52
+      }));
+
+      const tick = () => {
+        if (!document.documentElement.classList.contains('nora-winter-mode')) {
+          winterSnowRaf = null;
+          return;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (const f of flakes) {
+          f.sway += isBlizzard ? 0.024 : 0.015;
+          f.rot += f.vRot;
+          f.x += f.vx + winterPointerWind + Math.sin(f.sway) * (isBlizzard ? 0.65 : 0.35);
+          f.y += f.vy;
+          if (f.y > canvas.height + 10) {
+            f.y = -10;
+            f.x = Math.random() * canvas.width;
           }
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          for (const f of flakes) {
-            f.sway += 0.015;
-            f.x += f.vx + Math.sin(f.sway) * 0.35;
-            f.y += f.vy;
-            if (f.y > canvas.height + 6) {
-              f.y = -6;
-              f.x = Math.random() * canvas.width;
-            }
-            if (f.x > canvas.width + 6) f.x = -6;
-            if (f.x < -6) f.x = canvas.width + 6;
+          if (f.x > canvas.width + 10) f.x = -10;
+          if (f.x < -10) f.x = canvas.width + 10;
+          if (f.crystal && f.r >= 2.1) {
+            drawCrystalFlake(ctx, f.x, f.y, f.r * 1.45, f.rot, f.alpha);
+          } else {
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
             ctx.fillStyle = `rgba(224, 242, 254, ${f.alpha})`;
             ctx.fill();
           }
-          winterSnowRaf = requestAnimationFrame(tick);
-        };
-        if (!winterSnowRaf) winterSnowRaf = requestAnimationFrame(tick);
-      }
+        }
+        winterSnowRaf = requestAnimationFrame(tick);
+      };
+      winterSnowRaf = requestAnimationFrame(tick);
     }
   }
 
-  window.isNoraWinterEventLocked = function() {
+  async function persistWinterRemotePrefs(prefs) {
+    try {
+      const t = sessionStorage.getItem('discord_token') || localStorage.getItem('discord_token');
+      if (!t) return;
+      const apiBase = typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '';
+      await fetch(apiBase + '/api/user/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
+        body: JSON.stringify({
+          winterModeEnabled: Boolean(prefs.enabled),
+          winterModePrefs: prefs
+        })
+      });
+    } catch (_) {}
+  }
+
+  window.isNoraWinterModeActive = function() {
     return Boolean(getStoredWinterEventState());
   };
 
-  window.getNoraWinterEventLockDate = function() {
-    const st = getStoredWinterEventState();
-    return st ? st.lockedUntil : computeWinterLockUntilMs();
+  window.isNoraWinterEventLocked = function() {
+    // Rebuilt with user ON/OFF switch; returns active state for legacy callers without trapping UI
+    return window.isNoraWinterModeActive();
   };
 
-  window.activateNoraWinterEventMode = function(customLockUntil = null) {
-    const lockedUntil = Number(customLockUntil) > Date.now() ? Number(customLockUntil) : computeWinterLockUntilMs();
+  window.getNoraWinterEventLockDate = function() {
+    return computeWinterLockUntilMs();
+  };
+
+  window.mountWinterAnimations = function() {
+    const prefs = saveWinterPrefs({ enabled: true });
+    mountWinterAnimations(prefs);
+    return prefs;
+  };
+
+  window.unmountWinterAnimations = unmountWinterAnimations;
+
+  window.setNoraWinterMode = function(enabled, opts = {}) {
+    const nextPrefs = saveWinterPrefs(Object.assign({}, opts.prefs || {}, { enabled: Boolean(enabled) }));
+    if (nextPrefs.enabled) {
+      mountWinterAnimations(nextPrefs);
+      if (opts.burst !== false) window.spawnWinterFrostBurst(window.innerWidth - 60, 80, 12);
+    } else {
+      unmountWinterAnimations();
+    }
+    if (opts.persistRemote) persistWinterRemotePrefs(nextPrefs);
     try {
-      localStorage.setItem('nora_winter_event_mode_v1', JSON.stringify({
-        enabled: true,
-        lockedUntil,
-        activatedAt: Date.now()
-      }));
+      window.dispatchEvent(new CustomEvent('nora:winterchange', { detail: nextPrefs }));
     } catch (_) {}
-    mountWinterAnimations();
-    return lockedUntil;
+    return nextPrefs;
+  };
+
+  window.toggleNoraWinterMode = function(opts = {}) {
+    const active = window.isNoraWinterModeActive();
+    return window.setNoraWinterMode(!active, Object.assign({ persistRemote: true }, opts));
+  };
+
+  window.updateNoraWinterPrefs = function(partialPrefs, opts = {}) {
+    const next = saveWinterPrefs(partialPrefs || {});
+    if (next.enabled) {
+      mountWinterAnimations(next);
+    } else {
+      unmountWinterAnimations();
+    }
+    if (opts.persistRemote !== false) persistWinterRemotePrefs(next);
+    try {
+      window.dispatchEvent(new CustomEvent('nora:winterchange', { detail: next }));
+    } catch (_) {}
+    return next;
+  };
+
+  window.activateNoraWinterEventMode = function() {
+    window.setNoraWinterMode(true, { persistRemote: true });
+    return computeWinterLockUntilMs();
   };
 
   // Apply persisted glass appearance & winter mode immediately on boot

@@ -1,11 +1,11 @@
-const { 
-    SlashCommandBuilder, 
-    EmbedBuilder, 
-    ActionRowBuilder, 
-    StringSelectMenuBuilder, 
-    ComponentType, 
+const {
+    SlashCommandBuilder,
+    EmbedBuilder,
+    ActionRowBuilder,
+    StringSelectMenuBuilder,
+    ComponentType,
     PermissionsBitField,
-    PermissionFlagsBits 
+    PermissionFlagsBits
 } = require('discord.js');
 
 const COMMAND_ALIASES = {
@@ -100,7 +100,7 @@ function buildSingleCommandHelp(client, query, guild) {
 
     const embed = new EmbedBuilder()
         .setTitle(`📖 Command Help: \`/${name}\` / \`@Nora ${name}\``)
-        .setDescription(`${desc}\n\n**Category:** \`${category.toUpperCase()}\` • **Required Permissions:** ${permString}\n\nℹ️ *Legacy \`n!\`/\`n?\` prefixes retire after December 30 due to updated Discord platform policy — use \`/${name}\` or \`@Nora ${name}\`. [Guide](https://vaztinix.dev/docs#mention-commands)*`)
+        .setDescription(`${desc}\n\n**Category:** \`${category.toUpperCase()}\` • **Required Permissions:** ${permString}\n\nℹ️ *Legacy \`n!\`/\`n?\` prefixes retire after February 25, 2027 due to updated Discord platform policy — use \`/${name}\` or \`@Nora ${name}\`. [Slash Commands Guide](https://vaztinix.dev/slash-commands) • [Docs](https://vaztinix.dev/docs#mention-commands)*`)
         .setColor(0x7C3AED)
         .setFooter({ text: 'Nora Command Manual • Slash (/) & @Nora Mentions supported' })
         .setTimestamp();
@@ -233,49 +233,49 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setColor(getRoleColor())
                 .setTimestamp()
-                .setFooter({ text: `Nora Assistant • Use / or @Nora <command> (prefixes retire Dec 30)` });
+                .setFooter({ text: `Nora Assistant • Use / or @Nora <command> (prefixes retire Feb 25, 2027)` });
 
             if (category === 'main') {
                 embed.setTitle('Nora Help & Commands Manual')
                     .setDescription(
                         `**Welcome to Nora.** A streamlined community engagement, moderation, and automation assistant.\n\n` +
                         `• **Commands:** Use **\`/\`** (Slash) or mention **\`@Nora <command>\`**!\n` +
-                        `• **Prefix Policy Update:** Legacy prefixes (\`n!\`, \`n?\`) retire after **December 30** due to mandatory Discord platform policy — [Learn More](https://vaztinix.dev/docs#mention-commands).\n` +
+                        `• **Prefix Policy Update:** Legacy prefixes (\`n!\`, \`n?\`) retire after **February 25, 2027** due to mandatory Discord platform policy — [Slash Commands Guide](https://vaztinix.dev/slash-commands) • [Docs](https://vaztinix.dev/docs#mention-commands).\n` +
                         `• **Manual:** Type **\`@Nora help <command>\`** or **\`/help\`** for syntax & parameters.\n` +
                         `• **Web Dashboard:** [vaztinix.dev/dashboard](https://vaztinix.dev/dashboard)\n\n` +
                         `Select a category below to explore commands.`
                     )
                     .addFields(
-                        { 
-                            name: 'Safety & Moderation', 
-                            value: '`/warn`, `/case`, `/ban`, `/tempban`, `/kick`, `/mute`, `/purge`, `/bulkrole`, `/lock`, `/unlock` (or `@Nora <cmd>`)' 
+                        {
+                            name: 'Safety & Moderation',
+                            value: '`/warn`, `/case`, `/ban`, `/tempban`, `/kick`, `/mute`, `/purge`, `/bulkrole`, `/lock`, `/unlock` (or `@Nora <cmd>`)'
                         },
-                        { 
-                            name: 'Profiles, Leveling & AFK', 
-                            value: '`/rank`, `/leaderboard`, `/mycard`, `/afk`, `/levelupdms`, `/invites`, `/language`' 
+                        {
+                            name: 'Profiles, Leveling & AFK',
+                            value: '`/rank`, `/leaderboard`, `/mycard`, `/afk`, `/levelupdms`, `/invites`, `/language`'
                         },
-                        { 
-                            name: 'Counting Game', 
-                            value: '`/counting` (`@Nora counting`), sandboxed math parser, records & milestones' 
+                        {
+                            name: 'Counting Game',
+                            value: '`/counting` (`@Nora counting`), sandboxed math parser, records & milestones'
                         },
-                        { 
-                            name: 'Community & Giveaways', 
-                            value: '`/giveaway`, `/story`, `/guess`, `/rps`, `/ask`, `/poll`' 
+                        {
+                            name: 'Community & Giveaways',
+                            value: '`/giveaway`, `/story`, `/guess`, `/rps`, `/ask`, `/poll`'
                         },
-                        { 
-                            name: 'Server Setup & Verification', 
-                            value: '`/setup` (1-Click, CAPTCHA, Reaction, Roblox), Welcomer, AutoMod, Logging' 
+                        {
+                            name: 'Server Setup & Verification',
+                            value: '`/setup` (1-Click, CAPTCHA, Reaction, Roblox), Welcomer, AutoMod, Logging'
                         },
-                        { 
-                            name: 'Support & Utility', 
-                            value: '`/ticket`, `/apply`, `/avatar`, `/info`, `/ping`, `/translate`, `/invite`' 
+                        {
+                            name: 'Support & Utility',
+                            value: '`/ticket`, `/apply`, `/avatar`, `/info`, `/ping`, `/translate`, `/invite`'
                         },
                         {
                             name: '🔒 Privacy, Data Sovereignty & Conduct',
                             value: 'Zero-Access ephemeral RAM processing • `/mycard` inspection & 1-click erase • [vaztinix.dev/legal](https://vaztinix.dev/legal)'
                         }
                     );
-                        } else if (category === 'privacy') {
+            } else if (category === 'privacy') {
                 embed.setTitle('🔒 Nora Privacy & Data Sovereignty Manual')
                     .setDescription(
                         'Nora is built upon an uncompromising **Zero-Access Architecture** designed to preserve privacy across all Discord servers.\n\n' +
@@ -285,18 +285,18 @@ module.exports = {
                         {
                             name: '🧠 Ephemeral Volatile RAM Processing',
                             value: '• Messages analyzed for AutoMod, AI chat, or moderation are processed strictly in volatile RAM and immediately discarded.\n' +
-                                   '• Nora **never logs, stores, archives, or sells** message content.'
+                                '• Nora **never logs, stores, archives, or sells** message content.'
                         },
                         {
                             name: '🗄️ Instant Self-Service Data Control',
                             value: '• Use **`/mycard`** to inspect every piece of data associated with your user ID.\n' +
-                                   '• Click **"Erase Data"** on your card for immediate, permanent, irreversible data erasure without needing to email staff.'
+                                '• Click **"Erase Data"** on your card for immediate, permanent, irreversible data erasure without needing to email staff.'
                         },
                         {
                             name: '📋 Expected Community Conduct',
                             value: '• Users are expected to respect Discord TOS and Community Guidelines.\n' +
-                                   '• Malicious exploitation, raid coordination, hate speech, and harassment are strictly prohibited.\n' +
-                                   '• Full Legal Center: [vaztinix.dev/legal](https://vaztinix.dev/legal)'
+                                '• Malicious exploitation, raid coordination, hate speech, and harassment are strictly prohibited.\n' +
+                                '• Full Legal Center: [vaztinix.dev/legal](https://vaztinix.dev/legal)'
                         }
                     );
             } else if (category === 'counting') {
@@ -306,25 +306,25 @@ module.exports = {
                         '**How it works:** Members take turns counting up sequentially in the designated channel. Chat or emojis are ignored, but wrong numbers or counting twice in a row resets the count.'
                     )
                     .addFields(
-                        { 
-                            name: 'Rules & Mechanics', 
+                        {
+                            name: 'Rules & Mechanics',
                             value: '• Start counting at **1** and increment by **1** with each message.\n' +
-                                   '• **Alternating Turns:** You cannot count twice in a row. Another member must count next.\n' +
-                                   '• Entering the wrong number or double counting resets the count to **0** while preserving the server record.'
+                                '• **Alternating Turns:** You cannot count twice in a row. Another member must count next.\n' +
+                                '• Entering the wrong number or double counting resets the count to **0** while preserving the server record.'
                         },
-                        { 
-                            name: 'Math Expression Support', 
+                        {
+                            name: 'Math Expression Support',
                             value: '• Nora evaluates mathematical expressions safely in a secure sandbox.\n' +
-                                   '• Supported operators: `+`, `-`, `*`, `/`, `^` (power), `%` (modulo), and parentheses `( )`.\n' +
-                                   '• Examples: `5 + 5` (=10), `10 * 2 + 5` (=25), `(8 - 2) * 4` (=24), `2^4` (=16).'
+                                '• Supported operators: `+`, `-`, `*`, `/`, `^` (power), `%` (modulo), and parentheses `( )`.\n' +
+                                '• Examples: `5 + 5` (=10), `10 * 2 + 5` (=25), `(8 - 2) * 4` (=24), `2^4` (=16).'
                         },
-                        { 
-                            name: 'Counting Commands', 
+                        {
+                            name: 'Counting Commands',
                             value: '• `n!counting` or `/counting stats` — Live count and server records.\n' +
-                                   '• `n!counting top` or `/counting leaderboard` — Top counting contributors.\n' +
-                                   '• `n!counting rules` — In-chat quick guide.\n' +
-                                   '• `n!counting channel <#channel>` — Set counting channel (Staff).\n' +
-                                   '• `n!counting reset [count]` — Calibrate count (Staff).'
+                                '• `n!counting top` or `/counting leaderboard` — Top counting contributors.\n' +
+                                '• `n!counting rules` — In-chat quick guide.\n' +
+                                '• `n!counting channel <#channel>` — Set counting channel (Staff).\n' +
+                                '• `n!counting reset [count]` — Calibrate count (Staff).'
                         }
                     );
             } else if (category === 'safety') {

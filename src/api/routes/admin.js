@@ -974,16 +974,46 @@ router.post('/ai-test-ping', requireOwner, async (req, res) => {
 router.get('/status-flags', requireOwner, async (req, res) => {
     try {
         const StatusFlag = require('../../database/models/StatusFlag');
-        const flags = await StatusFlag.findAll({
+        const { normalizeIncidentRecord } = require('../../utils/incidentId');
+        const rawFlags = await StatusFlag.findAll({
             order: [['createdAt', 'DESC']],
             limit: 500
         });
+        const flags = (rawFlags || []).map(f => normalizeIncidentRecord(f)).filter(Boolean);
 
         let pastIncidentUpdates = [];
         try {
-            const statusRoute = require('./status');
-            if (statusRoute && Array.isArray(statusRoute.sectorUpdatesHistory)) {
-                pastIncidentUpdates = statusRoute.sectorUpdatesHistory;
+            const statusRouteModule = require('./status');
+            const artifacts = typeof statusRouteModule.getLatestStatusArtifacts === 'function'
+                ? statusRouteModule.getLatestStatusArtifacts()
+                : { sectorUpdatesHistory: statusRouteModule.sectorUpdatesHistory || [], persistedIncidents: [] };
+
+            const seenCodes = new Set(flags.map(f => String(f.incidentCode || f.id)));
+            const combinedAuto = [
+                ...(Array.isArray(artifacts.persistedIncidents) ? artifacts.persistedIncidents : []),
+                ...(Array.isArray(artifacts.sectorUpdatesHistory) ? artifacts.sectorUpdatesHistory.map(u => ({
+                    id: u.id,
+                    title: u.title || `Sector: ${u.toSector}`,
+                    message: u.description || 'System status transition recorded by automated sentinel.',
+                    severity: u.severity || 'info',
+                    component: 'Nora Infrastructure',
+                    trigger: 'sector_transition',
+                    source: 'Nora Sentinel',
+                    shardId: 0,
+                    author: 'Nora Sentinel',
+                    isResolved: true,
+                    resolutionNote: 'Automated resolution & health recovery verified.',
+                    createdAt: u.timestamp
+                })) : [])
+            ];
+
+            for (const item of combinedAuto) {
+                const norm = normalizeIncidentRecord(item);
+                if (!norm) continue;
+                const key = String(norm.incidentCode || norm.id);
+                if (seenCodes.has(key)) continue;
+                seenCodes.add(key);
+                pastIncidentUpdates.push(norm);
             }
         } catch (_) {}
 
@@ -996,20 +1026,27 @@ router.get('/status-flags', requireOwner, async (req, res) => {
 // POST /api/admin/status-flags
 router.post('/status-flags', requireOwner, async (req, res) => {
     try {
-        const { title, message, severity, shardId } = req.body;
+        const { title, message, severity, shardId, component } = req.body;
         if (!title || !message) {
             return res.status(400).json({ error: 'Title and message are required.' });
         }
         const StatusFlag = require('../../database/models/StatusFlag');
+        const { normalizeSeverity, normalizeIncidentRecord } = require('../../utils/incidentId');
+        const normalizedSev = normalizeSeverity(severity || 'info');
+        const parsedShard = shardId !== undefined && shardId !== '' ? parseInt(shardId, 10) : 0;
+        const compPrefix = component && !String(title).toLowerCase().includes(String(component).toLowerCase())
+            ? ''
+            : '';
         const flag = await StatusFlag.create({
-            title: title.trim(),
-            message: message.trim(),
-            severity: severity || 'info',
-            shardId: shardId !== undefined && shardId !== '' ? parseInt(shardId, 10) : 0,
+            title: `${compPrefix}${String(title).trim()}`,
+            message: component ? `[Component: ${component}] ${String(message).trim()}` : String(message).trim(),
+            severity: normalizedSev,
+            shardId: Number.isFinite(parsedShard) ? parsedShard : 0,
             author: req.user?.username || 'Owner',
             isResolved: false
         });
-        res.json({ success: true, flag, message: `Status flag #${flag.id} published to vaztinix.dev/status` });
+        const norm = normalizeIncidentRecord(flag);
+        res.json({ success: true, flag: norm, message: `Incident ${norm.incidentCode} (#${flag.id}) published to vaztinix.dev/status` });
     } catch (e) {
         res.status(500).json({ error: e.message });
     }

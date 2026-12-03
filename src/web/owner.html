@@ -1375,28 +1375,35 @@
                             <h4 style="font-size: 0.92rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Create
                                 Status Incident</h4>
                             <div
-                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
+                                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Incident Title</label>
+                                    <input type="text" id="flag-title" placeholder="e.g. Gateway Latency Spike">
+                                </div>
                                 <div class="form-group" style="margin-bottom: 0;">
                                     <label>Component Target</label>
                                     <select id="flag-component">
-                                        <option value="discord_bot">Discord Bot Core</option>
-                                        <option value="dashboard">Web Dashboard</option>
-                                        <option value="roblox_sync">Roblox Group Sync</option>
-                                        <option value="ai_engine">Nora AI Engine</option>
-                                        <option value="verification">In-Site Gatekeeper</option>
-                                        <option value="voice_system">Voice & Audio Hub</option>
-                                        <option value="automod">AutoMod Threat Shield</option>
+                                        <option value="Discord Bot Core">Discord Bot Core</option>
+                                        <option value="Discord Gateway">Discord Gateway</option>
+                                        <option value="Web Dashboard">Web Dashboard</option>
+                                        <option value="Database Vault">Database Vault</option>
+                                        <option value="Roblox Group Sync">Roblox Group Sync</option>
+                                        <option value="Nora AI Engine">Nora AI Engine</option>
+                                        <option value="Nora Core API">Nora Core API</option>
                                     </select>
                                 </div>
                                 <div class="form-group" style="margin-bottom: 0;">
                                     <label>Severity Level</label>
                                     <select id="flag-severity">
-                                        <option value="operational">Operational</option>
+                                        <option value="info">Operational / Notice</option>
                                         <option value="degraded">Degraded Performance</option>
-                                        <option value="partial_outage">Partial Outage</option>
-                                        <option value="major_outage">Major Outage</option>
+                                        <option value="outage">Service Outage</option>
                                         <option value="maintenance">Scheduled Maintenance</option>
                                     </select>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label>Shard ID</label>
+                                    <input type="number" id="flag-shard" value="0" min="0" step="1">
                                 </div>
                             </div>
                             <div class="form-group" style="margin-top: 12px; margin-bottom: 12px;">
@@ -3490,8 +3497,12 @@
             if (!container) return;
 
             const filtered = (window.allIncidentItems || []).filter(f =>
+                (f.incidentCode || '').toLowerCase().includes(query) ||
+                String(f.id || '').toLowerCase().includes(query) ||
                 (f.title || '').toLowerCase().includes(query) ||
                 (f.message || '').toLowerCase().includes(query) ||
+                (f.component || '').toLowerCase().includes(query) ||
+                (f.trigger || '').toLowerCase().includes(query) ||
                 (f.resolutionNote || '').toLowerCase().includes(query) ||
                 (f.severity || '').toLowerCase().includes(query) ||
                 (f.author || '').toLowerCase().includes(query)
@@ -3513,28 +3524,34 @@
 
             container.innerHTML = filtered.map(f => {
                 const sc = severityColors[f.severity] || severityColors.info;
+                const incCode = f.incidentCode || (f.id ? `INC-${String(f.id)}` : 'INC-AUTO');
+                const sevBadge = `<span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: ${sc.bg}; border: 1px solid ${sc.border}; color: ${sc.text}; font-weight: 700; text-transform: uppercase;">${String(f.severity || 'info')}</span>`;
                 const statusBadge = f.isResolved
-                    ? `<span style="font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #10b981; font-weight: 700;">RESOLVED</span>`
-                    : `<span style="font-size: 0.68rem; padding: 2px 6px; border-radius: 4px; background: ${sc.bg}; border: 1px solid ${sc.border}; color: ${sc.text}; font-weight: 700;">ACTIVE</span>`;
+                    ? `<span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: rgba(16,185,129,0.15); border: 1px solid rgba(16,185,129,0.3); color: #10b981; font-weight: 700;">RESOLVED</span>`
+                    : `<span style="font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; background: ${sc.bg}; border: 1px solid ${sc.border}; color: ${sc.text}; font-weight: 700;">ONGOING</span>`;
 
                 const resNoteHtml = f.isResolved && f.resolutionNote
                     ? `<div style="font-size: 0.72rem; color: #10b981; background: rgba(16,185,129,0.06); padding: 4px 8px; border-radius: 4px; border-left: 2px solid #10b981;"><strong>Resolution:</strong> ${String(f.resolutionNote).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>`
                     : '';
 
+                const isNumericDbFlag = typeof f.id === 'number' || /^\d+$/.test(String(f.id || ''));
+
                 return `
                 <div style="background: rgba(0,0,0,0.25); border: 1px solid ${f.isResolved ? 'var(--border-subtle)' : sc.border}; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
-                        <div style="font-weight: 700; font-size: 0.88rem; color: #fff; display: flex; align-items: center; gap: 6px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <div style="font-weight: 700; font-size: 0.88rem; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
                             <i class="fas ${sc.icon}" style="color: ${sc.text};"></i>
+                            <span style="font-family: monospace; font-size: 0.7rem; padding: 2px 6px; border-radius: 4px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); color: #e2e8f0;">${String(incCode).replace(/</g, '&lt;')}</span>
                             <span>${String(f.title).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</span>
+                            ${sevBadge}
                             ${statusBadge}
-                            <span style="font-size: 0.68rem; color: var(--text-muted);">Shard #${f.shardId || 0}</span>
+                            <span style="font-size: 0.68rem; color: var(--text-muted);">Shard #${f.shardId || 0}${f.component ? ` • ${String(f.component).replace(/</g, '&lt;')}` : ''}</span>
                         </div>
                         <div style="display: flex; gap: 6px;">
-                            ${!f.isResolved && f.id ? `
+                            ${!f.isResolved && isNumericDbFlag ? `
                                 <button class="logout" style="padding: 3px 8px; font-size: 0.68rem; border-color: rgba(16,185,129,0.4); color: #10b981; background: rgba(16,185,129,0.08);" onclick="resolveStatusFlag(${f.id})">Resolve</button>
                             ` : ''}
-                            ${f.id ? `
+                            ${isNumericDbFlag ? `
                                 <button class="logout" style="padding: 3px 8px; font-size: 0.68rem; color: #f43f5e;" onclick="deleteStatusFlag(${f.id})">Delete</button>
                             ` : ''}
                         </div>
@@ -3542,7 +3559,7 @@
                     <div style="font-size: 0.78rem; color: #cbd5e1; line-height: 1.4;">${String(f.message).replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
                     ${resNoteHtml}
                     <div style="display: flex; justify-content: space-between; font-size: 0.68rem; color: var(--text-muted); border-top: 1px dashed var(--border-subtle); padding-top: 4px; margin-top: 2px;">
-                        <span>By: ${f.author || 'Admin'}</span>
+                        <span>By: ${f.author || 'Admin'}${f.source ? ` (${f.source})` : ''}</span>
                         <span>${safeOwnerDate(f.createdAt || f.timestamp, 'full')}</span>
                     </div>
                 </div>
@@ -3571,16 +3588,17 @@
                 const data = await res.json();
                 statusFlags = data.flags || [];
 
-                // Combine with past incident sector history for complete archive visibility
+                // Combine with past automated sector & snapshot incident history for complete archive visibility
                 const pastUpdates = (data.pastIncidentUpdates || []).map(u => ({
-                    title: u.title || `Sector: ${u.toSector}`,
-                    message: u.description || 'System status transition recorded by automated sentinel.',
+                    ...u,
+                    title: u.title || `Sector: ${u.toSector || 'Event'}`,
+                    message: u.message || u.description || 'System status transition recorded by automated sentinel.',
                     severity: u.severity || 'info',
-                    shardId: 0,
-                    author: 'Nora Sentinel',
-                    isResolved: true,
-                    resolutionNote: 'Automated resolution & health recovery verified.',
-                    createdAt: u.timestamp
+                    shardId: u.shardId ?? 0,
+                    author: u.author || 'Nora Sentinel',
+                    isResolved: u.isResolved !== undefined ? Boolean(u.isResolved) : true,
+                    resolutionNote: u.resolutionNote || (u.isResolved ? 'Automated resolution & health recovery verified.' : null),
+                    createdAt: u.createdAt || u.timestamp
                 }));
 
                 window.allIncidentItems = [...statusFlags, ...pastUpdates].sort((a, b) => {
@@ -3589,7 +3607,7 @@
                     return bMs - aMs;
                 });
 
-                const activeCount = statusFlags.filter(f => !f.isResolved).length;
+                const activeCount = window.allIncidentItems.filter(f => f && !f.isResolved).length;
                 if (countEl) countEl.textContent = activeCount;
 
                 filterIncidentsList();
@@ -3607,8 +3625,9 @@
 
         async function createStatusFlag() {
             const title = document.getElementById('flag-title')?.value.trim();
+            const component = document.getElementById('flag-component')?.value;
             const severity = document.getElementById('flag-severity')?.value;
-            const shardId = document.getElementById('flag-shard')?.value;
+            const shardId = document.getElementById('flag-shard')?.value || '0';
             const message = document.getElementById('flag-message')?.value.trim();
 
             if (!title || !message) {
@@ -3624,7 +3643,7 @@
                         'Content-Type': 'application/json',
                         'Authorization': `Bearer ${authToken}`
                     },
-                    body: JSON.stringify({ title, severity, shardId, message })
+                    body: JSON.stringify({ title, component, severity, shardId, message })
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Failed to create status flag');

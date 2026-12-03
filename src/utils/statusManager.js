@@ -14,7 +14,7 @@ const LIVELY_PERSONALITY_STATUSES = [
     '☕ Sipping iced matcha & moderating chats',
     '✨ Zero-Access RAM Architecture • Ephemeral & Private',
     '🌍 Breaking Barriers • Commands & Cards in 11 Languages',
-    '💬 Use @Nora <command> or /commands — Prefixes retire Dec 30!',
+    '💬 Use @Nora <command> or /commands — Prefixes retire Feb 25, 2027!',
     '❄️ Winter Event Edition • Frosted Themes & Snowfall',
     '🎮 Exploring Roblox worlds with the community',
     '🎵 Vibing to lo-fi beats at Nora Studios',
@@ -54,7 +54,7 @@ const SITE_PROMOTIONS = [
     '🌐 https://vaztinix.dev • Nora Studios',
     '⚙️ https://vaztinix.dev/dashboard • Glass UI & Server Hub',
     '🛡️ https://vaztinix.dev • Privacy-First Discord Bot',
-    '📖 https://vaztinix.dev/docs • @Nora & Slash Command Guide',
+    '📖 https://vaztinix.dev/slash-commands • @Nora & Slash Command Guide',
     '📊 https://vaztinix.dev/status • Live 6H Excellent Latency',
     '🎮 https://vaztinix.dev/verify • Roblox Open Cloud Portal',
     '👥 https://vaztinix.dev/team • Nora Studios Directory',
@@ -65,7 +65,7 @@ const COMPANION_ECOSYSTEM_STATUSES = [
     '🤖 Nora Sentinel • Real-Time Anti-Nuke & 4ms AutoMod',
     '✨ Aura AI Copilot • Server Config, Vision & Rollbacks',
     '⚙️ Build Your Own Companion Bot • vaztinix.dev/dashboard',
-    '🎮 Nora Overdrive Arcade • Voice & Community Mini-Games',
+    '🎮 Nora Games • 5 Web & Activity Mini-Games',
     '📡 Nora Studio Hosted Bots • Orbiting the Nora Ecosystem'
 ];
 
@@ -73,7 +73,7 @@ const FEATURE_TIPS = [
     '📖 /help or @Nora help | Explore 72+ commands',
     '🌍 Set your Discord In-App Language at vaztinix.dev/dashboard',
     '🎨 Custom UI Opacity & Blur controls live in Settings!',
-    '❄️ Hint: Try clicking the snowflake in Settings...',
+    '❄️ Hint: Toggle Winter Frost Mode on/off in Settings or Ctrl+K!',
     '🎁 Vote daily & hit Refresh in Profile to claim streaks!',
     '🔢 Play /counting with your server!',
     '📝 Play /onewordstory collaboratively!',
@@ -178,7 +178,7 @@ async function updateBotStatus(client) {
                 ],
                 status: 'online'
             });
-        } catch (_) {}
+        } catch (_) { }
     }
 }
 

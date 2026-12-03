@@ -727,9 +727,20 @@ runPreSyncMigrations().then(() => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Attach OS Signal Interceptors
-process.on('SIGINT', () => process.exit(0));
-process.on('SIGTERM', () => process.exit(0));
+// Attach OS Signal Interceptors (flush offline status & Dev Incident ID synchronously before exit)
+function flushOfflineStateOnSignal(signal) {
+    try {
+        if (typeof global.__noraFlushStatusOnShutdown === 'function') {
+            global.__noraFlushStatusOnShutdown(signal);
+        } else {
+            const { markTelemetryOffline } = require('./utils/telemetrySnapshot');
+            markTelemetryOffline({ reason: `Process received ${signal} shutdown signal.` });
+        }
+    } catch (_) {}
+    process.exit(0);
+}
+process.on('SIGINT', () => flushOfflineStateOnSignal('SIGINT'));
+process.on('SIGTERM', () => flushOfflineStateOnSignal('SIGTERM'));
 
 // Global Error Handling & Automatic Owner Telemetry (1214048435632603137)
 const OWNER_ERROR_REPORT_ID = '1214048435632603137';
@@ -1687,6 +1698,181 @@ app.get('/api/public/user/:userId', async (req, res) => {
     }
 });
 
+function setPublicApiHeaders(res) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
+
+function escapePublicBadgeXml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function renderPublicBadgeSvg(labelText, valueText, accentHex = '#5e6ad2') {
+    const label = escapePublicBadgeXml(labelText);
+    const val = escapePublicBadgeXml(valueText);
+    const safeColor = /^#[0-9a-fA-F]{6}$/.test(String(accentHex || '')) ? accentHex : '#5e6ad2';
+    const labelW = Math.max(54, Math.round(String(labelText).length * 6.8 + 18));
+    const valW = Math.max(48, Math.round(String(valueText).length * 6.8 + 20));
+    const totalW = labelW + valW;
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalW}" height="22" role="img" aria-label="${label}: ${val}">
+  <title>${label}: ${val}</title>
+  <rect width="${totalW}" height="22" rx="6" fill="#0d0f16"/>
+  <rect x="${labelW}" width="${valW}" height="22" rx="6" fill="${safeColor}" fill-opacity="0.22"/>
+  <rect x="${labelW}" width="6" height="22" fill="#0d0f16"/>
+  <rect x="${labelW}" width="${valW}" height="22" rx="6" fill="${safeColor}" fill-opacity="0.22"/>
+  <rect x="0.5" y="0.5" width="${totalW - 1}" height="21" rx="5.5" fill="none" stroke="${safeColor}" stroke-opacity="0.45"/>
+  <g fill="#f8fafc" font-family="Inter,Segoe UI,Verdana,sans-serif" font-size="11" font-weight="600" text-anchor="middle">
+    <text x="${Math.round(labelW / 2)}" y="15" fill="#cbd5e1">${label}</text>
+    <text x="${Math.round(labelW + valW / 2)}" y="15" fill="#ffffff">${val}</text>
+  </g>
+</svg>`;
+}
+
+app.options(['/api/public/stats', '/api/public/badge', '/api/public/badge/:metric.svg', '/api/public/fun'], (req, res) => {
+    setPublicApiHeaders(res);
+    res.status(204).end();
+});
+
+app.get('/api/public/stats', ipRateLimiter, async (req, res) => {
+    setPublicApiHeaders(res);
+    try {
+        const guildId = req.query.guildId ? String(req.query.guildId).trim() : null;
+        if (typeof statusRouter !== 'undefined' && typeof statusRouter.getPublicStatsSnapshot === 'function') {
+            const payload = await statusRouter.getPublicStatsSnapshot(guildId);
+            return res.json(payload);
+        }
+        return res.json({
+            bot: 'Nora',
+            version: '5.0.0',
+            status: 'initializing',
+            servers: 0,
+            members: 0,
+            commands: client?.commands?.size || 73,
+            updatedAt: new Date().toISOString()
+        });
+    } catch (e) {
+        return res.status(500).json({ error: e.message });
+    }
+});
+
+app.get(['/api/public/badge', '/api/public/badge/:metric.svg'], ipRateLimiter, async (req, res) => {
+    setPublicApiHeaders(res);
+    try {
+        const stats = (typeof statusRouter !== 'undefined' && typeof statusRouter.getPublicStatsSnapshot === 'function')
+            ? await statusRouter.getPublicStatsSnapshot(req.query.guildId || null)
+            : { status: 'online', isOnline: true, servers: 85, members: 10700, commands: 73, pingMs: 24, uptimePct90d: 100 };
+        const metric = String(req.params.metric || req.query.metric || 'servers').toLowerCase();
+        const format = String(req.query.format || (req.path.endsWith('.svg') ? 'svg' : 'svg')).toLowerCase();
+        const customLabel = req.query.label ? String(req.query.label).slice(0, 32) : null;
+
+        let label = 'Nora Servers';
+        let message = `${Number(stats.servers || 0).toLocaleString()} servers`;
+        let colorHex = '#5e6ad2';
+        let shieldsColor = '5e6ad2';
+
+        if (metric === 'members' || metric === 'users') {
+            label = 'Nora Users';
+            message = `${Number(stats.members || 0).toLocaleString()} members`;
+            colorHex = '#38bdf8';
+            shieldsColor = '38bdf8';
+        } else if (metric === 'status') {
+            label = 'Nora Status';
+            message = stats.isOnline ? 'online' : (stats.status === 'degraded' ? 'degraded' : 'offline');
+            colorHex = stats.isOnline ? '#4cb782' : (stats.status === 'degraded' ? '#f59e0b' : '#eb5757');
+            shieldsColor = stats.isOnline ? '4cb782' : (stats.status === 'degraded' ? 'f59e0b' : 'eb5757');
+        } else if (metric === 'ping' || metric === 'latency') {
+            label = 'Nora Ping';
+            message = stats.isOnline ? `${stats.pingMs} ms` : 'offline';
+            colorHex = stats.isOnline ? '#4cb782' : '#eb5757';
+            shieldsColor = stats.isOnline ? '4cb782' : 'eb5757';
+        } else if (metric === 'commands') {
+            label = 'Nora Commands';
+            message = `${stats.commands} slash / @Nora`;
+            colorHex = '#a855f7';
+            shieldsColor = 'a855f7';
+        } else if (metric === 'uptime') {
+            label = 'Nora 90d Uptime';
+            message = `${stats.uptimePct90d}%`;
+            colorHex = stats.uptimePct90d >= 99 ? '#4cb782' : '#f59e0b';
+            shieldsColor = stats.uptimePct90d >= 99 ? '4cb782' : 'f59e0b';
+        }
+
+        if (customLabel) label = customLabel;
+        if (format === 'shields' || format === 'json') {
+            return res.json({
+                schemaVersion: 1,
+                label,
+                message,
+                color: shieldsColor,
+                namedLogo: 'discord'
+            });
+        }
+        res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-cache, max-age=30');
+        return res.send(renderPublicBadgeSvg(label, message, colorHex));
+    } catch (e) {
+        return res.status(500).json({ error: e.message });
+    }
+});
+
+app.get('/api/public/fun', ipRateLimiter, async (req, res) => {
+    setPublicApiHeaders(res);
+    try {
+        const stats = (typeof statusRouter !== 'undefined' && typeof statusRouter.getPublicStatsSnapshot === 'function')
+            ? await statusRouter.getPublicStatsSnapshot(null)
+            : { servers: 85, members: 10700, commands: 73, status: 'online' };
+        const FUN_QUOTES = [
+            'Built in volatile RAM — zero chat logs, zero tracking cookies.',
+            'Mention @Nora counting to solve sqrt(144) + 2^3 right inside Discord.',
+            'Frost Mode & Northern Starlight shaders toggle anytime in Ctrl+K or Settings.',
+            '11 localized languages adapt commands & rank cards automatically (Breaking Barriers).',
+            'Legacy prefix retirement moved to February 25, 2027 so communities can migrate cleanly.'
+        ];
+        const quoteOfTheMoment = FUN_QUOTES[Math.floor(Date.now() / 60000) % FUN_QUOTES.length];
+        let topGameLeaders = [];
+        let totalGameScoresRecorded = 0;
+        try {
+            if (typeof arcadeRouter !== 'undefined' && typeof arcadeRouter.getSummary === 'function') {
+                const summary = await arcadeRouter.getSummary();
+                topGameLeaders = summary.topLeaders || [];
+                totalGameScoresRecorded = summary.totalScores || 0;
+            }
+        } catch (_) { }
+
+        return res.json({
+            bot: 'Nora',
+            quoteOfTheMoment,
+            supportedLanguages: 11,
+            breakingBarriersLocales: ['en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'hi', 'ja', 'ko', 'zh'],
+            zeroAccessRamRetentionMs: 0,
+            winterModeAvailable: true,
+            gamesUrl: 'https://vaztinix.dev/games',
+            gamesCatalog: [
+                { id: '2048', name: '2048 Neon Merge' },
+                { id: 'snake', name: 'Cyber Serpent' },
+                { id: 'memory', name: 'Frost Memory Match' },
+                { id: 'reflex', name: 'Reflex & Aim Blitz' },
+                { id: 'overdrive', name: 'Nora Overdrive' }
+            ],
+            topGameLeaders,
+            totalGameScoresRecorded,
+            commands: stats.commands || 73,
+            servers: stats.servers || 0,
+            members: stats.members || 0,
+            status: stats.status || 'online',
+            updatedAt: new Date().toISOString()
+        });
+    } catch (e) {
+        return res.status(500).json({ error: e.message });
+    }
+});
+
 
 // Serve Service Worker & PWA Manifest at root paths
 app.get('/sw.js', (req, res) => {
@@ -2090,9 +2276,9 @@ app.use('/api/modules', (req, res, next) => {
     next();
 }, modulesRouter);
 
-// 🎮 Nora Arcade & Game Engine Router
+// 🎮 Nora Games & Leaderboard Router (supports both /api/games and /api/arcade)
 const arcadeRouter = require('./api/routes/arcade');
-app.use('/api/arcade', arcadeRouter);
+app.use(['/api/games', '/api/arcade'], arcadeRouter);
 
 // 📺 Roku Smart TV Controls Router (Whitelisted Headquarters Servers Only)
 try {
@@ -3840,7 +4026,13 @@ app.post('/api/user/profile', async (req, res) => {
         if (req.body.winterModeLockedUntil !== undefined) {
             mergedDs.winterModeLockedUntil = req.body.winterModeLockedUntil;
         }
-        if (dashboardSettings !== undefined || req.body.inAppLanguage !== undefined || req.body.uiOpacity !== undefined || req.body.uiBlur !== undefined || req.body.winterModeLockedUntil !== undefined) {
+        if (req.body.winterModeEnabled !== undefined) {
+            mergedDs.winterModeEnabled = Boolean(req.body.winterModeEnabled);
+        }
+        if (req.body.winterModePrefs && typeof req.body.winterModePrefs === 'object') {
+            mergedDs.winterModePrefs = req.body.winterModePrefs;
+        }
+        if (dashboardSettings !== undefined || req.body.inAppLanguage !== undefined || req.body.uiOpacity !== undefined || req.body.uiBlur !== undefined || req.body.winterModeLockedUntil !== undefined || req.body.winterModeEnabled !== undefined || req.body.winterModePrefs !== undefined) {
             prefs.dashboardSettings = JSON.stringify(mergedDs);
         }
         if (req.body.dashboardBgImage !== undefined) prefs.dashboardBgImage = req.body.dashboardBgImage;
@@ -6627,8 +6819,12 @@ app.get('/', ipRateLimiter, (req, res) => {
     res.sendFile(getWebFilePath('index.html'));
 });
 
-// Clean URLs for Nora Arcade
-app.get(['/arcade', '/game', '/play', '/arcade.html'], ipRateLimiter, (req, res) => {
+// Clean URLs for Nora Games Hub (and Activity standalone fallback)
+app.get(['/games', '/games.html', '/arcade', '/game', '/play'], ipRateLimiter, (req, res) => {
+    res.sendFile(getWebFilePath('games.html'));
+});
+
+app.get('/arcade.html', ipRateLimiter, (req, res) => {
     res.sendFile(getWebFilePath('arcade.html'));
 });
 
@@ -6639,6 +6835,10 @@ app.get('/team', ipRateLimiter, (req, res) => {
 
 app.get('/docs', ipRateLimiter, (req, res) => {
     res.sendFile(getWebFilePath('docs.html'));
+});
+
+app.get(['/slash-commands', '/slash-commands.html'], ipRateLimiter, (req, res) => {
+    res.sendFile(getWebFilePath('slash-commands.html'));
 });
 
 app.get('/ai', ipRateLimiter, (req, res) => {
@@ -6908,12 +7108,14 @@ app.get('/robots.txt', (req, res) => {
 Allow: /
 Allow: /team
 Allow: /docs
+Allow: /slash-commands
 Allow: /legal
 Allow: /support
 Allow: /verify
 Allow: /status
 Allow: /install
 Allow: /ai
+Allow: /games
 Allow: /arcade
 Allow: /billing
 Sitemap: https://vaztinix.dev/sitemap.xml`);
@@ -6926,10 +7128,12 @@ app.get('/sitemap.xml', (req, res) => {
   <url><loc>https://vaztinix.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
   <url><loc>https://vaztinix.dev/team</loc><changefreq>daily</changefreq><priority>0.95</priority></url>
   <url><loc>https://vaztinix.dev/docs</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://vaztinix.dev/slash-commands</loc><changefreq>weekly</changefreq><priority>0.88</priority></url>
   <url><loc>https://vaztinix.dev/support</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
   <url><loc>https://vaztinix.dev/status</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>
   <url><loc>https://vaztinix.dev/ai</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://vaztinix.dev/verify</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://vaztinix.dev/games</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://vaztinix.dev/arcade</loc><changefreq>weekly</changefreq><priority>0.75</priority></url>
   <url><loc>https://vaztinix.dev/billing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://vaztinix.dev/legal</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
