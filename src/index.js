@@ -366,26 +366,59 @@ require('./database/models/AfkUser');
 require('./database/models/InternalVerificationUser');
 require('./database/models/InsiteTicket');
 
+function getIntentSecurityPosture() {
+    const profile = String(process.env.NORA_INTENT_PROFILE || 'full').trim().toLowerCase();
+    const isMinimalProfile = profile === 'minimal' || profile === 'slash_only';
+    const messageContentEnabled = process.env.NORA_ENABLE_MESSAGE_CONTENT !== undefined
+        ? process.env.NORA_ENABLE_MESSAGE_CONTENT === 'true'
+        : !isMinimalProfile;
+    const membersEnabled = process.env.NORA_ENABLE_MEMBERS !== undefined
+        ? process.env.NORA_ENABLE_MEMBERS === 'true'
+        : !isMinimalProfile;
+    const presencesEnabled = process.env.NORA_ENABLE_PRESENCES !== undefined
+        ? process.env.NORA_ENABLE_PRESENCES === 'true'
+        : (!isMinimalProfile && profile !== 'standard');
+    const voiceEnabled = process.env.NORA_ENABLE_VOICE !== undefined
+        ? process.env.NORA_ENABLE_VOICE === 'true'
+        : !isMinimalProfile;
+
+    const intents = [
+        GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.DirectMessages,
+        GatewayIntentBits.AutoModerationExecution,
+        GatewayIntentBits.AutoModerationConfiguration,
+        GatewayIntentBits.GuildMessageReactions
+    ];
+    if (messageContentEnabled) intents.push(GatewayIntentBits.MessageContent);
+    if (membersEnabled) intents.push(GatewayIntentBits.GuildMembers);
+    if (presencesEnabled) intents.push(GatewayIntentBits.GuildPresences);
+    if (voiceEnabled) intents.push(GatewayIntentBits.GuildVoiceStates);
+
+    return {
+        profile: isMinimalProfile ? 'minimal' : profile,
+        intents,
+        flags: {
+            messageContent: messageContentEnabled,
+            guildMembers: membersEnabled,
+            guildPresences: presencesEnabled,
+            guildVoiceStates: voiceEnabled
+        }
+    };
+}
+
+const initialIntentPosture = getIntentSecurityPosture();
+
 const client = new Client({
     rest: {
         retries: 5,
         timeout: 30000,
         makeRequest: discordMakeRequest
     },
-    intents: [
-        GatewayIntentBits.Guilds,
-        GatewayIntentBits.GuildMessages,
-        GatewayIntentBits.MessageContent,
-        GatewayIntentBits.GuildVoiceStates,
-        GatewayIntentBits.GuildMembers,
-        GatewayIntentBits.GuildPresences,
-        GatewayIntentBits.AutoModerationExecution,
-        GatewayIntentBits.AutoModerationConfiguration,
-        GatewayIntentBits.DirectMessages,
-        GatewayIntentBits.GuildMessageReactions
-    ],
+    intents: initialIntentPosture.intents,
     partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User, Partials.GuildMember, Partials.ThreadMember]
 });
+client.intentPosture = initialIntentPosture;
 
 client.commands = new Collection();
 logger.setClient(client);
@@ -460,6 +493,10 @@ async function runPreSyncMigrations() {
     try { await sequelize.query("ALTER TABLE `GuildSettings` ADD COLUMN `verifyInsiteHelpEmoji` VARCHAR(255) DEFAULT '❓';"); } catch (e) { }
     try { await sequelize.query("ALTER TABLE `GuildSettings` ADD COLUMN `verifyInsiteHelpDesc` TEXT NULL;"); } catch (e) { }
     try { await sequelize.query("ALTER TABLE `GuildSettings` ADD COLUMN `insiteVerificationEnabled` TINYINT(1) DEFAULT 0;"); } catch (e) { }
+    try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `teamCardShowAvailability` TINYINT(1) DEFAULT 0;"); } catch (e) { }
+    try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `teamCardHideBio` TINYINT(1) DEFAULT 0;"); } catch (e) { }
+    try { await sequelize.query("ALTER TABLE `UserPrefs` ADD COLUMN `teamCardHideLinks` TINYINT(1) DEFAULT 0;"); } catch (e) { }
+    // Ensure User ID privacy default stays hidden for unmodified records created before default change
 }
 
 runPreSyncMigrations().then(() => {
@@ -736,7 +773,7 @@ function flushOfflineStateOnSignal(signal) {
             const { markTelemetryOffline } = require('./utils/telemetrySnapshot');
             markTelemetryOffline({ reason: `Process received ${signal} shutdown signal.` });
         }
-    } catch (_) {}
+    } catch (_) { }
     process.exit(0);
 }
 process.on('SIGINT', () => flushOfflineStateOnSignal('SIGINT'));
@@ -1133,26 +1170,36 @@ const recordFail2ban404 = (ip, reqPath = '') => {
 // 🛡️ SECURE HTTP HEADERS + CSP + ANTI-TRACKING
 // ─────────────────────────────────────────────────────────────────────────────
 app.use((req, res, next) => {
+    const reqHost = String(req.headers.host || '').toLowerCase();
+    const isHttps = req.secure || String(req.headers['x-forwarded-proto'] || '').toLowerCase() === 'https' || /\.?vaztinix\.dev$/i.test(reqHost.split(':')[0]);
+    if (isHttps) {
+        res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('X-DNS-Prefetch-Control', 'off');
     res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=(), interest-cohort=(), browsing-topics=(), attribution-reporting=(), run-ad-auction=(), join-ad-group=(), private-aggregation=()');
-    // Content Security Policy — applied to HTML page responses only
+    // Enforcing Content Security Policy + Frame Protection — applied to HTML page responses
     if (!req.path.startsWith('/api/')) {
-        const isArcadeEmbed = /^\/(arcade|game|play)(\.html)?$/i.test(req.path);
+        const isArcadeEmbed = /^\/(arcade|games|game|play)(\.html)?$/i.test(req.path);
+        const isSensitiveWorkspace = /^\/(dashboard|owner|billing|team|verify|tester|offline)(\.html)?$/i.test(req.path);
         if (!isArcadeEmbed) {
-            res.setHeader('X-Frame-Options', 'SAMEORIGIN'); // Legacy fallback for dashboard/admin
+            res.setHeader('X-Frame-Options', isSensitiveWorkspace ? 'DENY' : 'SAMEORIGIN');
         }
+        const frameAncestorsDirective = isArcadeEmbed
+            ? "frame-ancestors 'self' https://*.discordsays.com https://discord.com https://*.discord.com https://*.discord.gg; "
+            : (isSensitiveWorkspace ? "frame-ancestors 'none'; " : "frame-ancestors 'self'; ");
         res.setHeader('Content-Security-Policy',
             "default-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com; " +
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
             "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; " +
             "img-src 'self' data: blob: https: http:; " +
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; " +
-            "connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000 https://users.roblox.com https://presence.roblox.com https://thumbnails.roblox.com https://api.klipy.com https://*.klipy.com https://tenor.googleapis.com https://api.giphy.com; " +
-            "frame-ancestors 'self' https://*.discordsays.com https://discord.com https://*.discord.com https://*.discord.gg; " +
+            "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; " +
+            "connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000 https://users.roblox.com https://presence.roblox.com https://thumbnails.roblox.com https://api.klipy.com https://*.klipy.com https://tenor.googleapis.com https://api.giphy.com https://cloudflareinsights.com; " +
+            frameAncestorsDirective +
             "frame-src 'none'; " +
-            "object-src 'none';"
+            "object-src 'none'; " +
+            "base-uri 'self';"
         );
     }
     next();
@@ -1753,7 +1800,7 @@ app.get('/api/public/stats', ipRateLimiter, async (req, res) => {
             status: 'initializing',
             servers: 0,
             members: 0,
-            commands: client?.commands?.size || 73,
+            commands: require('./utils/commandStats').getAuthoritativeCommandCount(client),
             updatedAt: new Date().toISOString()
         });
     } catch (e) {
@@ -1764,9 +1811,10 @@ app.get('/api/public/stats', ipRateLimiter, async (req, res) => {
 app.get(['/api/public/badge', '/api/public/badge/:metric.svg'], ipRateLimiter, async (req, res) => {
     setPublicApiHeaders(res);
     try {
+        const authCmdCount = require('./utils/commandStats').getAuthoritativeCommandCount(client);
         const stats = (typeof statusRouter !== 'undefined' && typeof statusRouter.getPublicStatsSnapshot === 'function')
             ? await statusRouter.getPublicStatsSnapshot(req.query.guildId || null)
-            : { status: 'online', isOnline: true, servers: 85, members: 10700, commands: 73, pingMs: 24, uptimePct90d: 100 };
+            : { status: 'online', isOnline: true, servers: 85, members: 10700, commands: authCmdCount, pingMs: 24, uptimePct90d: 100 };
         const metric = String(req.params.metric || req.query.metric || 'servers').toLowerCase();
         const format = String(req.query.format || (req.path.endsWith('.svg') ? 'svg' : 'svg')).toLowerCase();
         const customLabel = req.query.label ? String(req.query.label).slice(0, 32) : null;
@@ -1824,9 +1872,10 @@ app.get(['/api/public/badge', '/api/public/badge/:metric.svg'], ipRateLimiter, a
 app.get('/api/public/fun', ipRateLimiter, async (req, res) => {
     setPublicApiHeaders(res);
     try {
+        const authCmdCount = require('./utils/commandStats').getAuthoritativeCommandCount(client);
         const stats = (typeof statusRouter !== 'undefined' && typeof statusRouter.getPublicStatsSnapshot === 'function')
             ? await statusRouter.getPublicStatsSnapshot(null)
-            : { servers: 85, members: 10700, commands: 73, status: 'online' };
+            : { servers: 85, members: 10700, commands: authCmdCount, status: 'online' };
         const FUN_QUOTES = [
             'Built in volatile RAM — zero chat logs, zero tracking cookies.',
             'Mention @Nora counting to solve sqrt(144) + 2^3 right inside Discord.',
@@ -1862,7 +1911,7 @@ app.get('/api/public/fun', ipRateLimiter, async (req, res) => {
             ],
             topGameLeaders,
             totalGameScoresRecorded,
-            commands: stats.commands || 73,
+            commands: stats.commands || authCmdCount,
             servers: stats.servers || 0,
             members: stats.members || 0,
             status: stats.status || 'online',
@@ -3330,45 +3379,70 @@ function getDiscordUserStatus(userId) {
     return 'offline';
 }
 
-// Delegation permission verification for team card editing
+// Strict per-card permission enforcement: staff may only edit their own card unless Founder edits Nora App Card
+const FOUNDER_OWNER_ID = '1214048435632603137';
+const NORA_APP_CARD_ID = '1375943730951098549';
+
 function canEditTeamCard(authedUserId, targetCardId) {
     if (!authedUserId || !targetCardId) return false;
     const aId = String(authedUserId).trim();
     const tId = String(targetCardId).trim();
     if (aId === tId) return true;
-    // User 1377095101116973187 (strwberry alt) can edit both her card and 1366229304257544213 (main) and vice-versa
-    if ((aId === '1377095101116973187' || aId === '1366229304257544213') &&
-        (tId === '1377095101116973187' || tId === '1366229304257544213')) {
-        return true;
-    }
-    // Vaztinix (1214048435632603137) can edit Nora's bot card (1375943730951098549)
-    if (aId === '1214048435632603137' && tId === '1375943730951098549') {
-        return true;
-    }
+    if (aId === FOUNDER_OWNER_ID && tId === NORA_APP_CARD_ID) return true;
     return false;
 }
 
 function getEditableTeamCards(authedUserId, authedUserName) {
     const aId = String(authedUserId).trim();
     const list = [
-        { id: aId, label: `${authedUserName || 'My Card'} (${aId})` }
+        { id: aId, label: `${authedUserName || 'My Card'}` }
     ];
-    if (aId === '1377095101116973187') {
-        list.push({ id: '1366229304257544213', label: 'Demi (1366229304257544213)' });
-    } else if (aId === '1366229304257544213') {
-        list.push({ id: '1377095101116973187', label: 'angel (1377095101116973187)' });
-    } else if (aId === '1214048435632603137') {
-        list.push({ id: '1375943730951098549', label: 'Nora (Bot Card - 1375943730951098549)' });
+    if (aId === FOUNDER_OWNER_ID) {
+        list.push({ id: NORA_APP_CARD_ID, label: 'Nora (Official App Card)' });
     }
     return list;
 }
 
-// GET /api/team/cards — Returns full merged list of public team cards
+function resolveTeamCardPrivacy(p, defIsApp = false) {
+    let linksObj = {};
+    if (p && p.teamCardLinks) {
+        try {
+            linksObj = typeof p.teamCardLinks === 'string' ? JSON.parse(p.teamCardLinks) : p.teamCardLinks;
+        } catch (_) { }
+    }
+    const cust = (linksObj && typeof linksObj.customization === 'object') ? linksObj.customization : {};
+    const optIn = (cust && typeof cust.privacyOptIn === 'object') ? cust.privacyOptIn : null;
+
+    // Opt-in privacy defaults for human staff cards: ID, Availability, Discord Link, Bio & External Links stay hidden unless explicitly opted in
+    const showUserId = !defIsApp && (optIn && typeof optIn.showUserId === 'boolean'
+        ? optIn.showUserId
+        : Boolean(p && p.teamCardHideUserId === false && p.teamCardLinks && String(p.teamCardLinks).includes('showUserId')));
+    const showAvailability = optIn && typeof optIn.showAvailability === 'boolean'
+        ? optIn.showAvailability
+        : Boolean(defIsApp || (p && p.teamCardShowAvailability === true));
+    const showBio = defIsApp || (optIn && typeof optIn.showBio === 'boolean'
+        ? optIn.showBio
+        : Boolean(p && p.teamCardHideBio === false && p.teamCardLinks && String(p.teamCardLinks).includes('showBio')));
+    const showLinks = defIsApp || (optIn && typeof optIn.showLinks === 'boolean'
+        ? optIn.showLinks
+        : Boolean(p && p.teamCardHideLinks === false && p.teamCardLinks && String(p.teamCardLinks).includes('showLinks')));
+    const showDiscord = !defIsApp && (optIn && typeof optIn.showDiscord === 'boolean'
+        ? optIn.showDiscord
+        : Boolean(p && p.teamCardHideDiscord === false && p.teamCardLinks && String(p.teamCardLinks).includes('showDiscord')));
+    const showRole = !(p && p.teamCardHideRole);
+    const showJoinDate = !(p && p.teamCardHideJoinDate);
+    const showBadges = !(p && p.teamCardHideBadges);
+
+    return { showUserId, showAvailability, showBio, showLinks, showDiscord, showRole, showJoinDate, showBadges, linksObj, cust };
+}
+
+// GET /api/team/cards — Returns privacy-filtered public list of team cards (opt-in ID & availability hidden by default)
 app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
     try {
+        const crypto = require('crypto');
         const UserPrefs = require('./database/models/UserPrefs');
         const teamMemberIds = TEAM_MEMBERS_DIRECTORY.map(m => String(m.id));
         const allPrefs = await UserPrefs.findAll({
@@ -3380,15 +3454,10 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
             prefsMap.set(String(p.userId), p);
         }
 
-        // Opportunistically warm up team member presences across guilds
-        try {
-            if (typeof client !== 'undefined' && client && client.guilds) {
-                const teamIds = TEAM_MEMBERS_DIRECTORY.filter(m => !m.isApp).map(m => m.id);
-                for (const guild of client.guilds.cache.values()) {
-                    guild.members.fetch({ user: teamIds, withPresences: true }).catch(() => { });
-                }
-            }
-        } catch (_) { }
+        const buildOpaqueKey = (uid, uname) => {
+            const hash = crypto.createHash('sha256').update(String(uid)).digest('hex').slice(0, 10);
+            return `staff_${String(uname || 'member').replace(/[^a-zA-Z0-9_]/g, '').toLowerCase()}_${hash}`;
+        };
 
         const cards = [];
         const seenIds = new Set();
@@ -3397,26 +3466,27 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
             const p = prefsMap.get(String(def.id));
             if (p && p.teamCardHideCard) continue;
 
-            let links = def.defaultLinks ? { ...def.defaultLinks } : {};
-            if (p && p.teamCardLinks) {
-                try {
-                    const parsed = typeof p.teamCardLinks === 'string' ? JSON.parse(p.teamCardLinks) : p.teamCardLinks;
-                    if (parsed && typeof parsed === 'object') {
-                        links = { ...links, ...parsed };
-                    }
-                } catch (e) { }
-            }
-
-            const showDiscord = !(p && p.teamCardHideDiscord) && !def.isApp;
-            if (showDiscord) {
-                links.discord = links.discord || `https://discord.com/users/${def.id}`;
+            const priv = resolveTeamCardPrivacy(p, !!def.isApp);
+            let links = {};
+            if (priv.showLinks) {
+                links = def.defaultLinks ? { ...def.defaultLinks } : {};
+                if (priv.linksObj && typeof priv.linksObj === 'object') {
+                    links = { ...links, ...priv.linksObj };
+                }
+                if (priv.showDiscord) {
+                    links.discord = links.discord || `https://discord.com/users/${def.id}`;
+                } else {
+                    delete links.discord;
+                }
             } else {
-                delete links.discord;
+                links = { customization: priv.cust };
             }
 
-            let bio = def.defaultBio;
-            if (p && p.teamCardDescription !== null && p.teamCardDescription !== undefined) {
-                bio = p.teamCardDescription;
+            let bio = null;
+            if (priv.showBio) {
+                bio = (p && p.teamCardDescription !== null && p.teamCardDescription !== undefined)
+                    ? p.teamCardDescription
+                    : def.defaultBio;
             }
 
             const discordUser = def.isApp ? null : await fetchDiscordUserData(def.id);
@@ -3424,48 +3494,44 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
             const liveDisplayName = (p && p.teamCardDisplayName) ? p.teamCardDisplayName : (discordUser?.globalName || def.defaultName || liveUsername);
             const liveAvatar = (p && p.teamCardImage) ? p.teamCardImage : (def.isApp ? 'nora.png' : (discordUser?.avatarUrl || def.defaultImage || 'nora.png'));
             const liveBanner = (p && p.teamCardBanner) ? p.teamCardBanner : (discordUser?.bannerUrl || (discordUser?.accentColor ? `linear-gradient(135deg, ${discordUser.accentColor}38, #0d0f14)` : null));
-            const status = def.isApp ? 'online' : getDiscordUserStatus(def.id);
-            const cust = (links && links.customization && typeof links.customization === 'object') ? links.customization : {};
+            const status = priv.showAvailability ? (def.isApp ? 'online' : getDiscordUserStatus(def.id)) : null;
 
             cards.push({
-                id: def.id,
-                displayUserId: cust.customUserId || def.id,
+                id: priv.showUserId ? def.id : buildOpaqueKey(def.id, liveUsername),
+                displayUserId: priv.showUserId ? (priv.cust.customUserId || def.id) : null,
                 username: liveUsername,
                 displayName: liveDisplayName,
-                role: (p && p.teamCardHideRole) ? null : (cust.customRole || (p && p.teamCardRole) || def.defaultRole),
+                role: priv.showRole ? (priv.cust.customRole || (p && p.teamCardRole) || def.defaultRole) : null,
                 roleClass: def.roleClass,
-                bio: bio,
-                joined: (p && p.teamCardHideJoinDate) ? null : def.defaultJoined,
+                bio,
+                joined: priv.showJoinDate ? def.defaultJoined : null,
                 image: liveAvatar,
                 banner: liveBanner,
                 textColor: (p && p.teamCardTextColor) ? p.teamCardTextColor : null,
                 glowColor: (p && p.teamCardGlowColor) ? p.teamCardGlowColor : (discordUser?.accentColor || null),
-                links: links,
-                status: status,
-                public_flags: (p && p.teamCardHideBadges) ? 0 : (discordUser?.public_flags || 0),
-                hideRole: !!(p && p.teamCardHideRole),
-                hideJoinDate: !!(p && p.teamCardHideJoinDate),
+                links,
+                status,
+                public_flags: priv.showBadges ? (discordUser?.public_flags || 0) : 0,
+                hideRole: !priv.showRole,
+                hideJoinDate: !priv.showJoinDate,
                 hideCard: !!(p && p.teamCardHideCard),
-                hideDiscord: !!(p && p.teamCardHideDiscord),
-                hideBadges: !!(p && p.teamCardHideBadges),
-                hideUserId: !!(p && p.teamCardHideUserId),
+                hideDiscord: !priv.showDiscord,
+                hideBadges: !priv.showBadges,
+                hideUserId: !priv.showUserId,
+                hideAvailability: !priv.showAvailability,
+                hideBio: !priv.showBio,
+                hideLinks: !priv.showLinks,
                 isApp: !!def.isApp
             });
         }
 
-        // Include additional staff members from UserPrefs
         for (const p of allPrefs) {
             if (seenIds.has(String(p.userId))) continue;
             if ((p.isTeamMember || p.hasTeamCard) && !p.teamCardHideCard) {
                 seenIds.add(String(p.userId));
-                let links = {};
-                if (p.teamCardLinks) {
-                    try {
-                        links = typeof p.teamCardLinks === 'string' ? JSON.parse(p.teamCardLinks) : p.teamCardLinks;
-                    } catch (e) { }
-                }
-                const showDiscord = !p.teamCardHideDiscord;
-                if (showDiscord) {
+                const priv = resolveTeamCardPrivacy(p, false);
+                let links = priv.showLinks && priv.linksObj ? { ...priv.linksObj } : { customization: priv.cust };
+                if (priv.showLinks && priv.showDiscord) {
                     links.discord = links.discord || `https://discord.com/users/${p.userId}`;
                 } else {
                     delete links.discord;
@@ -3475,30 +3541,32 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
                 const liveDisplayName = p.teamCardDisplayName || discordUser?.globalName || liveUsername || 'Team Member';
                 const liveAvatar = p.teamCardImage || discordUser?.avatarUrl || 'nora.png';
                 const liveBanner = p.teamCardBanner || discordUser?.bannerUrl || (discordUser?.accentColor ? `linear-gradient(135deg, ${discordUser.accentColor}38, #0d0f14)` : null);
-                const cust = (links && links.customization && typeof links.customization === 'object') ? links.customization : {};
 
                 cards.push({
-                    id: p.userId,
-                    displayUserId: cust.customUserId || p.userId,
+                    id: priv.showUserId ? p.userId : buildOpaqueKey(p.userId, liveUsername),
+                    displayUserId: priv.showUserId ? (priv.cust.customUserId || p.userId) : null,
                     username: liveUsername,
                     displayName: liveDisplayName,
-                    role: p.teamCardHideRole ? null : (cust.customRole || p.teamCardRole || 'Team Member'),
+                    role: priv.showRole ? (priv.cust.customRole || p.teamCardRole || 'Team Member') : null,
                     roleClass: 'member',
-                    bio: p.teamCardDescription || '',
-                    joined: p.teamCardHideJoinDate ? null : (p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) : 'Recently'),
+                    bio: priv.showBio ? (p.teamCardDescription || '') : null,
+                    joined: priv.showJoinDate ? (p.createdAt ? new Date(p.createdAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short' }) : 'Recently') : null,
                     image: liveAvatar,
                     banner: liveBanner,
                     textColor: p.teamCardTextColor || null,
                     glowColor: p.teamCardGlowColor || discordUser?.accentColor || null,
-                    links: links,
-                    status: getDiscordUserStatus(p.userId),
-                    public_flags: p.teamCardHideBadges ? 0 : (discordUser?.public_flags || 0),
-                    hideRole: !!p.teamCardHideRole,
-                    hideJoinDate: !!p.teamCardHideJoinDate,
+                    links,
+                    status: priv.showAvailability ? getDiscordUserStatus(p.userId) : null,
+                    public_flags: priv.showBadges ? (discordUser?.public_flags || 0) : 0,
+                    hideRole: !priv.showRole,
+                    hideJoinDate: !priv.showJoinDate,
                     hideCard: !!p.teamCardHideCard,
-                    hideDiscord: !!p.teamCardHideDiscord,
-                    hideBadges: !!p.teamCardHideBadges,
-                    hideUserId: !!p.teamCardHideUserId,
+                    hideDiscord: !priv.showDiscord,
+                    hideBadges: !priv.showBadges,
+                    hideUserId: !priv.showUserId,
+                    hideAvailability: !priv.showAvailability,
+                    hideBio: !priv.showBio,
+                    hideLinks: !priv.showLinks,
                     isApp: false
                 });
             }
@@ -3511,14 +3579,33 @@ app.get(['/api/team/cards', '/api/user/team-cards'], async (req, res) => {
     }
 });
 
-// GET /api/team/my-card — Staff member inspects card (with Discord profile sync & delegation support)
+// GET /api/team/audit — Profile change audit log (staff sees own entries; Founder sees full log)
+app.get('/api/team/audit', ipRateLimiter, async (req, res) => {
+    const token = extractBearerToken(req);
+    if (!token) return res.status(401).json({ success: false, error: 'Unauthorized: Discord login required' });
+    try {
+        const user = await getDiscordUser(token);
+        if (!user || !user.id) return res.status(401).json({ success: false, error: 'Invalid Discord token' });
+        const UserPrefs = require('./database/models/UserPrefs');
+        const [userPrefs] = await UserPrefs.findOrCreate({ where: { userId: user.id } });
+        const isOwner = String(user.id) === FOUNDER_OWNER_ID;
+        const isTeam = isOwner || isRecognizedTeamMember(user.id, userPrefs, client);
+        if (!isTeam) return res.status(403).json({ success: false, error: 'Forbidden: Verified staff access required' });
+        const { getTeamAuditEvents } = require('./utils/teamAudit');
+        const entries = getTeamAuditEvents({ actorId: user.id, limit: Number(req.query.limit) || 40, isOwner });
+        return res.json({ success: true, isOwner, entries });
+    } catch (e) {
+        return handleRouteError(res, e, '/api/team/audit');
+    }
+});
+
+// GET /api/team/my-card — Staff member inspects own card strictly (Founder also manages Nora App Card)
 app.get('/api/team/my-card', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = extractBearerToken(req);
+    if (!token) {
         return res.status(401).json({ authenticated: false, error: 'Unauthorized: Discord login required' });
     }
-    const token = authHeader.split(' ')[1];
     const forceDiscordRefresh = req.query.refreshDiscord === '1' || req.query.refreshDiscord === 'true';
     try {
         const user = await getDiscordUser(token, forceDiscordRefresh);
@@ -3532,9 +3619,9 @@ app.get('/api/team/my-card', async (req, res) => {
             return res.json({ authenticated: true, isTeamMember: false, user: { id: user.id, username: user.username, global_name: user.global_name } });
         }
 
-        const targetCardId = String(req.query.targetCardId || req.query.targetUserId || user.id);
+        const targetCardId = String(req.query.targetCardId || req.query.targetUserId || user.id).trim();
         if (!canEditTeamCard(user.id, targetCardId)) {
-            return res.status(403).json({ success: false, error: 'Permission denied to edit this card.' });
+            return res.status(403).json({ success: false, error: 'Forbidden: You can only view/edit your own directory card.' });
         }
 
         const [prefs] = (targetCardId === String(user.id))
@@ -3557,12 +3644,12 @@ app.get('/api/team/my-card', async (req, res) => {
             id: targetCardId,
             username: targetCardId,
             defaultName: 'Staff Member',
-            defaultRole: "Team Member",
-            roleClass: "member",
-            defaultBio: "",
-            defaultJoined: "Joined: Recently",
-            defaultImage: targetCardId === '1375943730951098549' ? 'nora.png' : authedDiscordAvatar,
-            defaultLinks: targetCardId === '1375943730951098549' ? { invite: '/install', docs: '/docs' } : { discord: `https://discord.com/users/${targetCardId}` }
+            defaultRole: 'Team Member',
+            roleClass: 'member',
+            defaultBio: '',
+            defaultJoined: 'Joined: Recently',
+            defaultImage: targetCardId === NORA_APP_CARD_ID ? 'nora.png' : authedDiscordAvatar,
+            defaultLinks: targetCardId === NORA_APP_CARD_ID ? { invite: '/install', docs: '/docs' } : { discord: `https://discord.com/users/${targetCardId}` }
         };
 
         const discTarget = (!def.isApp) ? await fetchDiscordUserData(targetCardId, forceDiscordRefresh) : null;
@@ -3570,31 +3657,37 @@ app.get('/api/team/my-card', async (req, res) => {
             id: targetCardId,
             username: discTarget?.username || (targetCardId === String(user.id) ? user.username : def.username),
             displayName: discTarget?.globalName || (targetCardId === String(user.id) ? (user.global_name || user.username) : def.defaultName),
-            avatarUrl: targetCardId === '1375943730951098549' ? 'nora.png' : (discTarget?.avatarUrl || (targetCardId === String(user.id) ? authedDiscordAvatar : def.defaultImage)),
+            avatarUrl: targetCardId === NORA_APP_CARD_ID ? 'nora.png' : (discTarget?.avatarUrl || (targetCardId === String(user.id) ? authedDiscordAvatar : def.defaultImage)),
             bannerUrl: discTarget?.bannerUrl || (targetCardId === String(user.id) ? authedBanner : null),
             accentColor: discTarget?.accentColor || (targetCardId === String(user.id) ? authedAccent : null) || '#38bdf8',
             public_flags: discTarget?.public_flags || (targetCardId === String(user.id) ? (user.public_flags || 0) : 0)
         };
 
+        const priv = resolveTeamCardPrivacy(prefs, !!def.isApp);
         let links = def.defaultLinks ? { ...def.defaultLinks } : {};
-        if (prefs.teamCardLinks) {
-            try {
-                const parsed = typeof prefs.teamCardLinks === 'string' ? JSON.parse(prefs.teamCardLinks) : prefs.teamCardLinks;
-                if (parsed && typeof parsed === 'object') {
-                    links = { ...links, ...parsed };
-                }
-            } catch (e) { }
+        if (priv.linksObj && typeof priv.linksObj === 'object') {
+            links = { ...links, ...priv.linksObj };
         }
-
-        const showDiscord = !prefs.teamCardHideDiscord && !def.isApp;
-        if (showDiscord) {
+        if (priv.showDiscord) {
             links.discord = links.discord || `https://discord.com/users/${targetCardId}`;
         } else {
             delete links.discord;
         }
 
-        const cust = (links && links.customization && typeof links.customization === 'object') ? links.customization : {};
         const editableCards = getEditableTeamCards(user.id, user.global_name || user.username);
+        if (forceDiscordRefresh) {
+            try {
+                const { recordTeamAuditEvent } = require('./utils/teamAudit');
+                recordTeamAuditEvent({
+                    actorId: user.id,
+                    actorTag: user.username,
+                    targetCardId,
+                    action: 'import_discord_preview',
+                    changedFields: ['discordProfile'],
+                    ip: getRealIP(req)
+                });
+            } catch (_) { }
+        }
 
         res.json({
             authenticated: true,
@@ -3613,24 +3706,28 @@ app.get('/api/team/my-card', async (req, res) => {
             discordProfile: liveDiscordProfile,
             card: {
                 id: targetCardId,
-                displayUserId: cust.customUserId || targetCardId,
+                displayUserId: priv.cust.customUserId || targetCardId,
                 username: prefs.teamCardUsername || liveDiscordProfile.username || def.username,
                 displayName: prefs.teamCardDisplayName || liveDiscordProfile.displayName || def.defaultName,
-                role: cust.customRole || prefs.teamCardRole || def.defaultRole,
+                role: priv.cust.customRole || prefs.teamCardRole || def.defaultRole,
                 roleClass: def.roleClass,
                 description: prefs.teamCardDescription !== null && prefs.teamCardDescription !== undefined ? prefs.teamCardDescription : def.defaultBio,
                 image: prefs.teamCardImage || liveDiscordProfile.avatarUrl,
-                banner: prefs.teamCardBanner || liveDiscordProfile.bannerUrl || "",
+                banner: prefs.teamCardBanner || liveDiscordProfile.bannerUrl || '',
                 textColor: prefs.teamCardTextColor || null,
                 glowColor: prefs.teamCardGlowColor || liveDiscordProfile.accentColor || null,
                 public_flags: liveDiscordProfile.public_flags || 0,
                 links: links || {},
-                hideRole: !!prefs.teamCardHideRole,
-                hideJoinDate: !!prefs.teamCardHideJoinDate,
+                hideRole: !priv.showRole,
+                hideJoinDate: !priv.showJoinDate,
                 hideCard: !!prefs.teamCardHideCard,
-                hideDiscord: !!prefs.teamCardHideDiscord,
-                hideBadges: !!prefs.teamCardHideBadges,
-                hideUserId: !!prefs.teamCardHideUserId,
+                hideDiscord: !priv.showDiscord,
+                hideBadges: !priv.showBadges,
+                hideUserId: !priv.showUserId,
+                showAvailability: priv.showAvailability,
+                hideAvailability: !priv.showAvailability,
+                hideBio: !priv.showBio,
+                hideLinks: !priv.showLinks,
                 isApp: !!def.isApp
             }
         });
@@ -3640,13 +3737,12 @@ app.get('/api/team/my-card', async (req, res) => {
     }
 });
 
-// POST /api/team/my-card — Staff member saves changes to card (with overridable Discord fields)
+// POST /api/team/my-card — Strict per-card ownership + opt-in privacy + immutable audit log
 app.post('/api/team/my-card', async (req, res) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = extractBearerToken(req);
+    if (!token) {
         return res.status(401).json({ success: false, error: 'Unauthorized: Discord login required' });
     }
-    const token = authHeader.split(' ')[1];
     try {
         const user = await getDiscordUser(token);
         if (!user || !user.id) return res.status(401).json({ success: false, error: 'Invalid Discord token' });
@@ -3659,9 +3755,20 @@ app.post('/api/team/my-card', async (req, res) => {
             return res.status(403).json({ success: false, error: 'You do not have permission to manage a team card.' });
         }
 
-        const targetCardId = String(req.body.targetCardId || req.body.targetUserId || user.id);
+        const targetCardId = String(req.body.targetCardId || req.body.targetUserId || user.id).trim();
         if (!canEditTeamCard(user.id, targetCardId)) {
-            return res.status(403).json({ success: false, error: 'You do not have permission to edit this card.' });
+            try {
+                const { recordTeamAuditEvent } = require('./utils/teamAudit');
+                recordTeamAuditEvent({
+                    actorId: user.id,
+                    actorTag: user.username,
+                    targetCardId,
+                    action: 'denied_card_mutation',
+                    changedFields: [],
+                    ip: getRealIP(req)
+                });
+            } catch (_) { }
+            return res.status(403).json({ success: false, error: 'Forbidden: Server rejected edit to another staff member card.' });
         }
 
         const [prefs] = (targetCardId === String(user.id))
@@ -3683,15 +3790,20 @@ app.post('/api/team/my-card', async (req, res) => {
             hideCard,
             hideDiscord,
             hideBadges,
-            hideUserId
+            hideUserId,
+            showAvailability,
+            hideBio,
+            hideLinks
         } = req.body;
 
         const { saveBase64Image } = require('./utils/imageSaver');
+        const changedFields = [];
 
-        if (displayName !== undefined) prefs.teamCardDisplayName = displayName ? String(displayName).trim().slice(0, 60) : null;
-        if (username !== undefined) prefs.teamCardUsername = username ? String(username).replace(/^@+/, '').trim().slice(0, 40) : null;
-        if (role !== undefined) prefs.teamCardRole = role ? String(role).trim().slice(0, 40) : null;
+        if (displayName !== undefined) { prefs.teamCardDisplayName = displayName ? String(displayName).trim().slice(0, 60) : null; changedFields.push('displayName'); }
+        if (username !== undefined) { prefs.teamCardUsername = username ? String(username).replace(/^@+/, '').trim().slice(0, 40) : null; changedFields.push('username'); }
+        if (role !== undefined) { prefs.teamCardRole = role ? String(role).trim().slice(0, 40) : null; changedFields.push('role'); }
         if (description !== undefined) {
+            changedFields.push('description');
             if (description === null || description === '') {
                 prefs.teamCardDescription = null;
             } else {
@@ -3704,6 +3816,7 @@ app.post('/api/team/my-card', async (req, res) => {
             }
         }
         if (image !== undefined) {
+            changedFields.push('image');
             if (image && typeof image === 'string' && image.startsWith('data:image/')) {
                 prefs.teamCardImage = saveBase64Image(image, 'team_avatar');
             } else {
@@ -3711,6 +3824,7 @@ app.post('/api/team/my-card', async (req, res) => {
             }
         }
         if (banner !== undefined) {
+            changedFields.push('banner');
             if (banner && typeof banner === 'string' && banner.startsWith('data:image/')) {
                 prefs.teamCardBanner = saveBase64Image(banner, 'team_bg');
             } else {
@@ -3718,22 +3832,37 @@ app.post('/api/team/my-card', async (req, res) => {
             }
         }
         if (textColor !== undefined) {
+            changedFields.push('textColor');
             prefs.teamCardTextColor = textColor ? String(textColor).trim().slice(0, 30) : null;
         }
         if (glowColor !== undefined) {
+            changedFields.push('glowColor');
             prefs.teamCardGlowColor = glowColor ? String(glowColor).trim().slice(0, 30) : null;
         }
         if (links !== undefined) {
+            changedFields.push('links');
             const safeLinksObj = typeof links === 'object' && links !== null ? { ...links } : {};
             delete safeLinksObj.other3;
+            safeLinksObj.customization = Object.assign({}, safeLinksObj.customization || {}, {
+                privacyOptIn: {
+                    showUserId: !(hideUserId !== undefined ? !!hideUserId : !!prefs.teamCardHideUserId),
+                    showAvailability: showAvailability !== undefined ? !!showAvailability : !!prefs.teamCardShowAvailability,
+                    showBio: !(hideBio !== undefined ? !!hideBio : !!prefs.teamCardHideBio),
+                    showLinks: !(hideLinks !== undefined ? !!hideLinks : !!prefs.teamCardHideLinks),
+                    showDiscord: !(hideDiscord !== undefined ? !!hideDiscord : !!prefs.teamCardHideDiscord)
+                }
+            });
             prefs.teamCardLinks = JSON.stringify(safeLinksObj);
         }
-        if (hideRole !== undefined) prefs.teamCardHideRole = !!hideRole;
-        if (hideJoinDate !== undefined) prefs.teamCardHideJoinDate = !!hideJoinDate;
-        if (hideCard !== undefined) prefs.teamCardHideCard = !!hideCard;
-        if (hideDiscord !== undefined) prefs.teamCardHideDiscord = !!hideDiscord;
-        if (hideBadges !== undefined) prefs.teamCardHideBadges = !!hideBadges;
-        if (hideUserId !== undefined) prefs.teamCardHideUserId = !!hideUserId;
+        if (hideRole !== undefined) { prefs.teamCardHideRole = !!hideRole; changedFields.push('hideRole'); }
+        if (hideJoinDate !== undefined) { prefs.teamCardHideJoinDate = !!hideJoinDate; changedFields.push('hideJoinDate'); }
+        if (hideCard !== undefined) { prefs.teamCardHideCard = !!hideCard; changedFields.push('hideCard'); }
+        if (hideDiscord !== undefined) { prefs.teamCardHideDiscord = !!hideDiscord; changedFields.push('hideDiscord'); }
+        if (hideBadges !== undefined) { prefs.teamCardHideBadges = !!hideBadges; changedFields.push('hideBadges'); }
+        if (hideUserId !== undefined) { prefs.teamCardHideUserId = !!hideUserId; changedFields.push('hideUserId'); }
+        if (showAvailability !== undefined) { prefs.teamCardShowAvailability = !!showAvailability; changedFields.push('showAvailability'); }
+        if (hideBio !== undefined) { prefs.teamCardHideBio = !!hideBio; changedFields.push('hideBio'); }
+        if (hideLinks !== undefined) { prefs.teamCardHideLinks = !!hideLinks; changedFields.push('hideLinks'); }
 
         if (targetCardId === String(user.id) && user.username && !prefs.teamCardUsername) {
             prefs.teamCardUsername = user.username;
@@ -3742,10 +3871,29 @@ app.post('/api/team/my-card', async (req, res) => {
         prefs.isTeamMember = true;
         await prefs.save();
 
+        const { recordTeamAuditEvent } = require('./utils/teamAudit');
+        const auditEntry = recordTeamAuditEvent({
+            actorId: user.id,
+            actorTag: user.username,
+            targetCardId,
+            action: 'update_card',
+            changedFields,
+            visibilitySummary: {
+                showUserId: !prefs.teamCardHideUserId,
+                showAvailability: !!prefs.teamCardShowAvailability,
+                showBio: !prefs.teamCardHideBio,
+                showLinks: !prefs.teamCardHideLinks,
+                showDiscord: !prefs.teamCardHideDiscord,
+                hideCard: !!prefs.teamCardHideCard
+            },
+            ip: getRealIP(req)
+        });
+
         res.json({
             success: true,
-            message: 'Team card updated successfully!',
+            message: 'Team card updated and audited successfully!',
             targetCardId: targetCardId,
+            auditId: auditEntry ? auditEntry.id : null,
             card: {
                 id: targetCardId,
                 username: prefs.teamCardUsername || (targetCardId === String(user.id) ? user.username : targetCardId),
@@ -3762,12 +3910,107 @@ app.post('/api/team/my-card', async (req, res) => {
                 hideCard: prefs.teamCardHideCard,
                 hideDiscord: prefs.teamCardHideDiscord,
                 hideBadges: prefs.teamCardHideBadges,
-                hideUserId: prefs.teamCardHideUserId
+                hideUserId: prefs.teamCardHideUserId,
+                showAvailability: prefs.teamCardShowAvailability,
+                hideAvailability: !prefs.teamCardShowAvailability,
+                hideBio: prefs.teamCardHideBio,
+                hideLinks: prefs.teamCardHideLinks
             }
         });
     } catch (e) {
         console.error('Error saving team card in /api/team/my-card:', e);
         handleRouteError(res, e, '/api/team/my-card');
+    }
+});
+
+// GET /api/security-center/overview — Authenticated Security Center telemetry (Intents, Accounts, Retention, Audits)
+app.get('/api/security-center/overview', ipRateLimiter, async (req, res) => {
+    const token = extractBearerToken(req);
+    if (!token) {
+        return res.status(401).json({ success: false, error: 'Unauthorized: Discord sign-in required for Security Center.' });
+    }
+    try {
+        const user = await getDiscordUser(token);
+        if (!user || !user.id) return res.status(401).json({ success: false, error: 'Invalid Discord session' });
+
+        const Session = require('./database/models/Session');
+        const RobloxVerify = require('./database/models/RobloxVerify');
+        const ActionLog = require('./database/models/ActionLog');
+        const UserPrefs = require('./database/models/UserPrefs');
+        const { getTeamAuditEvents } = require('./utils/teamAudit');
+
+        const [prefs, activeSessionsCount, robloxLink, recentActions] = await Promise.all([
+            UserPrefs.findOne({ where: { userId: user.id } }).catch(() => null),
+            Session.count({ where: { userId: user.id } }).catch(() => 0),
+            RobloxVerify.findOne({ where: { discordId: user.id } }).catch(() => null),
+            ActionLog.findAll({
+                where: { userId: user.id },
+                order: [['createdAt', 'DESC']],
+                limit: 12
+            }).catch(() => [])
+        ]);
+
+        const isOwner = String(user.id) === FOUNDER_OWNER_ID;
+        const intentPosture = getIntentSecurityPosture();
+        const commandSummary = require('./utils/commandStats').computeCommandSummary();
+        const teamAudits = getTeamAuditEvents({ actorId: user.id, limit: 12, isOwner });
+
+        return res.json({
+            success: true,
+            user: {
+                id: user.id,
+                username: user.username,
+                globalName: user.global_name || user.username
+            },
+            commandCount: commandSummary.commandCount,
+            intents: {
+                profile: intentPosture.profile,
+                list: [
+                    { name: 'Guilds', required: true, active: true, purpose: 'Core server identification & role metadata' },
+                    { name: 'GuildMessages', required: true, active: true, purpose: 'Receives @Nora mention commands & native interaction context' },
+                    { name: 'AutoModerationExecution / Configuration', required: true, active: true, purpose: 'Monitors native Discord AutoMod triggers without hoarding chat logs' },
+                    { name: 'DirectMessages', required: true, active: true, purpose: 'Delivers /mycard privacy exports and confirmation receipts' },
+                    { name: 'MessageContent (Privileged)', required: false, active: intentPosture.flags.messageContent, purpose: 'Optional: keyword autoresponders, custom heuristic filters, and transitioning prefix commands until Feb 25, 2027' },
+                    { name: 'GuildMembers (Privileged)', required: false, active: intentPosture.flags.guildMembers, purpose: 'Optional: welcome/departure triggers and verification gate role assignment' },
+                    { name: 'GuildPresences (Privileged)', required: false, active: intentPosture.flags.guildPresences, purpose: 'Optional: opt-in team availability badges & promoter status checks' },
+                    { name: 'GuildVoiceStates', required: false, active: intentPosture.flags.guildVoiceStates, purpose: 'Optional: voice XP & temporary voice activity lock rooms' }
+                ],
+                recommendedBotPermissions: ['ManageRoles', 'ManageChannels', 'ModerateMembers', 'KickMembers', 'BanMembers', 'ManageMessages', 'SendMessages', 'EmbedLinks']
+            },
+            connectedAccounts: {
+                discord: { connected: true, userId: user.id, username: user.username, scopes: ['identify', 'guilds'] },
+                roblox: robloxLink ? { connected: true, robloxId: robloxLink.robloxId, robloxUsername: robloxLink.robloxUsername } : { connected: false },
+                activeWebSessions: activeSessionsCount
+            },
+            dataRetention: {
+                inspectionLatencyTargetMs: 4,
+                maxVolatileRamCeilingMs: 25,
+                persistentChatRetentionMs: 0,
+                encryptionAlgorithm: 'AES-256-GCM',
+                selfServiceErasureCommand: '/mycard',
+                thirdPartyDependencies: [
+                    { service: 'Discord API & Gateway', purpose: 'OAuth2 login, slash commands, role & AutoMod execution' },
+                    { service: 'Google Fonts & FontAwesome CDN (SRI pinned)', purpose: 'Typography & vector UI icons (strict referrer isolation)' },
+                    { service: 'Cloudflare Edge & Proxy Tunnel', purpose: 'TLS termination, DDoS mitigation & optional privacy analytics' }
+                ]
+            },
+            auditHistory: {
+                actionLogs: (recentActions || []).map(a => ({
+                    id: a.id,
+                    guildId: a.guildId,
+                    action: a.action || a.actionType,
+                    details: a.details || a.summary || '',
+                    createdAt: a.createdAt
+                })),
+                teamProfileAudits: teamAudits
+            },
+            privacySettings: {
+                hideTeamUserId: prefs ? !!prefs.teamCardHideUserId : true,
+                showTeamAvailability: prefs ? !!prefs.teamCardShowAvailability : false
+            }
+        });
+    } catch (e) {
+        return handleRouteError(res, e, '/api/security-center/overview');
     }
 });
 
@@ -6841,8 +7084,12 @@ app.get(['/slash-commands', '/slash-commands.html'], ipRateLimiter, (req, res) =
     res.sendFile(getWebFilePath('slash-commands.html'));
 });
 
-app.get('/ai', ipRateLimiter, (req, res) => {
-    res.sendFile(getWebFilePath('AI.html'));
+app.get(['/ai', '/ai.html'], ipRateLimiter, (req, res) => {
+    if (req.path !== '/ai' && req.path !== '/ai.html') {
+        return res.redirect(301, '/ai');
+    }
+    const aiLower = getWebFilePath('ai.html');
+    res.sendFile(fs.existsSync(aiLower) ? aiLower : getWebFilePath('AI.html'));
 });
 
 app.get('/ai-studio', ipRateLimiter, (req, res) => {
@@ -7074,7 +7321,7 @@ app.get('/telemetry.json', ipRateLimiter, (req, res) => {
         res.json({
             serverCount: 90,
             memberCount: 9672,
-            commandCount: 69,
+            commandCount: require('./utils/commandStats').getAuthoritativeCommandCount(client),
             ping: 38,
             version: '5.0.0',
             founder: 'Damien Adams (Vaztinix)',
@@ -7103,40 +7350,31 @@ app.get(['/tester', '/tester.html', '/tester-portal', '/tester-portal.html'], ip
 
 // Robots.txt & Sitemap.xml for Search Engine Indexing (Including Damien Adams / Nora 5.0)
 app.get('/robots.txt', (req, res) => {
+    const robotsPath = getWebFilePath('robots.txt');
+    if (fs.existsSync(robotsPath)) {
+        res.type('text/plain');
+        return res.sendFile(robotsPath);
+    }
     res.type('text/plain');
     res.send(`User-agent: *
 Allow: /
-Allow: /team
-Allow: /docs
-Allow: /slash-commands
-Allow: /legal
-Allow: /support
-Allow: /verify
-Allow: /status
-Allow: /install
-Allow: /ai
-Allow: /games
-Allow: /arcade
-Allow: /billing
+Disallow: /api/
+Disallow: /admin/
+Disallow: /owner
+Disallow: /owner.html
 Sitemap: https://vaztinix.dev/sitemap.xml`);
 });
 
 app.get('/sitemap.xml', (req, res) => {
+    const smPath = getWebFilePath('sitemap.xml');
+    if (fs.existsSync(smPath)) {
+        res.type('application/xml');
+        return res.sendFile(smPath);
+    }
     res.type('application/xml');
     res.send(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://vaztinix.dev/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://vaztinix.dev/team</loc><changefreq>daily</changefreq><priority>0.95</priority></url>
-  <url><loc>https://vaztinix.dev/docs</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://vaztinix.dev/slash-commands</loc><changefreq>weekly</changefreq><priority>0.88</priority></url>
-  <url><loc>https://vaztinix.dev/support</loc><changefreq>weekly</changefreq><priority>0.85</priority></url>
-  <url><loc>https://vaztinix.dev/status</loc><changefreq>hourly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://vaztinix.dev/ai</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://vaztinix.dev/verify</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://vaztinix.dev/games</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://vaztinix.dev/arcade</loc><changefreq>weekly</changefreq><priority>0.75</priority></url>
-  <url><loc>https://vaztinix.dev/billing</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://vaztinix.dev/legal</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>`);
 });
 

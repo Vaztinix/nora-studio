@@ -12,7 +12,7 @@ Every deployment package validates your computer or VPS before installing. **Nor
 | Package | What It Runs | Minimum RAM | Recommended RAM | Minimum Free Storage | Recommended Storage |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **`@nora-studio/site`** (Web Studio Only) | Control panel, Server Manager, Docs, Legal, Status & Team site (Bot offline) | **1,024 MB (1 GB)** | 2,048 MB (2 GB) | **500 MB** | 1.5 GB |
-| **`@nora-studio/bot`** (Discord Bot Only) | Headless Discord bot gateway, 69 commands, AutoMod & Anti-Nuke | **1,024 MB (1 GB)** | 2,048 MB (2 GB) | **600 MB** | 2.0 GB |
+| **`@nora-studio/bot`** (Discord Bot Only) | Headless Discord bot gateway, 72 commands, AutoMod & Anti-Nuke | **1,024 MB (1 GB)** | 2,048 MB (2 GB) | **600 MB** | 2.0 GB |
 | **`@nora-studio/full`** (Full Suite) | Discord Bot + Web Studio + NoraAI 1.0.0 + Roblox Sync + SQLite Vault | **2,048 MB (2 GB)** | 4,096 MB (4 GB) | **1,200 MB (1.2 GB)** | 4.0 GB |
 
 > **Important Agreement:** Before provisioning files, you must accept the **Nora Studio Terms of Service, Privacy Policy, and Zero-Tolerance Child Safety Policy** (`/legal`).
@@ -80,12 +80,13 @@ If you want Nora running inside Discord (`@nora-studio/bot` or `@nora-studio/ful
    - Copy the **Client ID** and keep it somewhere safe for Step 4.
    - Click **Reset Secret** -> **Copy Client Secret** -> keep it private! Never share this with anyone.
    - Under **Redirects**, click **Add Redirect**, paste **`http://localhost:3000/dashboard`**, and click **Save Changes** at the bottom!
-4. **Copy your Bot Token & Turn On All 3 Privileged Intents:**
+4. **Copy your Bot Token & Select Least-Privilege Gateway Intents:**
    - Click **Bot** in the left menu.
-   - Scroll down to **Privileged Gateway Intents** and switch **ON** all three toggles:
-     - **Presence Intent**
-     - **Server Members Intent**
-     - **Message Content Intent**
+   - **Privacy-First Default (`NORA_INTENT_PROFILE=minimal` — recommended)**: Nora's native **`/` Slash Commands** and **`@Nora` mentions** operate cleanly with **ALL 3 Privileged Gateway Intents turned OFF**.
+   - **Optional Standard / Full Intents (`NORA_INTENT_PROFILE=standard|full`)**: Enable only the toggles your server actually needs:
+     - **Message Content Intent (`NORA_ENABLE_MESSAGE_CONTENT=true`)**: Optional. Grants access to message text strictly in volatile RAM (`< 4 ms` fast-path / `< 25 ms` ceiling / `0 ms` disk storage) for keyword autoresponders, Anti-Scam link scanning, and retiring prefix commands until **Feb 25, 2027**. Leave **OFF** if using `/` + `@Nora` only.
+     - **Server Members Intent (`NORA_ENABLE_MEMBERS=true`)**: Optional. Enables welcome/goodbye cards, join-gate verification, and autorole triggers (`standard` or `full`).
+     - **Presence Intent (`NORA_ENABLE_PRESENCES=true`)**: Optional (`full` only). Enables opt-in Team Card availability dots and promoter activity status checks.
    - Click **Save Changes**.
    - Scroll up and click **Reset Token** -> **Yes, do it!** -> **Copy**. Paste it nowhere public!
 5. **Invite the Bot to Your Test Discord Server:**
@@ -159,7 +160,7 @@ docker compose --profile full up -d   # Full Suite
 | :--- | :--- | :--- |
 | **`Unable to install due to low Storage / RAM`** | Device or target drive lacks minimum required RAM or free disk space. | Free disk space on your target drive, or choose `Web Studio Only` (`500 MB` disk / `1 GB` RAM min). |
 | **`TOKEN is invalid` or Bot won't come online** | Extra spaces in `.env` or you copied `Client Secret` instead of `Bot Token`. | Open Developer Portal -> **Bot** -> **Reset Token** and paste the long token as `TOKEN=...` with no quotes or spaces. |
-| **`Disallowed intents`** | One of the 3 Privileged Gateway Intents was left OFF. | Turn ON **Presence**, **Server Members**, and **Message Content** intents under **Bot** in Discord Developer Portal. |
+| **`Disallowed intents`** | Your `.env` requests a privileged intent (`NORA_INTENT_PROFILE=standard|full`) that is toggled OFF in Discord Developer Portal. | Either match `.env` to `NORA_INTENT_PROFILE=minimal` (`/` + `@Nora` with zero privileged intents) or toggle ON only the specific matching intent under **Bot** in Discord Developer Portal. |
 | **Discord login says `Invalid OAuth2 redirect_uri`** | Discord Redirect URL doesn't match the site URL. | Under **OAuth2 -> Redirects**, make sure `http://localhost:3000/dashboard` matches your `.env` `PORT`. |
 | **`EADDRINUSE: port 3000 already in use`** | Another terminal or app is already using port 3000. | Change `PORT=3001` in `.env` (or close the existing Node terminal) and update your OAuth redirect URL. |
 | **Need help from humans?** | Configuration or security question | Visit **`/support`** on the website or ask in our official Discord server. |

@@ -6,8 +6,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: blob: https: http:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000 https://users.roblox.com https://presence.roblox.com https://thumbnails.roblox.com https://api.klipy.com https://*.klipy.com https://tenor.googleapis.com https://api.giphy.com https://cloudflareinsights.com; object-src 'none'; base-uri 'self';">
     <title>Nora 5.0 — Server Manager & Workspace</title>
     <meta name="author" content="Damien Adams (Vaztinix)">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://vaztinix.dev/dashboard">
+    <meta property="og:url" content="https://vaztinix.dev/dashboard">
     <meta name="description" content="Linear-inspired Discord server manager engineered by Damien Adams (Vaztinix). Manage AutoMod, Adaptive Slowmode, Roblox Sync, Starboard V3, Leveling, and Local Neural Copilot.">
     <link rel="stylesheet" href="/flux-ui.css?v=5.5">
     <script src="/flux-ui.js?v=5.5" defer></script>
@@ -15,7 +19,7 @@
     <link rel="manifest" href="/manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-    <script src="/translate.js?v=5.6"></script>
+    <script src="/translate.js?v=5.7"></script>
     <script>
         if (window.location.hash && window.location.hash.includes('state=nora_tester_portal')) {
             window.location.replace('/tester' + window.location.hash);
@@ -8955,8 +8959,11 @@
                         <h1 style="font-size: 1.6rem; font-weight: 800; color: #ffffff; margin: 0 0 6px 0; letter-spacing: -0.02em; text-align: left;">Settings</h1>
                         <p style="color: rgba(255, 255, 255, 0.78); font-size: 0.9rem; font-weight: 400; line-height: 1.5; margin: 0; text-align: left;">Manage your account details, glass appearance opacity &amp; blur, Website &amp; Discord In-App Languages, and notification settings.</p>
                     </div>
-                    <div style="display: flex; gap: 10px; align-items: center; flex-shrink: 0;">
-                        <button type="button" onclick="loadUserEntitlements(); if(typeof loadUserProfile==='function') loadUserProfile();" class="nora-sleek-header-btn">
+                    <div style="display: flex; gap: 10px; align-items: center; flex-shrink: 0; flex-wrap: wrap;">
+                        <button type="button" onclick="document.getElementById('security-center')?.scrollIntoView({behavior:'smooth'}); if(typeof window.loadSecurityCenterOverview==='function') window.loadSecurityCenterOverview();" class="nora-sleek-header-btn" style="border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc;">
+                            <i class="fas fa-shield-halved"></i> <span>Security Center</span>
+                        </button>
+                        <button type="button" onclick="loadUserEntitlements(); if(typeof loadUserProfile==='function') loadUserProfile(); if(typeof window.loadSecurityCenterOverview==='function') window.loadSecurityCenterOverview();" class="nora-sleek-header-btn">
                             <i class="fas fa-sync-alt"></i> <span>Refresh Settings</span>
                         </button>
                     </div>
@@ -9471,6 +9478,88 @@
                         <h4 style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-bottom: 10px; font-weight: 700;">Active Tasks</h4>
                         <div id="active-reminders-list" style="display: flex; flex-direction: column; gap: 8px;">
                             <div style="font-size: 0.75rem; color: var(--muted); text-align: center; padding: 12px; border: 1px dashed rgba(255,255,255,0.06); border-radius: 8px; background: rgba(0,0,0,0.1);">No active reminders.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 🛡️ SECURITY CENTER (Intents, Connected Accounts, Retention & Audit History + Safe Simulation) -->
+                <div id="security-center" class="panel" style="margin-top: 20px; background: radial-gradient(circle at top left, rgba(56, 189, 248, 0.08) 0%, rgba(14, 17, 28, 0.85) 60%); border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 18px; padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.32);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); display: flex; align-items: center; justify-content: center; color: #7dd3fc; font-size: 1.15rem;">
+                                <i class="fas fa-shield-halved"></i>
+                            </div>
+                            <div>
+                                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <h3 style="margin: 0; font-size: 1.12rem; font-weight: 800; color: #fff;">Security Center &amp; Transparency</h3>
+                                    <span id="sc-intent-profile-pill" style="font-size: 0.7rem; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.35); color: #34d399;">Least-Privilege Posture</span>
+                                </div>
+                                <p style="margin: 3px 0 0; font-size: 0.79rem; color: rgba(255,255,255,0.68);">Live inspection of requested Discord intents, connected accounts, volatile RAM retention bounds, audit history, read-only guild audits, and dry-run moderation simulations.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="loadSecurityCenterOverview()" class="btn-outline" style="font-size: 0.78rem; padding: 7px 13px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.14); color: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="fas fa-rotate"></i> Refresh Security Posture
+                        </button>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px;">
+                        <div style="background: rgba(8, 10, 16, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
+                            <div style="font-size: 0.76rem; font-weight: 700; color: #7dd3fc; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;"><i class="fas fa-key"></i> Discord Intents &amp; Permissions</div>
+                            <div id="sc-intents-list" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.55;">Loading intent posture...</div>
+                        </div>
+
+                        <div style="background: rgba(8, 10, 16, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
+                            <div style="font-size: 0.76rem; font-weight: 700; color: #a78bfa; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;"><i class="fas fa-link"></i> Connected Accounts &amp; Sessions</div>
+                            <div id="sc-accounts-list" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.55;">Loading connected account summary...</div>
+                        </div>
+
+                        <div style="background: rgba(8, 10, 16, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
+                            <div style="font-size: 0.76rem; font-weight: 700; color: #34d399; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;"><i class="fas fa-memory"></i> Data Retention &amp; Dependencies</div>
+                            <div id="sc-retention-list" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.55;">Loading retention policy...</div>
+                        </div>
+
+                        <div style="background: rgba(8, 10, 16, 0.72); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
+                            <div style="font-size: 0.76rem; font-weight: 700; color: #fbbf24; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;"><i class="fas fa-clock-rotate-left"></i> Audit History</div>
+                            <div id="sc-audit-history" style="font-size: 0.78rem; color: #cbd5e1; max-height: 165px; overflow-y: auto; line-height: 1.48;">Loading audit events...</div>
+                        </div>
+                    </div>
+
+                    <!-- Read-Only Guild Audit & Test-Guild Simulation Workbench -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;">
+                        <div style="background: rgba(8, 10, 16, 0.78); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <span style="font-size: 0.86rem; font-weight: 700; color: #fff;"><i class="fas fa-magnifying-glass-chart" style="color: #34d399;"></i> Read-Only Guild Audit</span>
+                                <span style="font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; background: rgba(52,211,153,0.12); color: #34d399; border: 1px solid rgba(52,211,153,0.3);">Zero Mutations</span>
+                            </div>
+                            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <select id="sc-guild-select" style="flex: 1; min-width: 180px; background: #0f1016; border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem;">
+                                    <option value="">Select server to audit...</option>
+                                </select>
+                                <button type="button" onclick="runGuildSecurityAudit('sc')" class="config-btn" style="background: #10b981; color: #052e16; font-weight: 700; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">Run Audit</button>
+                            </div>
+                            <div id="sc-audit-result" style="font-size: 0.78rem; color: #9ca3af; line-height: 1.5;">Select a guild and click Run Audit to check role hierarchy, Admin roles, AutoMod, and verification posture without changing live settings.</div>
+                        </div>
+
+                        <div style="background: rgba(8, 10, 16, 0.78); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+                                <span style="font-size: 0.86rem; font-weight: 700; color: #fff;"><i class="fas fa-flask" style="color: #38bdf8;"></i> Test-Guild Simulation Mode</span>
+                                <span style="font-size: 0.68rem; padding: 2px 7px; border-radius: 999px; background: rgba(56,189,248,0.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3);">Dry-Run Only</span>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                                <select id="sc-sim-action" style="background: #0f1016; border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem;">
+                                    <option value="ban">Simulate Ban</option>
+                                    <option value="quarantine">Simulate Quarantine</option>
+                                    <option value="purge">Simulate Purge (25)</option>
+                                    <option value="bulkrole">Simulate Bulk Role</option>
+                                    <option value="lock">Simulate Channel Lock</option>
+                                </select>
+                                <input type="text" id="sc-sim-target" placeholder="Optional Target ID" style="background: #0f1016; border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem;">
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+                                <input type="text" id="sc-sim-reason" placeholder="Simulation reason (dry-run audit test)" style="flex: 1; background: #0f1016; border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 0.8rem;">
+                                <button type="button" onclick="runGuildActionSimulation('sc')" class="config-btn" style="background: #38bdf8; color: #082f49; font-weight: 700; border: none; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">Simulate</button>
+                            </div>
+                            <div id="sc-sim-result" style="font-size: 0.78rem; color: #9ca3af; line-height: 1.5;">Pre-flights bot hierarchy, blockers, and audit previews before touching any live guild state.</div>
                         </div>
                     </div>
                 </div>
@@ -10533,6 +10622,9 @@
                         <button type="button" class="safety-subnav-btn" style="padding: 9px 18px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.08); background: transparent; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;" onclick="switchSafetySubnav('logs', this)">
                             <i class="fas fa-list-check" style="color: #f59e0b;"></i> Audit Cases & Logs
                         </button>
+                        <button type="button" class="safety-subnav-btn" style="padding: 9px 18px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.08); background: transparent; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; transition: all 0.2s;" onclick="switchSafetySubnav('audit-sim', this)">
+                            <i class="fas fa-flask" style="color: #38bdf8;"></i> Audit &amp; Simulation
+                        </button>
                     </div>
 
                     <!-- ================= SUBVIEW 1: AUTOMOD RULES ================= -->
@@ -11130,6 +11222,42 @@
                                         </tr>
                                     </tbody>
                                 </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= SUBVIEW 5: READ-ONLY GUILD AUDIT & TEST-GUILD SIMULATION ================= -->
+                    <div id="safety-sub-audit-sim" class="safety-subview" style="display: none;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px;">
+                            <div class="panel" style="margin: 0; padding: 20px; border: 1px solid rgba(52, 211, 153, 0.25); border-radius: 16px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                                    <h3 style="margin: 0; font-size: 1.05rem; color: #fff;"><i class="fas fa-shield-halved" style="color: #34d399;"></i> Read-Only Guild Audit</h3>
+                                    <button type="button" onclick="runGuildSecurityAudit('tab')" class="config-btn" style="background: #10b981; color: #052e16; font-weight: 700; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 0.8rem;">Run Guild Audit</button>
+                                </div>
+                                <p style="margin: 0 0 12px; font-size: 0.8rem; color: var(--muted);">Checks Bot Role Hierarchy, dangerous Admin roles, intent scope, AutoMod, Anti-Nuke &amp; verification configuration without altering server data.</p>
+                                <div id="tab-audit-result" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.55;">Click Run Guild Audit to analyze this server safely.</div>
+                            </div>
+
+                            <div class="panel" style="margin: 0; padding: 20px; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 16px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+                                    <h3 style="margin: 0; font-size: 1.05rem; color: #fff;"><i class="fas fa-flask" style="color: #38bdf8;"></i> High-Impact Action Simulation</h3>
+                                    <span style="font-size: 0.7rem; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,0.14); color: #7dd3fc;">mutatedLiveGuild: false</span>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+                                    <select id="tab-sim-action" style="background: #0f1016; border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 9px 10px; border-radius: 8px; font-size: 0.82rem;">
+                                        <option value="ban">Ban Member (Dry-Run)</option>
+                                        <option value="quarantine">Quarantine User (Dry-Run)</option>
+                                        <option value="purge">Bulk Purge (Dry-Run)</option>
+                                        <option value="bulkrole">Bulk Role Assignment (Dry-Run)</option>
+                                        <option value="lock">Channel Lockdown (Dry-Run)</option>
+                                    </select>
+                                    <input type="text" id="tab-sim-target" placeholder="Target User / Role / Channel ID" style="background: #0f1016; border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 9px 10px; border-radius: 8px; font-size: 0.82rem;">
+                                </div>
+                                <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                                    <input type="text" id="tab-sim-reason" placeholder="Audit reason to preview..." style="flex: 1; background: #0f1016; border: 1px solid rgba(255,255,255,0.14); color: #fff; padding: 9px 10px; border-radius: 8px; font-size: 0.82rem;">
+                                    <button type="button" onclick="runGuildActionSimulation('tab')" class="config-btn" style="background: #38bdf8; color: #082f49; font-weight: 700; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.82rem;">Run Simulation</button>
+                                </div>
+                                <div id="tab-sim-result" style="font-size: 0.8rem; color: #cbd5e1; line-height: 1.55;">Previews blockers, target hierarchy validity, and expected audit case output without modifying Discord.</div>
                             </div>
                         </div>
                     </div>
@@ -26461,7 +26589,13 @@
                 return true;
             }
 
-            // 4. Settings sub-destinations
+            // 4. Settings & Security Center sub-destinations
+            if (/^(security-?center|security-?posture|audit-?history)$/.test(norm)) {
+                showTab('prefs');
+                if (typeof window.loadSecurityCenterOverview === 'function') window.loadSecurityCenterOverview();
+                scrollToInView(document.getElementById('view-prefs'), '#security-center');
+                return true;
+            }
             if (/^(settings|prefs|preferences|language|push-?notifications|device-?push|sessions|appearance|premium-?center)$/.test(norm)) {
                 showTab('prefs');
                 if (norm !== 'settings' && norm !== 'prefs' && norm !== 'preferences') {
@@ -26777,6 +26911,7 @@
                         loadUserEntitlements();
                         fetchSessions();
                         startPairedDevicesPolling();
+                        if (typeof window.loadSecurityCenterOverview === 'function') window.loadSecurityCenterOverview();
                         if (typeof window.injectDashboardBackgroundStudioUI === 'function') window.injectDashboardBackgroundStudioUI();
                         const savedBg = JSON.parse(localStorage.getItem('nora_user_dashboard_bg') || 'null');
                         const bgUrl = savedBg?.url || document.getElementById('user-pref-dashboardBgImage')?.value;
@@ -44996,6 +45131,200 @@ window.fetchRobloxStatus = async function(t) {
                     setTimeout(() => setWorkStatus(false, '', 0, 'READY'), 900);
                 }
             }, 300);
+        };
+    })();
+    </script>
+
+    <script>
+    (function() {
+        function getScApiBase() {
+            if (typeof window.getApiBaseUrl === 'function') return window.getApiBaseUrl();
+            if (window.__NORA_API_BASE_URL__) return window.__NORA_API_BASE_URL__;
+            const h = window.location.hostname;
+            if (h === 'localhost' || h === '127.0.0.1' || !h) return window.location.origin || 'http://localhost:3000';
+            if (h.includes('vaztinix.dev')) return 'https://api.vaztinix.dev';
+            return window.location.origin || 'http://localhost:3000';
+        }
+        function getScToken() {
+            return sessionStorage.getItem('discord_token') ||
+                localStorage.getItem('nora_auth_token') ||
+                localStorage.getItem('nora_discord_token') ||
+                localStorage.getItem('discord_token') ||
+                localStorage.getItem('discord_token_val') ||
+                localStorage.getItem('token') || '';
+        }
+        function escSc(v) {
+            return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function syncScGuildSelect() {
+            const sel = document.getElementById('sc-guild-select');
+            if (!sel) return;
+            const guilds = Array.isArray(window.userGuilds) ? window.userGuilds.filter(g => g && g.hasBot !== false) : [];
+            const activeGid = String(window.currentGuildId || window.currentServerId || (window.currentGuild && window.currentGuild.id) || '');
+            const currentVal = sel.value;
+            sel.innerHTML = '';
+            const defOpt = document.createElement('option');
+            defOpt.value = '';
+            defOpt.textContent = guilds.length ? 'Choose a server to audit...' : 'Open Servers tab to load guilds...';
+            sel.appendChild(defOpt);
+            guilds.forEach(g => {
+                const o = document.createElement('option');
+                o.value = g.id;
+                o.textContent = g.name || g.id;
+                if ((currentVal && String(g.id) === currentVal) || (!currentVal && activeGid && String(g.id) === activeGid)) {
+                    o.selected = true;
+                }
+                sel.appendChild(o);
+            });
+            if (!sel.value && guilds.length > 0) sel.value = guilds[0].id;
+        }
+
+        window.loadSecurityCenterOverview = async function() {
+            syncScGuildSelect();
+            const tok = getScToken();
+            const intentsEl = document.getElementById('sc-intents-list');
+            const accountsEl = document.getElementById('sc-accounts-list');
+            const retentionEl = document.getElementById('sc-retention-list');
+            const auditEl = document.getElementById('sc-audit-history');
+            const pillEl = document.getElementById('sc-intent-profile-pill');
+            if (!tok) {
+                if (intentsEl) intentsEl.textContent = 'Sign in with Discord to inspect live Security Center posture.';
+                return;
+            }
+            try {
+                const res = await fetch(`${getScApiBase()}/api/security-center/overview?_t=${Date.now()}`, {
+                    headers: { Authorization: `Bearer ${tok}` }
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.success) {
+                    if (intentsEl) intentsEl.textContent = data.error || 'Unable to load Security Center.';
+                    return;
+                }
+                if (pillEl && data.intents?.profile) {
+                    pillEl.textContent = `Intent Profile: ${String(data.intents.profile).toUpperCase()}`;
+                }
+                if (intentsEl && Array.isArray(data.intents?.list)) {
+                    intentsEl.innerHTML = data.intents.list.map(it => {
+                        const badge = it.enabled
+                            ? '<span style="color:#34d399;font-weight:700;">ON</span>'
+                            : '<span style="color:#9ca3af;font-weight:700;">OFF</span>';
+                        return `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><strong>${escSc(it.name)}</strong> (${badge})<div style="font-size:0.72rem;color:#9ca3af;">${escSc(it.purpose)}</div></div>`;
+                    }).join('');
+                }
+                if (accountsEl && data.connectedAccounts) {
+                    const disc = data.connectedAccounts.discord;
+                    const rbx = data.connectedAccounts.roblox;
+                    accountsEl.innerHTML = `
+                        <div style="padding:4px 0;"><strong>Discord:</strong> ${escSc(disc?.username || 'Not linked')} ${disc?.verified ? '<span style="color:#34d399;">(Verified)</span>' : ''}</div>
+                        <div style="padding:4px 0;"><strong>Roblox Open Cloud:</strong> ${rbx?.linked ? `<span style="color:#34d399;">Linked (@${escSc(rbx.username || rbx.id)})</span>` : '<span style="color:#9ca3af;">Not linked</span>'}</div>
+                        <div style="padding:4px 0;"><strong>Active Web Sessions:</strong> ${Number(data.connectedAccounts.activeWebSessions || 1)}</div>
+                        <div style="padding:4px 0;"><strong>Registered Commands:</strong> ${Number(data.commandCount || 72)} commands</div>
+                    `;
+                }
+                if (retentionEl && data.dataRetention) {
+                    const r = data.dataRetention;
+                    const deps = Array.isArray(r.thirdPartyDependencies) ? r.thirdPartyDependencies.join(', ') : '';
+                    retentionEl.innerHTML = `
+                        <div style="padding:3px 0;"><strong>RAM Inspection:</strong> &lt; ${r.inspectionLatencyTargetMs || 4} ms fast-path (&lt; ${r.maxVolatileRamCeilingMs || 25} ms max ceiling)</div>
+                        <div style="padding:3px 0;"><strong>Persistent Chat Storage:</strong> ${r.persistentChatRetentionMs ?? 0} ms (Zero-Access)</div>
+                        <div style="padding:3px 0;"><strong>Encryption:</strong> ${escSc(r.encryptionAlgorithm || 'AES-256-GCM')}</div>
+                        <div style="padding:3px 0;"><strong>Self-Erase:</strong> <code>${escSc(r.selfServiceErasureCommand || '/mycard')}</code></div>
+                        ${deps ? `<div style="padding:3px 0;font-size:0.72rem;color:#9ca3af;"><strong>External Assets:</strong> ${escSc(deps)}</div>` : ''}
+                    `;
+                }
+                if (auditEl && data.auditHistory) {
+                    const teamEvents = Array.isArray(data.auditHistory.teamProfileAudits) ? data.auditHistory.teamProfileAudits : [];
+                    const srvEvents = Array.isArray(data.auditHistory.actionLogs) ? data.auditHistory.actionLogs : [];
+                    const rows = [
+                        ...teamEvents.map(e => ({ ts: e.timestamp, text: `Team Card: ${e.action} (${(e.changedFields || []).join(', ') || 'profile'})` })),
+                        ...srvEvents.map(e => ({ ts: e.timestamp || e.createdAt, text: `Action: ${e.action || e.type || 'update'} ${e.reason ? '— ' + e.reason : ''}` }))
+                    ].sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0)).slice(0, 12);
+                    auditEl.innerHTML = rows.length
+                        ? rows.map(r => `<div style="padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.05);"><span>${escSc(r.text)}</span> <span style="color:#6b7280;font-size:0.7rem;">(${r.ts ? new Date(r.ts).toLocaleString() : 'recent'})</span></div>`).join('')
+                        : 'No recent audit events recorded on this account yet.';
+                }
+            } catch (err) {
+                if (intentsEl) intentsEl.textContent = 'Error loading Security Center overview.';
+            }
+        };
+
+        window.runGuildSecurityAudit = async function(prefix) {
+            const outEl = document.getElementById(prefix === 'tab' ? 'tab-audit-result' : 'sc-audit-result');
+            const selEl = document.getElementById('sc-guild-select');
+            const gid = prefix === 'tab'
+                ? (window.currentGuildId || window.currentServerId || (window.currentGuild && window.currentGuild.id) || '')
+                : (selEl?.value || window.currentGuildId || window.currentServerId || '');
+            const tok = getScToken();
+            if (!outEl) return;
+            if (!tok) { outEl.textContent = 'Sign in with Discord first.'; return; }
+            if (!gid) { outEl.textContent = 'Select a server first to run the read-only audit.'; return; }
+            outEl.textContent = 'Running read-only guild security audit...';
+            try {
+                const res = await fetch(`${getScApiBase()}/api/guilds/${encodeURIComponent(gid)}/security-audit?_t=${Date.now()}`, {
+                    headers: { Authorization: `Bearer ${tok}` }
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok || !d.success) {
+                    outEl.textContent = d.error || `Audit failed (HTTP ${res.status})`;
+                    return;
+                }
+                const findingsHtml = (d.findings || []).map(f => {
+                    const col = f.severity === 'high' ? '#f87171' : (f.severity === 'medium' ? '#fbbf24' : '#34d399');
+                    return `<div style="margin-top:6px;padding:7px 9px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid ${col}44;"><strong style="color:${col};">[${escSc(String(f.severity || 'info').toUpperCase())}] ${escSc(f.title)}</strong><div style="font-size:0.74rem;color:#9ca3af;margin-top:2px;">${escSc(f.recommendation)}</div></div>`;
+                }).join('');
+                outEl.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+                        <strong style="color:#fff;">${escSc(d.guildName || gid)} — Security Score: <span style="color:#34d399;">${Number(d.score ?? 0)}/100</span></strong>
+                        <span style="font-size:0.72rem;color:#7dd3fc;">Bot Role: ${escSc(d.botHighestRole || 'Standard')} • Admin Roles: ${Number(d.adminRolesCount ?? 0)}</span>
+                    </div>
+                    ${findingsHtml || '<div style="color:#34d399;">No issues flagged.</div>'}
+                `;
+            } catch (err) {
+                outEl.textContent = 'Network error running guild security audit.';
+            }
+        };
+
+        window.runGuildActionSimulation = async function(prefix) {
+            const p = prefix === 'tab' ? 'tab' : 'sc';
+            const outEl = document.getElementById(p + '-sim-result');
+            const action = document.getElementById(p + '-sim-action')?.value || 'ban';
+            const targetId = document.getElementById(p + '-sim-target')?.value.trim() || '';
+            const reason = document.getElementById(p + '-sim-reason')?.value.trim() || 'Dry-run preflight verification';
+            const selEl = document.getElementById('sc-guild-select');
+            const gid = p === 'tab'
+                ? (window.currentGuildId || window.currentServerId || (window.currentGuild && window.currentGuild.id) || '')
+                : (selEl?.value || window.currentGuildId || window.currentServerId || '');
+            const tok = getScToken();
+            if (!outEl) return;
+            if (!tok) { outEl.textContent = 'Sign in with Discord first.'; return; }
+            if (!gid) { outEl.textContent = 'Select a server first to simulate an action.'; return; }
+            outEl.textContent = 'Simulating action (dry-run — zero changes to server)...';
+            try {
+                const res = await fetch(`${getScApiBase()}/api/guilds/${encodeURIComponent(gid)}/simulate-action`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok}` },
+                    body: JSON.stringify({ action, targetId, channelId: action === 'lock' ? targetId : undefined, roleId: action === 'bulkrole' ? targetId : undefined, reason })
+                });
+                const d = await res.json().catch(() => ({}));
+                if (!res.ok || !d.success) {
+                    outEl.textContent = d.error || `Simulation failed (HTTP ${res.status})`;
+                    return;
+                }
+                const statusCol = d.wouldSucceed ? '#34d399' : '#fbbf24';
+                const blockersHtml = Array.isArray(d.blockers) && d.blockers.length
+                    ? `<div style="margin-top:5px;color:#fca5a5;"><strong>Blockers:</strong> ${d.blockers.map(escSc).join('; ')}</div>`
+                    : '';
+                const effectsHtml = Array.isArray(d.previewEffects) && d.previewEffects.length
+                    ? `<ul style="margin:5px 0 0 16px;padding:0;color:#cbd5e1;font-size:0.75rem;">${d.previewEffects.map(e => `<li>${escSc(e)}</li>`).join('')}</ul>`
+                    : '';
+                outEl.innerHTML = `
+                    <div><strong style="color:${statusCol};">${d.wouldSucceed ? 'PREFLIGHT PASSED' : 'BLOCKED BY SAFETY CHECK'}</strong> &bull; <span style="color:#7dd3fc;">mutatedLiveGuild: ${String(Boolean(d.mutatedLiveGuild))}</span></div>
+                    ${blockersHtml}
+                    ${effectsHtml}
+                `;
+            } catch (err) {
+                outEl.textContent = 'Network error running simulation.';
+            }
         };
     })();
     </script>

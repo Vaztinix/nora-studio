@@ -8,7 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nora 5.0 — Live System Status & Telemetry</title>
   <meta name="author" content="Damien Adams (Vaztinix)">
+  <meta name="description" content="Live and preserved uptime monitoring, WebSocket gateway latency history, and incident tracking for Nora 5.0.">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/status">
+  <meta property="og:url" content="https://vaztinix.dev/status">
     <link rel="icon" type="image/png" href="/nora.png">
+    <script src="/translate.js?v=5.7" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
     <style>
@@ -1267,7 +1272,7 @@
             <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
             <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
             <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
-            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; shard feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
           </div>
         </div>
@@ -1286,7 +1291,7 @@
           <div class="linear-nav-dropdown">
             <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
             <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">6H &amp; 24-hour ping telemetry chart</span></a>
-            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated status &amp; server counts</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>
         </div>
@@ -1454,6 +1459,17 @@
             <!-- Shard cards injected dynamically -->
         </div>
 
+        <figure class="nora-media-card nora-media-inline-banner" style="margin:0 0 26px 0;">
+            <div class="nora-media-frame">
+                <img src="/media/nora-status-telemetry.jpg" alt="Nora Cluster Telemetry &amp; WebSocket Wave Monitor" loading="lazy">
+            </div>
+            <figcaption style="margin-top:0;">
+                <span class="nora-media-locale-tag" data-nora-locale-badge style="margin-top:0;margin-bottom:6px;">Live &amp; Preserved Telemetry</span><br>
+                <strong style="color:#f8fafc;display:block;margin-bottom:4px;font-size:0.92rem;">Public Uptime Continuity &amp; Operator Isolation</strong>
+                Downtime snapshots and sanitized incident records preserve outage timestamps across restarts while internal memory, heap, and capacity diagnostics remain protected behind operator auth. Embed live stats cleanly via <a href="/docs#public-api" style="color:#7dd3fc;">/api/public/stats</a>.
+            </figcaption>
+        </figure>
+
         <!-- Incident History -->
         <div class="section-header">
             <div class="section-title">
@@ -1470,7 +1486,7 @@
                 <button type="button" class="inc-filter-btn" onclick="setIncidentFilter('maintenance', this)">Maintenance</button>
                 <button type="button" class="inc-filter-btn" onclick="setIncidentFilter('ongoing', this)">Ongoing</button>
             </div>
-            <input type="text" id="status-incident-search" class="inc-search-input" placeholder="Search INC- ID, component, or trigger..." oninput="setIncidentQuery(this.value)">
+            <input type="text" id="status-incident-search" class="inc-search-input" placeholder="Search INC- ID or affected component..." oninput="setIncidentQuery(this.value)">
         </div>
 
         <div id="incidents-container" class="incident-list">
@@ -1675,7 +1691,7 @@
                 if (filterKey === 'maintenance' && sev !== 'maintenance') return false;
                 if (filterKey === 'ongoing' && inc.isResolved) return false;
                 if (query) {
-                    const hay = `${inc.incidentCode || ''} ${inc.id || ''} ${inc.title || ''} ${inc.message || ''} ${inc.component || ''} ${inc.trigger || ''} ${inc.source || ''} ${inc.author || ''}`.toLowerCase();
+                    const hay = `${inc.incidentCode || ''} ${inc.id || ''} ${inc.title || ''} ${inc.message || ''} ${inc.component || ''}`.toLowerCase();
                     if (!hay.includes(query)) return false;
                 }
                 return true;
@@ -1723,13 +1739,9 @@
                 const metaParts = [];
                 metaParts.push(`<span><strong>Shard</strong> #${escapeStatusHtml(inc.shardId ?? 0)}</span>`);
                 if (durText) metaParts.push(`<span><strong>Duration</strong> ${escapeStatusHtml(durText)}</span>`);
-                if (inc.trigger) metaParts.push(`<span><strong>Trigger</strong> ${escapeStatusHtml(inc.trigger)}</span>`);
                 if (Number.isFinite(inc.latencyMs) && inc.latencyMs > 0) metaParts.push(`<span><strong>Latency</strong> ${escapeStatusHtml(inc.latencyMs)} ms</span>`);
                 if (Number.isFinite(inc.peakLatencyMs) && inc.peakLatencyMs > (inc.latencyMs || 0)) metaParts.push(`<span><strong>Peak</strong> ${escapeStatusHtml(inc.peakLatencyMs)} ms</span>`);
-                if (Number.isFinite(inc.lastWorkingPingMs) && inc.lastWorkingPingMs > 0) metaParts.push(`<span><strong>Last Working Ping</strong> ${escapeStatusHtml(inc.lastWorkingPingMs)} ms</span>`);
-                if (inc.closeCode !== undefined && inc.closeCode !== null) metaParts.push(`<span><strong>Close Code</strong> ${escapeStatusHtml(inc.closeCode)}</span>`);
-                if (inc.wsStatus) metaParts.push(`<span><strong>WS</strong> ${escapeStatusHtml(inc.wsStatus)}</span>`);
-                if (inc.source || inc.author) metaParts.push(`<span><strong>Source</strong> ${escapeStatusHtml(inc.source || inc.author)}</span>`);
+                if (Number.isFinite(inc.lastWorkingPingMs) && inc.lastWorkingPingMs > 0) metaParts.push(`<span><strong>Last Online Latency</strong> ${escapeStatusHtml(inc.lastWorkingPingMs)} ms</span>`);
 
                 const resolutionHtml = inc.isResolved ? `
                     <div class="resolution-box">
@@ -1871,17 +1883,13 @@
                 priorIncidents.unshift({
                     id: genCode,
                     incidentCode: genCode,
-                    title: 'Backend Gateway Disconnected',
-                    message: `Nora Core API, Database link, Discord Gateway, and Discord REST API checks are unreachable while the site/backend is offline. Last working latency before downtime: ${lastWorkingPing} ms.`,
+                    title: 'Gateway Service Offline',
+                    message: `Nora Core API and live gateway checks are currently unreachable. Last recorded online latency: ${lastWorkingPing} ms.`,
                     severity: 'outage',
                     component: 'Nora Infrastructure',
-                    trigger: 'api_unreachable',
-                    source: 'Client Watchdog',
                     isResolved: false,
-                    author: 'Cluster Watchdog',
                     shardId: 0,
                     lastWorkingPingMs: lastWorkingPing,
-                    wsStatus: 'UNREACHABLE',
                     createdAt: persistedOfflineSince,
                     startedAt: persistedOfflineSince
                 });
@@ -1924,11 +1932,7 @@
                         status: 'OFFLINE',
                         pingMs: 0,
                         lastWorkingPing: lastWorkingPing,
-                        guilds: cachedServers,
-                        users: cachedMembers,
                         uptimeSeconds: 0,
-                        memoryUsedMB: cachedFull?.memory?.heapUsedMB || 0,
-                        memoryRssMB: cachedFull?.memory?.rssMB || 0,
                         lastPingTimestamp: cachedFull?.updatedAt || null
                     }
                 ],
@@ -2029,7 +2033,6 @@
                         offlineSince: isNowOff ? (data.offlineSince || prevCache.offlineSince || localStorage.getItem('nora_offline_since_v1')) : null,
                         latencyHistory: (hasPositiveHistory ? data.latencyHistory : (prevCache.latencyHistory || [])).slice(-360),
                         incidents: mergedIncList.slice(0, 100),
-                        memory: data.memory || prevCache.memory || {},
                         updatedAt: data.updatedAt || new Date().toISOString()
                     }));
                 } catch (_) {}
@@ -2156,82 +2159,11 @@
             const pingQuality = String(rawQuality).replace(/\bOptimal\b/gi, 'Excellent');
             const totalGuilds = parseInt(String(data.serverCount ?? primaryShard.guilds ?? 85).replace(/[^\d]/g, ''), 10) || 85;
             const totalMembers = parseInt(String(data.memberCount ?? primaryShard.users ?? 10700).replace(/[^\d]/g, ''), 10) || 10700;
-            const memoryRss = data.memory?.rssMB || primaryShard.memoryRssMB || primaryShard.memoryUsedMB || 128;
 
             // Update stock-style latency chart
             initStockChartData(data);
 
-            // Render Dynamic Sharding Summary & Policies
-            const summary = data.shardingSummary || {
-                softGuildThreshold: 1800,
-                safeGuildLimit: 2200,
-                discordHardLimit: 2500,
-                totalGuilds: totalGuilds,
-                guildsUntilNextAutoShard: Math.max(0, 1800 - (parseInt(totalGuilds, 10) || 85)),
-                inSafeZone: true,
-                avgHealthScore: isOfflineGlobal ? 0 : 99.8,
-                cpuUsagePct: 1.4,
-                eventLoopLagMs: 1.1,
-                memoryUsagePct: data.memory?.memoryUsagePct || 42,
-                separationPolicies: [
-                    { factor: 'Pre-2500 Server Count Guard', threshold: '1,800 Soft / 2,200 Safe Max (Discord Limit: 2,500)', current: `${totalGuilds} / 2,200 Servers`, status: 'SAFE' },
-                    { factor: 'Shard Heap & RAM Resource Guard', threshold: '< 78% V8 Heap', current: `${data.memory?.memoryUsagePct || 42}% (${memoryRss} MB RSS)`, status: 'SAFE' },
-                    { factor: 'Event Loop & CPU Responsiveness', threshold: '< 45ms Loop Lag', current: '1.1ms Lag • 1.4% CPU', status: 'SAFE' },
-                    { factor: 'Member Density & Voice Load', threshold: '< 150,000 Members / Shard', current: `${Number(totalMembers).toLocaleString()} Members`, status: 'SAFE' }
-                ]
-            };
-
-            const safeZonePill = document.getElementById('sharding-safe-zone-pill');
-            if (safeZonePill) {
-                if (isBotStandby) {
-                    safeZonePill.style.background = 'rgba(56, 189, 248, 0.12)';
-                    safeZonePill.style.borderColor = 'rgba(56, 189, 248, 0.35)';
-                    safeZonePill.style.color = '#38bdf8';
-                    safeZonePill.innerHTML = '<span style="width: 7px; height: 7px; border-radius: 50%; background: #38bdf8;"></span> WEB-ONLY STANDBY &bull; SNAPSHOT PRESERVED';
-                } else if (isOfflineGlobal) {
-                    safeZonePill.style.background = 'rgba(235, 87, 87, 0.12)';
-                    safeZonePill.style.borderColor = 'rgba(235, 87, 87, 0.35)';
-                    safeZonePill.style.color = '#f87171';
-                    safeZonePill.innerHTML = 'GATEWAY OFFLINE &bull; SNAPSHOT PRESERVED';
-                } else {
-                    safeZonePill.style.background = 'rgba(76, 183, 130, 0.14)';
-                    safeZonePill.style.borderColor = 'rgba(76, 183, 130, 0.38)';
-                    safeZonePill.style.color = '#4cb782';
-                    safeZonePill.innerHTML = '<span style="width: 7px; height: 7px; border-radius: 50%; background: #4cb782; box-shadow: 0 0 8px #4cb782;"></span> PRE-2,500 SAFE ZONE ACTIVE (Soft Split: 1,800 &bull; Safe Ceiling: 2,200)';
-                }
-            }
-
-            const healthScoreBadge = document.getElementById('sharding-health-score-badge');
-            if (healthScoreBadge) {
-                healthScoreBadge.textContent = isBotStandby
-                    ? 'Standby • Telemetry Cached'
-                    : (isOfflineGlobal ? 'Offline • Snapshot Held' : `${summary.avgHealthScore ?? 99.8}% Cluster Health`);
-            }
-
-            const marginValEl = document.getElementById('sharding-margin-val');
-            if (marginValEl) {
-                marginValEl.textContent = `${(summary.guildsUntilNextAutoShard ?? 1710).toLocaleString()} servers`;
-            }
-
-            const policiesGrid = document.getElementById('sharding-policies-grid');
-            if (policiesGrid && Array.isArray(summary.separationPolicies)) {
-                policiesGrid.innerHTML = summary.separationPolicies.map(p => {
-                    const isSafe = p.status === 'SAFE';
-                    const badgeCol = isOfflineGlobal ? '#ef4444' : (isSafe ? '#34d399' : '#fbbf24');
-                    return `
-                        <div style="background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px;">
-                            <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
-                                <span style="font-size: 0.78rem; font-weight: 800; color: #f8fafc;">${p.factor}</span>
-                                <span style="font-size: 0.65rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(16,185,129,0.12); color: ${badgeCol}; border: 1px solid ${badgeCol}44;">${isOfflineGlobal ? 'OFFLINE' : p.status}</span>
-                            </div>
-                            <div style="font-size: 0.82rem; font-weight: 700; color: #a78bfa;">${p.current}</div>
-                            <div style="font-size: 0.7rem; color: var(--text-muted);">Rule: ${p.threshold}</div>
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            // Render Shards
+            // Render Shards (public summary without internal infrastructure capacity or memory metrics)
             const shardsContainer = document.getElementById('shards-container');
             if (shardsContainer && data.shards) {
                 shardsContainer.innerHTML = '';
@@ -2242,49 +2174,28 @@
                     const isOffline = s.status === 'OFFLINE' || isOfflineGlobal || !data.isGatewayOnline;
                     const shardLivePing = Number(s.pingMs) > 0 ? Number(s.pingMs) : (isGatewayInactive ? 0 : displayPing);
                     const shardWorkedPing = Number(s.lastWorkingPing) > 0 ? Number(s.lastWorkingPing) : globalWorkedPing;
-                    const rawGuilds = parseInt(String(s.guilds ?? totalGuilds).replace(/[^\d]/g, ''), 10) || parseInt(String(totalGuilds).replace(/[^\d]/g, ''), 10) || 85;
-                    const rawUsers = parseInt(String(s.users ?? totalMembers).replace(/[^\d]/g, ''), 10) || parseInt(String(totalMembers).replace(/[^\d]/g, ''), 10) || 10700;
-                    const safeLimit = s.safeCapacityLimit || 2200;
-                    const capPct = Math.min(100, Math.max(2, Number(((rawGuilds / safeLimit) * 100).toFixed(1))));
 
                     const badgeStyle = isOffline
                         ? 'background: rgba(244, 63, 94, 0.1); color: #fda4af; border-color: rgba(244, 63, 94, 0.22);'
                         : '';
-                    const stateLabel = isGatewayInactive ? (isBotStandby ? 'Standby' : 'Offline') : formatUptime(s.uptimeSeconds);
+                    const stateLabel = isGatewayInactive ? (isBotStandby ? 'Standby' : 'Offline') : (s.uptimeSeconds ? formatUptime(s.uptimeSeconds) : 'Online');
                     const latHtml = isGatewayInactive
-                        ? `0 ms <span style="color:#62666d;font-weight:500;">(last ${shardWorkedPing} ms)</span>`
+                        ? `Offline <span style="color:#62666d;font-weight:500;">(last ${shardWorkedPing} ms)</span>`
                         : `${shardLivePing} ms`;
 
                     card.innerHTML = `
                         <div class="shard-top">
-                            <div class="shard-name">${s.name}</div>
-                            <span class="shard-badge" style="${badgeStyle}">${isOffline ? 'Offline' : s.status}</span>
-                        </div>
-                        <div style="margin: 2px 0 12px 0;">
-                            <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-muted); margin-bottom: 5px;">
-                                <span>Capacity</span>
-                                <span style="color: #cbd5e1;">${rawGuilds.toLocaleString()} / ${safeLimit.toLocaleString()}</span>
-                            </div>
-                            <div style="width: 100%; height: 4px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden;">
-                                <div style="width: ${capPct}%; height: 100%; background: ${isOffline ? 'rgba(244,63,94,0.65)' : 'rgba(52,211,153,0.85)'}; border-radius: 999px;"></div>
-                            </div>
+                            <div class="shard-name">${escapeStatusHtml(s.name)}</div>
+                            <span class="shard-badge" style="${badgeStyle}">${isOffline ? 'Offline' : escapeStatusHtml(s.status)}</span>
                         </div>
                         <div class="shard-metrics">
                             <div class="metric-row">
-                                <span>Latency</span>
+                                <span>Gateway Latency</span>
                                 <span class="metric-val">${latHtml}</span>
                             </div>
                             <div class="metric-row">
-                                <span>Servers</span>
-                                <span class="metric-val">${rawGuilds.toLocaleString()}</span>
-                            </div>
-                            <div class="metric-row">
-                                <span>Members</span>
-                                <span class="metric-val">${rawUsers.toLocaleString()}</span>
-                            </div>
-                            <div class="metric-row">
                                 <span>State</span>
-                                <span class="metric-val" style="color:${isGatewayInactive ? '#94a3b8' : '#34d399'};">${stateLabel}</span>
+                                <span class="metric-val" style="color:${isGatewayInactive ? '#94a3b8' : '#34d399'};">${escapeStatusHtml(stateLabel)}</span>
                             </div>
                         </div>
                     `;
@@ -2292,12 +2203,22 @@
                 });
             }
 
-            // Render Incidents (always sort newest-first, preserve all offline/degraded history & Dev Incident IDs)
-            let incList = Array.isArray(data.incidents) ? data.incidents : [];
+            // Render Incidents (always sort newest-first & filter transient synthetic test records out of public feed)
+            const isSyntheticTestIncident = (inc) => {
+                if (!inc) return true;
+                if (inc.syntheticTest || inc.isTest) return true;
+                const code = String(inc.incidentCode || inc.id || '').toUpperCase();
+                if (code.includes('ERR-TEST')) return true;
+                const title = String(inc.title || '').trim().toLowerCase();
+                const msg = String(inc.message || '').trim().toLowerCase();
+                if (title === 'test' || title.startsWith('test incident') || msg === 'test') return true;
+                return false;
+            };
+            let incList = (Array.isArray(data.incidents) ? data.incidents : []).filter(i => !isSyntheticTestIncident(i));
             if (incList.length === 0) {
                 try {
                     const savedInc = JSON.parse(localStorage.getItem('nora_status_incidents_v1') || '[]');
-                    if (Array.isArray(savedInc) && savedInc.length > 0) incList = savedInc;
+                    if (Array.isArray(savedInc) && savedInc.length > 0) incList = savedInc.filter(i => !isSyntheticTestIncident(i));
                 } catch (_) {}
             }
             incList = sortIncidentsNewestFirst(incList);

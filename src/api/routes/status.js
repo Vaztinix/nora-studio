@@ -11,10 +11,66 @@ const {
     formatDurationCompact,
     normalizeIncidentRecord
 } = require('../../utils/incidentId');
+const { getAuthoritativeCommandCount } = require('../../utils/commandStats');
 const {
     updateTelemetrySnapshot,
     markTelemetryOffline
 } = require('../../utils/telemetrySnapshot');
+
+const TEST_INCIDENT_TITLE_RE = /^test(\b|[-_\s:#])/i;
+function isTestIncidentRecord(inc) {
+    if (!inc || typeof inc !== 'object') return false;
+    if (inc.syntheticTest === true || inc.isTest === true) return true;
+    const title = String(inc.title || '').trim();
+    const author = String(inc.author || '').trim();
+    const source = String(inc.source || '').trim();
+    const code = String(inc.incidentCode || inc.id || '').trim();
+    if (TEST_INCIDENT_TITLE_RE.test(title) && /test/i.test(title)) return true;
+    if (/^ERR-TEST-/i.test(code) || /\[ERR-TEST-/i.test(title)) return true;
+    if (/^(automated live test|manual test)$/i.test(source)) return true;
+    if (/^test$/i.test(author) && /^test$/i.test(title)) return true;
+    return false;
+}
+
+function sanitizePublicIncident(inc) {
+    if (!inc || typeof inc !== 'object') return null;
+    return {
+        id: inc.id,
+        incidentCode: inc.incidentCode,
+        title: inc.title,
+        message: inc.message,
+        severity: inc.severity,
+        component: inc.component,
+        isResolved: !!inc.isResolved,
+        createdAt: inc.createdAt,
+        startedAt: inc.startedAt || inc.createdAt,
+        resolvedAt: inc.resolvedAt || null,
+        durationSeconds: inc.durationSeconds !== undefined ? inc.durationSeconds : null,
+        resolutionNote: inc.resolutionNote || null,
+        lastWorkingPingMs: inc.lastWorkingPingMs || null
+    };
+}
+
+async function isAuthorizedStatusOperator(req, client) {
+    try {
+        const apiKey = req.headers['x-api-key'] || req.query.apiKey;
+        if (apiKey && process.env.BOTBOARD_API_KEY && apiKey === process.env.BOTBOARD_API_KEY) return true;
+        if (process.env.ADMIN_KEY && apiKey && apiKey === process.env.ADMIN_KEY) return true;
+        const authHeader = req.headers.authorization || '';
+        if (!authHeader.startsWith('Bearer ')) return false;
+        const token = authHeader.slice(7).trim();
+        if (!token) return false;
+        const { getDiscordUser } = require('../middleware/auth');
+        const user = await getDiscordUser(token).catch(() => null);
+        if (!user || !user.id) return false;
+        const OWNER_IDS = new Set(['1214048435632603137', '1366229304257544213', String(process.env.APP_OWNER_ID || '').trim()].filter(Boolean));
+        if (OWNER_IDS.has(String(user.id))) return true;
+        const ivn = require('../../utils/internalVerificationNetwork');
+        if (ivn && typeof ivn.isTeamMember === 'function' && ivn.isTeamMember(user.id)) return true;
+        if (client?.application?.owner?.id === user.id) return true;
+    } catch (_) {}
+    return false;
+}
 
 const MAX_PERSISTED_INCIDENTS = 150;
 const MAX_PUBLIC_INCIDENTS = 100;
@@ -160,7 +216,7 @@ module.exports = function(client) {
         }
     }
 
-    // Reconcile historical open gateway incidents that preceded recorded recoveries
+    // Reconcile historical open gateway incidents & auto-expire stale test incidents
     function reconcileStaleOpenIncidents() {
         const transitionsAsc = (Array.isArray(persistedSnapshot.statusTransitions) ? persistedSnapshot.statusTransitions : [])
             .filter(t => t && t.mode === 'live' && t.timestamp)
@@ -168,12 +224,28 @@ module.exports = function(client) {
             .filter(t => Number.isFinite(t.ms))
             .sort((a, b) => a.ms - b.ms);
         const lastOnlineMs = Date.parse(persistedSnapshot.lastOnlineAt || '') || 0;
+        const nowMs = Date.now();
+        const TEST_EXPIRY_MS = 5 * 60 * 1000;
 
         let changed = false;
         persistedSnapshot.incidents = persistedSnapshot.incidents.map(raw => {
             const inc = normalizeIncidentRecord(raw);
-            if (!inc || inc.isResolved || !isAutomatedIncidentRecord(inc)) return inc;
+            if (!inc || inc.isResolved) return inc;
+
             const startMs = getIncidentSortTimestampMs(inc);
+            if (isTestIncidentRecord(inc) && startMs && (nowMs - startMs > TEST_EXPIRY_MS)) {
+                changed = true;
+                return {
+                    ...inc,
+                    isTest: true,
+                    isResolved: true,
+                    resolvedAt: new Date(startMs + TEST_EXPIRY_MS).toISOString(),
+                    durationSeconds: Math.round(TEST_EXPIRY_MS / 1000),
+                    resolutionNote: inc.resolutionNote || 'Automated test flag automatically expired and quarantined from public feed.'
+                };
+            }
+
+            if (!isAutomatedIncidentRecord(inc)) return inc;
             if (!startMs) return inc;
             const nextLive = transitionsAsc.find(t => t.ms > startMs);
             let resolvedIso = null;
@@ -1309,24 +1381,55 @@ module.exports = function(client) {
             const usedSystemMemMB = totalSystemMemMB - freeSystemMemMB;
             const memoryUsagePct = Math.min(100, Math.round((heapUsedMB / Math.max(heapTotalMB, 1)) * 100));
 
-            const loadedCommands = client && client.commands && client.commands.size > 0
-                ? client.commands.size
-                : (persistedSnapshot.commandCount || 71);
+            const loadedCommands = getAuthoritativeCommandCount(client);
             persistedSnapshot.commandCount = loadedCommands;
 
             recordLatency(isGatewayReady ? wsPing : 0, isGatewayReady);
 
-            // Merge database incidents + persisted offline/recovery timeline newest-first so historical incidents stay in chronological order
+            // Auto-expire stale open test flags in SQLite so test events never remain marked ongoing publicly
+            try {
+                const fiveMinAgo = new Date(Date.now() - 5 * 60 * 1000);
+                for (const flagRow of (evaluation.allIncidents || [])) {
+                    if (flagRow && !flagRow.isResolved && isTestIncidentRecord(flagRow)) {
+                        const createdMs = new Date(flagRow.createdAt || 0).getTime();
+                        if (createdMs && createdMs < fiveMinAgo.getTime() && typeof flagRow.update === 'function') {
+                            await flagRow.update({
+                                isResolved: true,
+                                resolvedAt: new Date(),
+                                resolutionNote: flagRow.resolutionNote || 'Stale test flag automatically closed.'
+                            }).catch(() => {});
+                        }
+                    }
+                }
+            } catch (_) {}
+
+            // Merge database incidents + persisted offline/recovery timeline newest-first and filter test items from public stream
             const dbIncidents = Array.isArray(evaluation.allIncidents) && evaluation.allIncidents.length > 0
                 ? evaluation.allIncidents.map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f))
                 : [];
             const histIncidents = Array.isArray(persistedSnapshot.incidents) ? persistedSnapshot.incidents : [];
-            const mergedIncidents = mergeAndSortIncidentsNewestFirst(dbIncidents, histIncidents);
-            persistedSnapshot.incidents = mergedIncidents.slice(0, MAX_PERSISTED_INCIDENTS);
+            const allMergedIncidents = mergeAndSortIncidentsNewestFirst(dbIncidents, histIncidents);
+            persistedSnapshot.incidents = allMergedIncidents.slice(0, MAX_PERSISTED_INCIDENTS);
             persistSnapshotToDisk(false);
 
-            const activeOpenInc = mergedIncidents.find(i => i && !i.isResolved) || null;
-            const totalActiveCount = mergedIncidents.filter(i => i && !i.isResolved).length;
+            const publicIncidents = allMergedIncidents
+                .filter(i => !isTestIncidentRecord(i))
+                .map(sanitizePublicIncident)
+                .filter(Boolean);
+            const activeOpenInc = publicIncidents.find(i => i && !i.isResolved) || null;
+            const totalActiveCount = publicIncidents.filter(i => i && !i.isResolved).length;
+
+            // Public shard list strips internal capacity/ceiling sizing telemetry
+            const publicShards = (shards || []).map(s => ({
+                id: s.id,
+                name: `Cluster Node ${Number(s.id || 0) + 1}`,
+                status: s.status,
+                pingMs: s.pingMs,
+                lastWorkingPing: s.lastWorkingPing || lastKnownGoodPing,
+                guilds: s.guilds,
+                users: s.users,
+                dataPreserved: !!s.dataPreserved
+            }));
 
             cachedStatusData = {
                 systemStatus,
@@ -1334,7 +1437,6 @@ module.exports = function(client) {
                 statusSector: evaluation.sector,
                 statusTitle: evaluation.sectorTitle,
                 statusDesc: evaluation.sectorDesc,
-                reportSummary: evaluation.reportSummary,
                 components: evaluation.components,
                 telemetrySource,
                 isPreservedOfflineData: !isGatewayReady,
@@ -1343,8 +1445,7 @@ module.exports = function(client) {
                 lastOnlineAt: persistedSnapshot.lastOnlineAt,
                 offlineSince: persistedSnapshot.offlineSince,
                 offlineDurationSeconds: evaluation.offlineDurationSeconds,
-                activeIncidentCode: activeOpenInc ? activeOpenInc.incidentCode : (evaluation.activeIncidentCode || null),
-                configuredGuildCount: evaluation.dbInfo.configuredGuilds || 0,
+                activeIncidentCode: activeOpenInc ? activeOpenInc.incidentCode : null,
                 serverCount: totalGuilds,
                 memberCount: totalMembers,
                 commandCount: loadedCommands,
@@ -1354,23 +1455,18 @@ module.exports = function(client) {
                 pingQuality: isGatewayReady
                     ? (wsPing < 75 ? 'Excellent' : (wsPing < 160 ? 'Good' : 'Elevated'))
                     : `Offline (Last Working: ${lastKnownGoodPing} ms)`,
-                memory: {
-                    heapUsedMB,
-                    heapTotalMB,
-                    rssMB,
-                    externalMB,
-                    systemTotalRAM_MB: totalSystemMemMB,
-                    systemUsedRAM_MB: usedSystemMemMB,
-                    memoryUsagePct
+                shardingSummary: {
+                    totalShards: shardingSummary?.totalShards || 1,
+                    totalGuilds,
+                    totalMembers,
+                    dataPreserved: !isGatewayReady
                 },
-                shardingSummary,
-                shards,
+                shards: publicShards,
                 uptimeBuckets: evaluation.dailyHistory90d ? evaluation.dailyHistory90d.map(d => d.overall) : (persistedSnapshot.uptimeBuckets || Array(90).fill('operational')),
                 dailyHistory90d: evaluation.dailyHistory90d || [],
-                statusTransitions: persistedSnapshot.statusTransitions || [],
                 latencyHistory: [...latencyHistory],
-                incidents: mergedIncidents.slice(0, MAX_PUBLIC_INCIDENTS),
-                totalIncidentsCount: mergedIncidents.length,
+                incidents: publicIncidents.slice(0, MAX_PUBLIC_INCIDENTS),
+                totalIncidentsCount: publicIncidents.length,
                 activeCount: totalActiveCount,
                 updatedAt: new Date().toISOString()
             };
@@ -1442,6 +1538,16 @@ module.exports = function(client) {
                     rebalanceHistory: shardManager.getRebalanceHistory ? shardManager.getRebalanceHistory() : [],
                     dataPreserved: !isGatewayReady
                 };
+            const sanitizedPublicShards = (fallbackShards || []).map(s => ({
+                id: s.id,
+                name: `Cluster Node ${Number(s.id || 0) + 1}`,
+                status: s.status,
+                pingMs: s.pingMs,
+                lastWorkingPing: s.lastWorkingPing || lastKnownGoodPing,
+                guilds: s.guilds,
+                users: s.users,
+                dataPreserved: !!s.dataPreserved
+            }));
             res.json({
                 status: 'ok',
                 telemetrySource: isGatewayReady ? 'live_gateway' : 'persisted_snapshot',
@@ -1451,8 +1557,13 @@ module.exports = function(client) {
                 deadPing: isGatewayReady ? null : 0,
                 lastOnlineAt: persistedSnapshot.lastOnlineAt,
                 offlineSince: persistedSnapshot.offlineSince,
-                shards: fallbackShards,
-                shardingSummary: summaryOut,
+                shards: sanitizedPublicShards,
+                shardingSummary: {
+                    totalShards: summaryOut.totalShards || 1,
+                    totalGuilds: summaryOut.totalGuilds,
+                    totalMembers: summaryOut.totalMembers,
+                    dataPreserved: !!summaryOut.dataPreserved
+                },
                 updatedAt: new Date().toISOString()
             });
         } catch (err) {
@@ -1462,10 +1573,13 @@ module.exports = function(client) {
 
     /**
      * GET /api/status/shards/simulate?guilds=5400&members=125
-     * Projects dynamic pre-2500 auto-sharding topology and rebalance headroom
+     * Operator-restricted capacity planning tool
      */
-    router.get('/shards/simulate', (req, res) => {
+    router.get('/shards/simulate', async (req, res) => {
         try {
+            if (!(await isAuthorizedStatusOperator(req, client))) {
+                return res.status(401).json({ error: 'Unauthorized: Capacity simulator restricted to authorized operators.' });
+            }
             const shardManager = require('../../utils/shardManager');
             const g = req.query.guilds !== undefined ? Number(req.query.guilds) : (persistedSnapshot.serverCount || 85);
             const m = req.query.members !== undefined ? Number(req.query.members) : 125;
@@ -1485,14 +1599,17 @@ module.exports = function(client) {
 
     /**
      * GET /api/status/report
-     * Full machine-readable health & offline persistence diagnostic report
+     * Operator-only machine-readable health, memory & database diagnostic report
      */
     router.get('/report', statusPublicRateLimiter, async (req, res) => {
         try {
+            if (!(await isAuthorizedStatusOperator(req, client))) {
+                return res.status(401).json({ error: 'Unauthorized: Operator diagnostics report requires admin authorization.' });
+            }
             const evaluation = await evaluateSystemSector();
             const mem = process.memoryUsage();
             res.json({
-                service: 'Nora Studio Status & Telemetry Reporter',
+                service: 'Nora Studio Status & Telemetry Reporter (Operator)',
                 version: '5.0.0',
                 reportSummary: evaluation.reportSummary,
                 mode: persistedSnapshot.mode,
@@ -1503,7 +1620,7 @@ module.exports = function(client) {
                 preservedMetrics: {
                     serverCount: persistedSnapshot.serverCount,
                     memberCount: persistedSnapshot.memberCount,
-                    commandCount: persistedSnapshot.commandCount,
+                    commandCount: getAuthoritativeCommandCount(client),
                     configuredGuildCount: evaluation.dbInfo.configuredGuilds,
                     lastKnownPingMs: lastKnownGoodPing,
                     deadPingMs: evaluation.isWsConnected ? null : 0,
@@ -1538,10 +1655,13 @@ module.exports = function(client) {
 
     /**
      * GET /api/status/updates
-     * Chronological sector transitions, incidents, and waking-up event logs
+     * Operator-only chronological sector transitions
      */
     router.get('/updates', statusPublicRateLimiter, async (req, res) => {
         try {
+            if (!(await isAuthorizedStatusOperator(req, client))) {
+                return res.status(401).json({ error: 'Unauthorized: Internal update logs restricted to operators.' });
+            }
             const evalResult = await evaluateSystemSector();
             res.json({
                 currentSector,
@@ -1558,10 +1678,13 @@ module.exports = function(client) {
 
     /**
      * POST /api/status/updates/test
-     * Dispatch a simulated test status update to channel 1533291837173792859
+     * Operator-only test webhook dispatch
      */
     router.post('/updates/test', async (req, res) => {
         try {
+            if (!(await isAuthorizedStatusOperator(req, client))) {
+                return res.status(401).json({ error: 'Unauthorized: Operator authorization required.' });
+            }
             const evalResult = await evaluateSystemSector();
             const success = await sendChannelSectorUpdate(currentSector, 'manual_test', evalResult, false, true);
             if (success) {
@@ -1575,7 +1698,7 @@ module.exports = function(client) {
     });
 
     /**
-     * GET /api/status/incidents
+     * GET /api/status/incidents (publicly sanitized, excludes test/synthetic incidents)
      */
     router.get('/incidents', async (req, res) => {
         try {
@@ -1584,7 +1707,11 @@ module.exports = function(client) {
                 limit: MAX_PUBLIC_INCIDENTS
             }).catch(() => []);
             const dbList = Array.isArray(flags) ? flags.map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f)) : [];
-            const incidents = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents).slice(0, MAX_PUBLIC_INCIDENTS);
+            const isOp = await isAuthorizedStatusOperator(req, client);
+            const includeTest = isOp && req.query.includeTest === '1';
+            const merged = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents)
+                .filter(i => includeTest || !isTestIncidentRecord(i));
+            const incidents = (isOp ? merged : merged.map(sanitizePublicIncident).filter(Boolean)).slice(0, MAX_PUBLIC_INCIDENTS);
             res.json({ incidents, totalCount: incidents.length });
         } catch (err) {
             res.status(500).json({ error: err.message });
@@ -1593,7 +1720,7 @@ module.exports = function(client) {
 
     /**
      * GET /api/status/incidents/:id
-     * Look up an incident by Dev Incident ID (INC-...) or database ID
+     * Look up a public incident by Dev Incident ID (INC-...) or database ID
      */
     router.get('/incidents/:id', async (req, res) => {
         try {
@@ -1603,13 +1730,15 @@ module.exports = function(client) {
                 limit: MAX_PUBLIC_INCIDENTS
             }).catch(() => []);
             const dbList = Array.isArray(flags) ? flags.map(f => (f && typeof f.toJSON === 'function' ? f.toJSON() : f)) : [];
-            const incidents = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents);
+            const isOp = await isAuthorizedStatusOperator(req, client);
+            const incidents = mergeAndSortIncidentsNewestFirst(dbList, persistedSnapshot.incidents)
+                .filter(i => isOp || !isTestIncidentRecord(i));
             const found = incidents.find(i =>
                 String(i.incidentCode || '').toUpperCase() === target ||
                 String(i.id || '').toUpperCase() === target
             );
             if (!found) return res.status(404).json({ error: 'Incident not found' });
-            res.json({ incident: found });
+            res.json({ incident: isOp ? found : sanitizePublicIncident(found) });
         } catch (err) {
             res.status(500).json({ error: err.message });
         }
@@ -1691,9 +1820,7 @@ module.exports = function(client) {
         const members = isGatewayReady && client?.guilds?.cache?.size > 0
             ? client.guilds.cache.reduce((acc, g) => acc + (g.memberCount || 0), 0)
             : (parseInt(String(persistedSnapshot.memberCount ?? 10700).replace(/[^\d]/g, ''), 10) || 10700);
-        const commands = (client && client.commands && client.commands.size > 0)
-            ? client.commands.size
-            : (persistedSnapshot.commandCount || 73);
+        const commands = getAuthoritativeCommandCount(client);
         const bucketList = Array.isArray(evaluation.dailyHistory90d) && evaluation.dailyHistory90d.length > 0
             ? evaluation.dailyHistory90d.map(d => d.overall)
             : (persistedSnapshot.uptimeBuckets || Array(90).fill('operational'));
@@ -1707,10 +1834,10 @@ module.exports = function(client) {
         if (!isGatewayReady) {
             systemStatus = 'offline';
             statusText = evaluation.isBotDisabled ? 'Offline (Web-Only Standby)' : 'Offline (Snapshot Preserved)';
-        } else if (evaluation.sector === 'outage' || (evaluation.activeFlags || []).some(f => f.severity === 'outage')) {
+        } else if (evaluation.sector === 'outage' || (evaluation.activeFlags || []).some(f => !isTestIncidentRecord(f) && f.severity === 'outage')) {
             systemStatus = 'outage';
             statusText = 'Disruption';
-        } else if (evaluation.sector === 'degraded' || (evaluation.activeFlags || []).some(f => f.severity === 'degraded')) {
+        } else if (evaluation.sector === 'degraded' || (evaluation.activeFlags || []).some(f => !isTestIncidentRecord(f) && f.severity === 'degraded')) {
             systemStatus = 'degraded';
             statusText = 'Degraded';
         }
@@ -1730,6 +1857,10 @@ module.exports = function(client) {
             }
         }
 
+        const publicOpenFlags = (evaluation.activeFlags || []).filter(f => !isTestIncidentRecord(f));
+        const publicOpenPersisted = (persistedSnapshot.incidents || []).filter(i => i && !i.isResolved && isAutomatedIncidentRecord(i) && !isTestIncidentRecord(i));
+        const publicOpenCount = publicOpenFlags.length + publicOpenPersisted.length;
+
         return {
             bot: 'Nora',
             version: '5.0.0',
@@ -1739,7 +1870,6 @@ module.exports = function(client) {
             isPreservedSnapshot: !isGatewayReady,
             servers,
             members,
-            configuredGuilds: evaluation.dbInfo.configuredGuilds || 0,
             commands,
             shardsReady,
             shardsTotal,
@@ -1749,12 +1879,11 @@ module.exports = function(client) {
                 ? (wsPing < 75 ? 'Excellent' : (wsPing < 160 ? 'Good' : 'Elevated'))
                 : `Offline (Last: ${lastKnownGoodPing} ms)`,
             uptimePct90d,
-            processUptimeSeconds: Math.round(process.uptime()),
             lastOnlineAt: persistedSnapshot.lastOnlineAt || null,
             offlineSince: persistedSnapshot.offlineSince || null,
             offlineDurationSeconds: evaluation.offlineDurationSeconds || 0,
-            activeIncidentCode: evaluation.activeIncidentCode || null,
-            activeIncidents: (evaluation.activeFlags || []).length + (persistedSnapshot.incidents || []).filter(i => i && !i.isResolved && isAutomatedIncidentRecord(i)).length,
+            activeIncidentCode: (publicOpenPersisted[0]?.incidentCode || publicOpenFlags[0]?.incidentCode || null),
+            activeIncidents: publicOpenCount,
             prefixCutoffDate: '2027-02-25',
             guild: guildStats,
             updatedAt: new Date().toISOString()

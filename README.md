@@ -1,63 +1,84 @@
 <div align="center">
 
-# Nora 5.0 (`v5.0.0-rc.1`)
+# Nora 5.0 (`v5.0.0-rc.2`)
 
-**Discord community infrastructure, Components V2 command runtime, and web control panel by Nora Studios.**
+**Privacy-first Discord security & community infrastructure, 72 Components V2 command modules, least-privilege gateway posture, Security Center with dry-run simulation, and 11-language Flux web studio by Nora Studios.**
 
-[![Version](https://img.shields.io/badge/release-v5.0.0--rc.1-38bdf8?style=flat-square&labelColor=08090a&color=0f1014)](RELEASES/v5.0.0-rc.1.md)
+[![Version](https://img.shields.io/badge/release-v5.0.0--rc.2-38bdf8?style=flat-square&labelColor=08090a&color=0f1014)](RELEASES/v5.0.0-rc.2.md)
 [![Relaunch](https://img.shields.io/badge/public_relaunch-Jan_5%2C_2027-f7f8f8?style=flat-square&labelColor=08090a&color=0f1014)](https://vaztinix.dev/status)
 [![Languages](https://img.shields.io/badge/languages-11-38bdf8?style=flat-square&labelColor=08090a&color=0f1014)](src/web/translate.js)
-[![Commands](https://img.shields.io/badge/commands-71-f7f8f8?style=flat-square&labelColor=08090a&color=0f1014)](src/commands)
-[![Privacy](https://img.shields.io/badge/architecture-Zero--Access-4cb782?style=flat-square&labelColor=08090a&color=0f1014)](SECURITY.md)
+[![Commands](https://img.shields.io/badge/commands-72-f7f8f8?style=flat-square&labelColor=08090a&color=0f1014)](src/commands)
+[![Audit](https://img.shields.io/badge/npm_audit-0_vulnerabilities-4cb782?style=flat-square&labelColor=08090a&color=0f1014)](package.json)
+[![Live Servers](https://img.shields.io/endpoint?url=https://api.vaztinix.dev/api/public/badge?metric=servers&format=shields&style=flat-square&labelColor=08090a)](https://vaztinix.dev/status)
 
-[Pre-Release Notes](RELEASES/v5.0.0-rc.1.md) &bull; [Self-Hosting Manual](SELF_HOSTING.md) &bull; [Live Site](https://vaztinix.dev) &bull; [Docs](https://vaztinix.dev/docs) &bull; [System Status](https://vaztinix.dev/status) &bull; [Tester Portal](https://vaztinix.dev/tester) &bull; [Legal](https://vaztinix.dev/legal)
+[Pre-Release Notes](RELEASES/v5.0.0-rc.2.md) &bull; [Self-Hosting Manual](SELF_HOSTING.md) &bull; [Live Site](https://vaztinix.dev) &bull; [Docs](https://vaztinix.dev/docs) &bull; [Slash Guide](https://vaztinix.dev/slash-commands) &bull; [Games](https://vaztinix.dev/games) &bull; [System Status](https://vaztinix.dev/status) &bull; [Legal](https://vaztinix.dev/legal)
+
+<br>
+
+<img src="src/web/media/nora-banner-studio.jpg" alt="Nora 5.0 by Nora Studios — Privacy-First Discord Infrastructure Banner" width="880" />
 
 </div>
 
 ---
 
-## Operational Status (`v5.0.0-rc.1` Pre-Release)
+## Operational Status (`v5.0.0-rc.2` Pre-Release)
 
-Nora is currently in **Pre-Release (`v5.0.0-rc.1`)** ahead of the **January 5, 2027** public V3 relaunch.
+Nora is currently in **Pre-Release (`v5.0.0-rc.2`)** ahead of the **January 5, 2027** public relaunch.
 
-- **Bot Community & Event Lock (`src/utils/testerAccessGuard.js`)**: The Discord bot runs online under a strict 3-ID lock (`1214048435632603137`, `930089787052916797`, `1367049859114205234`). Passive guild events, background community schedulers, giveaways, auto-archiving, and Roblox sync do not execute outside guilds owned by those accounts, and outsider commands return an ephemeral lock notice.
-- **Hiatus Notice & Bottom-Corner `Tester Login`**: Non-local visitors see the hiatus overlay on public routes along with a persistent **`Tester Login`** pop-up in the bottom-left corner (`#nora-tester-login-popup`) and dedicated [`/tester`](https://vaztinix.dev/tester) portal.
-- **Universal `Tester Stage`**: Authorized Discord logins unlock the site, remove the hiatus overlay, and open the floating **`Tester Stage`** scratchpad across every page (`localStorage` + `/api/tester-portal/notes`). Logging out triggers a confirmation modal to copy saved notes before closing and revoking the session.
+- **Least-Privilege Intent Profiles (`src/index.js`)**: Supports `NORA_INTENT_PROFILE=minimal|standard|full` alongside `NORA_ENABLE_MESSAGE_CONTENT`, `NORA_ENABLE_MEMBERS`, and `NORA_ENABLE_PRESENCES`. Native `/` Slash Commands and `@Nora` Mention parity execute cleanly with privileged intents turned OFF.
+- **Bot Community & Event Lock (`src/utils/testerAccessGuard.js`)**: Runs under the 3-ID pre-release tester lock (`1214048435632603137`, `930089787052916797`, `1367049859114205234`), pausing automated sweeps outside authorized tester servers.
+- **Universal `Tester Stage` & `Tester Login`**: Authorized Discord testers bypass the public hiatus banner via `/tester` and sync persistent testing scratchpads across views.
 
-See [RELEASES/v5.0.0-rc.1.md](RELEASES/v5.0.0-rc.1.md) and [CHANGELOG.md](CHANGELOG.md) for the complete changelog.
+See [RELEASES/v5.0.0-rc.2.md](RELEASES/v5.0.0-rc.2.md) and [CHANGELOG.md](CHANGELOG.md) for complete release notes.
+
+---
+
+## Security & Privacy Leadership
+
+- **Zero-Access Volatile RAM Model**: Message inspection executes on a **`< 4 ms` fast-path** inside volatile RAM with a **`< 25 ms` hard volatile ceiling** and **`0 ms` persistent chat storage**—messages are never archived to disk or sold.
+- **Security Center & Dry-Run Simulation (`/dashboard#security-center`)**:
+  - `GET /api/security-center/overview` — Live gateway intents & permissions, connected Discord/Roblox Open Cloud accounts, active session count, retention guarantees, third-party asset disclosures, and combined audit trail.
+  - `GET /api/guilds/:guildId/security-audit` — Non-destructive guild score evaluating bot role hierarchy, dangerous admin role exposure, AutoMod, Anti-Nuke, and verification posture.
+  - `POST /api/guilds/:guildId/simulate-action` — Test-guild simulation engine for `ban`, `quarantine`, `purge`, `bulkrole`, and `lock` returning blockers, permission checks, and audit previews (`mutatedLiveGuild: false`).
+- **Privacy-First Staff Directory (`/team`)**: Public team cards default personal User IDs, live availability indicators, bios, and cross-platform links to **hidden** (opt-in inside Team Card Studio), enforce strict server-side per-card authorization, and record immutable edit logs (`/api/team/audit`).
+- **Operator-Protected Status Diagnostics**: `/api/status/public` serves clean public uptime, incident postmortems (`INC-*`), and latency timelines with automatic synthetic-test filtering, while `/api/status/report`, `/api/status/shards/simulate`, and `/api/status/updates` require authenticated Admin/Owner credentials.
+- **Enforced HTTP Security**: Enforced `Content-Security-Policy` (no `'unsafe-eval'`, no Tailwind CDN), `Strict-Transport-Security: max-age=31536000; includeSubDomains`, strict `X-Frame-Options` & `frame-ancestors`, and AES-256-GCM encryption for stored secrets.
+- **Dependabot Clean**: All open dependency advisories resolved (`npm audit --audit-level=low` = `0 vulnerabilities`).
 
 ---
 
 ## Architecture & Product Surfaces
 
-Nora combines a Node.js / Express backend (`src/index.js`), a `discord.js` v14 bot client (`src/handlers/`, `src/events/`, `src/commands/`), SQLite WAL persistence (`src/database/`), and 19 dark-theme web workspaces served from `src/web/` (`dist/`).
-
-### Web Workspaces (`src/web/`)
-
-| Route | View | Key Capabilities |
+| Route | Workspace | Highlights |
 | :--- | :--- | :--- |
-| **`/`** | Landing & Showcase | Product stage switcher, command explorer, sky-blue obsidian surfaces, navigation dropdowns, footer, and `Tester Login` / `Tester Stage`. |
-| **`/dashboard`** | Server Manager | Collapsible navigation rail, grid/list server selector with filters, **Setup / Analytics / Interaction Studio / Utility Suite** tabs, **Nora AI** control plane (copy, toggles, emojis, card art, clarification prompts, image lightbox, per-guild change logs & revert), **Profile Inventory & Weekly Rewards** (multi-week streak scaling), **Notifications** (grouping & custom delays), and **Settings**. |
-| **`/status`** | System Telemetry | Minimalist live cluster overview with smooth monotone cubic Bezier HSL-blended latency curves, side-by-side live vs. preserved offline baselines (`status_snapshot.json`), shard simulator, and incident history. |
-| **`/team`** | Team Directory & Card Studio | Fixed-size scrollable bio cards, full Discord profile import (animated avatars/banners, colors, display name, ID), up to 2 custom links with title and monochrome SVG logo detection, and visibility toggles. |
-| **`/docs`** | Documentation Hub | Command directory, API endpoints, Nora AI guide, Profile/Rewards, Notifications, Team Card Studio, Self-Hosting manual, and left-sidebar live **Find** filter. |
-| **`/legal`** | Privacy, ToS, Child Safety & Services | Full-length Terms of Service, Zero-Access Privacy Policy, dedicated **Child Safety** and **Nora Services** policies, and sidebar **Find** search. |
-| **`/install`** | Bot Invite & Self-Hosting | Separated **Add Nora to Discord** flow vs. self-hosting packages (`site`, `bot`, `full`) and downloadable **Nora Setup Assistant** launcher (`Nora-Setup-Assistant.zip`). |
-| **`/tester`** | Tester Portal | Discord OAuth2 verification (`state=nora_tester_portal`), 7-day `nora_sess_` issuance (`POST /api/tester-portal/session`), allowlist check (`GET /api/tester-portal/verify`), and persistent note sync. |
-| **`/support`**, **`/verify`**, **`/ai`**, **`/billing`**, **`/arcade`** | Utility & Community Portals | Internal support guides, Roblox Open Cloud verification, neural architecture overview, Studio Pro billing FAQ, and Discord Activity launcher. |
+| **`/`** | Showcase & Explorer | Interactive Flux workspace preview, **72-Command** explorer, localized visual showcase (`src/web/media/`), and live Public API code examples. |
+| **`/dashboard`** | Server Manager & Security Center | Mobile-ready collapsible rail, AutoMod, Velocity Slowmode, Verification, Leveling, Tickets, NoraAI Copilot, and **#security-center** + Read-Only Audit / Simulation Mode. |
+| **`/games`** | Nora Games Hub | **5 PC & mobile skill games** (*2048 Neon Merge*, *Cyber Serpent*, *Frost Memory*, *Reflex Blitz*, *Nora Overdrive*) with touch swipe controls, Discord XP, and cached-resilient leaderboards. |
+| **`/slash-commands`** | Slash & `@Nora` Guide | Interactive simulator, mobile autocomplete tips, least-privilege benefits, and **February 25, 2027** legacy prefix sunset timeline. |
+| **`/ai`** | NoraAI Architecture | Multimodal Gemini configuration engine, consent-gated screenshot review, interactive examples, and `< 4 ms` / `< 25 ms` RAM guarantees. |
+| **`/docs`** | Docs & Public Developer API | Architecture reference, **72** command matrix, zero-auth **Public Developer API** (`/api/public/stats`, SVG badges, `/api/public/fun`), and Least-Privilege Self-Hosting manual. |
+| **`/status`** | Live & Preserved Status | Real-time & preserved downtime continuity, 90-day component history, smooth HSL latency curves, and sanitized public incident tracking. |
+| **`/team`** | Staff Directory & Studio | Privacy-default opt-in directory cards, Discord profile importer, and immutable profile audit log viewer. |
+| **`/verify`**, **`/billing`**, **`/install`**, **`/support`**, **`/legal`** | Community & Legal Portals | Roblox Open Cloud linking, Discord Store & entitlement status, downloadable `Nora-Setup-Assistant.zip`, Child Safety policy, and 1-click `/mycard` data erasure. |
+| **`/#media-kit`** (`src/web/media/`) | Nora Studios Broadcast & Media Kit | 30-second Nora Commercial Ad (`nora-studio-ad-30s.webm`), Livestream Intro/Outro WebMs, crisp Linear Obsidian UI showcase graphics, and 4 downloadable Nora Studios banners. |
 
-### Command Palette & Keyboard Shortcuts (`src/web/flux-ui.js`)
+---
 
-Press **`Ctrl + K`** (Windows/Linux) or **`Cmd + K`** (macOS) or **`/`** anywhere outside text inputs to open Search Center. Sequence shortcuts (`G` followed by key) work both inside the modal and globally:
+## Public Zero-Auth Developer API (`https://api.vaztinix.dev`)
 
-| Chord | Destination | Chord | Destination |
-| :--- | :--- | :--- | :--- |
-| `G` then `H` | Home (`/`) | `G` then `L` | Legal & Privacy (`/legal`) |
-| `G` then `D` | Server Manager (`/dashboard`) | `G` then `I` | Install & Setup (`/install`) |
-| `G` then `O` | Documentation (`/docs`) | `G` then `A` | Neural AI Showcase (`/ai`) |
-| `G` then `S` | System Status (`/status`) | `G` then `B` | Billing FAQ (`/billing`) |
-| `G` then `U` | Support Hub (`/support`) | `G` then `V` | Roblox Verification (`/verify`) |
-| `G` then `T` | Team Directory (`/team`) | `G` then `P` | Tester Portal (`/tester`) |
+Server owners and bot developers can integrate live Nora stats cleanly with zero API key:
+
+```js
+const [stats, fun] = await Promise.all([
+  fetch('https://api.vaztinix.dev/api/public/stats').then((r) => r.json()),
+  fetch('https://api.vaztinix.dev/api/public/fun').then((r) => r.json())
+]);
+console.log(stats.servers, stats.members, stats.commands, fun.supportedLanguages);
+```
+
+- **Markdown / HTML SVG Badges**: `https://api.vaztinix.dev/api/public/badge/{servers|members|status|ping|commands|uptime}.svg`
+- **Shields.io JSON Endpoint**: `https://api.vaztinix.dev/api/public/badge?metric=servers&format=shields`
+- **AI Crawler Manifests**: [`https://vaztinix.dev/llms.txt`](https://vaztinix.dev/llms.txt) &bull; [`https://vaztinix.dev/llms-full.txt`](https://vaztinix.dev/llms-full.txt) &bull; [`https://vaztinix.dev/sitemap.xml`](https://vaztinix.dev/sitemap.xml)
 
 ---
 
@@ -65,108 +86,46 @@ Press **`Ctrl + K`** (Windows/Linux) or **`Cmd + K`** (macOS) or **`/`** anywher
 
 Nora supports **English (`en`)**, **Spanish (`es`)**, **French (`fr`)**, **German (`de`)**, **Portuguese (`pt`)**, **Italian (`it`)**, **Russian (`ru`)**, **Hindi (`hi`)**, **Japanese (`ja`)**, **Korean (`ko`)**, and **Chinese (`zh`)**:
 
-- **Site Translation (`src/web/translate.js`)**: Rewrites visible DOM text nodes, attributes, `<option>` labels (preserving dynamic `#channel` / guild names), and `<title>` cleanly in memory when switching languages, restoring exact original English text when returning to `en`. Language packs are bundled in `src/web/i18n/*.json`.
-- **Discord Bot Localization (`src/utils/i18n.js`, `src/utils/i18n_bot_bundle.json`)**: Applies localized metadata across registered slash command definitions (`description_localizations`) and translates outbound interaction replies, embeds, and Components V2 containers per guild/user preference (`/language`).
+- **Full Site & Media Translation (`src/web/translate.js`, `src/web/i18n/*.json`)**: Translates text nodes, placeholders, tooltips, image `alt` descriptions, media locale badges, `<option>` labels, and dynamic pricing cleanly while restoring exact English source on reset.
+- **Bot & Slash Schema Localization (`src/utils/i18n.js`, `src/utils/i18n_bot_bundle.json`)**: Populates `description_localizations` across all **72** command modules plus localized embeds and Components V2 replies.
 
 ---
 
-## Bot Capabilities & 71 Command Modules
+## 72 Command Modules (`src/commands/`)
 
-All command modules under `src/commands/` use native Discord Components V2 (`flags: 32768`, Containers, TextDisplays, Separators, ActionRows) with prefix support (`n!`, `n?`, `!bl`, `@Nora`):
+All **72** modular commands under `src/commands/` use native Discord Components V2 (`flags: 32768`) with full `/` and `@Nora` parity (plus retiring `n!`, `n?`, `!bl`, `!tag` prefixes until **February 25, 2027**):
 
-| Category | Modules | Highlighted Systems |
-| :--- | :---: | :--- |
-| **Moderation** (`src/commands/moderation`) | 29 | `ban`, `tempban`, `kick`, `mute`, `warn`, `purge`, `case`, `lock`, `adaptiveslowmode`, `agesuspension`, `autoresponder`, `reactionrole`, `sticky`, `bulkrole`, `youtube` |
-| **Utility** (`src/commands/utility`) | 24 | `help`, `info`, `language`, `mycard`, `afk`, `reminder`, `ticket`, `verify`, `avatar`, `serverinfo`, `userinfo`, `ping`, `support` |
-| **Fun & Community** (`src/commands/fun`) | 10 | `arcade` (Overdrive Activity), `giveaway`, `starboard`, `counting`, `christmas`, `easteregg`, `secret`, `profile` |
-| **Setup & Policy** (`src/commands/setup`) | 3 | Interactive `setup` panel, onboarding configuration, security policy toggles |
-| **Leveling** (`src/commands/leveling`) | 2 | `rank` card generator, text + voice `leaderboard` |
-| **Owner** (`src/commands/owner`) | 3 | Restricted owner diagnostics and maintenance controls |
+| Category | Focus Highlights |
+| :--- | :--- |
+| **Moderation** (`src/commands/moderation`) | `ban`, `tempban`, `kick`, `mute`, `warn`, `purge`, `case`, `lock`, `adaptiveslowmode`, `agesuspension`, `autoresponder`, `reactionrole`, `sticky`, `bulkrole` |
+| **Utility** (`src/commands/utility`) | `help`, `info`, `language`, `mycard`, `afk`, `reminder`, `ticket`, `verify`, `avatar`, `serverinfo`, `userinfo`, `ping`, `support` |
+| **Fun & Games** (`src/commands/fun`) | `arcade`, `giveaway`, `starboard`, `counting`, `christmas`, `easteregg`, `secret`, `profile` |
+| **Setup & Leveling** (`src/commands/setup`, `src/commands/leveling`) | `setup` panels, `rank` SVG card generator, text + voice `leaderboard` |
+| **Owner** (`src/commands/owner`) | Restricted maintenance & diagnostic controls |
 
 ---
 
 ## Self-Hosting & Modular Packages
 
-Full beginner instructions live in [SELF_HOSTING.md](SELF_HOSTING.md). Two provisioning paths are supported:
-
-### Option A: Nora Setup Assistant
-
-Run the local setup assistant UI in your browser or download `Nora-Setup-Assistant.zip` from `/install` (`/api/download/setup-assistant`):
-
-```bash
-node tools/nora-setup-assistant.js
-```
-
-The Setup Assistant checks real host RAM and free disk space (`/api/install/preflight`), enforces Terms of Service and Child Safety acceptance, lets you choose which features to enable, generates `ENCRYPTION_KEY` and `SESSION_SECRET`, builds `dist/`, and outputs `START_NORA.bat` / `START_NORA.sh`.
-
-### Option B: Modular NPM Entrypoints & CLI Setup
+See [SELF_HOSTING.md](SELF_HOSTING.md) for detailed instructions. Quick setup:
 
 ```bash
 git clone https://github.com/Vaztinix/nora-studio.git
 cd nora-studio
 npm install
-npm run setup
+npm run setup     # Configure modules & least-privilege intents (NORA_INTENT_PROFILE=minimal|standard|full)
+npm run train     # Index commands -> aura_vector_graph.json
+npm run build     # Build dist/ & enforce scripts/safety_filter.js + scripts/security_guard.js
+npm run full      # Launch Web Studio + Bot + NoraAI (or npm run web / npm run bot)
 ```
 
-| Package | Script | Min RAM / Disk | Rec RAM / Disk | Runtime Scope |
-| :--- | :--- | :--- | :--- | :--- |
-| **`@nora-studio/site`** | `npm run web` | 1 GB / 500 MB | 2 GB / 1.5 GB | Express web dashboard, docs, status, legal, and team portal (`WEB_ONLY=true`, bot offline). |
-| **`@nora-studio/bot`** | `npm run bot` | 1 GB / 600 MB | 2 GB / 2.0 GB | Headless Discord bot client (`BOT_ONLY=true`, web server disabled). |
-| **`@nora-studio/full`** | `npm run full` | 2 GB / 1.2 GB | 4 GB / 4.0 GB | Full stack: Discord bot + web studio + Nora AI + SQLite WAL + Cloudflare Tunnel support. |
-
-Useful maintenance scripts in `package.json`:
-- `npm run build` — Copies `src/web` to `dist/` and runs `scripts/safety_filter.js` secret scanning.
-- `npm run train` — Indexes commands and schemas into `aura_vector_graph.json` (`scripts/train_nora_ai.js`).
-- `npm test` — Runs `scripts/safety_filter.js` over build output.
+Also launch the browser setup wizard anytime via `node tools/nora-setup-assistant.js` or download `Nora-Setup-Assistant.zip` at [`/install`](https://vaztinix.dev/install).
 
 ---
 
-## Privacy & Security Architecture
-
-- **Volatile RAM Processing**: AutoMod filters, prefix command parsing, and message checks execute in volatile memory without writing raw Discord messages to disk.
-- **Encrypted Credential Storage**: Stored Discord tokens (`Session.discordToken`) and sensitive integrations use AES-256-GCM encryption (`src/utils/security.js`, `ENCRYPTION_KEY`).
-- **7-Day Rolling Sessions & Immediate Revocation**: Web sessions (`nora_sess_...`) expire after 7 days, support generation-marker global invalidation (`POST /api/user/sessions/expire-all`), and destroy DB rows + revoke active tokens immediately on `POST /api/auth/logout`.
-- **Automated Leak Guard**: `scripts/safety_filter.js` scans build artifacts before completion and aborts if Discord bot tokens, webhook URLs, Slack keys, or Google API keys appear inside web outputs.
-- **Strict Tester Lock (`src/utils/testerAccessGuard.js`)**: Active during pre-release hiatus (`NORA_COMMUNITY_LOCK !== 'false'`), isolating live Discord gateway actions and background schedulers exclusively to allowlisted testers.
-
-For reporting vulnerabilities, see [SECURITY.md](SECURITY.md).
-
----
-
-## Repository Structure
-
-```text
-packages/
-  nora-bot/              # @nora-studio/bot headless runtime wrapper
-  nora-site/             # @nora-studio/site web-only wrapper
-  nora-full/             # @nora-studio/full production bot + web wrapper
-scripts/
-  setup-assistant.js     # Interactive CLI setup wizard
-  train_nora_ai.js       # Local AI corpus builder -> aura_vector_graph.json
-  safety_filter.js       # Pre-build credential leak scanner
-  build_i18n_bundles.js  # 10-language site & bot bundle generator
-tools/
-  nora-setup-assistant.js # Browser-based installer UI server (port 4190)
-src/
-  api/                   # Auth middleware, guild/admin/settings/status/studio routes
-  bot/                   # Ticket & moderation engines + gateway middleware
-  commands/              # 71 Discord Components V2 commands across 6 categories
-  database/              # Sequelize models (SQLite WAL), migrations & seed helpers
-  events/                # Discord gateway event listeners
-  handlers/              # Command registration & central event dispatcher (with tester lock)
-  utils/                 # Guard, encryption, i18n, AI brains, schedulers & managers
-  web/                   # 19 HTML workspaces, flux-ui.css/js, translate.js, i18n/, nora-lockout.js
-dist/                    # Generated production web distribution bundle
-RELEASES/                # Versioned pre-release and release announcements
-```
-
----
-
-## Credits & Channels
+## Credits & Governance
 
 - **Studio**: **Nora Studios**
 - **Founder & Lead Architect**: **Damien Adams** (`Vaztinix` &bull; Discord `1214048435632603137`)
-- **Official Site**: [https://vaztinix.dev](https://vaztinix.dev)
-- **Support Hub**: [https://vaztinix.dev/support](https://vaztinix.dev/support)
-- **YouTube**: [@Vaztinix](https://www.youtube.com/@Vaztinix)
-- **Legal Notice & Contribution Rules**: [LEGAL_NOTICE.md](LEGAL_NOTICE.md) &bull; [CONTRIBUTING.md](CONTRIBUTING.md)
+- **Security Policy**: [SECURITY.md](SECURITY.md) &bull; **Contribution & Legal**: [CONTRIBUTING.md](CONTRIBUTING.md) &bull; [LEGAL_NOTICE.md](LEGAL_NOTICE.md)
+- **Official Site**: [https://vaztinix.dev](https://vaztinix.dev) &bull; **YouTube**: [@Vaztinix](https://www.youtube.com/@Vaztinix)

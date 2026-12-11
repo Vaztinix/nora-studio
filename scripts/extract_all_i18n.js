@@ -71,8 +71,8 @@ for (const file of htmlFiles) {
         if (isHumanTranslatable(t)) siteStrings.add(t);
     }
 
-    // Attributes: placeholder, title, aria-label, data-i18n
-    for (const attr of ['placeholder', 'title', 'aria-label', 'data-i18n', 'data-i18n-placeholder']) {
+    // Attributes: placeholder, title, aria-label, alt, data-status-label, data-i18n
+    for (const attr of ['placeholder', 'title', 'aria-label', 'alt', 'data-status-label', 'data-i18n', 'data-i18n-placeholder']) {
         const re = new RegExp(attr + '\\s*=\\s*"([^"]+)"', 'gi');
         let m;
         while ((m = re.exec(raw)) !== null) {
@@ -125,7 +125,16 @@ const jsTargets = [
     path.join(WEB_DIR, 'team.html'),
     path.join(WEB_DIR, 'docs.html'),
     path.join(WEB_DIR, 'install.html'),
-    path.join(WEB_DIR, 'owner.html')
+    path.join(WEB_DIR, 'owner.html'),
+    path.join(WEB_DIR, 'index.html'),
+    path.join(WEB_DIR, 'ai.html'),
+    path.join(WEB_DIR, 'games.html'),
+    path.join(WEB_DIR, 'slash-commands.html'),
+    path.join(WEB_DIR, 'billing.html'),
+    path.join(WEB_DIR, 'billing-faq.html'),
+    path.join(WEB_DIR, 'legal.html'),
+    path.join(WEB_DIR, 'support.html'),
+    path.join(WEB_DIR, 'verify.html')
 ];
 
 const CURATED_DYNAMIC_UI = [
@@ -138,10 +147,10 @@ const CURATED_DYNAMIC_UI = [
     'Add New Discord Server', 'Active', 'All', 'Grid', 'List', 'Showing', 'Servers', 'Members',
     'Websocket Latency', 'Memory Usage', 'State / Uptime', 'Server Capacity', 'Latest / Dead', 'Last Working',
     'Average', 'Low / Peak', 'Stability', 'Offline • Snapshot Held', 'Web-Only Standby',
-    'Home Overview', 'Server Manager & Dashboard', 'Documentation & 69 Commands',
+    'Home Overview', 'Server Manager & Dashboard', 'Documentation & 72 Commands',
     'System Status & Latency', 'Support Hub & Ticket Guide', 'Team & Engineering Roster',
     'Zero-Access Legal & Privacy', 'Install Bot & Setup Assistant', 'Neural AI Studio Showcase',
-    'Roblox Identity Portal', 'Overdrive Arcade Activity', 'Studio Pro FAQ', 'YouTube (@Vaztinix)',
+    'Roblox Identity Portal', 'Nora Games & Leaderboards', 'Studio Pro FAQ', 'YouTube (@Vaztinix)',
     'Join Nora Discord Community', 'Copy Localhost Address', 'Search Navigation & Quick Actions...',
     'Go:', 'Close', 'Navigate', 'Jump', 'No matching destinations.',
     'Backend Connection Lost', 'Backend Temporarily Unavailable', 'Reconnect restored',
@@ -153,7 +162,13 @@ const CURATED_DYNAMIC_UI = [
     'Permission to Review Uploaded Image(s)', 'Allow Image Review',
     'Reverted unsaved changes to server state.', 'All changes saved successfully.',
     'Changes discarded.', 'Custom dashboard background saved!', 'Dashboard background reset to default.',
-    'No incident flags or disruptions reported in the last 90 days.'
+    'No incident flags or disruptions reported in the last 90 days.',
+    'Security Center & Transparency', 'Least-Privilege Posture', 'Discord Intents & Permissions',
+    'Connected Accounts & Sessions', 'Data Retention & Dependencies', 'Audit History',
+    'Read-Only Guild Audit', 'Zero Mutations', 'Test-Guild Simulation Mode', 'Dry-Run Only',
+    'Run Audit', 'Simulate', 'PREFLIGHT PASSED', 'BLOCKED BY SAFETY CHECK',
+    'Refresh Security Posture', 'Audit & Simulation', 'Run Guild Audit', 'Run Simulation',
+    'Zero-Access Core', 'Security Center', 'PC & Mobile Leaderboards', 'PC & Mobile Synced'
 ];
 CURATED_DYNAMIC_UI.forEach(s => siteStrings.add(s));
 

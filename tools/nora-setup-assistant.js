@@ -154,7 +154,7 @@ const HARDWARE_SPECS = {
     id: 'bot',
     packageName: '@nora-studio/bot',
     title: 'Discord Bot Core Only',
-    description: 'Headless Discord bot gateway with 69 slash & prefix commands, AutoMod shield, Anti-Nuke & leveling.',
+    description: 'Headless Discord bot gateway with 72 slash & mention/prefix commands, AutoMod shield, Anti-Nuke & leveling.',
     minRamMB: 1024,
     recRamMB: 2048,
     minDiskMB: 600,
@@ -415,6 +415,10 @@ function provisionNoraDirectory(payload = {}) {
     NORA_MODULE_LEVELING: String(!!modules.levelingCards),
     NORA_MODULE_ROBLOX: String(!!modules.robloxSync),
     NORA_MODULE_CHRISTMAS: String(!!modules.christmasEvents),
+    NORA_INTENT_PROFILE: sanitizeEnvValue(envInput.NORA_INTENT_PROFILE || existingEnv.NORA_INTENT_PROFILE || (modules.botCore ? 'standard' : 'minimal')),
+    NORA_ENABLE_MESSAGE_CONTENT: sanitizeEnvValue(envInput.NORA_ENABLE_MESSAGE_CONTENT || existingEnv.NORA_ENABLE_MESSAGE_CONTENT || (modules.botCore && modules.autoModShield ? 'true' : 'false')),
+    NORA_ENABLE_MEMBERS: sanitizeEnvValue(envInput.NORA_ENABLE_MEMBERS || existingEnv.NORA_ENABLE_MEMBERS || (modules.botCore ? 'true' : 'false')),
+    NORA_ENABLE_PRESENCES: sanitizeEnvValue(envInput.NORA_ENABLE_PRESENCES || existingEnv.NORA_ENABLE_PRESENCES || 'false'),
     NORA_TOS_ACCEPTED: 'true',
     NORA_TOS_VERSION: '2026.11'
   };
@@ -568,7 +572,11 @@ function provisionNoraDirectory(payload = {}) {
       ? '  [!] ACTION NEEDED: Open .env and paste your Discord Bot TOKEN before running the bot!'
       : '  [OK] Discord Bot token state verified for your chosen mode.',
     `  [OK] Open Discord Developer Portal -> OAuth2 -> Redirects and add: ${dashboardUrl}/dashboard`,
-    `  [OK] Under Bot -> Privileged Gateway Intents, toggle ON Presence, Server Members & Message Content.`,
+    `  [OK] Least-Privilege Intents: Slash (/) & @Nora mention commands work with ALL privileged intents OFF (NORA_INTENT_PROFILE=minimal).`,
+    `       Optional toggles (Bot -> Privileged Gateway Intents):`,
+    `         - Message Content: ONLY needed for legacy prefix commands (!n / n!) & text-regex AutoMod (NORA_ENABLE_MESSAGE_CONTENT=true).`,
+    `         - Server Members: Needed for Welcome cards, Anti-Nuke member auditing & role sync (NORA_ENABLE_MEMBERS=true).`,
+    `         - Presence Intent: Optional — disabled by default unless live Rich Presence widgets are needed (NORA_ENABLE_PRESENCES=true).`,
     '',
     'HOW TO START NORA ANYTIME:',
     '  - Windows:       Double-click START_NORA.bat',
@@ -883,7 +891,7 @@ function getWizardHtml() {
             <button type="button" class="tier-row" data-mode="bot" onclick="selectMode('bot')">
               <div>
                 <div style="font-weight:600;font-size:0.92rem;">Discord Bot Core Only <span style="color:#8b92a1;font-weight:400;">(@nora-studio/bot)</span></div>
-                <div style="font-size:0.79rem;color:#8b92a1;margin-top:3px;">Headless Discord bot with 69 commands, AutoMod &amp; leveling.</div>
+                <div style="font-size:0.79rem;color:#8b92a1;margin-top:3px;">Headless Discord bot with 72 commands, AutoMod &amp; leveling.</div>
               </div>
               <div class="tier-spec">Min 600 MB / 1 GB RAM<br>Rec 2.0 GB / 2 GB RAM</div>
             </button>
@@ -927,7 +935,7 @@ function getWizardHtml() {
           <p class="lead">Enable only the features you want written into your configuration.</p>
           <div class="mod-list">
             <label class="mod-item"><input type="checkbox" id="mod-web" checked><div><strong>Web Dashboard</strong><div style="font-size:0.74rem;color:#8b92a1;">Server Manager &amp; Status pages</div></div></label>
-            <label class="mod-item"><input type="checkbox" id="mod-bot" checked><div><strong>Discord Bot Core</strong><div style="font-size:0.74rem;color:#8b92a1;">69 slash &amp; prefix commands</div></div></label>
+            <label class="mod-item"><input type="checkbox" id="mod-bot" checked><div><strong>Discord Bot Core</strong><div style="font-size:0.74rem;color:#8b92a1;">72 slash &amp; mention/prefix commands</div></div></label>
             <label class="mod-item"><input type="checkbox" id="mod-ai" checked><div><strong>NoraAI 1.0.0</strong><div style="font-size:0.74rem;color:#8b92a1;">AI config assistant &amp; image prompts</div></div></label>
             <label class="mod-item"><input type="checkbox" id="mod-automod" checked><div><strong>AutoMod &amp; Anti-Nuke</strong><div style="font-size:0.74rem;color:#8b92a1;">Raid &amp; spam filtering</div></div></label>
             <label class="mod-item"><input type="checkbox" id="mod-leveling" checked><div><strong>Leveling &amp; /mycard</strong><div style="font-size:0.74rem;color:#8b92a1;">Rank cards, XP &amp; titles</div></div></label>

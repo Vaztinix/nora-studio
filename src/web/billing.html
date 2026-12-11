@@ -4,10 +4,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: blob: https: http:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000 https://cloudflareinsights.com; object-src 'none'; base-uri 'self';">
   <title>Billing &amp; Nora's Store — Nora 5.0</title>
   <meta name="description"
     content="Manage your Nora Studio Pro subscription, view server entitlements, and open Nora's Store directly inside Discord.">
   <meta name="author" content="Nora Studios (Vaztinix)">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/billing">
+  <meta property="og:url" content="https://vaztinix.dev/billing">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +21,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/flux-ui.css?v=5.5">
-  <script src="/translate.js?v=5.6" defer></script>
+  <script src="/translate.js?v=5.7" defer></script>
   <script src="/flux-ui.js?v=5.5" defer></script>
 </head>
 
@@ -40,12 +45,12 @@
           <div class="linear-nav-dropdown">
             <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span
                 class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
-            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Explorer</span><span
-                class="linear-dropdown-desc">Filter slash &amp; @Nora triggers</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command
+                Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; @Nora triggers</span></a>
             <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI Engine</span><span
                 class="linear-dropdown-desc">Multimodal config &amp; command assistant</span></a>
-            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span
-                class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
+            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp;
+                Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
           </div>
         </div>
         <div class="linear-nav-item">
@@ -54,12 +59,12 @@
               <polyline points="6 9 12 15 18 9" />
             </svg></a>
           <div class="linear-nav-dropdown">
-            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span
-                class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
-            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span
-                class="linear-dropdown-desc">Searchable command reference</span></a>
-            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span
-                class="linear-dropdown-desc">Setup Assistant &amp; deployment</span></a>
+            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp;
+                Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command
+                Catalog</span><span class="linear-dropdown-desc">Searchable command reference</span></a>
+            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting
+                Guide</span><span class="linear-dropdown-desc">Setup Assistant &amp; deployment</span></a>
           </div>
         </div>
         <div class="linear-nav-item">
@@ -69,12 +74,12 @@
               <polyline points="6 9 12 15 18 9" />
             </svg></a>
           <div class="linear-nav-dropdown">
-            <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Nora's Store</span><span
-                class="linear-dropdown-desc">Manage plans &amp; Discord subscriptions</span></a>
-            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span
-                class="linear-dropdown-desc">Regional pricing &amp; tier details</span></a>
-            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span
-                class="linear-dropdown-desc">Checklists &amp; permissions guide</span></a>
+            <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Nora's
+                Store</span><span class="linear-dropdown-desc">Manage plans &amp; Discord subscriptions</span></a>
+            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro
+                FAQ</span><span class="linear-dropdown-desc">Regional pricing &amp; tier details</span></a>
+            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp;
+                Diagnostics</span><span class="linear-dropdown-desc">Checklists &amp; permissions guide</span></a>
             <a href="https://discord.com/application-directory/1375943730951098549/store" target="_blank" rel="noopener"
               class="linear-dropdown-link"><span class="linear-dropdown-title">Open Nora's Discord Store</span><span
                 class="linear-dropdown-desc">Browse subscriptions directly in Discord</span></a>
@@ -86,8 +91,8 @@
               <polyline points="6 9 12 15 18 9" />
             </svg></a>
           <div class="linear-nav-dropdown">
-            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span
-                class="linear-dropdown-desc">API, Database &amp; Gateway telemetry</span></a>
+            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved
+                Status</span><span class="linear-dropdown-desc">API, Database &amp; Gateway telemetry</span></a>
           </div>
         </div>
         <div class="linear-nav-item">
@@ -98,8 +103,8 @@
           <div class="linear-nav-dropdown">
             <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span
                 class="linear-dropdown-desc">Team profiles &amp; badges</span></a>
-            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span
-                class="linear-dropdown-desc">Pre-release testing info</span></a>
+            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester
+                Program</span><span class="linear-dropdown-desc">Pre-release testing info</span></a>
           </div>
         </div>
         <div class="linear-nav-item">
@@ -108,10 +113,10 @@
               <polyline points="6 9 12 15 18 9" />
             </svg></a>
           <div class="linear-nav-dropdown">
-            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span
-                class="linear-dropdown-desc">Volatile RAM processing</span></a>
-            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span
-                class="linear-dropdown-desc">Platform &amp; subscription policies</span></a>
+            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access
+                Privacy</span><span class="linear-dropdown-desc">Volatile RAM processing</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of
+                Service</span><span class="linear-dropdown-desc">Platform &amp; subscription policies</span></a>
           </div>
         </div>
       </nav>
@@ -149,19 +154,26 @@
 
   <main style="flex:1;max-width:1040px;width:100%;margin:0 auto;padding:56px 24px 80px;position:relative;z-index:2;">
     <!-- Hero -->
-    <div data-reveal style="margin-bottom:32px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;">
+    <div data-reveal
+      style="margin-bottom:32px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;">
       <div style="max-width:640px;">
-        <div style="font-family:var(--nora-font-mono);font-size:0.75rem;color:#8a8f98;margin-bottom:8px;letter-spacing:0.06em;">NORA STUDIO PRO &bull; DISCORD NATIVE BILLING</div>
-        <h1 style="font-size:clamp(1.9rem,4vw,2.7rem);font-weight:600;letter-spacing:-0.035em;margin:0 0 10px 0;">Billing &amp; Subscriptions</h1>
-        <p style="font-size:0.95rem;color:#8a8f98;margin:0;line-height:1.55;">Inspect your account plan, check server Studio Pro coverage, or purchase and manage subscriptions directly in Discord via Nora's Store.</p>
+        <div
+          style="font-family:var(--nora-font-mono);font-size:0.75rem;color:#8a8f98;margin-bottom:8px;letter-spacing:0.06em;">
+          NORA STUDIO PRO &bull; DISCORD NATIVE BILLING</div>
+        <h1 style="font-size:clamp(1.9rem,4vw,2.7rem);font-weight:600;letter-spacing:-0.035em;margin:0 0 10px 0;">
+          Billing &amp; Subscriptions</h1>
+        <p style="font-size:0.95rem;color:#8a8f98;margin:0;line-height:1.55;">Inspect your account plan, check server
+          Studio Pro coverage, or purchase and manage subscriptions directly in Discord via Nora's Store.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a href="https://discord.com/application-directory/1375943730951098549/store" target="_blank" rel="noopener noreferrer"
-          class="linear-btn linear-btn-primary" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
+        <a href="https://discord.com/application-directory/1375943730951098549/store" target="_blank"
+          rel="noopener noreferrer" class="linear-btn linear-btn-primary"
+          style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;">
           <i class="fab fa-discord"></i> Open Nora's Store
         </a>
         <a href="https://discord.com/settings/subscriptions" target="_blank" rel="noopener noreferrer"
-          class="linear-btn" style="text-decoration:none;background:#12141b;border:1px solid rgba(255,255,255,0.14);color:#f7f8f8;display:inline-flex;align-items:center;gap:8px;">
+          class="linear-btn"
+          style="text-decoration:none;background:#12141b;border:1px solid rgba(255,255,255,0.14);color:#f7f8f8;display:inline-flex;align-items:center;gap:8px;">
           <i class="fas fa-credit-card"></i> Manage Billing in Discord
         </a>
       </div>
@@ -169,19 +181,26 @@
 
     <!-- Live User Plan & Server Entitlement Status -->
     <section class="linear-card" id="billing-account-panel" style="padding:24px;margin-bottom:24px;" data-reveal>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.07);">
+      <div
+        style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid rgba(255,255,255,0.07);">
         <div style="display:flex;align-items:center;gap:12px;">
-          <img id="billing-user-avatar" src="/nora.png" alt="Account Avatar" style="width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,0.12);object-fit:cover;">
+          <img id="billing-user-avatar" src="/nora.png" alt="Account Avatar"
+            style="width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,0.12);object-fit:cover;">
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <h2 id="billing-user-name" style="margin:0;font-size:1.05rem;font-weight:600;color:#f7f8f8;">Account Plan Overview</h2>
-              <span id="billing-tier-pill" style="padding:2px 9px;border-radius:999px;font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#d4d4d8;">Not Signed In</span>
+              <h2 id="billing-user-name" style="margin:0;font-size:1.05rem;font-weight:600;color:#f7f8f8;">Account Plan
+                Overview</h2>
+              <span id="billing-tier-pill"
+                style="padding:2px 9px;border-radius:999px;font-size:0.7rem;font-weight:700;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);color:#d4d4d8;">Not
+                Signed In</span>
             </div>
-            <div id="billing-user-sub" style="font-size:0.8rem;color:#8a8f98;margin-top:3px;">Connect Discord to inspect your active entitlements, pre-hiatus status, and covered servers.</div>
+            <div id="billing-user-sub" style="font-size:0.8rem;color:#8a8f98;margin-top:3px;">Connect Discord to inspect
+              your active entitlements, pre-hiatus status, and covered servers.</div>
           </div>
         </div>
         <div id="billing-auth-actions" style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" onclick="startBillingDiscordLogin()" class="linear-btn linear-btn-primary" style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;">
+          <button type="button" onclick="startBillingDiscordLogin()" class="linear-btn linear-btn-primary"
+            style="cursor:pointer;display:inline-flex;align-items:center;gap:7px;">
             <i class="fab fa-discord"></i> Sign in with Discord
           </button>
         </div>
@@ -191,25 +210,34 @@
       <div id="billing-live-details" style="display:none;margin-top:18px;">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:18px;">
           <div style="background:#0c0d11;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;">
-            <div style="font-size:0.72rem;color:#8a8f98;text-transform:uppercase;letter-spacing:0.05em;">Account Plan</div>
-            <div id="billing-plan-name" style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-top:4px;">Standard Free</div>
-            <div id="billing-plan-source" style="font-size:0.76rem;color:#9ca3af;margin-top:3px;">No active subscription</div>
+            <div style="font-size:0.72rem;color:#8a8f98;text-transform:uppercase;letter-spacing:0.05em;">Account Plan
+            </div>
+            <div id="billing-plan-name" style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-top:4px;">Standard
+              Free</div>
+            <div id="billing-plan-source" style="font-size:0.76rem;color:#9ca3af;margin-top:3px;">No active subscription
+            </div>
           </div>
           <div style="background:#0c0d11;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;">
-            <div style="font-size:0.72rem;color:#8a8f98;text-transform:uppercase;letter-spacing:0.05em;">Discord Store Price</div>
-            <div id="billing-local-price" style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-top:4px;">$4.99 / Month</div>
+            <div style="font-size:0.72rem;color:#8a8f98;text-transform:uppercase;letter-spacing:0.05em;">Discord Store
+              Price</div>
+            <div id="billing-local-price" style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-top:4px;">$4.99 /
+              Month</div>
             <div style="font-size:0.76rem;color:#9ca3af;margin-top:3px;">Localized via Discord Checkout</div>
           </div>
           <div style="background:#0c0d11;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:14px;">
-            <div style="font-size:0.72rem;color:#8a8f98;text-transform:uppercase;letter-spacing:0.05em;">Renewal / Expiration</div>
-            <div id="billing-renewal-status" style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-top:4px;">—</div>
+            <div style="font-size:0.72rem;color:#8a8f98;text-transform:uppercase;letter-spacing:0.05em;">Renewal /
+              Expiration</div>
+            <div id="billing-renewal-status" style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-top:4px;">—
+            </div>
             <div style="font-size:0.76rem;color:#9ca3af;margin-top:3px;">Managed in Discord Settings</div>
           </div>
         </div>
 
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+        <div
+          style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
           <div style="font-size:0.84rem;font-weight:600;color:#f7f8f8;">Your Servers &amp; Studio Pro Status</div>
-          <a href="/dashboard" style="font-size:0.78rem;color:#7dd3fc;text-decoration:none;">Open Server Manager &rarr;</a>
+          <a href="/dashboard" style="font-size:0.78rem;color:#7dd3fc;text-decoration:none;">Open Server Manager
+            &rarr;</a>
         </div>
         <div id="billing-servers-list" style="display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:0.8rem;color:#8a8f98;padding:12px;">Loading server entitlements...</div>
@@ -218,58 +246,75 @@
     </section>
 
     <!-- Discord Storefront Direct Links Grid -->
-    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:24px;" data-reveal>
-      <a href="https://discord.com/application-directory/1375943730951098549/store" target="_blank" rel="noopener noreferrer"
-        class="linear-card" style="padding:20px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-bottom:24px;"
+      data-reveal>
+      <a href="https://discord.com/application-directory/1375943730951098549/store" target="_blank"
+        rel="noopener noreferrer" class="linear-card"
+        style="padding:20px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <span style="font-size:0.72rem;font-family:var(--nora-font-mono);color:#7dd3fc;">DISCORD APP STORE</span>
             <i class="fas fa-arrow-up-right-from-square" style="font-size:0.75rem;color:#8a8f98;"></i>
           </div>
           <div style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-bottom:4px;">Browse Nora's Storefront</div>
-          <div style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Open Nora's official Discord App Directory store page inside Discord.</div>
+          <div style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Open Nora's official Discord App Directory store
+            page inside Discord.</div>
         </div>
-        <div style="font-size:0.76rem;color:#cbd5e1;font-family:var(--nora-font-mono);">discord.com/application-directory/.../store</div>
+        <div style="font-size:0.76rem;color:#cbd5e1;font-family:var(--nora-font-mono);">
+          discord.com/application-directory/.../store</div>
       </a>
 
-      <a href="https://discord.com/application-directory/1375943730951098549/store/1490857354609168534" target="_blank" rel="noopener noreferrer"
-        class="linear-card" style="padding:20px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-color:rgba(94,106,210,0.4);">
+      <a href="https://discord.com/application-directory/1375943730951098549/store/1490857354609168534" target="_blank"
+        rel="noopener noreferrer" class="linear-card"
+        style="padding:20px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px;border-color:rgba(94,106,210,0.4);">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <span style="font-size:0.72rem;font-family:var(--nora-font-mono);color:#c4b5fd;">DIRECT SUBSCRIPTION</span>
             <i class="fas fa-arrow-up-right-from-square" style="font-size:0.75rem;color:#8a8f98;"></i>
           </div>
-          <div style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-bottom:4px;">Studio Pro Plan (<span data-studio-pro-price="amount">$4.99</span>/mo)</div>
-          <div style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Subscribe directly in your local currency through Discord's checkout.</div>
+          <div style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-bottom:4px;">Studio Pro Plan (<span
+              data-studio-pro-price="amount">$4.99</span>/mo)</div>
+          <div style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Subscribe directly in your local currency
+            through Discord's checkout.</div>
         </div>
         <div style="font-size:0.76rem;color:#cbd5e1;font-family:var(--nora-font-mono);">SKU 1490857354609168534</div>
       </a>
 
-      <a href="https://discord.com/settings/subscriptions" target="_blank" rel="noopener noreferrer"
-        class="linear-card" style="padding:20px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+      <a href="https://discord.com/settings/subscriptions" target="_blank" rel="noopener noreferrer" class="linear-card"
+        style="padding:20px;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
         <div>
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
             <span style="font-size:0.72rem;font-family:var(--nora-font-mono);color:#4ade80;">BILLING PORTAL</span>
             <i class="fas fa-arrow-up-right-from-square" style="font-size:0.75rem;color:#8a8f98;"></i>
           </div>
           <div style="font-size:1rem;font-weight:600;color:#f7f8f8;margin-bottom:4px;">Manage or Cancel Billing</div>
-          <div style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Update payment methods, view invoices, or cancel anytime in Discord User Settings &gt; Subscriptions.</div>
+          <div style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Update payment methods, view invoices, or cancel
+            anytime in Discord User Settings &gt; Subscriptions.</div>
         </div>
-        <div style="font-size:0.76rem;color:#cbd5e1;font-family:var(--nora-font-mono);">discord.com/settings/subscriptions</div>
+        <div style="font-size:0.76rem;color:#cbd5e1;font-family:var(--nora-font-mono);">
+          discord.com/settings/subscriptions</div>
       </a>
     </section>
 
     <!-- Tier Comparison -->
-    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:24px;" data-reveal>
+    <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-bottom:24px;"
+      data-reveal>
       <div class="linear-card" style="padding:24px;">
         <div style="font-size:0.82rem;color:#8a8f98;">Standard Tier</div>
-        <div style="font-size:1.8rem;font-weight:600;margin:6px 0 12px;">$0 <span style="font-size:0.82rem;color:#62666d;font-weight:400;">/ forever</span></div>
-        <p style="font-size:0.82rem;color:#8a8f98;margin:0 0 14px 0;line-height:1.5;">Included on all new Discord servers for core protection, verification, games, and ticketing.</p>
-        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:#cbd5e1;">
-          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Zero-Access AutoMod &amp; Anti-Nuke</li>
-          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Roblox Linking &amp; Adaptive Slowmode</li>
-          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>5 Custom Autoresponders &amp; 3 Webhook Presets</li>
-          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Up to 2x Server XP Multiplier &amp; Player Trading</li>
+        <div style="font-size:1.8rem;font-weight:600;margin:6px 0 12px;">$0 <span
+            style="font-size:0.82rem;color:#62666d;font-weight:400;">/ forever</span></div>
+        <p style="font-size:0.82rem;color:#8a8f98;margin:0 0 14px 0;line-height:1.5;">Included on all new Discord
+          servers for core protection, verification, games, and ticketing.</p>
+        <ul
+          style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:#cbd5e1;">
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Zero-Access AutoMod &amp; Anti-Nuke
+          </li>
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Roblox Linking &amp; Adaptive Slowmode
+          </li>
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>5 Custom Autoresponders &amp; 3
+            Webhook Presets</li>
+          <li><i class="fas fa-check" style="color:#4cb782;margin-right:8px;"></i>Up to 2x Server XP Multiplier &amp;
+            Player Trading</li>
         </ul>
       </div>
 
@@ -278,21 +323,32 @@
           <span style="font-size:0.86rem;color:#f7f8f8;font-weight:600;">Nora Studio Pro</span>
           <span style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#7dd3fc;">DISCORD STORE</span>
         </div>
-        <div style="font-size:1.8rem;font-weight:600;margin:6px 0 4px;"><span data-studio-pro-price="amount">$4.99</span> <span style="font-size:0.82rem;color:#62666d;font-weight:400;">/ month</span></div>
-        <div style="font-size:0.76rem;color:#8a8f98;margin-bottom:14px;" data-studio-pro-price="note">Adjusted locally by Discord at checkout ($4.99 USD base).</div>
-        <ul style="list-style:none;padding:0;margin:0 0 18px 0;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:#cbd5e1;">
-          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>NoraAI Multimodal Image Vision &amp; Rollbacks</li>
-          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>50 Automated Delayed Tasks per Server</li>
-          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>200 Regex Autoresponders &amp; 10 Webhook Presets</li>
-          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>Instant Roblox Open Cloud Sync &amp; GIF Rank Cards</li>
-          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>25 Role Rewards, 10x XP Multiplier &amp; 20 Audit Channels</li>
+        <div style="font-size:1.8rem;font-weight:600;margin:6px 0 4px;"><span
+            data-studio-pro-price="amount">$4.99</span> <span style="font-size:0.82rem;color:#62666d;font-weight:400;">/
+            month</span></div>
+        <div style="font-size:0.76rem;color:#8a8f98;margin-bottom:14px;" data-studio-pro-price="note">Adjusted locally
+          by Discord at checkout ($4.99 USD base).</div>
+        <ul
+          style="list-style:none;padding:0;margin:0 0 18px 0;display:flex;flex-direction:column;gap:8px;font-size:0.84rem;color:#cbd5e1;">
+          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>NoraAI Multimodal Image Vision &amp;
+            Rollbacks</li>
+          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>50 Automated Delayed Tasks per Server
+          </li>
+          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>200 Regex Autoresponders &amp; 10
+            Webhook Presets</li>
+          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>Instant Roblox Open Cloud Sync &amp;
+            GIF Rank Cards</li>
+          <li><i class="fas fa-check" style="color:#f7f8f8;margin-right:8px;"></i>25 Role Rewards, 10x XP Multiplier
+            &amp; 20 Audit Channels</li>
         </ul>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <a href="https://discord.com/application-directory/1375943730951098549/store/1490857354609168534" target="_blank" rel="noopener noreferrer"
-            class="linear-btn linear-btn-primary" style="flex:1;text-align:center;text-decoration:none;justify-content:center;">
+          <a href="https://discord.com/application-directory/1375943730951098549/store/1490857354609168534"
+            target="_blank" rel="noopener noreferrer" class="linear-btn linear-btn-primary"
+            style="flex:1;text-align:center;text-decoration:none;justify-content:center;">
             Subscribe in Discord Store
           </a>
-          <a href="/billing-faq" class="linear-btn" style="background:#12141b;border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;text-decoration:none;">
+          <a href="/billing-faq" class="linear-btn"
+            style="background:#12141b;border:1px solid rgba(255,255,255,0.12);color:#cbd5e1;text-decoration:none;">
             Read Billing FAQ
           </a>
         </div>
@@ -300,19 +356,26 @@
     </section>
 
     <!-- Pre-Hiatus Policy & Discord Billing Support -->
-    <section class="linear-card" style="padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;" data-reveal>
+    <section class="linear-card"
+      style="padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;"
+      data-reveal>
       <div style="max-width:650px;">
-        <div style="font-size:0.95rem;font-weight:600;color:#f7f8f8;margin-bottom:4px;">Pre-Hiatus Gratitude &amp; Billing Support</div>
+        <div style="font-size:0.95rem;font-weight:600;color:#f7f8f8;margin-bottom:4px;">Pre-Hiatus Gratitude &amp;
+          Billing Support</div>
         <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.55;">
-          Servers and members who joined Nora before the hiatus keep permanent free Studio Pro. All payments and cancellations are processed directly inside Discord &mdash; Nora never stores card numbers. Need invoice or subscription help? Visit Discord Billing FAQ or open a ticket in Support.
+          Servers and members who joined Nora before the hiatus keep permanent free Studio Pro. All payments and
+          cancellations are processed directly inside Discord &mdash; Nora never stores card numbers. Need invoice or
+          subscription help? Visit Discord Billing FAQ or open a ticket in Support.
         </p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a href="https://support.discord.com/hc/en-us/articles/360017693772-Managing-Subscriptions-and-Billing-FAQ" target="_blank" rel="noopener noreferrer"
-          class="linear-btn" style="background:#12141b;border:1px solid rgba(255,255,255,0.12);color:#f7f8f8;text-decoration:none;">
+        <a href="https://support.discord.com/hc/en-us/articles/360017693772-Managing-Subscriptions-and-Billing-FAQ"
+          target="_blank" rel="noopener noreferrer" class="linear-btn"
+          style="background:#12141b;border:1px solid rgba(255,255,255,0.12);color:#f7f8f8;text-decoration:none;">
           Discord Billing Docs
         </a>
-        <a href="/support" class="linear-btn" style="background:#12141b;border:1px solid rgba(255,255,255,0.12);color:#f7f8f8;text-decoration:none;">
+        <a href="/support" class="linear-btn"
+          style="background:#12141b;border:1px solid rgba(255,255,255,0.12);color:#f7f8f8;text-decoration:none;">
           Support Hub
         </a>
       </div>
@@ -324,7 +387,8 @@
       <span>&copy; 2026 Nora Studio &bull; Engineered by Nora Studio</span>
       <span>
         <a href="/billing-faq" style="color:#8a8f98;text-decoration:none;">Billing FAQ</a> &bull;
-        <a href="https://discord.com/application-directory/1375943730951098549/store" target="_blank" rel="noopener noreferrer" style="color:#8a8f98;text-decoration:none;">Discord Store</a> &bull;
+        <a href="https://discord.com/application-directory/1375943730951098549/store" target="_blank"
+          rel="noopener noreferrer" style="color:#8a8f98;text-decoration:none;">Discord Store</a> &bull;
         <a href="/support" style="color:#8a8f98;text-decoration:none;">Support</a> &bull;
         <a href="/legal" style="color:#8a8f98;text-decoration:none;">Privacy &amp; Terms</a>
       </span>
@@ -343,10 +407,28 @@
     }
 
     function getBillingToken() {
-      return sessionStorage.getItem('discord_token') ||
-        localStorage.getItem('nora_auth_token') ||
-        localStorage.getItem('discord_token') ||
-        localStorage.getItem('discord_token_val') || '';
+      const candidates = [
+        sessionStorage.getItem('discord_token'),
+        localStorage.getItem('nora_auth_token'),
+        localStorage.getItem('nora_discord_token'),
+        localStorage.getItem('discord_token'),
+        localStorage.getItem('discord_token_val'),
+        localStorage.getItem('token'),
+        localStorage.getItem('nora_tester_bypass_token')
+      ];
+      return candidates.find(t => typeof t === 'string' && t.trim().length > 8) || '';
+    }
+
+    function setBillingAuthPromptState(badgeText, subText, pillColor = '#fbbf24') {
+      const pillEl = document.getElementById('billing-tier-pill');
+      const subEl = document.getElementById('billing-user-sub');
+      if (pillEl) {
+        pillEl.textContent = badgeText;
+        pillEl.style.background = 'rgba(251, 191, 36, 0.12)';
+        pillEl.style.borderColor = 'rgba(251, 191, 36, 0.35)';
+        pillEl.style.color = pillColor;
+      }
+      if (subEl) subEl.textContent = subText;
     }
 
     function startBillingDiscordLogin() {
@@ -357,11 +439,11 @@
 
     function signOutBillingView() {
       try {
-        sessionStorage.removeItem('discord_token');
-        localStorage.removeItem('nora_auth_token');
-        localStorage.removeItem('discord_token');
-        localStorage.removeItem('discord_token_val');
-      } catch (_) {}
+        ['discord_token', 'nora_auth_token', 'nora_discord_token', 'discord_token_val', 'discord_token_time', 'nora_session_expires_at', 'token'].forEach(k => {
+          sessionStorage.removeItem(k);
+          localStorage.removeItem(k);
+        });
+      } catch (_) { }
       window.location.reload();
     }
 
@@ -378,7 +460,7 @@
           localStorage.setItem('nora_auth_token', accessToken);
           window.history.replaceState(null, '', window.location.pathname + window.location.search);
         }
-      } catch (_) {}
+      } catch (_) { }
 
       const apiBase = getBillingApiBase();
       try {
@@ -393,18 +475,34 @@
             if (localEl) localEl.textContent = p.monthlyLabel || `${p.formatted} / Month`;
           }
         }
-      } catch (_) {}
+      } catch (_) { }
 
       const tok = getBillingToken();
-      if (!tok) return;
+      if (!tok) {
+        const prevExp = localStorage.getItem('nora_session_expires_at');
+        if (prevExp) {
+          setBillingAuthPromptState('Session Expired', 'Your workspace session expired. Re-connect Discord with identify + guilds scopes to sync Store entitlements.');
+        }
+        return;
+      }
 
       try {
         const res = await fetch(`${apiBase}/api/billing/overview`, {
           headers: { Authorization: `Bearer ${tok}` }
         });
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            setBillingAuthPromptState('Re-Auth Needed for Billing', 'Active workspace token needs a fresh Discord OAuth session (identify + guilds) to inspect Billing & Store entitlements.');
+          } else {
+            setBillingAuthPromptState('Billing Lookup Unavailable', `Unable to verify entitlements right now (HTTP ${res.status}). Retry shortly.`, '#fca5a5');
+          }
+          return;
+        }
         const data = await res.json();
-        if (!data.success) return;
+        if (!data.success) {
+          setBillingAuthPromptState('Re-Auth Needed for Billing', data.error || 'Reconnect Discord to load billing entitlements.');
+          return;
+        }
 
         const nameEl = document.getElementById('billing-user-name');
         const subEl = document.getElementById('billing-user-sub');
@@ -417,7 +515,7 @@
         if (subEl && data.user) subEl.textContent = `Discord ID: ${data.user.id}`;
         if (avatarEl && data.user && data.user.avatarUrl) {
           avatarEl.src = data.user.avatarUrl;
-          avatarEl.onerror = function() { this.src = '/nora.png'; };
+          avatarEl.onerror = function () { this.src = '/nora.png'; };
         }
         if (pillEl) {
           pillEl.textContent = data.accountPlan?.label || (data.accountPlan?.isPremium ? 'Studio Pro' : 'Standard Free');
@@ -483,7 +581,7 @@
           }
         }
         if (liveDetails) liveDetails.style.display = 'block';
-      } catch (_) {}
+      } catch (_) { }
     });
   </script>
 </body>

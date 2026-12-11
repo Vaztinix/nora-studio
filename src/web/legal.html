@@ -8,6 +8,9 @@
   <meta name="description"
     content="Privacy Policy, Terms of Service, Nora Services overview, and Child Safety standards for Nora Bot and Nora Studio, built by Damien Adams (Vaztinix).">
   <meta name="author" content="Damien Adams (Vaztinix)">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/legal">
+  <meta property="og:url" content="https://vaztinix.dev/legal">
   <meta name="keywords"
     content="Nora Privacy Policy, Nora Terms of Service, Child Safety Policy, Nora Services, Discord bot privacy, Damien Adams">
   <link rel="icon" type="image/png" href="/nora.png">
@@ -318,8 +321,8 @@
           <div class="linear-nav-dropdown">
             <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span
                 class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
-            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">69-Command
-                Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; prefix triggers</span></a>
+            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">72-Command
+                Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; @Nora triggers</span></a>
             <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access
                 Architecture</span><span class="linear-dropdown-desc">Privacy-first engineering &amp; /mycard</span></a>
             <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI 1.0.0
@@ -339,9 +342,9 @@
             <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2
                 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
             <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command
-                Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 69 commands</span></a>
+                Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
             <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp;
-                Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+                Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; public feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting
                 Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
           </div>
@@ -380,9 +383,9 @@
             <a href="/status#latency-chart-card" class="linear-dropdown-link"><span
                 class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour
                 ping telemetry chart</span></a>
-            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span
-                class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime
-                &amp; snapshot diagnostics</span></a>
+            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span
+                class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Live uptime
+                &amp; aggregate counts</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice
                 Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>
@@ -568,7 +571,7 @@
                 <td>Discord Chat &amp; DMs</td>
                 <td>Volatile memory only</td>
                 <td>Never written to database</td>
-                <td>Discarded immediately (&lt; 25 ms)</td>
+                <td>&lt; 4 ms fast-path inspection (&lt; 25 ms hard RAM ceiling; 0 ms disk storage)</td>
               </tr>
               <tr>
                 <td>Webhooks &amp; Roblox Keys</td>
@@ -657,10 +660,14 @@
       </section>
 
       <section id="roblox" class="legal-section">
-        <h2>7. Third-Party Platforms</h2>
+        <h2>7. Third-Party Platforms &amp; Asset Disclosures</h2>
         <p>Nora interacts with APIs provided by Discord Inc., Roblox Corporation, and optionally Google Gemini. Each
           platform operates under its own terms and privacy policies. Nora never requests or processes Roblox account
           passwords or browser session cookies (<code>.ROBLOSECURITY</code>).</p>
+        <p>Static web assets use pinned FontAwesome 6.5.1 CSS (<code>cdn.jsdelivr.net</code>) and Google Fonts
+          (<code>fonts.googleapis.com</code>). When served behind Cloudflare, Cloudflare Web Analytics
+          (<code>static.cloudflareinsights.com</code>) may collect cookieless edge performance telemetry without third-party
+          ad tracking or behavioral profiling.</p>
       </section>
 
       <section id="compliance" class="legal-section">

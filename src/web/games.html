@@ -6,12 +6,20 @@
   <title>Nora Games — 2048, Cyber Serpent, Memory, Reflex &amp; Overdrive | Nora 5.0</title>
   <meta name="description" content="Play 2048 Neon Merge, Cyber Serpent, Frost Memory Match, Reflex Blitz, and Nora Overdrive with live PC and mobile leaderboards.">
   <meta name="author" content="Nora Studios">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/games">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Nora Games — 5 PC &amp; Mobile Skill Games">
+  <meta property="og:description" content="Play 2048 Neon Merge, Cyber Serpent, Frost Memory Match, Reflex Blitz, and Nora Overdrive with live cross-device leaderboards.">
+  <meta property="og:url" content="https://vaztinix.dev/games">
+  <meta property="og:image" content="https://vaztinix.dev/media/nora-games-showcase.jpg">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/flux-ui.css?v=5.5">
+  <script src="/translate.js?v=5.7" defer></script>
   <script src="/flux-ui.js?v=5.5" defer></script>
   <style>
     .games-shell {
@@ -578,7 +586,7 @@
         <div class="linear-nav-item">
           <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
           <div class="linear-nav-dropdown">
-            <a href="/docs" class="linear-dropdown-link"><span class="linear-dropdown-title">Full Documentation</span><span class="linear-dropdown-desc">Architecture, 73 commands &amp; APIs</span></a>
+            <a href="/docs" class="linear-dropdown-link"><span class="linear-dropdown-title">Full Documentation</span><span class="linear-dropdown-desc">Architecture, 72 commands &amp; APIs</span></a>
             <a href="/slash-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Slash Commands Guide</span><span class="linear-dropdown-desc">/ commands, @Nora &amp; Feb 25, 2027 sunset</span></a>
             <a href="/docs#public-api" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats &amp; Badges API</span><span class="linear-dropdown-desc">Embed server counts, SVG badges &amp; bot JSON</span></a>
           </div>
@@ -652,6 +660,16 @@
         <a id="games-discord-login-btn" href="/dashboard" class="game-ctrl-btn" title="Log in on Dashboard to earn Discord XP"><i class="fab fa-discord" style="color:#5865F2;"></i> Sync Discord XP</a>
       </div>
     </section>
+
+    <figure class="nora-media-card nora-media-inline-banner" style="margin-bottom:16px;">
+      <div class="nora-media-frame">
+        <img src="/media/nora-games-showcase.jpg" alt="Nora Games futuristic holographic arena artwork featuring 2048 and Cyber Serpent across 11 languages" loading="lazy">
+      </div>
+      <figcaption style="margin-top:0;">
+        <span class="nora-media-locale-tag" data-nora-locale-badge style="margin-top:0;margin-bottom:6px;">PC &amp; Mobile Synced</span><br>
+        Compete on touch swipe controls or desktop keyboard across all 5 skill titles. Scores sync to per-device standings and Discord XP rewards.
+      </figcaption>
+    </figure>
 
     <!-- 5 Game Switcher Strip -->
     <section class="game-tabs-strip" role="tablist" aria-label="Select a Game">
@@ -900,47 +918,86 @@
         return 'Verified';
       }
 
+      async function fetchLeaderboardWithRetry(queryStr) {
+        const bases = Array.from(new Set([
+          getGamesApiBase(),
+          window.location.hostname.includes('vaztinix.dev') ? 'https://api.vaztinix.dev' : '',
+          window.location.origin && !window.location.origin.startsWith('file:') ? window.location.origin : ''
+        ].filter(Boolean)));
+        let lastErr = null;
+        for (const base of bases) {
+          for (let attempt = 0; attempt < 2; attempt++) {
+            try {
+              const res = await fetch(base + '/api/games/leaderboard?' + queryStr, { cache: 'no-store' });
+              if (res.ok) {
+                const json = await res.json();
+                if (json && Array.isArray(json.leaderboard)) return json;
+              }
+            } catch (err) {
+              lastErr = err;
+            }
+            if (attempt === 0) await new Promise(r => setTimeout(r, 350));
+          }
+        }
+        throw lastErr || new Error('Leaderboard temporarily unavailable');
+      }
+
+      function renderLeaderboardRows(listEl, labelEl, rows, gameMeta, cachedBanner = '') {
+        if (labelEl) {
+          labelEl.textContent = (activeLbGame === 'all' ? 'Overall Champions' : (gameMeta?.name || activeLbGame)) + ' (' + rows.length + ')';
+        }
+        if (!rows.length) {
+          listEl.innerHTML = (cachedBanner || '') + '<div style="padding:24px;text-align:center;color:#6b7280;font-size:0.84rem;">No scores on this filter yet. Play a round to claim #1!</div>';
+          return;
+        }
+        listEl.innerHTML = (cachedBanner || '') + rows.map((r, i) => {
+          const rankDisp = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + (i + 1)));
+          const devIcon = r.device === 'mobile' ? 'Mobile' : 'PC';
+          const topCls = i < 3 ? (' top-' + (i + 1)) : '';
+          const av = escapeHtml(r.avatar || '/nora.png');
+          return `
+            <div class="lb-entry${topCls}">
+              <div class="lb-entry-left">
+                <span class="lb-rank-num">${rankDisp}</span>
+                <img class="lb-avatar" src="${av}" alt="" onerror="this.src='/nora.png'">
+                <div class="lb-name-col">
+                  <span class="lb-username">${escapeHtml(r.username || 'Player')}</span>
+                  <div class="lb-meta">
+                    <span>${escapeHtml(formatMetaTag(activeLbGame, r))}</span>
+                    <span>&bull;</span>
+                    <span>${devIcon}</span>
+                  </div>
+                </div>
+              </div>
+              <span class="lb-score-val">${Number(r.score || 0).toLocaleString()}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
       window.loadLeaderboard = async function () {
         const listEl = document.getElementById('games-lb-list');
         const labelEl = document.getElementById('lb-summary-label');
         if (!listEl) return;
+        const queryStr = 'game=' + encodeURIComponent(activeLbGame) + '&device=' + encodeURIComponent(activeDeviceFilter) + '&limit=25&_t=' + Date.now();
+        const cacheKey = 'nora_games_lb_cache_' + activeLbGame + '_' + activeDeviceFilter;
         try {
-          const url = getGamesApiBase() + '/api/games/leaderboard?game=' + encodeURIComponent(activeLbGame) + '&device=' + encodeURIComponent(activeDeviceFilter) + '&limit=25';
-          const res = await fetch(url);
-          const data = await res.json();
+          const data = await fetchLeaderboardWithRetry(queryStr);
           const rows = data.leaderboard || [];
-          if (labelEl) {
-            labelEl.textContent = (activeLbGame === 'all' ? 'Overall Champions' : (data.gameMeta?.name || activeLbGame)) + ' (' + rows.length + ')';
-          }
-          if (!rows.length) {
-            listEl.innerHTML = '<div style="padding:24px;text-align:center;color:#6b7280;font-size:0.84rem;">No scores on this filter yet. Play a round to claim #1!</div>';
-            return;
-          }
-          listEl.innerHTML = rows.map((r, i) => {
-            const rankDisp = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + (i + 1)));
-            const devIcon = r.device === 'mobile' ? 'Mobile' : 'PC';
-            const topCls = i < 3 ? (' top-' + (i + 1)) : '';
-            const av = escapeHtml(r.avatar || '/nora.png');
-            return `
-              <div class="lb-entry${topCls}">
-                <div class="lb-entry-left">
-                  <span class="lb-rank-num">${rankDisp}</span>
-                  <img class="lb-avatar" src="${av}" alt="" onerror="this.src='/nora.png'">
-                  <div class="lb-name-col">
-                    <span class="lb-username">${escapeHtml(r.username || 'Player')}</span>
-                    <div class="lb-meta">
-                      <span>${escapeHtml(formatMetaTag(activeLbGame, r))}</span>
-                      <span>&bull;</span>
-                      <span>${devIcon}</span>
-                    </div>
-                  </div>
-                </div>
-                <span class="lb-score-val">${Number(r.score || 0).toLocaleString()}</span>
-              </div>
-            `;
-          }).join('');
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ rows, gameMeta: data.gameMeta || null, savedAt: Date.now() }));
+          } catch (_) {}
+          renderLeaderboardRows(listEl, labelEl, rows, data.gameMeta);
         } catch (_) {
-          listEl.innerHTML = '<div style="padding:20px;text-align:center;color:#f87171;font-size:0.84rem;">Could not load leaderboard right now.</div>';
+          try {
+            const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
+            if (cached && Array.isArray(cached.rows) && cached.rows.length > 0) {
+              const banner = '<div style="padding:8px 12px;margin-bottom:8px;border-radius:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.25);color:#7dd3fc;font-size:0.75rem;display:flex;justify-content:space-between;align-items:center;"><span>Showing cached standings (sync retrying)</span><button type="button" onclick="loadLeaderboard()" style="background:none;border:none;color:#fff;text-decoration:underline;cursor:pointer;font-size:0.74rem;">Retry</button></div>';
+              renderLeaderboardRows(listEl, labelEl, cached.rows, cached.gameMeta, banner);
+              return;
+            }
+          } catch (__) {}
+          listEl.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:0.84rem;">Leaderboard sync temporarily paused. <button type="button" onclick="loadLeaderboard()" style="margin-left:8px;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16);color:#fff;cursor:pointer;font-size:0.78rem;">Retry</button></div>';
         }
       };
 

@@ -7,14 +7,21 @@
   <meta name="description" content="Nora is the #1 privacy-first, all-in-one Discord bot engineered by Nora Studios. Built with Zero-Access RAM processing, Discord Components V2, sub-4ms threat defense, Breaking Barriers 11-language command &amp; image card translations, and @Nora + slash command parity.">
   <meta name="keywords" content="Nora Studios, Nora Studio, Nora Bot, Vaztinix, privacy Discord bot, Zero-Access Discord bot, Components V2 Discord bot, Breaking Barriers translations, AutoMod anti-nuke, Roblox Discord sync">
   <meta name="author" content="Nora Studios">
+  <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#08090a">
+  <link rel="canonical" href="https://vaztinix.dev/">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="manifest" href="/manifest.json">
 
   <meta property="og:title" content="Nora 5.0 — Privacy-First Discord Infrastructure by Nora Studios">
   <meta property="og:description" content="Zero-Access RAM message processing, Discord Components V2, Breaking Barriers multilingual commands &amp; image cards, Anti-Nuke Quarantine, Roblox Open Cloud Sync, and Neural Copilot. Engineered by Nora Studios.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="/nora.png">
+  <meta property="og:url" content="https://vaztinix.dev/">
+  <meta property="og:image" content="https://vaztinix.dev/media/nora-workspace-overview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Nora 5.0 — Privacy-First Discord Infrastructure">
+  <meta name="twitter:description" content="72 dual-routed commands, sub-4ms Zero-Access safety, 11 languages, and Security Center dry-run simulation.">
+  <meta name="twitter:image" content="https://vaztinix.dev/media/nora-workspace-overview.jpg">
 
   <script type="application/ld+json">
   {
@@ -589,7 +596,7 @@
             <a href="/slash-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Slash Commands &amp; @Nora Guide</span><span class="linear-dropdown-desc">Prefixes retire Feb 25, 2027</span></a>
             <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
             <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
-            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; shard feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
           </div>
         </div>
@@ -608,7 +615,7 @@
           <div class="linear-nav-dropdown">
             <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
             <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">LIVE, 6H &amp; 24H telemetry charts</span></a>
-            <a href="https://api.vaztinix.dev/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="https://api.vaztinix.dev/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated telemetry &amp; uptime JSON</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>
         </div>
@@ -698,7 +705,7 @@
         <span>•</span>
         <span>Zero Disk Message Storage</span>
         <span>•</span>
-        <span>69 Slash &amp; Prefix Commands</span>
+        <span>72 Commands (Slash &amp; @Nora)</span>
         <span>•</span>
         <span>Components V2 Exclusive</span>
       </div>
@@ -843,7 +850,7 @@
         <div class="privacy-cell">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" style="margin-bottom:12px;"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
           <h3 style="font-size:0.96rem;font-weight:600;margin:0 0 6px 0;">Volatile RAM Filtering</h3>
-          <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.5;">Messages for AutoMod, @Nora mentions, and counting games exist in memory for under 4ms and are never written to disk.</p>
+          <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.5;">Messages for AutoMod and @Nora commands clear fast-path screening under 4ms (25ms hard RAM ceiling) and are never written to persistent storage (0ms retention).</p>
         </div>
         <div class="privacy-cell">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5e6ad2" stroke-width="1.7" style="margin-bottom:12px;"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
@@ -861,7 +868,237 @@
           <p style="font-size:0.84rem;color:#8a8f98;margin:0;line-height:1.5;">NoraAI (powered by Google Gemini &amp; Aura Neural Core) configures every module, image card, and localized command in 11 languages.</p>
         </div>
       </div>
+
+      <!-- Visual Gallery & Live Examples Across Security, 11 Languages & Games -->
+      <div class="nora-media-grid" style="margin-top:26px;" data-reveal>
+        <figure class="nora-media-card">
+          <a href="/ai" class="nora-media-frame" style="display:block;text-decoration:none;color:inherit;">
+            <img src="/media/nora-privacy-core.jpg" alt="Nora Zero-Access volatile memory shield handling AutoMod under 4ms" loading="lazy">
+          </a>
+          <span class="nora-media-locale-tag" data-nora-locale-badge>English &bull; Zero-Access Core</span>
+          <figcaption>
+            <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Sub-4ms Volatile RAM Core (&lt; 25 ms Ceiling)</strong>
+            Slash &amp; <code>@Nora</code> modes run cleanly with zero privileged intents (<code>NORA_INTENT_PROFILE=minimal</code>) and 0 ms persistent chat storage.
+          </figcaption>
+        </figure>
+
+        <figure class="nora-media-card">
+          <a href="/dashboard#security-center" class="nora-media-frame" style="display:block;text-decoration:none;color:inherit;">
+            <img src="/media/nora-security-center.jpg" alt="Nora Security Center hexagonal shield, guild audit radar, and dry-run simulation layers" loading="lazy">
+          </a>
+          <span class="nora-media-locale-tag" data-nora-locale-badge>Zero-Mutation Security Center</span>
+          <figcaption>
+            <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Guild Security Audit &amp; Dry-Run Simulation</strong>
+            Inspect gateway intents, audit admin role exposure, and simulate bans, quarantines, purges, or channel locks without changing live Discord state.
+          </figcaption>
+        </figure>
+
+        <figure class="nora-media-card">
+          <a href="/dashboard" class="nora-media-frame" style="display:block;text-decoration:none;color:inherit;">
+            <img src="/media/nora-workspace-overview.jpg" alt="Nora 5.0 multilingual Server Manager workspace across 11 languages" loading="lazy">
+          </a>
+          <span class="nora-media-locale-tag" data-nora-locale-badge>11 Languages &bull; Server Manager</span>
+          <figcaption>
+            <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">11-Language Multilingual Workspace</strong>
+            Manage moderation rules, custom embeds, image cards, and mobile controls globally in English, Spanish, Japanese, Korean, German, French &amp; more.
+          </figcaption>
+        </figure>
+
+        <figure class="nora-media-card">
+          <a href="/verify" class="nora-media-frame" style="display:block;text-decoration:none;color:inherit;">
+            <img src="/media/nora-roblox-sync.jpg" alt="Nora Roblox Open Cloud fiber-optic identity and Discord role synchronization" loading="lazy">
+          </a>
+          <span class="nora-media-locale-tag" data-nora-locale-badge>Roblox Open Cloud Sync</span>
+          <figcaption>
+            <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Zero-Password Roblox Rank Sync</strong>
+            Connect verified Roblox accounts via OAuth2 Open Cloud to bind exact group rank tiers cleanly to Discord staff &amp; member roles.
+          </figcaption>
+        </figure>
+
+        <figure class="nora-media-card">
+          <a href="/status" class="nora-media-frame" style="display:block;text-decoration:none;color:inherit;">
+            <img src="/media/nora-status-telemetry.jpg" alt="Nora real-time WebSocket latency telemetry wave and healthy cluster nodes" loading="lazy">
+          </a>
+          <span class="nora-media-locale-tag" data-nora-locale-badge>Live &amp; Preserved Telemetry</span>
+          <figcaption>
+            <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">90-Day Uptime &amp; Incident Archive</strong>
+            Track gateway latency across 6H/24H timeframes with automatic offline continuity, clean <code>INC-*</code> IDs, and operator-gated diagnostics.
+          </figcaption>
+        </figure>
+
+        <figure class="nora-media-card">
+          <a href="/games" class="nora-media-frame" style="display:block;text-decoration:none;color:inherit;">
+            <img src="/media/nora-games-showcase.jpg" alt="Nora Games arcade showcase with 2048 Neon Merge, Cyber Serpent, and mobile leaderboards" loading="lazy">
+          </a>
+          <span class="nora-media-locale-tag" data-nora-locale-badge>PC &amp; Mobile Leaderboards</span>
+          <figcaption>
+            <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Nora Games &amp; Global Rankings</strong>
+            5 cross-device games with touch swipe controls, Discord XP rewards, cached-resilient standings, and 11-language UI support.
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="linear-card" style="padding:20px;margin-top:18px;" data-nora-locale-demo data-reveal>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <span style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#7dd3fc;">LIVE DEVELOPER &amp; LOCALIZATION EXAMPLES</span>
+            <h3 style="margin:4px 0 0;font-size:1rem;font-weight:600;color:#fff;">Practical Bot, Security Audit &amp; Public API Snippets</h3>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="cmd-filter-pill active" onclick="showHomeExample('publicApi', this)">Public Stats Embed</button>
+            <button type="button" class="cmd-filter-pill" onclick="showHomeExample('minIntent', this)">Minimal Intents (.env)</button>
+            <button type="button" class="cmd-filter-pill" onclick="showHomeExample('simDryRun', this)">Dry-Run Simulation</button>
+          </div>
+        </div>
+        <pre id="home-example-code" class="code-box" style="margin:0;background:#0a0b10;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:14px;font-family:var(--nora-font-mono);font-size:0.78rem;line-height:1.55;color:#cbd5e1;overflow-x:auto;">// Zero-auth Public Stats JSON for server owners &amp; third-party bots
+const res = await fetch('https://api.vaztinix.dev/api/public/stats');
+const { servers, members, commands, pingMs } = await res.json();
+// Badge Markdown: ![Nora Servers](https://api.vaztinix.dev/api/public/badge/servers.svg)</pre>
+      </div>
+
+      <!-- Broadcast Kit: 30s Commercial Ad, Livestream Intro/Outro & Official Banners -->
+      <div id="media-kit" style="margin-top:34px;" data-reveal>
+        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div>
+            <div class="section-eyebrow" style="margin-bottom:6px;"><i class="fas fa-film"></i> Nora Studios Broadcast &amp; Media Kit</div>
+            <h3 style="margin:0;font-size:1.35rem;font-weight:600;color:#fff;letter-spacing:-0.02em;">Official 30s Commercial Ad, Stream Overlays &amp; Banners</h3>
+          </div>
+          <span style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#7dd3fc;">1920&times;1080 WebM &amp; High-DPI Assets • OBS Ready</span>
+        </div>
+
+        <!-- Featured 30s Ad + Intro & Outro Grid -->
+        <div class="nora-media-grid" style="margin-bottom:18px;">
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <video controls playsinline preload="metadata" poster="/media/nora-banner-studio.jpg" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:12px;background:#07080b;">
+                <source src="/media/nora-studio-ad-30s.webm" type="video/webm">
+              </video>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+              <span class="nora-media-locale-tag" style="margin-top:0;">30s Commercial Ad &bull; 1080p</span>
+              <a href="/media/nora-studio-ad-30s.webm" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download WebM</a>
+            </div>
+            <figcaption>
+              <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Nora 5.0 Official 30-Second Spot</strong>
+              Covers Zero-Access RAM protection (&lt; 4 ms), 72 Components V2 commands, Security Center simulation, Roblox Sync, and 11-language support.
+            </figcaption>
+          </figure>
+
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <video controls playsinline loop preload="metadata" poster="/media/nora-banner-youtube.jpg" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:12px;background:#07080b;">
+                <source src="/media/nora-livestream-intro.webm" type="video/webm">
+              </video>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+              <span class="nora-media-locale-tag" style="margin-top:0;color:#4cb782;border-color:rgba(76,183,130,0.35);background:rgba(76,183,130,0.12);">Stream Intro &bull; 15s Loop</span>
+              <a href="/media/nora-livestream-intro.webm" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download WebM</a>
+            </div>
+            <figcaption>
+              <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Nora Studios Livestream Intro</strong>
+              Animated broadcast opener with live waveform visualizer and obsidian horizon grid for OBS, Streamlabs, or YouTube Live.
+            </figcaption>
+          </figure>
+
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <video controls playsinline preload="metadata" poster="/media/nora-banner-discord.jpg" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:12px;background:#07080b;">
+                <source src="/media/nora-livestream-outro.webm" type="video/webm">
+              </video>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+              <span class="nora-media-locale-tag" style="margin-top:0;color:#a5b4fc;border-color:rgba(165,180,252,0.35);background:rgba(94,106,210,0.14);">Stream Outro &bull; 15s</span>
+              <a href="/media/nora-livestream-outro.webm" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download WebM</a>
+            </div>
+            <figcaption>
+              <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Nora Studios Livestream Outro</strong>
+              Clean end-card slate highlighting <code>vaztinix.dev</code>, YouTube <code>@Vaztinix</code>, Discord Community, and GitHub source links.
+            </figcaption>
+          </figure>
+        </div>
+
+        <!-- Downloadable Nora Studios Official Banners -->
+        <div class="nora-media-grid-2">
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <img src="/media/nora-banner-studio.jpg" alt="Nora Studios primary dark obsidian hero and community banner" loading="lazy">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+              <span class="nora-media-locale-tag" style="margin-top:0;">Main Studio Banner &bull; 3:1 Wide</span>
+              <a href="/media/nora-banner-studio.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
+            </div>
+          </figure>
+
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <img src="/media/nora-banner-discord.jpg" alt="Nora 5.0 Discord server invite and app directory banner" loading="lazy">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+              <span class="nora-media-locale-tag" style="margin-top:0;">Discord Invite Banner &bull; 16:9</span>
+              <a href="/media/nora-banner-discord.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
+            </div>
+          </figure>
+
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <img src="/media/nora-banner-youtube.jpg" alt="Nora Studios and Vaztinix YouTube channel banner with centered mobile safe zone" loading="lazy">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+              <span class="nora-media-locale-tag" style="margin-top:0;">YouTube Channel Art &bull; Safe Zone</span>
+              <a href="/media/nora-banner-youtube.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
+            </div>
+          </figure>
+
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <img src="/media/nora-banner-security.jpg" alt="Nora Zero-Access security charter and simulation mode banner" loading="lazy">
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+              <span class="nora-media-locale-tag" style="margin-top:0;">Security &amp; Audit Banner</span>
+              <a href="/media/nora-banner-security.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
+            </div>
+          </figure>
+        </div>
+      </div>
     </section>
+
+    <!-- Interactive Real-World Bot & Studio Walkthrough -->
+    <section id="interactive-examples" style="margin-top:78px;" data-reveal>
+      <div class="section-head">
+        <div class="section-eyebrow"><i class="fas fa-bolt"></i> Real Application Walkthrough</div>
+        <h2 class="section-title">See exactly what Nora delivers inside Discord.</h2>
+        <p class="section-desc">Pick a real scenario below to inspect how Discord commands, Components V2 replies, least-privilege intents, and Nora Studio's dashboard work together step by step.</p>
+      </div>
+
+      <div class="linear-card" style="padding:22px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;" role="tablist" aria-label="Interactive Bot Workflows">
+          <button type="button" class="cmd-filter-pill active" onclick="renderAppScenario('automod', this)">1. Zero-Access AutoMod</button>
+          <button type="button" class="cmd-filter-pill" onclick="renderAppScenario('sim', this)">2. Safe Action Simulation</button>
+          <button type="button" class="cmd-filter-pill" onclick="renderAppScenario('roblox', this)">3. /verify Roblox Sync</button>
+          <button type="button" class="cmd-filter-pill" onclick="renderAppScenario('mycard', this)">4. /mycard Privacy Erase</button>
+          <button type="button" class="cmd-filter-pill" onclick="renderAppScenario('setup', this)">5. /setup Minimal Intents</button>
+        </div>
+
+        <div id="home-scenario-stage" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:stretch;">
+          <!-- Populated cleanly by renderAppScenario -->
+        </div>
+      </div>
+    </section>
+    <script>
+      window.showHomeExample = function(key, btn) {
+        const box = document.getElementById('home-example-code');
+        const map = {
+          publicApi: "// Zero-auth Public Stats JSON for server owners & third-party bots\nconst res = await fetch('https://api.vaztinix.dev/api/public/stats');\nconst { servers, members, commands, pingMs } = await res.json();\n// Badge Markdown: ![Nora Servers](https://api.vaztinix.dev/api/public/badge/servers.svg)",
+          minIntent: "# Run all 72 /slash & @Nora commands with privileged intents disabled:\nNORA_INTENT_PROFILE=minimal\nNORA_ENABLE_MESSAGE_CONTENT=false\nNORA_ENABLE_MEMBERS=false\nNORA_ENABLE_PRESENCES=false",
+          simDryRun: "// Test-Guild Simulation Mode (zero live changes to Discord)\nPOST /api/guilds/{guildId}/simulate-action\n{ \"action\": \"quarantine\", \"targetId\": \"USER_ID\", \"reason\": \"Pre-flight role check\" }\n// Response: { simulated: true, mutatedLiveGuild: false, wouldSucceed: true, blockers: [] }"
+        };
+        if (box && map[key]) box.textContent = map[key];
+        if (btn && btn.parentElement) {
+          btn.parentElement.querySelectorAll('.cmd-filter-pill').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+      };
+    </script>
 
     <!-- Visual Feature Bento Showcase -->
     <section data-reveal>
@@ -967,7 +1204,7 @@
       </div>
     </section>
 
-    <!-- Searchable 69-Command Explorer -->
+    <!-- Searchable 72-Command Explorer -->
     <section id="commands" data-reveal>
       <div class="section-head">
         <div class="section-eyebrow"><i class="fas fa-terminal"></i> Dual-Routed Engine</div>
@@ -1267,6 +1504,99 @@
       }
     };
     switchPreviewTab('pulse', document.querySelector('.product-tab-btn'));
+
+    // 1b. Interactive Real-World Bot & Studio Walkthrough Scenarios
+    const APP_SCENARIOS = {
+      automod: {
+        inputLabel: 'INBOUND DISCORD MESSAGE (RAM ONLY)',
+        inputTitle: 'Scam domain posted in #general-chat',
+        inputCode: 'Member triggers heuristic link filter ->\nScanned inside volatile RAM buffer: 3.4 ms\nDisk chat log write: 0 Bytes (dropped immediately)',
+        outputTitle: 'Components V2 Moderation Receipt',
+        outputBody: 'Malicious link isolated, member timed out for 10m, and clean audit entry Case #412 dispatched without storing surrounding channel conversation.',
+        badge: 'flags: 32768 • < 4ms Fast-Path',
+        cta: 'Open AutoMod Studio',
+        ctaHref: '/dashboard'
+      },
+      sim: {
+        inputLabel: 'SECURITY CENTER DRY-RUN PREVIEW',
+        inputTitle: 'Test ban / quarantine before live execution',
+        inputCode: 'POST /api/guilds/YOUR_GUILD/simulate-action\n{ "action": "quarantine", "targetId": "930089787052916797" }\nResult: wouldSucceed=true • mutatedLiveGuild=false',
+        outputTitle: 'Simulation Verified • Zero Changes Applied',
+        outputBody: 'Checks bot ManageRoles/BanMembers permissions, verifies role position hierarchy, counts elevated roles that would be stripped, and previews the forensic case line safely.',
+        badge: 'mutatedLiveGuild: false',
+        cta: 'Launch Simulation Mode',
+        ctaHref: '/dashboard#security-center'
+      },
+      roblox: {
+        inputLabel: 'DISCORD SLASH COMMAND: /verify',
+        inputTitle: 'Member connects Roblox via Open Cloud OAuth2',
+        inputCode: 'User clicks "Connect Roblox OAuth2" ->\nEncrypted token stored (AES-256-GCM)\nOpen Cloud Group 34910824: Rank 150 -> Staff',
+        outputTitle: 'Instant Multi-Role Synchronization',
+        outputBody: 'Assigns @Community Staff + @Verified in under a second with multi-account switching and zero Roblox password collection.',
+        badge: 'OAuth2 • AES-256-GCM',
+        cta: 'Visit Verification Portal',
+        ctaHref: '/verify'
+      },
+      mycard: {
+        inputLabel: 'USER DATA SOVEREIGNTY: /mycard',
+        inputTitle: 'Member requests personal transparency & purge',
+        inputCode: 'GET /api/user/card-data (Discord OAuth verified)\nShows: Level 42 XP, Theme, Linked Roblox ID\nAction: User selects "Erase Data Globally"',
+        outputTitle: 'Complete Personal Record Purge',
+        outputBody: 'Permanently erases custom card settings, XP history, AFK state, and active web sessions on demand — verified directly inside Discord.',
+        badge: '100% User Sovereignty',
+        cta: 'Read Privacy Charter',
+        ctaHref: '/legal#privacy'
+      },
+      setup: {
+        inputLabel: 'LEAST-PRIVILEGE INTENT POSTURE',
+        inputTitle: 'Deploy all 72 /slash & @Nora commands cleanly',
+        inputCode: 'NORA_INTENT_PROFILE=minimal\nNORA_ENABLE_MESSAGE_CONTENT=false\nNORA_ENABLE_MEMBERS=false',
+        outputTitle: 'Minimal Permissions, Maximum Capability',
+        outputBody: 'Native Discord slash interactions and @Nora mentions run seamlessly without broad Message Content scraping. Privileged intents unlock opt-in extras only when explicitly enabled.',
+        badge: 'Slash + @Nora Parity',
+        cta: 'View Self-Host Guide',
+        ctaHref: '/install'
+      }
+    };
+
+    window.renderAppScenario = function (key, btn) {
+      const s = APP_SCENARIOS[key];
+      const stage = document.getElementById('home-scenario-stage');
+      if (!s || !stage) return;
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.cmd-filter-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      stage.innerHTML = `
+        <div class="bento-visual" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+          <div>
+            <div style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#7dd3fc;margin-bottom:6px;">${s.inputLabel}</div>
+            <div style="font-weight:600;color:#ffffff;font-size:1rem;margin-bottom:10px;">${s.inputTitle}</div>
+            <pre style="margin:0;background:#07080b;border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:12px;font-family:var(--nora-font-mono);font-size:0.76rem;color:#cbd5e1;white-space:pre-wrap;line-height:1.5;">${s.inputCode}</pre>
+          </div>
+          <div style="font-family:var(--nora-font-mono);font-size:0.72rem;color:#4cb782;">Strict RAM Boundary &bull; Zero Unwanted Collection</div>
+        </div>
+        <div class="bento-visual" style="border-left:3px solid #5e6ad2;background:#11141e;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <img src="/nora.png" alt="Nora" style="width:24px;height:24px;border-radius:6px;">
+                <strong style="color:#ffffff;font-size:0.95rem;">Nora Bot</strong>
+                <span style="background:#5865F2;color:#fff;font-size:0.62rem;font-weight:700;padding:1px 6px;border-radius:4px;">APP</span>
+              </div>
+              <span class="mock-tag">${s.badge}</span>
+            </div>
+            <div style="font-weight:600;color:#ffffff;font-size:1rem;margin-bottom:6px;">${s.outputTitle}</div>
+            <p style="margin:0;color:#cbd5e1;font-size:0.84rem;line-height:1.55;">${s.outputBody}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <a href="${s.ctaHref}" class="linear-btn linear-btn-primary" style="min-height:34px;padding:6px 14px;font-size:0.78rem;">${s.cta}</a>
+            <a href="/slash-commands" class="linear-btn linear-btn-ghost" style="min-height:34px;padding:6px 14px;font-size:0.78rem;">Explore 72 Commands</a>
+          </div>
+        </div>
+      `;
+    };
+    renderAppScenario('automod', document.querySelector('#interactive-examples .cmd-filter-pill'));
 
     // 2. Live Command Explorer (Grounded in Nora's actual commands)
     const NORA_COMMANDS = [

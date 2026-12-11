@@ -220,7 +220,7 @@ const UserPrefs = sequelize.define('UserPrefs', {
     },
     teamCardHideDiscord: {
         type: DataTypes.BOOLEAN,
-        defaultValue: false
+        defaultValue: true
     },
     teamCardHideBadges: {
         type: DataTypes.BOOLEAN,
@@ -228,7 +228,19 @@ const UserPrefs = sequelize.define('UserPrefs', {
     },
     teamCardHideUserId: {
         type: DataTypes.BOOLEAN,
+        defaultValue: true
+    },
+    teamCardShowAvailability: {
+        type: DataTypes.BOOLEAN,
         defaultValue: false
+    },
+    teamCardHideBio: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: true
+    },
+    teamCardHideLinks: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: true
     },
     teamCardTextColor: {
         type: DataTypes.STRING,

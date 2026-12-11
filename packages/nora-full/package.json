@@ -1,6 +1,6 @@
 {
   "name": "@nora-studio/full",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "description": "Full Stack Bundle: Discord Bot + Web Dashboard + SQLite Vault for Nora 5.0",
   "main": "index.js",
   "bin": {

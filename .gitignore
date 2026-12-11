@@ -86,6 +86,7 @@ src/database/ai_logs/
 src/database/status_snapshot.json
 src/database/tester_notes.json
 src/database/user_titles.json
+src/database/team_audit_log.json
 
 *.cmd
 *.exe

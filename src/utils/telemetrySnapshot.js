@@ -82,9 +82,8 @@ function updateTelemetrySnapshot(client, overrides = {}) {
             ? getUniqueMemberCount(client)
             : 0;
         const memberCount = overrides.memberCount || (liveMembers > 0 ? liveMembers : (Number(prev.memberCount) || 14427));
-        const commandCount = overrides.commandCount || (client && client.commands && client.commands.size > 0
-            ? client.commands.size
-            : (Number(prev.commandCount) || 72));
+        const { getAuthoritativeCommandCount } = require('./commandStats');
+        const commandCount = overrides.commandCount || getAuthoritativeCommandCount(client);
 
         const prevWorking = Number(prev.lastWorkingPing || prev.ping) > 0 ? Number(prev.lastWorkingPing || prev.ping) : 38;
         const ping = gwState.isWsConnected ? (gwState.rawPing > 0 ? gwState.rawPing : prevWorking) : 0;

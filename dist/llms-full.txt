@@ -1,0 +1,45 @@
+# Nora Studio 5.0 — Extended Technical Reference (llms-full.txt)
+> Canonical Site: https://vaztinix.dev | API Base: https://api.vaztinix.dev | License: Custom MIT Attribution (Nora Studios / Vaztinix)
+
+## 1. Architecture & Performance Guarantees
+- **Command Surface**: **72** modular Discord command handlers under `src/commands/` plus interactive Activity entry point. Every module runs natively through Discord `/` Slash Commands and `@Nora` Mention parity, while legacy text prefixes (`n!`, `n?`, `!bl`, `!tag`) follow a published retirement timeline concluding **February 25, 2027** (`https://vaztinix.dev/slash-commands`).
+- **Volatile Memory Model**:
+  - Fast-path screening latency: `< 4 ms`
+  - Hard volatile RAM ceiling: `< 25 ms`
+  - Persistent Discord chat retention: `0 ms` (Zero disk/database chat archival)
+- **Web Security Posture**:
+  - Strict `Content-Security-Policy` enforced (zero `'unsafe-eval'`, Tailwind CDN removed from all templates)
+  - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
+  - Frame protections (`X-Frame-Options: DENY` & `frame-ancestors 'none'` on dashboard, owner, billing, team, verify, and tester pages; explicit Discord Activity frame allowance scoped exclusively to `/games` & `/arcade`)
+  - Third-party static disclosures: Google Fonts, pinned FontAwesome 6.5.1 CSS (`cdn.jsdelivr.net`), and cookieless Cloudflare Insights edge telemetry (`static.cloudflareinsights.com`).
+
+## 2. Least-Privilege Discord Intent Profiles (`src/index.js`)
+Self-hosters choose the minimum permissions required for their environment:
+- `NORA_INTENT_PROFILE=minimal`: Runs `/` slash commands & `@Nora` mention routing with `MessageContent`, `GuildMembers`, and `GuildPresences` OFF.
+- `NORA_INTENT_PROFILE=standard`: Adds optional `NORA_ENABLE_MESSAGE_CONTENT=true` / `NORA_ENABLE_MEMBERS=true` only when keyword AutoMod or welcome rank sync is active, keeping `GuildPresences` OFF by default.
+- `NORA_INTENT_PROFILE=full`: Explicit operator opt-in for full gateway presence cards.
+
+## 3. Security Center, Guild Audit & Test Simulation
+Inside `https://vaztinix.dev/dashboard#security-center` and the server Security Fortress tab:
+1. **Security Center Overview** (`GET /api/security-center/overview`): Displays enabled/disabled gateway intents, active web sessions, Roblox Open Cloud link state, volatile retention guarantees, and combined audit history.
+2. **Read-Only Guild Security Audit** (`GET /api/guilds/:guildId/security-audit`): Evaluates bot role position, privileged administrator role count, Anti-Nuke/AutoMod posture, and verification gates with zero live guild mutations.
+3. **Test-Guild Action Simulation** (`POST /api/guilds/:guildId/simulate-action`): Simulates high-impact moderation actions (`ban`, `quarantine`, `purge`, `bulkrole`, `lock`) and returns `wouldSucceed`, `blockers`, `previewEffects`, and `auditPreview` with `mutatedLiveGuild: false`.
+
+## 4. Public Developer & Community Integration API
+Server owners and third-party bot developers can query unauthenticated CORS-open endpoints:
+- `GET https://api.vaztinix.dev/api/public/stats` — Live server count, protected member totals, authoritative `commands: 72`, `pingMs`, `lastWorkingPingMs`, `uptimePct90d`, and `offlineSince`.
+- `GET https://api.vaztinix.dev/api/public/badge/:metric.svg` — Obsidian SVG badges for `servers`, `members`, `status`, `ping`, `commands`, `uptime`, plus `?format=shields` for Shields.io.
+- `GET https://api.vaztinix.dev/api/public/fun` — Dynamic telemetry quote, `supportedLanguages: 11`, `gamesCatalog`, and leaderboard leaders.
+- `GET https://api.vaztinix.dev/api/games/leaderboard` — PC & Mobile standings across **2048 Neon Merge**, **Cyber Serpent**, **Frost Memory**, **Reflex Blitz**, and **Overdrive Roguelite** (`https://vaztinix.dev/games`).
+
+## 5. Multilingual Coverage (11 Languages)
+Supported language codes: `en` (English), `es` (Spanish), `fr` (French), `de` (German), `pt` (Portuguese), `it` (Italian), `ru` (Russian), `hi` (Hindi), `ja` (Japanese), `ko` (Korean), `zh` (Simplified Chinese).
+Covers HTML templates, image `alt` & media captions, tooltips, modal confirmations, `/slash` command metadata, and canvas rank/welcome cards.
+
+## 6. Representative Visual Media Assets
+- `/media/nora-privacy-core.jpg` — Zero-Access Volatile RAM Inspection Architecture
+- `/media/nora-security-center.jpg` — Security Center Guild Audit & Dry-Run Simulation Engine
+- `/media/nora-workspace-overview.jpg` — Multilingual Flux Server Manager & Security Center
+- `/media/nora-roblox-sync.jpg` — Roblox Open Cloud OAuth2 & Role Rank Synchronization
+- `/media/nora-status-telemetry.jpg` — Live & Preserved Status Telemetry Curves
+- `/media/nora-games-showcase.jpg` — Nora Games Interactive Skill Arena & Leaderboards

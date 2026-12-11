@@ -1,6 +1,6 @@
 {
   "name": "nora-bot",
-  "version": "5.0.0-rc.1",
+  "version": "5.0.0-rc.2",
   "description": "Nora 5.0 — Privacy-First Modular Discord Bot & Flux Web Workspace engineered by Damien Adams (Vaztinix).",
   "main": "src/index.js",
   "scripts": {
@@ -93,7 +93,9 @@
     "braces": "^3.0.3",
     "micromatch": "^4.0.8",
     "glob": "^14.0.6",
-    "minimatch": "^11.0.9",
+    "minimatch": "^11.0.12",
+    "mongoose": "^9.13.4",
+    "mongodb": "^7.9.1",
     "rimraf": "^6.1.4"
   },
   "devDependencies": {

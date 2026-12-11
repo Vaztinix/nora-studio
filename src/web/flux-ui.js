@@ -1777,7 +1777,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     // Load global site localization engine automatically on all public pages & workspaces
     if (typeof window.applyLanguageTranslations !== 'function' && !document.querySelector('script[src*="/translate.js"]')) {
       const trScript = document.createElement('script');
-      trScript.src = '/translate.js?v=5.6';
+      trScript.src = '/translate.js?v=5.7';
       trScript.async = true;
       trScript.onload = () => {
         if (typeof window.noraInitGlobalI18n === 'function') window.noraInitGlobalI18n();

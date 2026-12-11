@@ -5129,4 +5129,227 @@ router.post('/starboard/reset-leaderboard', async (req, res) => {
     }
 });
 
+/**
+ * GET /api/guilds/:guildId/security-audit
+ * Strict Read-Only Guild Audit: evaluates permissions, hierarchy, AutoMod, intent readiness, and risks with zero writes.
+ */
+router.get('/security-audit', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const guild = await resolveGuildSafely(req.client, guildId);
+        const settings = await GuildSettings.findOne({ where: { guildId } }).catch(() => null);
+        const intentPosture = req.client?.intentPosture || { profile: 'full', flags: { messageContent: true, guildMembers: true, guildPresences: false, guildVoiceStates: true } };
+
+        const findings = [];
+        let score = 100;
+
+        if (!guild) {
+            return res.json({
+                success: true,
+                readOnly: true,
+                guildId,
+                guildName: settings?.guildName || guildId,
+                score: 70,
+                findings: [
+                    { severity: 'info', category: 'Connectivity', title: 'Guild cache offline / standby', recommendation: 'Bot is in Web-Only standby or missing live shard cache; configuration rules remain stored cleanly.' }
+                ],
+                settingsSnapshot: {
+                    antiNuke: Boolean(settings?.antiNukeEnabled),
+                    autoMod: Boolean(settings?.autoModEnabled),
+                    adaptiveSlowmode: Boolean(settings?.adaptiveSlowmodeEnabled),
+                    verification: Boolean(settings?.verifyEnabled || settings?.insiteVerificationEnabled),
+                    logChannelConfigured: Boolean(settings?.modLogChannelId || settings?.logChannelId)
+                },
+                generatedAt: new Date().toISOString()
+            });
+        }
+
+        const me = guild.members.me || await guild.members.fetchMe().catch(() => null);
+        const everyoneRole = guild.roles.everyone;
+        const everyonePerms = everyoneRole ? everyoneRole.permissions : null;
+        if (everyonePerms) {
+            const riskyEveryone = ['Administrator', 'ManageGuild', 'ManageRoles', 'ManageChannels', 'BanMembers', 'KickMembers', 'MentionEveryone']
+                .filter(p => everyonePerms.has(p));
+            if (riskyEveryone.length > 0) {
+                score -= 25;
+                findings.push({
+                    severity: 'high',
+                    category: 'Role Hygiene',
+                    title: `@everyone holds elevated permissions (${riskyEveryone.join(', ')})`,
+                    recommendation: 'Strip administrative/destructive flags from @everyone immediately inside Discord Server Settings.'
+                });
+            }
+        }
+
+        const botTopPos = me?.roles?.highest?.position ?? 0;
+        const higherManagedRoles = guild.roles.cache.filter(r => !r.managed && r.id !== guild.id && r.position >= botTopPos && (r.permissions.has('BanMembers') || r.permissions.has('Administrator'))).size;
+        if (higherManagedRoles > 0) {
+            score -= 10;
+            findings.push({
+                severity: 'medium',
+                category: 'Hierarchy',
+                title: `${higherManagedRoles} privileged role(s) sit above Nora's highest role`,
+                recommendation: 'Raise Nora\'s bot role above staff/moderator roles if you expect Anti-Nuke quarantine to contain compromised accounts.'
+            });
+        }
+
+        if (!settings?.antiNukeEnabled) {
+            score -= 12;
+            findings.push({
+                severity: 'medium',
+                category: 'Anti-Nuke',
+                title: 'Anti-Nuke quarantine threshold is disabled',
+                recommendation: 'Enable Anti-Nuke burst protection in Security Fortress to isolate destructive moderation bursts.'
+            });
+        }
+        if (!settings?.autoModEnabled) {
+            score -= 8;
+            findings.push({
+                severity: 'low',
+                category: 'AutoMod',
+                title: 'Nora transient RAM AutoMod filter is disabled',
+                recommendation: 'Enable AutoMod or Discord native AutoMod rules; messages are filtered in RAM without persistent logging.'
+            });
+        }
+        if (!settings?.modLogChannelId && !settings?.logChannelId) {
+            score -= 10;
+            findings.push({
+                severity: 'low',
+                category: 'Auditing',
+                title: 'No moderation audit channel configured',
+                recommendation: 'Bind an audit log channel so moderation actions and Security Center events remain traceable.'
+            });
+        }
+        if (!intentPosture.flags.messageContent && (settings?.autoModEnabled || settings?.countingChannelId)) {
+            score -= 8;
+            findings.push({
+                severity: 'info',
+                category: 'Intents',
+                title: 'Minimal intent profile active without MessageContent',
+                recommendation: 'Slash commands & @Nora mentions operate normally; enable MessageContent only if custom prefix/keyword matching is needed before Feb 25, 2027.'
+            });
+        }
+        if (findings.length === 0) {
+            findings.push({
+                severity: 'ok',
+                category: 'Hardened',
+                title: 'All read-only guild security checks passed cleanly',
+                recommendation: 'Maintain regular role hygiene and review Security Center simulation dry-runs before major role edits.'
+            });
+        }
+
+        const adminRolesCount = guild.roles.cache.filter(r => r.permissions.has('Administrator') && !r.managed).size;
+        return res.json({
+            success: true,
+            readOnly: true,
+            guildId,
+            guildName: guild.name,
+            memberCount: guild.memberCount || 0,
+            score: Math.max(0, Math.min(100, score)),
+            botHighestRole: me?.roles?.highest?.name || 'Unknown',
+            botRolePosition: botTopPos,
+            adminRolesCount,
+            intentProfile: intentPosture.profile,
+            findings,
+            settingsSnapshot: {
+                antiNuke: Boolean(settings?.antiNukeEnabled),
+                autoMod: Boolean(settings?.autoModEnabled),
+                adaptiveSlowmode: Boolean(settings?.adaptiveSlowmodeEnabled),
+                verification: Boolean(settings?.verifyEnabled || settings?.insiteVerificationEnabled),
+                logChannelConfigured: Boolean(settings?.modLogChannelId || settings?.logChannelId)
+            },
+            generatedAt: new Date().toISOString()
+        });
+    } catch (err) {
+        console.error('[Guild Read-Only Security Audit Error]:', err);
+        res.status(500).json({ error: err.message });
+    }
+});
+
+/**
+ * POST /api/guilds/:guildId/simulate-action
+ * Test-Guild Simulation Mode: executes dry-run feasibility & impact preview for high-impact moderation actions with zero mutations.
+ */
+router.post('/simulate-action', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const { action, targetId, channelId, roleId, reason } = req.body || {};
+        const cleanAction = String(action || 'ban').toLowerCase().trim();
+        const allowedActions = ['ban', 'quarantine', 'purge', 'bulkrole', 'lock'];
+        if (!allowedActions.includes(cleanAction)) {
+            return res.status(400).json({ error: 'Unsupported simulation action. Allowed: ban, quarantine, purge, bulkrole, lock.' });
+        }
+
+        const guild = await resolveGuildSafely(req.client, guildId);
+        const me = guild ? (guild.members.me || await guild.members.fetchMe().catch(() => null)) : null;
+        const botPerms = me ? me.permissions : null;
+        const blockers = [];
+        const previewEffects = [];
+        let targetSummary = 'Simulated test scope';
+
+        if (!guild) {
+            blockers.push('Guild is currently offline/standby in gateway cache; simulation ran offline permission template.');
+        }
+
+        if (cleanAction === 'ban' || cleanAction === 'quarantine') {
+            if (botPerms && !botPerms.has(cleanAction === 'ban' ? 'BanMembers' : 'ManageRoles')) {
+                blockers.push(`Bot missing required permission: ${cleanAction === 'ban' ? 'BanMembers' : 'ManageRoles'}`);
+            }
+            if (targetId && guild) {
+                const targetMember = await guild.members.fetch(String(targetId).trim()).catch(() => null);
+                if (!targetMember) {
+                    blockers.push(`Target user ${targetId} not present in guild cache.`);
+                } else {
+                    targetSummary = `${targetMember.user.tag} (${targetMember.id})`;
+                    if (me && targetMember.roles.highest.position >= me.roles.highest.position) {
+                        blockers.push(`Target role hierarchy (${targetMember.roles.highest.name}) >= bot highest role (${me.roles.highest.name}).`);
+                    }
+                    previewEffects.push(cleanAction === 'ban'
+                        ? `[DRY-RUN] Would ban ${targetMember.user.tag} and create numbered forensic Case entry.`
+                        : `[DRY-RUN] Would strip ${targetMember.roles.cache.filter(r => !r.managed && r.id !== guild.id && (r.permissions.has('Administrator') || r.permissions.has('ManageGuild'))).size} elevated role(s) and apply containment timeout.`);
+                }
+            } else {
+                previewEffects.push(`[DRY-RUN] Simulates ${cleanAction} safety checks, hierarchy validation, and case logging without modifying members.`);
+            }
+        } else if (cleanAction === 'purge') {
+            if (botPerms && !botPerms.has('ManageMessages')) blockers.push('Bot missing required permission: ManageMessages');
+            const targetChan = guild && channelId ? guild.channels.cache.get(String(channelId)) : null;
+            targetSummary = targetChan ? `#${targetChan.name}` : 'Selected text channel';
+            previewEffects.push(`[DRY-RUN] Would inspect up to 100 recent messages in RAM (<14 days old) in ${targetSummary} without deleting any live messages.`);
+        } else if (cleanAction === 'bulkrole') {
+            if (botPerms && !botPerms.has('ManageRoles')) blockers.push('Bot missing required permission: ManageRoles');
+            const r = guild && roleId ? guild.roles.cache.get(String(roleId)) : null;
+            targetSummary = r ? `@${r.name}` : 'Selected role';
+            if (r && me && r.position >= me.roles.highest.position) {
+                blockers.push(`Role @${r.name} is at or above Nora's highest role.`);
+            }
+            previewEffects.push(`[DRY-RUN] Would compute diff and stage assignment for ${targetSummary} cleanly without applying roles.`);
+        } else if (cleanAction === 'lock') {
+            if (botPerms && !botPerms.has('ManageChannels')) blockers.push('Bot missing required permission: ManageChannels');
+            const targetChan = guild && channelId ? guild.channels.cache.get(String(channelId)) : null;
+            targetSummary = targetChan ? `#${targetChan.name}` : 'Target channel';
+            previewEffects.push(`[DRY-RUN] Would deny SendMessages overwrite for @everyone on ${targetSummary} cleanly without modifying overwrites.`);
+        }
+
+        return res.json({
+            success: true,
+            simulated: true,
+            mutatedLiveGuild: false,
+            action: cleanAction,
+            guildId,
+            guildName: guild?.name || guildId,
+            targetSummary,
+            reason: String(reason || 'Test-Guild Simulation Dry Run').slice(0, 200),
+            wouldSucceed: blockers.length === 0,
+            blockers,
+            previewEffects,
+            auditPreview: `[DRY-RUN] Actor=${req.user?.username || req.user?.id || 'admin'} | Action=${cleanAction} | Target=${targetSummary} | Result=${blockers.length === 0 ? 'READY' : 'BLOCKED'}`,
+            simulatedAt: new Date().toISOString()
+        });
+    } catch (err) {
+        console.error('[Guild Simulation Mode Error]:', err);
+        res.status(500).json({ error: err.message });
+    }
+});
+
 module.exports = router;

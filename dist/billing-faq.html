@@ -8,6 +8,9 @@
   <meta name="description"
     content="Transparent billing FAQ and Studio Pro ($4.99/mo USD base, localized via Discord) Sponsor Tier comparison for Nora 5.0 by Nora Studios.">
   <meta name="author" content="Nora Studios (Vaztinix)">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/billing-faq">
+  <meta property="og:url" content="https://vaztinix.dev/billing-faq">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,7 +19,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/flux-ui.css?v=5.5">
-  <script src="/translate.js?v=5.6" defer></script>
+  <script src="/translate.js?v=5.7" defer></script>
   <script src="/flux-ui.js?v=5.5" defer></script>
 </head>
 
@@ -63,7 +66,8 @@
             <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command
                 Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
             <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp;
-                Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+                Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; shard
+                feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting
                 Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
           </div>
@@ -103,9 +107,9 @@
             <a href="/status#latency-chart-card" class="linear-dropdown-link"><span
                 class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour
                 ping telemetry chart</span></a>
-            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span
-                class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime
-                &amp; snapshot diagnostics</span></a>
+            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span
+                class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated
+                status &amp; server counts</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice
                 Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>

@@ -44,7 +44,9 @@ module.exports = {
                 Routes.applicationCommands(client.user.id),
                 { body: commands },
             );
-            console.log(`[System Sync] Global Command Matrix synchronized. Badge eligibility: ACTIVE (${commands.length} commands).`);
+            const { getAuthoritativeCommandCount } = require('../utils/commandStats');
+            const coreCount = getAuthoritativeCommandCount(client);
+            console.log(`[System Sync] Global Command Matrix synchronized. Badge eligibility: ACTIVE (${coreCount} command modules + ${Math.max(0, commands.length - coreCount)} entry point).`);
         } catch (error) {
             console.error(`[System Fatal] Critical Sync Failure:`, error);
         }
@@ -90,7 +92,7 @@ module.exports = {
                         fs.writeFileSync(METADATA_PATH, JSON.stringify(metadata, null, 2));
                     }
                 }
-            } catch (e) {}
+            } catch (e) { }
 
             // Clear guild-local commands safely in background
             const guildsToPurge = Array.from(client.guilds.cache.keys());
@@ -107,7 +109,7 @@ module.exports = {
                                 await client.rest.put(Routes.applicationGuildCommands(client.user.id, guildId), { body: [] });
                             }
                         }
-                    } catch (e) {}
+                    } catch (e) { }
                 }));
                 if (i + 5 < guildsToPurge.length) {
                     await new Promise(r => setTimeout(r, 400));
@@ -200,7 +202,7 @@ module.exports = {
         try {
             const { startReactionCatchUpScheduler } = require('../utils/reactionCatchUp');
             startReactionCatchUpScheduler(client);
-        } catch (_) {}
+        } catch (_) { }
 
         // 🗳️ Top.gg 12-Hour Vote Reminder Scheduler: checks every 60 seconds and DMs eligible voters
         try {

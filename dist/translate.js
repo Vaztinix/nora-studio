@@ -2430,7 +2430,7 @@
     };
 
     const SKIP_PARENT_TAGS = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'IFRAME', 'SVG', 'CANVAS', 'CODE', 'PRE', 'KBD', 'SAMP', 'TEXTAREA']);
-    const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'aria-label'];
+    const TRANSLATABLE_ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-status-label'];
 
     function isLiveDiscordEntitySelect(selectEl, optionEl) {
         if (!selectEl) return false;
@@ -2699,7 +2699,37 @@
         if (typeof window.noraApplyLocalizedProPrices === 'function') {
             window.noraApplyLocalizedProPrices(lang, target);
         }
+        applyLocalizedMediaAndExamples(lang, target);
     };
+
+    function applyLocalizedMediaAndExamples(lang, rootEl) {
+        if (typeof document === 'undefined' || !document.body) return;
+        const scope = rootEl && typeof rootEl.querySelectorAll === 'function' ? rootEl : document;
+        const langObj = SUPPORTED_LANGUAGES.find(l => l.code === lang) || SUPPORTED_LANGUAGES[0];
+
+        try {
+            scope.querySelectorAll('[data-nora-locale-badge]').forEach(el => {
+                if (!el.dataset.origLabel) el.dataset.origLabel = (el.textContent || '').trim();
+                if (lang === 'en') {
+                    el.textContent = el.dataset.origLabel;
+                } else {
+                    const suffix = el.dataset.origLabel.includes('•') ? el.dataset.origLabel.split('•').slice(1).join('•').trim() : el.dataset.origLabel;
+                    const trSuffix = lookupTranslation(suffix, lang) || suffix;
+                    el.textContent = `${langObj.flag} ${langObj.name} • ${trSuffix}`;
+                }
+            });
+
+            scope.querySelectorAll('[data-i18n-svg]').forEach(svgText => {
+                if (!svgText.dataset.origSvg) svgText.dataset.origSvg = (svgText.textContent || '').trim();
+                const origSvg = svgText.dataset.origSvg;
+                if (lang === 'en') {
+                    svgText.textContent = origSvg;
+                } else {
+                    svgText.textContent = lookupTranslation(origSvg, lang) || origSvg;
+                }
+            });
+        } catch (_) {}
+    }
 
     // =========================================================================
     // DISCORD-STYLE STUDIO PRO REGIONAL PRICE ADJUSTMENT ($4.99 USD BASE)

@@ -124,7 +124,7 @@ async function runCliWizard() {
 
     const modules = {
       webDashboard: mode !== 'bot' ? await askYesNo(rl, 'Include Web Control Panel & Dashboard?', true) : false,
-      botCore: mode !== 'site' ? await askYesNo(rl, 'Include Discord Bot Core & 71 Commands?', true) : false,
+      botCore: mode !== 'site' ? await askYesNo(rl, 'Include Discord Bot Core & 72 Commands?', true) : false,
       noraAI: await askYesNo(rl, 'Include NoraAI 1.0.0 Assistant?', true),
       autoModShield: mode !== 'site' ? await askYesNo(rl, 'Include AutoMod & Anti-Nuke Threat Shield?', true) : false,
       levelingCards: await askYesNo(rl, 'Include Leveling & /mycard Rank Cards?', true),

@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Nora Studio — Roblox Verification</title>
   <meta name="author" content="Damien Adams (Vaztinix)">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/verify">
+  <meta property="og:url" content="https://vaztinix.dev/verify">
   <meta name="description" content="Link and verify your Roblox identity with Discord, inspect group rank bindings, and synchronize roles across Nora Studio servers.">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="manifest" href="/manifest.json">
@@ -14,7 +17,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
   <link rel="stylesheet" href="/flux-ui.css?v=5.5">
   <script src="/flux-ui.js?v=5.5" defer></script>
-  <script src="/translate.js?v=5.6" defer></script>
+  <script src="/translate.js?v=5.7" defer></script>
   <script src="/nora-sentinel.js?v=5.5" defer></script>
   <script src="/nora-lockout.js?v=nora-hiatus-2027" defer></script>
   <style>
@@ -503,6 +506,16 @@
         </div>
       </div>
     </div>
+
+    <figure class="nora-media-card nora-media-inline-banner" style="margin-top:18px;">
+      <div class="nora-media-frame">
+        <img src="/media/nora-roblox-sync.jpg" alt="Roblox Open Cloud OAuth2 Identity and Discord Group Role Sync Diagram" loading="lazy">
+      </div>
+      <figcaption style="margin-top:0;">
+        <span class="nora-media-locale-tag" data-nora-locale-badge style="margin-top:0;margin-bottom:6px;">AES-256-GCM Encrypted OAuth</span><br>
+        Nora uses official Roblox Open Cloud OAuth2 to verify group rank ownership with zero <code>.ROBLOSECURITY</code> cookies or password requests.
+      </figcaption>
+    </figure>
   </main>
 
   <div id="toast" class="toast"></div>

@@ -1,0 +1,37 @@
+/*
+  Nora Studio 5.0 Security Headers (for compatible edge/static hosts)
+*/
+
+/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-DNS-Prefetch-Control: off
+  Permissions-Policy: geolocation=(), microphone=(), camera=(), interest-cohort=(), browsing-topics=(), attribution-reporting=(), run-ad-auction=(), join-ad-group=(), private-aggregation=()
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: blob: https: http:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000 https://users.roblox.com https://presence.roblox.com https://thumbnails.roblox.com https://api.klipy.com https://*.klipy.com https://tenor.googleapis.com https://api.giphy.com https://cloudflareinsights.com; frame-ancestors 'self'; frame-src 'none'; object-src 'none'; base-uri 'self';
+
+/dashboard*
+  X-Frame-Options: DENY
+  Content-Security-Policy: default-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: blob: https: http:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000 https://users.roblox.com https://presence.roblox.com https://thumbnails.roblox.com https://api.klipy.com https://*.klipy.com https://tenor.googleapis.com https://api.giphy.com https://cloudflareinsights.com; frame-ancestors 'none'; frame-src 'none'; object-src 'none'; base-uri 'self';
+
+/owner*
+  X-Frame-Options: DENY
+
+/billing*
+  X-Frame-Options: DENY
+
+/team*
+  X-Frame-Options: DENY
+
+/verify*
+  X-Frame-Options: DENY
+
+/tester*
+  X-Frame-Options: DENY
+
+/arcade*
+  Content-Security-Policy: default-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: blob: https: http:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000; frame-ancestors 'self' https://*.discordsays.com https://discord.com https://*.discord.com https://*.discord.gg; frame-src 'none'; object-src 'none'; base-uri 'self';
+
+/games*
+  Content-Security-Policy: default-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; img-src 'self' data: blob: https: http:; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://static.cloudflareinsights.com; connect-src 'self' https://discord.com https://cdn.discordapp.com https://*.discordsays.com https://api.vaztinix.dev https://vaztinix.dev https://*.vaztinix.dev http://localhost:3000 http://127.0.0.1:3000; frame-ancestors 'self' https://*.discordsays.com https://discord.com https://*.discord.com https://*.discord.gg; frame-src 'none'; object-src 'none'; base-uri 'self';

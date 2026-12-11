@@ -6,6 +6,13 @@
   <title>Documentation &amp; Architecture — Nora 5.0</title>
   <meta name="description" content="Complete technical documentation for Nora 5.0 by Nora Studios: Zero-Access RAM processing, Discord Components V2, Anti-Nuke Quarantine, Roblox Sync, and 72 commands.">
   <meta name="author" content="Nora Studios">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/docs">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Documentation &amp; Architecture — Nora 5.0">
+  <meta property="og:description" content="Architecture guide, 72-command catalog, least-privilege Discord intents, Security Center APIs, and Zero-Access guarantees.">
+  <meta property="og:url" content="https://vaztinix.dev/docs">
+  <meta property="og:image" content="https://vaztinix.dev/media/nora-workspace-overview.jpg">
   <meta name="keywords" content="Nora documentation, Nora Studios, Discord Components V2, Zero-Access Discord bot, slash commands, @Nora mention commands, Roblox Discord verification">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -286,9 +293,9 @@
             <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
             <a href="/slash-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Discord Slash Commands Guide</span><span class="linear-dropdown-desc">Autocomplete, permissions &amp; Feb 25, 2027 sunset</span></a>
             <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
-            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 73 commands</span></a>
+            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
             <a href="/docs#public-api" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats &amp; Badges API</span><span class="linear-dropdown-desc">Embed server counts, SVG badges &amp; fun stats</span></a>
-            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; public shard feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
           </div>
         </div>
@@ -307,7 +314,7 @@
           <div class="linear-nav-dropdown">
             <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
             <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
-            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated status, server counts &amp; uptime</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>
         </div>
@@ -469,7 +476,7 @@
       <section id="security" class="docs-section">
         <h2>6. Threat Shield, Quarantine &amp; Auto-Sharding</h2>
         <p>Nora protects communities against compromised moderator accounts by tracking destructive action bursts (mass role/channel deletions or bulk bans within a 15-second window). When triggered, Nora strips dangerous admin roles, applies a containment timeout, writes a tamper-evident audit case, and DMs the server owner.</p>
-        <p>The Auto-Shard Manager splits shards proactively before Discord's 2,500-guild limit (soft threshold 1,800; safe ceiling 2,200) with live dry-run simulation via <code>/api/status/shards/simulate</code> and real-time <strong>6H / 12H / 24H</strong> latency tracking on <a href="/status" style="color:#7dd3fc;">/status</a>.</p>
+        <p>The Auto-Shard Manager splits shards proactively before Discord's 2,500-guild limit with real-time <strong>6H / 12H / 24H</strong> latency telemetry on <a href="/status" style="color:#7dd3fc;">/status</a> (operator shard simulation diagnostics require authenticated Admin/Owner credentials). Chat moderation filters evaluate payloads in volatile RAM using a &lt; 4 ms fast-path and &lt; 25 ms hard memory ceiling (0 ms persistent chat storage).</p>
       </section>
 
       <section id="roblox" class="docs-section">
@@ -507,7 +514,7 @@
       </section>
 
       <section id="commands" class="docs-section">
-        <h2>12. Interactive Command Reference (All 73 Commands)</h2>
+        <h2>12. Interactive Command Reference (All 72 Commands)</h2>
         <p>Filter Nora's slash (<code>/</code>) &amp; mention (<code>@Nora</code>) command surface by module, alias, or capability.</p>
         <div style="position:relative;">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#62666d" stroke-width="2" style="position:absolute;left:12px;top:21px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -610,9 +617,9 @@ const embed = new EmbedBuilder()
           <thead><tr><th>Endpoint</th><th>Method</th><th>Response Guarantees</th></tr></thead>
           <tbody>
             <tr><td><code>/api/auth/session</code> &bull; <code>/api/auth/logout</code></td><td><span class="docs-badge">POST</span></td><td>Mint 1-week scoped <code>nora_sess_</code> tokens on sign-in and revoke active sessions immediately on logout.</td></tr>
-            <tr><td><code>/api/status/public</code></td><td><span class="docs-badge">GET</span></td><td>Returns <code>systemStatus</code>, <code>telemetrySource</code>, component health checks, persisted guild/member counts, 24h uptime intervals, and WebSocket latency buffer.</td></tr>
-            <tr><td><code>/api/status/shards</code> &bull; <code>/api/status/shards/simulate</code></td><td><span class="docs-badge">GET</span></td><td>Returns shard health array and pre-2,500 safe-zone capacity calculations (soft threshold 1,800; safe max 2,200).</td></tr>
-            <tr><td><code>/api/status/report</code></td><td><span class="docs-badge">GET</span></td><td>Full machine-readable JSON diagnostic report: SQLite vault counts, offline duration, Node memory stats, and transitions.</td></tr>
+            <tr><td><code>/api/status/public</code> &bull; <code>/api/status/shards</code></td><td><span class="docs-badge">GET</span></td><td>Public system status, preserved downtime continuity, 90-day uptime bars, and sanitized shard availability.</td></tr>
+            <tr><td><code>/api/status/report</code> &bull; <code>/api/status/shards/simulate</code></td><td><span class="docs-badge">GET (Operator)</span></td><td>Restricted diagnostics (SQLite counts, memory telemetry, capacity simulation); requires Admin/Owner Bearer session.</td></tr>
+            <tr><td><code>/api/security-center/overview</code> &bull; <code>/api/guilds/:id/security-audit</code> &bull; <code>/api/guilds/:id/simulate-action</code></td><td><span class="docs-badge">GET / POST</span></td><td>Inspect Discord intent posture, active sessions, audit history, read-only guild audit score, and non-destructive moderation simulation.</td></tr>
             <tr><td><code>/api/guilds/:id/settings</code> &bull; <code>/api/guilds/:id/analytics</code></td><td><span class="docs-badge">GET / PATCH</span></td><td>Read and update every Server Configuration suite and guild insight dataset cleanly without full-DOM clears.</td></tr>
             <tr><td><code>/api/guilds/:id/ai-copilot</code> &bull; <code>/api/guilds/:id/ai-logs</code></td><td><span class="docs-badge">GET / POST</span></td><td>Execute NoraAI multimodal guild updates and inspect per-server AI change logs.</td></tr>
             <tr><td><code>/api/user/rewards/status</code> &bull; <code>/api/user/inventory</code></td><td><span class="docs-badge">GET / POST</span></td><td>Cumulative weekly vote streak multipliers, on-demand Top.gg vote refresh, auto-loaded inventory vouchers, and equippable event titles.</td></tr>
@@ -625,6 +632,22 @@ const embed = new EmbedBuilder()
 
       <section id="self-hosting" class="docs-section" style="border-bottom:none;">
         <h2>15. Step-by-Step Self-Hosting Manual</h2>
+        <div class="nora-media-grid-2" style="margin:0 0 18px 0;">
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <img src="/media/nora-workspace-overview.jpg" alt="Nora 5.0 Studio Server Manager and 11-language control dashboard" loading="lazy">
+            </div>
+            <span class="nora-media-locale-tag" data-nora-locale-badge>11 Languages &bull; Modular Studio</span>
+            <figcaption>Configure least-privilege intents via <code>NORA_INTENT_PROFILE=minimal|standard|full</code> across Web Studio, Bot Core, or Full packages.</figcaption>
+          </figure>
+          <figure class="nora-media-card">
+            <div class="nora-media-frame">
+              <img src="/media/nora-security-center.jpg" alt="Nora Security Center audit shield and non-destructive simulation panel" loading="lazy">
+            </div>
+            <span class="nora-media-locale-tag" data-nora-locale-badge>Security Center &amp; Dry-Run</span>
+            <figcaption>Verify permissions and test moderation actions via read-only guild audits and non-mutating simulation checks before enforcement.</figcaption>
+          </figure>
+        </div>
         <p>Written for first-time hosts (also kept in the repository at <code>SELF_HOSTING.md</code>). Use the downloadable <strong>Nora Setup Assistant</strong> or follow the numbered steps manually below.</p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px;">
           <a href="/api/download/setup-assistant?platform=zip" download="Nora-Setup-Assistant.zip" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;font-size:0.84rem;text-decoration:none;"><i class="fas fa-download" aria-hidden="true"></i> Download Nora-Setup-Assistant.zip</a>
@@ -652,7 +675,7 @@ const embed = new EmbedBuilder()
           </div>
           <div class="docs-step-card">
             <strong style="color:#fff;">Step 3 &mdash; Create Your Discord Bot &amp; Copy OAuth Keys (Skip for Site Only)</strong>
-            <p style="margin:6px 0 0;font-size:0.86rem;">Open <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="color:#38bdf8;">Discord Developer Portal</a> &rarr; <strong>New Application</strong> &rarr; under <strong>Bot</strong> enable <strong>Presence Intent</strong>, <strong>Server Members Intent</strong>, and <strong>Message Content Intent</strong> &rarr; copy your Bot Token. Under <strong>OAuth2 &rarr; Redirects</strong>, add <code>http://localhost:3000/dashboard</code> and copy your Client ID &amp; Secret.</p>
+            <p style="margin:6px 0 0;font-size:0.86rem;">Open <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="color:#38bdf8;">Discord Developer Portal</a> &rarr; <strong>New Application</strong>. Under <strong>Least-Privilege Intents</strong>: Slash commands (<code>/</code>) and explicit <code>@Nora</code> mentions run with <strong>zero privileged intents</strong> (<code>NORA_INTENT_PROFILE=minimal</code>). Only toggle on optional Bot intents that match features you enable: <strong>Message Content</strong> (grants reading message text for legacy prefixes <code>n!</code>/<code>n?</code> until Feb 25, 2027 &amp; keyword AutoMod), <strong>Server Members</strong> (Welcome/Goodbye events &amp; Anti-Nuke role checks), and <strong>Presence</strong> (off by default unless displaying live status cards). Under <strong>OAuth2 &rarr; Redirects</strong>, add <code>http://localhost:3000/dashboard</code> and copy your Bot Token, Client ID &amp; Secret.</p>
           </div>
           <div class="docs-step-card">
             <strong style="color:#fff;">Step 4 &mdash; Manual CLI Install &amp; Launch</strong>

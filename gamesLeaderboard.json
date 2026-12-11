@@ -53,6 +53,23 @@
   },
   {
     "game": "memory",
+    "id": "1214048435632603137",
+    "username": "🍁 Demi  🍂",
+    "avatar": "https://cdn.discordapp.com/avatars/1214048435632603137/b1cd597087cc37f5ce2731d3da37ebca.png",
+    "score": 2990,
+    "device": "pc",
+    "wave": 1,
+    "maxCombo": 1,
+    "crystals": 0,
+    "meta": {
+      "moves": 18,
+      "timeSec": 35,
+      "pairs": 8
+    },
+    "date": "2026-12-03T02:34:06.589Z"
+  },
+  {
+    "game": "memory",
     "id": "1366229304257544213",
     "username": "strwberry",
     "avatar": null,
@@ -65,30 +82,20 @@
     "date": "2026-12-03T01:39:33.998Z"
   },
   {
-    "game": "memory",
-    "id": "1214048435632603137",
-    "username": "Vaz",
-    "avatar": null,
-    "score": 2180,
-    "device": "pc",
-    "meta": {
-      "moves": 15,
-      "timeSec": 34
-    },
-    "date": "2026-12-03T01:39:33.998Z"
-  },
-  {
     "game": "reflex",
     "id": "1214048435632603137",
-    "username": "Vaz",
-    "avatar": null,
-    "score": 6450,
+    "username": "🍁 Demi  🍂",
+    "avatar": "https://cdn.discordapp.com/avatars/1214048435632603137/b1cd597087cc37f5ce2731d3da37ebca.png",
+    "score": 11910,
     "device": "pc",
+    "wave": 1,
+    "maxCombo": 1,
+    "crystals": 0,
     "meta": {
-      "hits": 46,
-      "avgMs": 268
+      "hits": 55,
+      "avgMs": 542
     },
-    "date": "2026-12-03T01:39:33.998Z"
+    "date": "2026-12-03T02:37:49.370Z"
   },
   {
     "game": "reflex",
@@ -104,20 +111,20 @@
     "date": "2026-12-03T01:39:33.998Z"
   },
   {
+    "game": "overdrive",
     "id": "1214048435632603137",
-    "username": "Vaz",
-    "avatar": null,
-    "score": 28540,
+    "username": "🍁 Demi  🍂",
+    "avatar": "https://cdn.discordapp.com/avatars/1214048435632603137/b1cd597087cc37f5ce2731d3da37ebca.png",
+    "score": 70040,
+    "device": "pc",
     "wave": 14,
     "maxCombo": 42,
-    "crystals": 185,
-    "date": "2026-12-02T07:25:51.012Z",
-    "game": "overdrive",
-    "device": "pc",
+    "crystals": 277,
     "meta": {
       "wave": 14,
       "maxCombo": 42
-    }
+    },
+    "date": "2026-12-03T02:42:52.922Z"
   },
   {
     "id": "1366229304257544213",

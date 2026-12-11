@@ -5,5 +5,7 @@
 /api/* https://api.vaztinix.dev/api/:splat 200
 /kite/showcase /kite/showcase.html 200
 /kite/showcase/ /kite/showcase.html 200
+/AI /ai 301
+/AI.html /ai 301
 /ai-studio /404.html 404
 /ai-studio/* /404.html 404

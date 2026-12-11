@@ -6,6 +6,9 @@
   <title>Install &amp; Self-Host — Nora 5.0</title>
   <meta name="description" content="Download Nora Setup Assistant for Windows, macOS, and Linux, check hardware specs, customize installed modules, and self-host Nora Studio step by step.">
   <meta name="author" content="Damien Adams (Vaztinix)">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <link rel="canonical" href="https://vaztinix.dev/install">
+  <meta property="og:url" content="https://vaztinix.dev/install">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,7 +84,7 @@
             <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
             <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
             <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
-            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Status API</span><span class="linear-dropdown-desc">/api/status/report &amp; shard feeds</span></a>
+            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; shard feeds</span></a>
             <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
           </div>
         </div>
@@ -100,7 +103,7 @@
           <div class="linear-nav-dropdown">
             <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
             <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
-            <a href="/api/status/report" target="_blank" class="linear-dropdown-link"><span class="linear-dropdown-title">Machine JSON Report</span><span class="linear-dropdown-desc">Full runtime &amp; snapshot diagnostics</span></a>
+            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated status &amp; server counts</span></a>
             <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
           </div>
         </div>
@@ -163,7 +166,7 @@
             <div class="choice-kicker" style="color:#a5b4fc;"><i class="fab fa-discord" aria-hidden="true"></i> Option 1 &bull; Cloud Hosted Bot</div>
             <h2 id="add-discord-heading" style="margin:6px 0 8px;font-size:1.22rem;color:#ffffff;">Add Nora to Your Discord Server</h2>
             <p style="margin:0;font-size:0.86rem;color:#9ca3af;line-height:1.58;">
-              Zero downloads, zero servers to maintain. Authorize Nora directly via Discord OAuth2 to unlock all 69 slash &amp; prefix commands, Components V2 embeds, Anti-Nuke protection, Roblox Sync, and the online Server Manager.
+              Zero downloads, zero servers to maintain. Authorize Nora directly via Discord OAuth2 to unlock all 72 slash &amp; mention/prefix commands, Components V2 embeds, Anti-Nuke protection, Roblox Sync, and the online Server Manager.
             </p>
             <ul style="margin:12px 0 0 16px;padding:0;color:#cbd5e1;font-size:0.8rem;line-height:1.65;">
               <li>Instant slash commands (<code>/setup</code>, <code>/ban</code>, <code>/verify</code>, <code>/mycard</code>)</li>
@@ -264,7 +267,7 @@
 
       <div class="mod-check-grid">
         <label class="mod-check-item"><input type="checkbox" id="chk-web" checked onchange="renderSetupCmds()"> <span><strong>Web Dashboard</strong><br><span style="color:#8a8f98;">Server Manager UI</span></span></label>
-        <label class="mod-check-item"><input type="checkbox" id="chk-bot" checked onchange="renderSetupCmds()"> <span><strong>Discord Bot Core</strong><br><span style="color:#8a8f98;">69 Commands &amp; AutoMod</span></span></label>
+        <label class="mod-check-item"><input type="checkbox" id="chk-bot" checked onchange="renderSetupCmds()"> <span><strong>Discord Bot Core</strong><br><span style="color:#8a8f98;">72 Commands &amp; AutoMod</span></span></label>
         <label class="mod-check-item"><input type="checkbox" id="chk-ai" checked onchange="renderSetupCmds()"> <span><strong>NoraAI 1.0.0</strong><br><span style="color:#8a8f98;">Guild AI &amp; Image Prompts</span></span></label>
         <label class="mod-check-item"><input type="checkbox" id="chk-roblox" checked onchange="renderSetupCmds()"> <span><strong>Roblox Sync</strong><br><span style="color:#8a8f98;">/verify &amp; Group Ranks</span></span></label>
         <label class="mod-check-item"><input type="checkbox" id="chk-christmas" checked onchange="renderSetupCmds()"> <span><strong>Seasonal Events</strong><br><span style="color:#8a8f98;">Christmas Events &amp; Titles</span></span></label>
@@ -304,8 +307,8 @@
         <div class="guide-row">
           <div class="guide-num">03</div>
           <div>
-            <strong style="color:#fff;font-size:0.92rem;">Create Discord Bot credentials (Bot / Full mode only)</strong>
-            <p style="margin:4px 0 0;font-size:0.84rem;color:#9ca3af;line-height:1.58;">In the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="color:#38bdf8;">Discord Developer Portal</a>, create an application, turn on Presence, Server Members, and Message Content Intents under <strong>Bot</strong>, reset/copy your Token, and add <code>http://localhost:3000/dashboard</code> under <strong>OAuth2 Redirects</strong>.</p>
+            <strong style="color:#fff;font-size:0.92rem;">Configure Least-Privilege Discord Bot Intents (Bot / Full mode only)</strong>
+            <p style="margin:4px 0 0;font-size:0.84rem;color:#9ca3af;line-height:1.58;">In the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="color:#38bdf8;">Discord Developer Portal</a>, create an application and enable only the intents your mode needs: <strong>Slash &amp; @Nora Mention Mode (<code>NORA_INTENT_PROFILE=minimal</code>) requires zero privileged intents.</strong> Optionally enable <strong>Message Content Intent</strong> (only if using legacy prefix triggers or keyword AutoMod) and <strong>Server Members Intent</strong> (Welcome/Verification sync), keeping <strong>Presence Intent</strong> off by default. Copy your Bot Token and add <code>http://localhost:3000/dashboard</code> under <strong>OAuth2 Redirects</strong>.</p>
           </div>
         </div>
         <div class="guide-row">
