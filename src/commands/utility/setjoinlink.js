@@ -1,5 +1,7 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const UserPrefs = require('../../database/models/UserPrefs');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'utility',
@@ -26,61 +28,52 @@ module.exports = {
 
             if (!link || link.toLowerCase() === 'clear' || link.toLowerCase() === 'remove') {
                 await prefs.update({ joinLink: null });
-
-                const clearedEmbed = new EmbedBuilder()
-                    .setTitle('Roblox Join Link Cleared')
-                    .setColor(0x4F545C)
-                    .setDescription('Your Roblox experience link has been removed from your profile card.')
-                    .setTimestamp();
-
-                return interaction.editReply({ embeds: [clearedEmbed] });
+                return replySmart(interaction, {
+                    tone: 'info',
+                    header: 'Roblox Profile Link',
+                    title: 'Join Link Cleared',
+                    summary: 'Removed your Roblox experience link from your Nora card.',
+                    quoteKey: 'privacy',
+                    ephemeral: true
+                });
             }
 
-            // Validation: accept roblox share URLs, roblox:// links, or full https game links
             const valid = /roblox\.com\/share\?code=|roblox:\/\/experiences\/start|roblox\.com\/games\//i.test(link);
             if (!valid) {
-                const errorEmbed = new EmbedBuilder()
-                    .setTitle('Invalid Roblox URL')
-                    .setColor(0xED4245)
-                    .setDescription(
-                        'The link provided is not a recognized Roblox experience URL.\n\n' +
-                        '**Accepted Formats**:\n' +
-                        '• `https://www.roblox.com/share?code=...` (Roblox Share URL)\n' +
-                        '• `https://www.roblox.com/games/12345/...` (Experience Link)\n' +
-                        '• `roblox://experiences/start?placeId=...` (Deeplink)\n' +
-                        '• Type `clear` to remove an existing link.'
-                    )
-                    .setTimestamp();
-
-                return interaction.editReply({ embeds: [errorEmbed] });
+                return replySmart(interaction, {
+                    tone: 'warning',
+                    header: 'URL Validation',
+                    title: 'Unrecognized Roblox Link',
+                    summary: 'Provide a valid Roblox Share URL, Experience URL, or `roblox://` deep link — or type `clear`.',
+                    details: [
+                        '• `https://www.roblox.com/share?code=...`',
+                        '• `https://www.roblox.com/games/12345/...`',
+                        '• `roblox://experiences/start?placeId=...`'
+                    ],
+                    ephemeral: true
+                });
             }
 
             await prefs.update({ joinLink: link });
 
-            const successEmbed = new EmbedBuilder()
-                .setTitle('Roblox Join Link Saved')
-                .setColor(0x57F287)
-                .setDescription(
-                    'Your active Roblox join link has been updated.\n\n' +
-                    'When other members view your profile card via `/mycard`, a **Join Game** button will be displayed.'
-                )
-                .addFields(
-                    { name: 'Saved Link', value: `\`${link.length > 80 ? link.substring(0, 77) + '...' : link}\``, inline: false }
-                )
-                .setFooter({ text: 'Nora Roblox Integration' })
-                .setTimestamp();
-
             const row = new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setLabel('Test Link')
-                    .setURL(link.startsWith('http') ? link : 'https://www.roblox.com')
-                    .setStyle(ButtonStyle.Link)
+                new ButtonBuilder().setLabel('Test Link').setURL(link.startsWith('http') ? link : 'https://www.roblox.com').setStyle(ButtonStyle.Link)
             );
 
-            return interaction.editReply({ embeds: [successEmbed], components: [row] });
+            const v2 = buildEmbedV2Container({
+                color: COLORS.SUCCESS,
+                title: 'Roblox Join Link Saved',
+                description: 'When members view your profile via `/mycard`, a quick **Join Game** button will be shown.',
+                fields: [
+                    { name: 'Saved Link', value: `\`${link.length > 80 ? link.substring(0, 77) + '...' : link}\``, inline: false }
+                ],
+                footer: { text: `Roblox Integration • ${SIGNATURE_QUOTES.home}` }
+            }, [row]);
+
+            return interaction.editReply({ components: v2.components, flags: v2.flags });
         } catch (e) {
             console.error('setjoinlink error', e);
-            return interaction.editReply({ content: 'Could not save your join link due to an internal error.' });
+            return replySmart(interaction, { tone: 'error', header: 'Roblox Profile Link', title: 'Save Failed', summary: 'Could not save your join link right now.', ephemeral: true });
         }
     }
 };

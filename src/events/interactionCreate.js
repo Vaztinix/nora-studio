@@ -1800,6 +1800,36 @@ module.exports = {
                             return locPayload;
                         }
                     }
+                    // Upgrade legacy plain-text command replies into structured Components V2 Containers
+                    if (
+                        typeof locPayload.content === 'string' &&
+                        locPayload.content.trim().length > 0 &&
+                        (!locPayload.components || locPayload.components.length === 0) &&
+                        (!locPayload.files || locPayload.files.length === 0) &&
+                        !((locPayload.flags || 0) & 32768)
+                    ) {
+                        try {
+                            const txt = locPayload.content.trim();
+                            const isErr = /^[❌🚨⛔⚠️]|\b(error|failed|denied|missing|invalid)\b/i.test(txt);
+                            const isOk = /^[✅🎉✨🟢]|\b(success|completed|enabled|saved|cleared)\b/i.test(txt);
+                            const color = isErr ? 0xFB7185 : (isOk ? 0x34D399 : 0x38BDF8);
+                            const v2 = buildEmbedV2Container({
+                                color,
+                                title: isErr ? 'Action Needs Attention' : (isOk ? 'Done' : 'Nora Update'),
+                                description: txt,
+                                footer: { text: 'Nora 5.0 • Built to feel like home, wherever your community gathers' }
+                            });
+                            return {
+                                ...locPayload,
+                                isComponentsV2Converted: true,
+                                content: undefined,
+                                components: v2.components,
+                                flags: (locPayload.flags || 0) | 32768
+                            };
+                        } catch (_) {
+                            return locPayload;
+                        }
+                    }
                     return locPayload;
                 };
 

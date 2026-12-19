@@ -20,7 +20,7 @@
   <meta property="og:image" content="https://vaztinix.dev/media/nora-workspace-overview.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Nora 5.0 — Privacy-First Discord Infrastructure">
-  <meta name="twitter:description" content="Nora 5.0 Comeback (Jan 5, 2027): Community Manager, Gemini Free & Pro limits, Visual Voice AI, smart GIF chat, and sub-4ms Zero-Access privacy across 11 languages.">
+  <meta name="twitter:description" content="Nora 5.0: Community Manager, transparent Gemini Free & Pro limits, 3D Voice AI, smart GIF chat, and sub-4ms Zero-Access privacy across 11 languages.">
   <meta name="twitter:image" content="https://vaztinix.dev/media/nora-workspace-overview.jpg">
 
   <script type="application/ld+json">
@@ -47,7 +47,7 @@
       },
       {
         "@type": "SoftwareApplication",
-        "name": "Nora Bot (Nora Studios 5.0 Comeback)",
+        "name": "Nora 5.0 by Nora Studios",
         "softwareVersion": "5.0.0-rc.3",
         "applicationCategory": "CommunicationApplication",
         "operatingSystem": "Discord / Web",
@@ -59,10 +59,10 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "What makes Nora 5.0 Community Manager worth the wait for 100+ communities?",
+            "name": "What makes Nora 5.0 Community Manager different from generic Discord bots?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Nora 5.0 (v5.0.0-rc.3) completely replaces the legacy server manager with the Obsidian Community Manager featuring a Gemini demand bar across every module, transparent Free (1,000 credits/day) vs Studio Pro (5,000 credits/day) quotas in Settings, real-time Visual Voice AI HUD states, and probabilistic GIF chat — launching under updated 2027 Terms & Privacy effective January 5, 2027."
+              "text": "Nora 5.0 provides a calm, home-focused Community Manager with transparent Gemini limits (Free 1,000 credits/day vs Studio Pro 5,000 credits/day) in Settings, real-time 3D Voice AI states, smart random GIF chat, sub-4ms RAM screening, and 11-language localization."
             }
           },
           {
@@ -663,7 +663,7 @@
             <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
             <a href="/team#vaztinix" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Studios Leadership</span><span class="linear-dropdown-desc">Nora Studios Core Maintainers</span></a>
             <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
-            <a href="/tester" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Portal</span><span class="linear-dropdown-desc">Authorized hiatus bypass &amp; stage</span></a>
+            <a href="/tester" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Portal</span><span class="linear-dropdown-desc">Pre-release testing stage</span></a>
             <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
           </div>
         </div>
@@ -672,7 +672,7 @@
           <div class="linear-nav-dropdown">
             <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">Privacy-first transient processing</span></a>
             <a href="/legal#data-matrix" class="linear-dropdown-link"><span class="linear-dropdown-title">Data Lifecycle Matrix</span><span class="linear-dropdown-desc">What is never stored vs encrypted</span></a>
-            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">2027 Comeback • Effective Jan 5, 2027</span></a>
+            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">Clear 2027 Terms &bull; Effective Jan 5, 2027</span></a>
             <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR &amp; Disclosures</span><span class="linear-dropdown-desc">1-click /mycard purge &amp; reporting</span></a>
           </div>
         </div>
@@ -934,6 +934,19 @@
             5 cross-device games with touch swipe controls, Discord XP rewards, cached-resilient standings, and 11-language UI support.
           </figcaption>
         </figure>
+        <figure class="nora-media-card">
+          <a href="/ai" class="nora-media-frame" style="display:block;text-decoration:none;color:inherit;" aria-label="Watch 3D Voice AI motion preview">
+            <video autoplay loop muted playsinline poster="/media/nora-voice-speaking.jpg" style="width:100%;height:100%;object-fit:cover;display:block;">
+              <source src="/media/nora-voice-ai.webm" type="video/webm">
+              <img src="/media/nora-voice-ai.gif" alt="Nora 3D multi-angle Voice AI spatial audio waveform">
+            </video>
+          </a>
+          <span class="nora-media-locale-tag" data-nora-locale-badge>Voice AI &bull; 3D Video Motion</span>
+          <figcaption>
+            <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Spatial 3D Voice AI &amp; Random GIF Chat</strong>
+            Summon real-time Voice AI in VC channels with live Listening, Thinking &amp; Speaking visualization and smart RAM-only reaction GIFs.
+          </figcaption>
+        </figure>
       </div>
 
       <div class="linear-card" style="padding:20px;margin-top:18px;" data-nora-locale-demo data-reveal>
@@ -952,115 +965,6 @@
 const res = await fetch('https://api.vaztinix.dev/api/public/stats');
 const { servers, members, commands, pingMs } = await res.json();
 // Badge Markdown: ![Nora Servers](https://api.vaztinix.dev/api/public/badge/servers.svg)</pre>
-      </div>
-
-      <!-- Worth-the-Wait Showcase: Deep 2027 Comeback Architecture & Official Community Banners (No Public Video Embeds) -->
-      <div id="media-kit" style="margin-top:34px;" data-reveal>
-        <div style="display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
-          <div>
-            <div class="section-eyebrow" style="margin-bottom:6px;"><i class="fas fa-layer-group"></i> Built Worth the Wait for 100+ Communities</div>
-            <h3 style="margin:0;font-size:1.35rem;font-weight:600;color:#fff;letter-spacing:-0.02em;">Why It Took Forever: Inside the Jan 5, 2027 Comeback Rebuild</h3>
-          </div>
-          <span style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#7dd3fc;">Community Manager &bull; Gemini Limits &bull; Visual Voice &amp; GIF AI</span>
-        </div>
-
-        <!-- Deep Rewrite Comparison + Voice/GIF AI Showcase -->
-        <div class="nora-media-grid" style="margin-bottom:18px;">
-          <figure class="nora-media-card">
-            <a href="/dashboard" class="nora-media-frame" aria-label="Open rebuilt Community Manager">
-              <img src="/media/nora-worth-the-wait.jpg" alt="Legacy Server Manager replaced by Nora 5.0 Community Manager for 100+ communities effective January 5, 2027" loading="lazy">
-            </a>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;">Jan 5, 2027 Comeback &bull; Deep Rebuild</span>
-              <a href="/dashboard" class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Open Community Manager</a>
-            </div>
-            <figcaption>
-              <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Worth Every Day Waited by 100+ Servers</strong>
-              We destroyed legacy tooling and rebuilt the new <strong>Community Manager</strong> from scratch with full Gemini command controls, Free/Pro quota transparency, and rewritten 2027 governance.
-            </figcaption>
-          </figure>
-
-          <figure class="nora-media-card">
-            <a href="/ai" class="nora-media-frame" aria-label="Explore Visual Voice AI and Probabilistic GIF Chat">
-              <img src="/media/nora-voice-gif-ai.jpg" alt="Nora 3D Voice AI HUD (Listening, Thinking, Speaking) and smart random GIF text chat" loading="lazy">
-            </a>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;color:#4cb782;border-color:rgba(76,183,130,0.35);background:rgba(76,183,130,0.12);">Visual Voice HUD &bull; Smart GIFs</span>
-              <a href="/ai" class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Explore NoraAI</a>
-            </div>
-            <figcaption>
-              <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Multimodal Voice AI &amp; Random GIF Chat</strong>
-              Nora renders real-time Listening, Thinking, and Speaking HUD visuals in Discord VC, reads incoming GIFs in RAM, and attaches safe reaction GIFs at random (~28% chance).
-            </figcaption>
-          </figure>
-
-          <figure class="nora-media-card">
-            <a href="/legal" class="nora-media-frame" aria-label="Review January 5, 2027 Privacy Policy and Terms">
-              <img src="/media/nora-banner-security.jpg" alt="Nora Zero-Access RAM security charter, dry-run simulation, and Jan 5, 2027 policy" loading="lazy">
-            </a>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;color:#a5b4fc;border-color:rgba(165,180,252,0.35);background:rgba(94,106,210,0.14);">Security &bull; Effective Jan 5, 2027</span>
-              <a href="/legal" class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">2027 Policy</a>
-            </div>
-            <figcaption>
-              <strong style="color:#f7f8f8;display:block;margin-bottom:3px;">Safety Beyond Imagination &amp; Clear Policy</strong>
-              We build the infrastructure — your community commands every toggle cleanly under enforced CSP/HSTS, encrypted credentials, and 2027 ToS &amp; Privacy protections.
-            </figcaption>
-          </figure>
-        </div>
-
-        <!-- Downloadable Nora Studios Official Community Banners -->
-        <div class="nora-media-grid-2">
-          <figure class="nora-media-card">
-            <div class="nora-media-frame">
-              <img src="/media/nora-banner-studio.jpg" alt="Nora Studios 2027 Comeback hero banner for communities and partners" loading="lazy">
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;">Main Studio Banner &bull; 3:1 Wide</span>
-              <a href="/media/nora-banner-studio.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
-            </div>
-          </figure>
-
-          <figure class="nora-media-card">
-            <div class="nora-media-frame">
-              <img src="/media/nora-banner-discord.jpg" alt="Nora 5.0 Discord server invite and app directory banner" loading="lazy">
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;">Discord Invite Banner &bull; 16:9</span>
-              <a href="/media/nora-banner-discord.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
-            </div>
-          </figure>
-
-          <figure class="nora-media-card">
-            <div class="nora-media-frame">
-              <img src="/media/nora-banner-youtube.jpg" alt="Nora Studios and Vaztinix YouTube channel banner with centered mobile safe zone" loading="lazy">
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;">YouTube Channel Art &bull; Safe Zone</span>
-              <a href="/media/nora-banner-youtube.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
-            </div>
-          </figure>
-
-          <figure class="nora-media-card">
-            <div class="nora-media-frame">
-              <img src="/media/nora-voice-speaking.jpg" alt="Nora Voice AI live studio waveform banner" loading="lazy">
-            </div>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;">Voice AI Studio Card</span>
-              <a href="/media/nora-voice-speaking.jpg" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download JPG</a>
-            </div>
-          </figure>
-
-          <figure class="nora-media-card">
-            <a href="/ai" class="nora-media-frame" aria-label="View 3D Voice AI Loop">
-              <img src="/media/nora-voice-ai.gif" alt="Nora 3D multi-angle Voice AI spatial audio waveform loop" loading="lazy">
-            </a>
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
-              <span class="nora-media-locale-tag" style="margin-top:0;">3D Voice AI Spatial Loop &bull; GIF</span>
-              <a href="/media/nora-voice-ai.gif" download class="cmd-filter-pill" style="text-decoration:none;font-size:0.72rem;padding:4px 10px;">Download GIF</a>
-            </div>
-          </figure>
-        </div>
       </div>
     </section>
 

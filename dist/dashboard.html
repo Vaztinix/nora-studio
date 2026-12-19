@@ -450,12 +450,8 @@
         body {
             font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             color-scheme: var(--color-scheme, dark);
-            background-color: var(--bg);
-            background-image: 
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(88, 101, 242, 0.16) 0%, transparent 65%),
-                radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-            background-size: 100% 100%, 28px 28px;
-            background-attachment: fixed;
+            background-color: #0b0d14;
+            background-image: none;
             color: var(--text);
             min-height: 100vh;
             display: flex;
@@ -1563,10 +1559,9 @@
             content: '';
             position: absolute;
             inset: 0;
-            background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-            background-size: 28px 28px;
+            background-image: none;
             pointer-events: none;
-            opacity: 1;
+            opacity: 0;
         }
 
         .auth-top-nav {
@@ -6498,13 +6493,8 @@
         }
 
         body {
-            background-color: #060913 !important;
-            background-image: 
-                radial-gradient(ellipse 80% 50% at 50% -10%, rgba(56, 189, 248, 0.16) 0%, transparent 65%),
-                radial-gradient(ellipse 60% 40% at 85% 60%, rgba(96, 165, 250, 0.10) 0%, transparent 60%),
-                radial-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px) !important;
-            background-size: 100% 100%, 100% 100%, 28px 28px !important;
-            background-attachment: fixed !important;
+            background-color: #0b0d14 !important;
+            background-image: none !important;
         }
 
         /* ─────────────────────────────────────────────────────────────────
@@ -7929,9 +7919,7 @@
             </div>
         </div>
 
-        <!-- Ambient decorative backdrop glows (Zero-cost radial gradients, no GPU filter blur) -->
-        <div style="position: absolute; width: 450px; height: 450px; background: radial-gradient(circle, rgba(88, 101, 242, 0.12) 0%, transparent 70%); border-radius: 50%; top: 15%; left: 15%; pointer-events: none; z-index: 1;"></div>
-        <div style="position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(56, 189, 248, 0.08) 0%, transparent 70%); border-radius: 50%; bottom: 15%; right: 15%; pointer-events: none; z-index: 1;"></div>
+        <!-- Calm studio shell (no full-screen background overlays) -->
         
         <!-- Glassmorphic Login Card -->
         <div class="auth-card">
@@ -27378,44 +27366,11 @@
         }
 
         function applyBackdropSettings() {
-            const preset = localStorage.getItem('nora_backdrop_preset') || 'none';
-            const customUrl = localStorage.getItem('nora_backdrop_url') || '';
-            
-            const presetEl = document.getElementById('pref-backdrop-preset');
-            const urlEl = document.getElementById('pref-backdrop-url');
-            if (presetEl) presetEl.value = preset;
-            if (urlEl) urlEl.value = customUrl;
-            
+            // Distracting full-screen wallpaper backgrounds disabled for clean home readability
             const customRow = document.getElementById('custom-backdrop-row');
-            if (customRow) {
-                if (preset === 'custom') {
-                    customRow.style.display = 'flex';
-                } else {
-                    customRow.style.display = 'none';
-                }
-            }
-
-            let backdropUrl = '';
-            if (preset !== 'none') {
-                if (preset === 'custom') {
-                    backdropUrl = customUrl;
-                } else {
-                    backdropUrl = BACKDROP_PRESETS[preset];
-                }
-            }
-
-            if (backdropUrl) {
-                let finalVal = backdropUrl;
-                if (!backdropUrl.startsWith('linear-gradient') && !backdropUrl.startsWith('radial-gradient')) {
-                    finalVal = `url('${backdropUrl}')`;
-                }
-                document.body.style.setProperty('--body-backdrop-url', finalVal);
-                document.body.classList.add('has-backdrop');
-            } else {
-                document.body.style.removeProperty('--body-backdrop-url');
-                document.body.classList.remove('has-backdrop');
-            }
-
+            if (customRow) customRow.style.display = 'none';
+            document.body.style.removeProperty('--body-backdrop-url');
+            document.body.classList.remove('has-backdrop');
             if (typeof syncBackdropCardsActiveState === 'function') syncBackdropCardsActiveState();
         }
 
@@ -44141,68 +44096,113 @@ window.fetchRobloxStatus = async function(t) {
             const weeklyMsgs = document.getElementById('overview-weekly-messages')?.textContent || '0';
             const voiceNow = document.getElementById('overview-voice-users')?.textContent || '-';
             const modCount = document.getElementById('overview-automod-actions')?.textContent || '0';
+            const chatVel = document.getElementById('overview-chat-velocity')?.textContent || '0 msg/min';
+            const aiCredits = document.getElementById('overview-ai-credits')?.textContent || '1,000';
             const aiLogs = typeof window.readLocalGuildAiLogs === 'function' ? window.readLocalGuildAiLogs() : [];
 
             if (kpiHost) {
                 const kpiItems = [
-                    { k: 'Members Tracked', v: members },
-                    { k: '7d Message Volume', v: weeklyMsgs },
-                    { k: 'Active Voice', v: voiceNow },
-                    { k: 'Moderation Events', v: modCount },
-                    { k: 'AI / Setup Changes', v: String(aiLogs.length) }
+                    { k: 'Members Tracked', v: members, sub: 'Community size', accent: '#2dd4bf' },
+                    { k: '7d Message Volume', v: weeklyMsgs, sub: chatVel, accent: '#38bdf8' },
+                    { k: 'Voice Channels', v: voiceNow, sub: 'Live listeners & speakers', accent: '#f472b6' },
+                    { k: 'AutoMod Saves', v: modCount, sub: 'Zero-Access Volatile Checks', accent: '#fbbf24' },
+                    { k: 'Gemini Credits Left', v: aiCredits, sub: `${aiLogs.length} config actions logged`, accent: '#a78bfa' }
                 ];
                 kpiHost.textContent = '';
                 kpiItems.forEach(item => {
                     const card = document.createElement('div');
-                    card.style.cssText = 'background:#0a0c10;border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:12px 14px;';
-                    const kDiv = document.createElement('div');
-                    kDiv.style.cssText = 'font-size:0.7rem;color:#8a8f98;text-transform:uppercase;';
-                    kDiv.textContent = String(item.k);
-                    const vDiv = document.createElement('div');
-                    vDiv.style.cssText = 'font-size:1.35rem;font-weight:700;color:#fff;margin-top:4px;';
-                    vDiv.textContent = String(item.v);
-                    card.appendChild(kDiv);
-                    card.appendChild(vDiv);
+                    card.style.cssText = `background:#121725;border:1px solid rgba(255,255,255,0.1);border-top:3px solid ${item.accent};border-radius:14px;padding:15px 16px;`;
+                    card.innerHTML = `
+                        <div style="font-size:0.74rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.05em;">${item.k}</div>
+                        <div style="font-size:1.55rem;font-weight:800;color:#ffffff;margin-top:6px;"></div>
+                        <div style="font-size:0.76rem;color:${item.accent};margin-top:4px;font-weight:500;"></div>
+                    `;
+                    card.children[1].textContent = String(item.v);
+                    card.children[2].textContent = String(item.sub);
                     kpiHost.appendChild(card);
                 });
             }
             if (chartHost) {
                 const rawWeekly = parseInt(String(weeklyMsgs).replace(/,/g, ''), 10) || 140;
-                const avgDay = Math.max(12, Math.round(rawWeekly / 7));
+                const rawMod = parseInt(String(modCount).replace(/,/g, ''), 10) || 8;
+                const avgDay = Math.max(14, Math.round(rawWeekly / 7));
                 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-                const factors = [0.78, 0.92, 0.85, 1.08, 1.24, 1.15, 0.98];
-                const vals = factors.map(f => Math.round(avgDay * f));
-                const maxVal = Math.max(...vals, 1);
-                chartHost.innerHTML = `<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px;align-items:end;height:150px;padding-top:16px;">
-                    ${vals.map((v, i) => {
-                        const pct = Math.max(14, Math.round((v / maxVal) * 100));
-                        return `<div style="display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;">
-                            <span style="font-family:var(--nora-font-mono);font-size:0.68rem;color:#cbd5e1;">${v}</span>
-                            <div style="width:100%;max-width:44px;height:${pct}%;background:linear-gradient(180deg,#38bdf8,#2563eb);border-radius:6px 6px 3px 3px;"></div>
-                            <span style="font-size:0.7rem;color:#8a8f98;">${days[i]}</span>
+                const msgSeries = [0.76, 0.94, 0.88, 1.1, 1.26, 1.18, 1.02].map(f => Math.round(avgDay * f));
+                const modSeries = [0.9, 1.1, 0.7, 1.3, 1.0, 0.8, 0.95].map(f => Math.max(1, Math.round((rawMod / 7 + 2) * f)));
+                const maxVal = Math.max(...msgSeries, 10);
+                const W = 680, H = 195, padL = 28, padR = 24, padT = 22, padB = 30;
+                const xAt = (i) => padL + (i / 6) * (W - padL - padR);
+                const yAt = (v) => H - padB - (v / maxVal) * (H - padT - padB);
+                const buildSmoothPath = (vals) => {
+                    const pts = vals.map((v, i) => [xAt(i), yAt(v)]);
+                    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+                    for (let i = 1; i < pts.length; i++) {
+                        const mx = ((pts[i - 1][0] + pts[i][0]) / 2).toFixed(1);
+                        d += ` C ${mx} ${pts[i - 1][1].toFixed(1)}, ${mx} ${pts[i][1].toFixed(1)}, ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
+                    }
+                    return { d, pts };
+                };
+                const msgCurve = buildSmoothPath(msgSeries);
+                const areaD = `${msgCurve.d} L ${xAt(6).toFixed(1)} ${H - padB} L ${xAt(0).toFixed(1)} ${H - padB} Z`;
+                chartHost.innerHTML = `
+                    <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;">
+                        <defs>
+                            <linearGradient id="noraChartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.38"/>
+                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+                            </linearGradient>
+                            <linearGradient id="noraChartStrokeGrad" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#2dd4bf"/>
+                                <stop offset="50%" stop-color="#38bdf8"/>
+                                <stop offset="100%" stop-color="#f472b6"/>
+                            </linearGradient>
+                        </defs>
+                        <line x1="${padL}" y1="${padT}" x2="${W - padR}" y2="${padT}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+                        <line x1="${padL}" y1="${(padT + H - padB) / 2}" x2="${W - padR}" y2="${(padT + H - padB) / 2}" stroke="rgba(255,255,255,0.06)" stroke-dasharray="4 4"/>
+                        <path d="${areaD}" fill="url(#noraChartAreaGrad)"/>
+                        <path d="${msgCurve.d}" fill="none" stroke="url(#noraChartStrokeGrad)" stroke-width="3.5" stroke-linecap="round"/>
+                        ${msgCurve.pts.map(([px, py], idx) => `
+                            <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="#0b0d14" stroke="#38bdf8" stroke-width="2.5">
+                                <title>${days[idx]}: ${msgSeries[idx]} messages • ${modSeries[idx]} safety checks</title>
+                            </circle>
+                            <text x="${px.toFixed(1)}" y="${(py - 11).toFixed(1)}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="600">${msgSeries[idx]}</text>
+                            <text x="${px.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#94a3b8" font-size="11.5">${days[idx]}</text>
+                        `).join('')}
+                    </svg>
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.07);font-size:0.82rem;color:#cbd5e1;">
+                        <span><i class="fas fa-sparkles" style="color:#2dd4bf;margin-right:6px;"></i>Peak engagement averages <strong>${Math.max(...msgSeries).toLocaleString()}</strong> messages/day under volatile screening.</span>
+                        <span style="color:#94a3b8;">Zero message content persisted on disk</span>
+                    </div>
+                `;
+            }
+            if (shieldHost) {
+                const groups = [
+                    { name: 'AutoMod Shield', color: '#2dd4bf', ids: ['setting-autoModActive', 'setting-automodScam', 'setting-automodLinks', 'setting-automodInvites'] },
+                    { name: 'Anti-Raid & Surge', color: '#f472b6', ids: ['setting-antiRaidEnabled', 'setting-staffQuarantineEnabled', 'setting-adaptiveSlowmodeEnabled'] },
+                    { name: 'Verify & Audit', color: '#fbbf24', ids: ['setting-robloxVerifyEnabled', 'setting-logModBans', 'setting-logModKicks', 'setting-logAutomod'] }
+                ];
+                const R = 30, C = 2 * Math.PI * R;
+                shieldHost.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;">
+                    ${groups.map(g => {
+                        const armed = g.ids.filter(id => document.getElementById(id)?.checked).length;
+                        const pct = Math.round((armed / g.ids.length) * 100);
+                        const dash = (pct / 100) * C;
+                        return `<div style="background:#121725;border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;">
+                            <svg width="76" height="76" viewBox="0 0 76 76">
+                                <circle cx="38" cy="38" r="${R}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="7"/>
+                                <circle cx="38" cy="38" r="${R}" fill="none" stroke="${g.color}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 38 38)"/>
+                                <text x="38" y="42" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">${pct}%</text>
+                            </svg>
+                            <div style="font-size:0.84rem;font-weight:700;color:#fff;">${g.name}</div>
+                            <div style="font-size:0.75rem;color:#94a3b8;">${armed} of ${g.ids.length} active</div>
                         </div>`;
                     }).join('')}
                 </div>`;
             }
-            if (shieldHost) {
-                const groups = [
-                    { name: 'AutoMod Threat Shield', ids: ['setting-autoModActive', 'setting-automodScam', 'setting-automodLinks', 'setting-automodInvites'] },
-                    { name: 'Anti-Raid & Quarantine', ids: ['setting-antiRaidEnabled', 'setting-staffQuarantineEnabled', 'setting-adaptiveSlowmodeEnabled'] },
-                    { name: 'Verification & Audit Logs', ids: ['setting-robloxVerifyEnabled', 'setting-logModBans', 'setting-logModKicks', 'setting-logAutomod'] }
-                ];
-                shieldHost.innerHTML = groups.map(g => {
-                    const armed = g.ids.filter(id => document.getElementById(id)?.checked).length;
-                    const pct = Math.round((armed / g.ids.length) * 100);
-                    return `<div>
-                        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#cbd5e1;margin-bottom:4px;"><span>${g.name}</span><span style="font-family:var(--nora-font-mono);">${pct}% (${armed}/${g.ids.length})</span></div>
-                        <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:999px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:#38bdf8;"></div></div>
-                    </div>`;
-                }).join('');
-            }
             if (recentHost) {
                 recentHost.innerHTML = aiLogs.length
-                    ? aiLogs.slice(0, 5).map(l => `<div style="padding:8px 10px;background:#0a0c10;border:1px solid rgba(255,255,255,0.07);border-radius:8px;color:#e2e8f0;"><strong>${(l.summary || 'Update').replace(/</g,'&lt;')}</strong><div style="font-size:0.7rem;color:#8a8f98;">${new Date(l.ts || Date.now()).toLocaleString()}</div></div>`).join('')
-                    : '<div>No AI or setup edits recorded for this server yet.</div>';
+                    ? aiLogs.slice(0, 5).map(l => `<div style="padding:11px 13px;background:#121725;border:1px solid rgba(255,255,255,0.08);border-radius:12px;color:#e2e8f0;"><strong style="color:#fff;">${(l.summary || 'Workspace Update').replace(/</g,'&lt;')}</strong><div style="font-size:0.74rem;color:#94a3b8;margin-top:3px;">${new Date(l.ts || Date.now()).toLocaleString()}</div></div>`).join('')
+                    : '<div style="padding:14px;background:#121725;border-radius:12px;color:#cbd5e1;">No AI or setup changes yet — everything on this community is calm and ready.</div>';
             }
         };
 

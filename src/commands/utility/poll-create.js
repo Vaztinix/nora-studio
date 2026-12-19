@@ -1,4 +1,6 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'utility',
@@ -35,14 +37,14 @@ module.exports = {
             description += `${emojis[i]} ${choices[i]}\n\n`;
         }
 
-        const embed = new EmbedBuilder()
-            .setTitle(question)
-            .setDescription(description)
-            .setColor(0x57acf2)
-            .setFooter({ text: `Poll created by ${interaction.user.tag}` })
-            .setTimestamp();
+        const v2 = buildEmbedV2Container({
+            color: COLORS.INFO,
+            title: `📊 ${question}`,
+            description,
+            footer: { text: `Poll by ${interaction.user.tag} • ${SIGNATURE_QUOTES.home}` }
+        });
 
-        const message = await interaction.reply({ embeds: [embed], fetchReply: true });
+        const message = await interaction.reply({ components: v2.components, flags: v2.flags, fetchReply: true });
 
         for (let i = 0; i < choices.length; i++) {
             await message.react(emojis[i]);

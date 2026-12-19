@@ -1,6 +1,7 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const Note = require('../../database/models/Note');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { handleError, handleSuccess, COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'moderation',
@@ -74,22 +75,18 @@ module.exports = {
                     order: [['timestamp', 'DESC']]
                 });
 
-                const embed = new EmbedBuilder()
-                    .setTitle(`Notes for ${user.tag}`)
-                    .setColor(0x57acf2)
-                    .setThumbnail(user.displayAvatarURL());
+                const notesList = notes.length > 0
+                    ? notes.map(n => `**ID: ${n.id}** • <@${n.moderatorId}> (<t:${Math.floor(n.timestamp.getTime() / 1000)}:R>)\n${n.content}`).join('\n\n')
+                    : 'No moderator notes recorded for this member.';
 
-                if (notes.length > 0) {
-                    const notesList = notes.map(n => {
-                        return `**ID: ${n.id}**\n**Moderator:** <@${n.moderatorId}>\n**Note:** ${n.content}\n**Date:** <t:${Math.floor(n.timestamp.getTime() / 1000)}:R>`;
-                    }).join('\n\n');
-
-                    embed.setDescription(notesList);
-                } else {
-                    embed.setDescription(`This user has no moderator notes.`);
-                }
-
-                return await interaction.reply({ embeds: [embed] });
+                const v2 = buildEmbedV2Container({
+                    color: COLORS.INFO,
+                    title: `Moderator Notes — ${user.tag}`,
+                    description: notesList,
+                    thumbnail: user.displayAvatarURL(),
+                    footer: { text: SIGNATURE_QUOTES.privacy }
+                });
+                return await interaction.reply({ components: v2.components, flags: v2.flags, ephemeral: true });
             }
         } catch (err) {
             console.error(`Error executing note command:`, err);

@@ -1,7 +1,8 @@
-const { SlashCommandBuilder, EmbedBuilder, AttachmentBuilder } = require('discord.js');
+const { SlashCommandBuilder, AttachmentBuilder } = require('discord.js');
 const UserLevel = require('../../database/models/UserLevel');
 const GuildSettings = require('../../database/models/GuildSettings');
-const { handleError } = require('../../utils/embeds');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { SIGNATURE_QUOTES } = require('../../utils/commandUX');
 // Rank command implementation
 module.exports = {
     category: 'leveling',
@@ -84,31 +85,20 @@ module.exports = {
             const progressBar = '█'.repeat(filledLength) + '░'.repeat(emptyLength);
             const isPromoting = settings?.promoterRoleId && member ? member.roles.cache.has(settings.promoterRoleId) : false;
 
-            const embed = new EmbedBuilder()
-                .setAuthor({ 
-                    name: `${target.username}${targetIsPremium ? ' [PREMIUM]' : ''}${isPromoting ? ' [Promoter]' : ''}'s Rank Profile`, 
-                    iconURL: showPfp ? target.displayAvatarURL({ dynamic: true }) : null
-                })
-                .setColor(isPromoting ? 0xFF007A : (targetIsPremium ? 0xFFD700 : 0x57acf2))
-                .addFields(
-                    { name: 'Rank', value: `**#${rankIndex}**`, inline: true },
-                    { name: 'Level', value: `**${currentLevel}**`, inline: true },
-                    { name: 'Lifetime XP', value: `**${totalXpRaw.toLocaleString()}**`, inline: true },
-                    { name: 'Last Message', value: (userLevel && userLevel.lastMessageTimestamp) ? `<t:${Math.floor(new Date(userLevel.lastMessageTimestamp).getTime() / 1000)}:R>` : 'Never', inline: true },
+            const v2Payload = buildEmbedV2Container({
+                color: isPromoting ? 0xFF007A : (targetIsPremium ? 0xFFD700 : COLORS.INFO),
+                title: `${target.username}${targetIsPremium ? ' [PRO]' : ''}${isPromoting ? ' [Promoter]' : ''} — Rank Profile`,
+                description: hasNoXp ? `👋 **${target.username}** has not earned any XP in this server yet.` : `"${SIGNATURE_QUOTES.home}"`,
+                thumbnail: showPfp ? target.displayAvatarURL({ extension: 'png', size: 256 }) : null,
+                fields: [
+                    { name: 'Rank & Level', value: `**#${rankIndex}** • Level **${currentLevel}**`, inline: true },
+                    { name: 'Lifetime XP', value: `**${totalXpRaw.toLocaleString()} XP**`, inline: true },
                     { name: 'Progression Path', value: `\`${progressBar}\` (${Math.floor(progressPercentage)}%)\n*${xpProgressInLevel.toLocaleString()} / ${xpStepForLevelIncrement.toLocaleString()} XP in Level*`, inline: false }
-                );
-
-            if (showPfp) {
-                embed.setThumbnail(target.displayAvatarURL({ dynamic: true, size: 256 }));
-            }
-
-            embed.setFooter({ text: `Server Rank | ${interaction.guild.name}`, iconURL: interaction.guild.iconURL() })
-                .setTimestamp();
-
-            return interaction.editReply({ 
-                content: hasNoXp ? `👋 **${target.username}** has not earned any XP in this server yet. Here is their starting rank profile:` : null,
-                embeds: [embed] 
+                ],
+                footer: { text: `${interaction.guild.name} • ${SIGNATURE_QUOTES.home}` }
             });
+
+            return interaction.editReply({ components: v2Payload.components, flags: v2Payload.flags });
         }
 
         try {
@@ -179,10 +169,13 @@ module.exports = {
         } catch (err) {
             console.error('[Rank Command Error]:', err?.stack || err);
             // Fallback: send simple text reply if generation fails
-            await interaction.editReply({ 
-                content: `👋 **${target.username}** | Level **${currentLevel}** | Rank **#${rankIndex}** | XP **${xpProgressInLevel.toLocaleString()} / ${xpStepForLevelIncrement.toLocaleString()}**`,
-                files: []
+            const v2Fb = buildEmbedV2Container({
+                color: COLORS.INFO,
+                title: `${target.username} — Rank #${rankIndex}`,
+                description: `Level **${currentLevel}** • **${xpProgressInLevel.toLocaleString()} / ${xpStepForLevelIncrement.toLocaleString()} XP**`,
+                footer: { text: SIGNATURE_QUOTES.home }
             });
+            await interaction.editReply({ components: v2Fb.components, flags: v2Fb.flags, files: [] });
         }
     },
 };

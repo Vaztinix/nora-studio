@@ -1,6 +1,7 @@
-const { SlashCommandBuilder, EmbedBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
+const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ComponentType } = require('discord.js');
 const UserLevel = require('../../database/models/UserLevel');
-const { handleError } = require('../../utils/embeds');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'leveling',
@@ -112,14 +113,19 @@ module.exports = {
                         new Promise((_, r) => setTimeout(() => r(new Error('Image render timeout')), 12000))
                     ]);
 
-                    const { AttachmentBuilder } = require('discord.js');
                     const attachment = new AttachmentBuilder(imageBuffer, { name: `leaderboard-p${clampedPage}.png` });
+                    const v2Card = buildEmbedV2Container({
+                        color: 0x2DD4BF,
+                        title: `Leaderboard — ${interaction.guild.name}`,
+                        description: statsText,
+                        image: `attachment://leaderboard-p${clampedPage}.png`,
+                        footer: { text: `Page ${clampedPage} / ${totalPages} • ${SIGNATURE_QUOTES.home}` }
+                    }, [paginationRow]);
 
                     return {
-                        content: statsText,
-                        embeds: [],
                         files: [attachment],
-                        components: [paginationRow]
+                        components: v2Card.components,
+                        flags: v2Card.flags
                     };
                 }
             } catch (imgErr) {
@@ -138,17 +144,17 @@ module.exports = {
                 ? listRows.map(u => `**#${u.rank}** <@${u.userId}> — Level **${u.level}** (${u.totalXp.toLocaleString()} XP)`).join('\n')
                 : (topThreeText ? '*Climb to join the leaderboard below the podium!*' : '*No XP recorded in this server yet.*');
 
-            const embed = new EmbedBuilder()
-                .setTitle(`🏆 Server XP Leaderboard — ${interaction.guild.name}`)
-                .setColor(0x5e6ad2)
-                .setDescription(topThreeText ? `**Server Champions Podium**\n${topThreeText}\n\n**Rankings**\n${leaderboardText}` : leaderboardText)
-                .addFields({ name: 'Your Progress', value: statsText })
-                .setFooter({ text: `Page ${clampedPage} of ${totalPages} • Total Members Tracked: ${count}` })
-                .setTimestamp();
+            const v2Payload = buildEmbedV2Container({
+                color: 0x2DD4BF,
+                title: `🏆 Server XP Leaderboard — ${interaction.guild.name}`,
+                description: topThreeText ? `**Server Champions Podium**\n${topThreeText}\n\n**Rankings**\n${leaderboardText}` : leaderboardText,
+                fields: [{ name: 'Your Progress', value: statsText }],
+                footer: { text: `Page ${clampedPage} of ${totalPages} • ${count} Members Tracked • ${SIGNATURE_QUOTES.home}` }
+            }, [paginationRow]);
 
             return {
-                embeds: [embed],
-                components: [paginationRow]
+                components: v2Payload.components,
+                flags: v2Payload.flags
             };
         };
 

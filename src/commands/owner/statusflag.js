@@ -1,5 +1,7 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
 const StatusFlag = require('../../database/models/StatusFlag');
+const { buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'owner',
@@ -78,28 +80,30 @@ module.exports = {
                 maintenance: 0x7C3AED
             };
 
-            const embed = new EmbedBuilder()
-                .setTitle('🚨 Status Flag Published')
-                .setDescription(`Published operational note to [vaztinix.dev/status](https://vaztinix.dev/status).`)
-                .setColor(colorMap[severity] || 0x7C3AED)
-                .addFields(
-                    { name: 'Flag ID', value: `\`#${flag.id}\``, inline: true },
-                    { name: 'Severity', value: `\`${severity.toUpperCase()}\``, inline: true },
-                    { name: 'Target Shard', value: `\`Shard #${shardId}\``, inline: true },
-                    { name: 'Title', value: title, inline: false },
-                    { name: 'Message', value: message, inline: false }
-                )
-                .setFooter({ text: 'vaztinix.dev/status • Live Status Monitor' })
-                .setTimestamp();
-
-            await interaction.editReply({ embeds: [embed] });
+            const v2 = buildEmbedV2Container({
+                color: colorMap[severity] || 0x2DD4BF,
+                title: 'Status Flag Published',
+                description: `Published operational note to [vaztinix.dev/status](https://vaztinix.dev/status).`,
+                fields: [
+                    { name: 'Flag ID & Severity', value: `\`#${flag.id}\` • \`${severity.toUpperCase()}\` (Shard #${shardId})`, inline: false },
+                    { name: title, value: message, inline: false }
+                ],
+                footer: { text: `Live Status Monitor • ${SIGNATURE_QUOTES.privacy}` }
+            });
+            await interaction.editReply({ components: v2.components, flags: v2.flags });
         } else if (subcommand === 'resolve') {
             const flagId = interaction.options.getInteger('id');
             const note = interaction.options.getString('note') || 'Issue resolved and operations restored.';
 
             const flag = await StatusFlag.findByPk(flagId);
             if (!flag) {
-                return interaction.editReply({ content: `❌ Status flag \`#${flagId}\` was not found in the database.` });
+                return replySmart(interaction, {
+                    tone: 'warning',
+                    header: 'Status Flag Lookup',
+                    title: `Flag #${flagId} Not Found`,
+                    summary: 'No incident record matched that ID in the database.',
+                    ephemeral: true
+                });
             }
 
             flag.isResolved = true;
@@ -107,17 +111,17 @@ module.exports = {
             flag.resolutionNote = note;
             await flag.save();
 
-            const embed = new EmbedBuilder()
-                .setTitle('✅ Status Flag Resolved')
-                .setDescription(`Marked Status Flag \`#${flag.id}\` as resolved on [vaztinix.dev/status](https://vaztinix.dev/status).`)
-                .setColor(0x10B981)
-                .addFields(
+            const v2 = buildEmbedV2Container({
+                color: 0x10B981,
+                title: 'Status Flag Resolved',
+                description: `Marked Status Flag \`#${flag.id}\` as resolved on [vaztinix.dev/status](https://vaztinix.dev/status).`,
+                fields: [
                     { name: 'Flag Title', value: flag.title, inline: true },
                     { name: 'Resolution Note', value: note, inline: false }
-                )
-                .setTimestamp();
-
-            await interaction.editReply({ embeds: [embed] });
+                ],
+                footer: { text: `Live Status Monitor • ${SIGNATURE_QUOTES.privacy}` }
+            });
+            await interaction.editReply({ components: v2.components, flags: v2.flags });
         }
     }
 };

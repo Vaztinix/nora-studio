@@ -1,7 +1,6 @@
-const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
-const SiteAlert = require('../../database/models/SiteAlert');
-const Notification = require('../../database/models/Notification');
-const pushManager = require('../../utils/pushManager');
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 const APP_OWNER_ID = '1214048435632603137';
 
@@ -48,23 +47,21 @@ module.exports = {
             const { broadcastSiteAlert } = require('../../utils/pushManager');
             const { alertRecord, sentPushCount } = await broadcastSiteAlert(title, message, type, interaction.user.id);
 
-            const embed = new EmbedBuilder()
-                .setTitle('🚀 Site Broadcast Published Successfully!')
-                .setDescription(`Your custom site alert has been disspatched to all web dashboard visitors and installed web app push subscribers.`)
-                .setColor(0x7C3AED)
-                .addFields(
-                    { name: 'Alert Title', value: `\`${title}\``, inline: true },
-                    { name: 'Category Type', value: `\`${type}\``, inline: true },
-                    { name: 'Web Push Subscribers Notified', value: `**${sentPushCount}** device(s)`, inline: true },
-                    { name: 'Broadcast Content', value: `"${message}"`, inline: false }
-                )
-                .setFooter({ text: `Owner Broadcast Engine • ID: ALERT-${alertRecord.id}` })
-                .setTimestamp();
-
-            return await interaction.editReply({ embeds: [embed] });
+            const v2 = buildEmbedV2Container({
+                color: 0x2DD4BF,
+                title: 'Site Broadcast Published',
+                description: 'Alert dispatched cleanly to web workspace visitors and Web Push subscribers.',
+                fields: [
+                    { name: 'Alert & Type', value: `\`${title}\` (${type})`, inline: true },
+                    { name: 'Web Push Delivered', value: `**${sentPushCount}** device(s)`, inline: true },
+                    { name: 'Content', value: `"${message}"`, inline: false }
+                ],
+                footer: { text: `ALERT-${alertRecord.id} • ${SIGNATURE_QUOTES.home}` }
+            });
+            return await interaction.editReply({ components: v2.components, flags: v2.flags });
         } catch (err) {
             console.error('[SiteBroadcast Command Error]:', err);
-            return await interaction.editReply({ content: `❌ Broadcast failed: ${err.message}` });
+            return replySmart(interaction, { tone: 'error', header: 'Broadcast Error', title: 'Dispatch Failed', summary: err.message, ephemeral: true });
         }
     }
 };

@@ -1,5 +1,7 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const voteReminderManager = require('../../utils/voteReminderManager');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'utility',
@@ -34,71 +36,33 @@ module.exports = {
                 voteReminderManager.checkAndSendReminders(interaction.client).catch(() => {});
             }, 2500);
 
-            return interaction.editReply({
-                content: `🧪 **Vote reminder test scheduled!** Check your DMs in ~3 seconds for: *"You can vote for \\"${botName}\\" again!"*`
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Vote Reminder',
+                title: 'Test DM Scheduled',
+                summary: `Check your DMs in ~3 seconds for a sample reminder for **${botName}**.`,
+                ephemeral: true
             });
         }
 
         const cooldown = await voteReminderManager.getVoteCooldown(interaction.user.id, targetBotId);
-
-        const embed = new EmbedBuilder()
-            .setAuthor({ 
-                name: `${botName} Support & Voting`, 
-                iconURL: interaction.client.user.displayAvatarURL() 
-            })
-            .setTitle(`Vote for ${botName} on Top.gg`)
-            .setColor(0xFF3366) // Top.gg Signature Pink
-            .setDescription(
-                `Voting helps ${botName} reach more communities and grants voter perks across supported servers.\n\n` +
-                `You can vote once every **12 hours** on Top.gg (with 2x XP multipliers on weekends).`
-            )
-            .setFooter({ text: 'Top.gg Official Integration • Automatic 12h DM Reminders Active' })
-            .setTimestamp();
-
-        if (!cooldown.canVote) {
-            const unixTime = Math.floor(cooldown.remindAt.getTime() / 1000);
-            embed.addFields(
-                {
-                    name: '⏳ Current Cooldown',
-                    value: `You have already voted! You can vote for **${cooldown.botName || botName}** again <t:${unixTime}:R> (<t:${unixTime}:t>).\n\n` +
-                           `🔔 **Automatic DM Alert**: I will automatically send you a direct message saying **"You can vote for \\"${cooldown.botName || botName}\\" again!"** as soon as your timer completes.`,
-                    inline: false
-                }
-            );
-        } else {
-            embed.addFields(
-                {
-                    name: '✨ Ready to Vote!',
-                    value: `**You can vote for "${botName}" right now!**\nClick the button below to cast your vote. Once received, I will automatically DM you when you can vote again in 12 hours.`,
-                    inline: false
-                }
-            );
-        }
-
-        embed.addFields(
-            {
-                name: '🎁 Voter Perks',
-                value: '• **Bonus Leveling XP**: Earn 150-300+ XP across enabled servers.\n• **Voter Streak Multipliers**: Keep your streak burning for extra bonuses.\n• **Automatic DM Alerts**: Never lose your streak with 12h reminder notifications.',
-                inline: false
-            }
-        );
+        const statusBlock = !cooldown.canVote
+            ? `⏳ **Next Vote Available:** <t:${Math.floor(cooldown.remindAt.getTime() / 1000)}:R>\n🔔 **Auto DM Alert:** Nora will DM you when your 12-hour timer resets.`
+            : `✨ **Ready to Vote Now!** Earn **150–300+ XP** across participating servers & automatic 12-hour DM reminders.`;
 
         const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-                .setLabel(`Vote for ${botName} on Top.gg`)
-                .setURL(`https://top.gg/bot/${targetBotId}/vote`)
-                .setStyle(ButtonStyle.Link)
-                .setEmoji('🗳️'),
-            new ButtonBuilder()
-                .setLabel('Website')
-                .setURL('https://vaztinix.dev')
-                .setStyle(ButtonStyle.Link),
-            new ButtonBuilder()
-                .setLabel('Support Server')
-                .setURL('https://discord.gg/m9WPYV287q')
-                .setStyle(ButtonStyle.Link)
+            new ButtonBuilder().setLabel(`Vote for ${botName}`).setURL(`https://top.gg/bot/${targetBotId}/vote`).setStyle(ButtonStyle.Link).setEmoji('🗳️'),
+            new ButtonBuilder().setLabel('Website').setURL('https://vaztinix.dev').setStyle(ButtonStyle.Link),
+            new ButtonBuilder().setLabel('Support').setURL('https://discord.gg/m9WPYV287q').setStyle(ButtonStyle.Link)
         );
 
-        await interaction.reply({ embeds: [embed], components: [row] });
+        const v2 = buildEmbedV2Container({
+            color: COLORS.ERROR,
+            title: `Vote for ${botName} on Top.gg`,
+            description: `Support helps communities discover Nora without bloated ads or paywalls.\n\n${statusBlock}`,
+            footer: { text: `Top.gg Integration • ${SIGNATURE_QUOTES.worth}` }
+        }, [row]);
+
+        await interaction.reply({ components: v2.components, flags: v2.flags });
     }
 };

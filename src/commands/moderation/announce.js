@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
+const { handleError, handleSuccess, buildEmbedV2Container } = require('../../utils/embeds');
+const { SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'moderation',
@@ -56,38 +57,22 @@ module.exports = {
             colorHex = '#5865F2';
         }
 
-        const embed = new EmbedBuilder()
-            .setAuthor({ 
-                name: interaction.guild.name, 
-                iconURL: interaction.guild.iconURL() 
-            })
-            .setTitle(title)
-            .setDescription(message)
-            .setColor(colorHex)
-            .setFooter({ 
-                text: `Announcement by ${interaction.user.tag}`
-            })
-            .setTimestamp();
-
-        if (imageUrl && /^https?:\/\//i.test(imageUrl)) {
-            embed.setImage(imageUrl);
-        }
-
-        if (thumbnailUrl && /^https?:\/\//i.test(thumbnailUrl)) {
-            embed.setThumbnail(thumbnailUrl);
-        }
-
-        let content = '';
-        if (pingRole) {
-            content = `<@&${pingRole.id}>`;
-        }
+        const parsedColor = parseInt(colorHex.replace('#', ''), 16) || 0x2DD4BF;
+        const v2Post = buildEmbedV2Container({
+            color: parsedColor,
+            title,
+            description: message,
+            thumbnail: (thumbnailUrl && /^https?:\/\//i.test(thumbnailUrl)) ? thumbnailUrl : null,
+            image: (imageUrl && /^https?:\/\//i.test(imageUrl)) ? imageUrl : null,
+            footer: { text: `${interaction.guild.name} • Announcement by ${interaction.user.tag}` }
+        }, [], pingRole ? `<@&${pingRole.id}>` : '');
 
         try {
-            const sentMsg = await targetChannel.send({ content: content || null, embeds: [embed] });
+            const sentMsg = await targetChannel.send({ components: v2Post.components, flags: v2Post.flags });
             return handleSuccess(
-                interaction, 
-                'Announcement Sent', 
-                `Posted in <#${targetChannel.id}>. [Jump to Announcement](${sentMsg.url})`
+                interaction,
+                'Announcement Published',
+                `Posted to <#${targetChannel.id}> cleanly. [Jump to Message](${sentMsg.url})\n*"${SIGNATURE_QUOTES.home}"*`
             );
         } catch (error) {
             console.error('[Announce Command] Failed to post message:', error);

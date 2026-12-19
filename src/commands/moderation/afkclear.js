@@ -1,6 +1,6 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 const afkManager = require('../../utils/afkManager');
-const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
+const { replySmart, preflightDiagnostics } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'moderation',
@@ -16,28 +16,37 @@ module.exports = {
                 .setRequired(true)),
 
     async execute(interaction) {
-        if (!interaction.member.permissions.has(PermissionFlagsBits.ManageMessages) &&
-            !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-            return await handleError(interaction, 'Permission Denied', 'You need `Manage Messages` or `Manage Server` permission to use this command.');
-        }
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            userPermissions: [{ flag: PermissionFlagsBits.ManageMessages, label: 'Manage Messages' }]
+        });
+        if (!check.ok) return;
 
         const targetUser = interaction.options.getUser('user');
         const afkData = afkManager.getAfk(interaction.guild.id, targetUser.id);
 
         if (!afkData) {
-            return await handleCasualNotice(interaction, 'Already Here', `<@${targetUser.id}> isn't marked as AFK right now — no status to wipe!`);
+            return replySmart(interaction, {
+                tone: 'info',
+                header: 'AFK Check',
+                title: 'Already Active',
+                summary: `<@${targetUser.id}> does not have an active AFK status right now.`,
+                ephemeral: true
+            });
         }
 
         await afkManager.clearUserAfk(interaction.guild, targetUser.id, {
             reason: `AFK cleared by staff: ${interaction.user.tag}`
         });
 
-        const embed = new EmbedBuilder()
-            .setColor('#10b981')
-            .setDescription(`✅ Successfully removed AFK status for <@${targetUser.id}>.`)
-            .setFooter({ text: `Action by ${interaction.user.tag}` })
-            .setTimestamp();
-
-        return await interaction.reply({ embeds: [embed] });
+        return replySmart(interaction, {
+            tone: 'success',
+            header: 'Member Status',
+            title: 'AFK Status Cleared',
+            summary: `Removed the AFK notice for <@${targetUser.id}>.`,
+            details: [`Cleared by: ${interaction.user.tag}`],
+            quoteKey: 'home',
+            ephemeral: true
+        });
     }
 };

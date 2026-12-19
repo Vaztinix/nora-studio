@@ -1,7 +1,9 @@
-const { SlashCommandBuilder, EmbedBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
 const GuildSettings = require('../../database/models/GuildSettings');
 const settingsCache = require('../../utils/settingsCache');
 const { POPULAR_DISCORD_GAMES, parseRules } = require('../../utils/activityVoiceRouter');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'setup',
@@ -111,142 +113,109 @@ module.exports = {
             const isEnabled = !!settings.activityVcLockEnabled;
             const notifyUser = settings.activityVcNotifyUser !== false;
 
-            const embed = new EmbedBuilder()
-                .setTitle('🎮 Current User Activities — Game Voice Locks')
-                .setDescription('Automatically detects Discord Game Presence and moves playing members to their designated game voice channels in real time.')
-                .addFields(
-                    { 
-                        name: 'System Status', 
-                        value: isEnabled ? '🟢 **Active & Enabled**' : '🔴 **Disabled** (Use `/activities toggle enabled:True` to activate)', 
-                        inline: true 
-                    },
-                    { 
-                        name: 'DM Notifications', 
-                        value: notifyUser ? '🔔 **Enabled**' : '🔕 **Disabled**', 
-                        inline: true 
-                    },
-                    { 
-                        name: 'Total Mappings', 
-                        value: `\`${rules.length}\` game rules configured`, 
-                        inline: true 
-                    }
-                )
-                .setColor(isEnabled ? 0x22c55e : 0x64748b)
-                .setFooter({ text: 'Current User Activities VC Lock • Nora' })
-                .setTimestamp();
+            const rulesField = rules.length === 0
+                ? { name: 'Configured Rules', value: '*No game locks configured yet. Run `/activities add` to link your first game.*' }
+                : (() => {
+                    const rulesList = rules.map((r, i) => {
+                        const channel = interaction.guild.channels.cache.get(r.channelId);
+                        const chName = channel ? `<#${r.channelId}>` : `*(Missing Channel: ${r.channelId})*`;
+                        return `**${i + 1}.** 🎯 **${r.gameName}** → ${chName}`;
+                    }).join('\n');
+                    return { name: 'Active Game Voice Locks', value: rulesList.length > 1000 ? rulesList.substring(0, 996) + '...' : rulesList };
+                })();
 
-            if (rules.length === 0) {
-                embed.addFields({
-                    name: 'Configured Rules',
-                    value: '*No game locks configured yet. Use `/activities add game:<game> channel:<vc>` to link your first game!*'
-                });
-            } else {
-                const rulesList = rules.map((r, i) => {
-                    const channel = interaction.guild.channels.cache.get(r.channelId);
-                    const chName = channel ? `<#${r.channelId}>` : `*(Deleted Channel: ${r.channelId})*`;
-                    return `**${i + 1}.** 🎯 **${r.gameName}** ➔ ${chName}`;
-                }).join('\n');
-
-                embed.addFields({
-                    name: 'Active Game Voice Locks',
-                    value: rulesList.length > 1024 ? rulesList.substring(0, 1020) + '...' : rulesList
-                });
-            }
-
-            return await interaction.reply({ embeds: [embed] });
+            const v2 = buildEmbedV2Container({
+                color: isEnabled ? COLORS.SUCCESS : COLORS.INFO,
+                title: 'Game Voice Routing Overview',
+                description: 'Automatically moves members playing configured games into their squad voice channels.',
+                fields: [
+                    { name: 'System & DMs', value: `${isEnabled ? '🟢 Active' : '⚪ Paused'} • Alerts: ${notifyUser ? '🔔 On' : '🔕 Off'} • Rules: \`${rules.length}\``, inline: false },
+                    rulesField
+                ],
+                footer: { text: SIGNATURE_QUOTES.home }
+            });
+            return await interaction.reply({ components: v2.components, flags: v2.flags, ephemeral: true });
         }
 
         if (subcommand === 'toggle') {
             const enabled = interaction.options.getBoolean('enabled', true);
             await settings.update({ activityVcLockEnabled: enabled });
             settingsCache.invalidate(guildId);
-
-            const embed = new EmbedBuilder()
-                .setTitle(enabled ? '🟢 Current User Activities Activated' : '🔴 Current User Activities Disabled')
-                .setDescription(
-                    enabled 
-                        ? 'Nora is now actively monitoring user game presence and routing playing members to their designated game channels!'
-                        : 'Current User Activities voice routing has been paused.'
-                )
-                .setColor(enabled ? 0x22c55e : 0xef4444)
-                .setTimestamp();
-
-            return await interaction.reply({ embeds: [embed] });
+            return replySmart(interaction, {
+                tone: enabled ? 'success' : 'info',
+                header: 'Activity Routing',
+                title: enabled ? 'Game Voice Routing Active' : 'Game Voice Routing Paused',
+                summary: enabled
+                    ? 'Playing members will automatically move into their designated game channels.'
+                    : 'Automatic game presence voice routing has been paused.',
+                quoteKey: 'home',
+                ephemeral: true
+            });
         }
 
         if (subcommand === 'notify') {
             const notify = interaction.options.getBoolean('enabled', true);
             await settings.update({ activityVcNotifyUser: notify });
             settingsCache.invalidate(guildId);
-
-            const embed = new EmbedBuilder()
-                .setTitle('🔔 Notification Preference Updated')
-                .setDescription(
-                    notify
-                        ? 'Members will receive a polite DM notification when automatically routed to a game channel.'
-                        : 'Members will be silently moved without receiving DM notifications.'
-                )
-                .setColor(0x5865F2)
-                .setTimestamp();
-
-            return await interaction.reply({ embeds: [embed] });
+            return replySmart(interaction, {
+                tone: 'info',
+                header: 'Activity Routing',
+                title: 'Notification Preference Saved',
+                summary: notify
+                    ? 'Members will receive a polite DM notice when moved to their game channel.'
+                    : 'Members will be routed silently without DM notifications.',
+                quoteKey: 'privacy',
+                ephemeral: true
+            });
         }
 
         if (subcommand === 'add') {
             const gameInput = interaction.options.getString('game', true).trim();
             const channel = interaction.options.getChannel('channel', true);
 
-            // Cap at 25 rules per server
             if (rules.length >= 25 && !rules.some(r => r.gameName.toLowerCase() === gameInput.toLowerCase())) {
-                return await interaction.reply({
-                    content: '❌ **Rule Limit Reached**: You can configure up to 25 game voice channel locks per server.',
+                return replySmart(interaction, {
+                    tone: 'warning',
+                    header: 'Rule Capacity',
+                    title: '25-Rule Limit Reached',
+                    summary: 'Remove an unused rule with `/activities remove` before adding a new game mapping.',
                     ephemeral: true
                 });
             }
 
-            // Check if Nora has Move Members permission
             const botMember = interaction.guild.members.me;
             if (!botMember.permissions.has(PermissionFlagsBits.MoveMembers)) {
-                return await interaction.reply({
-                    content: '⚠️ **Missing Permission**: Nora requires the **Move Members** permission in this server to automatically route voice members.',
+                return replySmart(interaction, {
+                    tone: 'warning',
+                    header: 'Role & Permission Check',
+                    title: 'Missing Move Members Permission',
+                    summary: 'Nora needs **Move Members** permission to route members into game channels automatically.',
+                    nextSteps: 'Grant **Move Members** in **Server Settings -> Roles** and try again.',
                     ephemeral: true
                 });
             }
 
-            // Remove existing mapping for this game if it exists
             const existingIndex = rules.findIndex(r => r.gameName.toLowerCase() === gameInput.toLowerCase());
             const newRule = {
                 id: `act_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
                 gameName: gameInput,
                 channelId: channel.id
             };
+            if (existingIndex >= 0) rules[existingIndex] = newRule;
+            else rules.push(newRule);
 
-            if (existingIndex >= 0) {
-                rules[existingIndex] = newRule;
-            } else {
-                rules.push(newRule);
-            }
-
-            await settings.update({
-                activityVcRules: JSON.stringify(rules),
-                // If it was disabled, automatically enable it when adding the first rule
-                activityVcLockEnabled: true
-            });
+            await settings.update({ activityVcRules: JSON.stringify(rules), activityVcLockEnabled: true });
             settingsCache.invalidate(guildId);
 
-            const embed = new EmbedBuilder()
-                .setTitle('🎯 Game Voice Lock Configured')
-                .setDescription(`Successfully locked **${gameInput}** to <#${channel.id}>!`)
-                .addFields(
-                    { name: 'Target Game', value: `🎮 \`${gameInput}\``, inline: true },
-                    { name: 'Voice Channel', value: `<#${channel.id}>`, inline: true },
-                    { name: 'System Status', value: '🟢 **Active**', inline: true }
-                )
-                .setColor(0x22c55e)
-                .setFooter({ text: 'Current User Activities VC Lock • Nora' })
-                .setTimestamp();
-
-            return await interaction.reply({ embeds: [embed] });
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Game Voice Lock Saved',
+                title: `Linked ${gameInput}`,
+                summary: `Playing members will route to <#${channel.id}>.`,
+                details: ['Router Status: Active', `Total Rules: ${rules.length}`],
+                quoteKey: 'home',
+                ephemeral: true
+            });
         }
 
         if (subcommand === 'remove') {
@@ -255,8 +224,11 @@ module.exports = {
             const updatedRules = rules.filter(r => r.gameName.toLowerCase() !== gameInput.toLowerCase());
 
             if (updatedRules.length === initialLength) {
-                return await interaction.reply({
-                    content: `⚠️ No active voice channel lock was found for **${gameInput}**. Use \`/activities list\` to view active mappings.`,
+                return replySmart(interaction, {
+                    tone: 'warning',
+                    header: 'Rule Lookup',
+                    title: `No Lock Found for ${gameInput}`,
+                    summary: 'Run `/activities list` to inspect active game mappings.',
                     ephemeral: true
                 });
             }
@@ -264,13 +236,14 @@ module.exports = {
             await settings.update({ activityVcRules: JSON.stringify(updatedRules) });
             settingsCache.invalidate(guildId);
 
-            const embed = new EmbedBuilder()
-                .setTitle('🗑️ Game Voice Lock Removed')
-                .setDescription(`Successfully removed the voice channel lock for **${gameInput}**.`)
-                .setColor(0xef4444)
-                .setTimestamp();
-
-            return await interaction.reply({ embeds: [embed] });
+            return replySmart(interaction, {
+                tone: 'info',
+                header: 'Game Voice Lock Removed',
+                title: `Unlinked ${gameInput}`,
+                summary: 'Members playing this game will no longer be auto-moved.',
+                quoteKey: 'home',
+                ephemeral: true
+            });
         }
     }
 };

@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
-const { handleError } = require('../../utils/embeds');
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'utility',
@@ -22,67 +23,60 @@ module.exports = {
             const message = await interaction.channel.messages.fetch(messageId).catch(() => null);
 
             if (!message) {
-                return await handleError(interaction, 'Message Not Found', 'Could not find a message with that ID in this channel.');
+                return replySmart(interaction, { tone: 'warning', header: 'Poll Lookup', title: 'Message Not Found', summary: 'Could not find a message with that ID in this channel.', ephemeral: true });
             }
 
-            if (message.author.id !== interaction.client.user.id || message.embeds.length === 0) {
-                return await handleError(interaction, 'Invalid Poll Message', 'The specified message is not a valid poll created by me.');
+            const hasV2 = message.components && message.components.length > 0;
+            if (message.author.id !== interaction.client.user.id || (message.embeds.length === 0 && !hasV2)) {
+                return replySmart(interaction, { tone: 'warning', header: 'Poll Validation', title: 'Invalid Poll Message', summary: 'Target message is not a Nora poll.', ephemeral: true });
             }
 
-            const pollEmbed = message.embeds[0];
-            const question = pollEmbed.title;
+            let question = message.embeds[0]?.title || 'Community Poll';
+            if (!message.embeds[0] && hasV2) {
+                const textDump = JSON.stringify(message.components);
+                const m = textDump.match(/"content":"(?:###\s*|##\s*)?📊\s*([^"\\]+)/);
+                if (m && m[1]) question = m[1];
+            }
 
-            // Gather reactions and calculate tallies
             const reactions = message.reactions.cache;
             const emojis = ['1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣', '🔟'];
             const results = [];
-
             for (const emoji of emojis) {
                 const reaction = reactions.get(emoji);
-                if (reaction) {
-                    // Subtract 1 to account for the bot's own reaction
-                    const count = Math.max(0, reaction.count - 1);
-                    results.push({ emoji, count });
-                }
+                if (reaction) results.push({ emoji, count: Math.max(0, reaction.count - 1) });
             }
 
             if (results.length === 0) {
-                return await handleError(interaction, 'No Data', 'No valid poll reactions were found on that message.');
+                return replySmart(interaction, { tone: 'warning', header: 'Poll Results', title: 'No Reactions Recorded', summary: 'No poll reactions were found on that message.', ephemeral: true });
             }
 
             const totalVotes = results.reduce((sum, r) => sum + r.count, 0);
+            let resultsDescription = results.map(r => {
+                const pct = totalVotes > 0 ? ((r.count / totalVotes) * 100).toFixed(1) : '0.0';
+                return `${r.emoji} **${r.count}** vote(s) (${pct}%)`;
+            }).join('\n');
+            resultsDescription += `\n\n**Total Votes:** ${totalVotes}`;
 
-            let resultsDescription = '';
-            for (const res of results) {
-                const percentage = totalVotes > 0 ? ((res.count / totalVotes) * 100).toFixed(1) : 0;
-                resultsDescription += `${res.emoji}: ${res.count} vote(s) (${percentage}%)\n\n`;
-            }
+            const v2Results = buildEmbedV2Container({
+                color: COLORS.DEFAULT,
+                title: `Poll Results — ${question}`,
+                description: resultsDescription,
+                footer: { text: `Poll Closed • ${SIGNATURE_QUOTES.home}` }
+            });
 
-            resultsDescription += `Total Votes: ${totalVotes}`;
-
-            const resultEmbed = new EmbedBuilder()
-                .setTitle(`Poll Results: ${question}`)
-                .setDescription(resultsDescription)
-                .setColor(0x57acf2)
-                .setFooter({ text: 'Poll locked' })
-                .setTimestamp();
-
-            // Edit the original poll embed to indicate it's ended
-            const lockedEmbed = EmbedBuilder.from(pollEmbed)
-                .setTitle(`Poll Closed: ${question}`)
-                .setFooter({ text: 'Poll ended and results locked' });
-
-            await message.edit({ embeds: [lockedEmbed] }).catch(() => {});
             await message.reactions.removeAll().catch(() => {});
+            await interaction.channel.send({ components: v2Results.components, flags: v2Results.flags });
 
-            // Post results publicly in the channel
-            await interaction.channel.send({ embeds: [resultEmbed] });
-
-            // Reply to interaction
-            return await interaction.editReply({ content: 'Poll has been successfully ended and results compiled.' });
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Poll Closed',
+                title: 'Final Tally Posted',
+                summary: `Compiled ${totalVotes} total vote(s) and published final results in this channel.`,
+                ephemeral: true
+            });
         } catch (err) {
             console.error('Error ending poll:', err);
-            return await handleError(interaction, 'Error', 'An error occurred while attempting to end the poll.');
+            return replySmart(interaction, { tone: 'error', header: 'Poll Error', title: 'Could Not End Poll', summary: err.message, ephemeral: true });
         }
     }
 };

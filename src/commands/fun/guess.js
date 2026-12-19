@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-const { handleError } = require('../../utils/embeds');
+const { SlashCommandBuilder } = require('discord.js');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'fun',
@@ -47,11 +48,13 @@ module.exports = {
         const userGuess = interaction.options.getInteger('number');
 
         if (userGuess < min || userGuess > max) {
-            return handleError(
-                interaction, 
-                'Out of Bounds', 
-                `Your guess of **${userGuess}** is outside the allowed range for **${difficulty.toUpperCase()}** difficulty (${min} - ${max}).`
-            );
+            return replySmart(interaction, {
+                tone: 'warning',
+                header: 'Number Range Check',
+                title: 'Guess Out of Bounds',
+                summary: `Your guess (**${userGuess}**) sits outside the **${difficulty.toUpperCase()}** range (${min}–${max}).`,
+                ephemeral: true
+            });
         }
 
         const targetNumber = Math.floor(Math.random() * (max - min + 1)) + min;
@@ -80,22 +83,16 @@ module.exports = {
             statusDesc = `You guessed **${userGuess}**, but the secret number was **${targetNumber}**.\n\nClue: **${direction}**\nDistance: Off by **${diff}**.`;
         }
 
-        const embed = new EmbedBuilder()
-            .setAuthor({ 
-                name: `Number Challenge [${difficulty.toUpperCase()}: ${min}-${max}]`, 
-                iconURL: interaction.client.user.displayAvatarURL() 
-            })
-            .setTitle(statusTitle)
-            .setColor(embedColor)
-            .setDescription(statusDesc)
-            .addFields(
-                { name: 'Your Guess', value: `\`${userGuess}\``, inline: true },
-                { name: 'Secret Number', value: `\`${targetNumber}\``, inline: true },
-                { name: 'Range', value: `${min} to ${max}`, inline: true }
-            )
-            .setFooter({ text: `Played by ${interaction.user.tag}` })
-            .setTimestamp();
+        const v2 = buildEmbedV2Container({
+            color: embedColor === 0x57F287 ? COLORS.SUCCESS : (embedColor === 0xED4245 ? COLORS.ERROR : COLORS.INFO),
+            title: `${statusTitle} [${difficulty.toUpperCase()}: ${min}-${max}]`,
+            description: statusDesc,
+            fields: [
+                { name: 'Your Guess vs Secret', value: `Guessed \`${userGuess}\` • Secret \`${targetNumber}\` (Range ${min}–${max})`, inline: false }
+            ],
+            footer: { text: `Played by ${interaction.user.tag} • ${SIGNATURE_QUOTES.home}` }
+        });
 
-        await interaction.reply({ embeds: [embed] });
+        await interaction.reply({ components: v2.components, flags: v2.flags });
     },
 };

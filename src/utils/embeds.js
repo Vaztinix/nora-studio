@@ -1,13 +1,13 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 
 const COLORS = {
-    DEFAULT: 0x5E6AD2, // Linear Electric Iris
-    SUCCESS: 0x4CB782, // Sage Operational Green
-    ERROR: 0xEB5757,   // Alert Coral Red
-    WARNING: 0xF2C94C, // Status Warm Amber
-    INFO: 0x38BDF8,    // Nora Ice Sky
-    PURPLE: 0x7C86FF,  // Neural Accent Iris
-    DARK: 0x08090A     // Obsidian Void Matte
+    DEFAULT: 0x2DD4BF, // Luminous Aurora Teal
+    SUCCESS: 0x34D399, // Emerald Mint
+    ERROR: 0xFB7185,   // Soft Coral Rose
+    WARNING: 0xFBBF24, // Warm Sunset Gold
+    INFO: 0x38BDF8,    // Sky Cerulean
+    PURPLE: 0xA78BFA,  // Soft Twilight Violet
+    DARK: 0x0B0D14     // Clean Studio Slate
 };
 
 module.exports = {

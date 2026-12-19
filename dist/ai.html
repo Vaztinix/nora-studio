@@ -220,14 +220,17 @@
       <a href="/dashboard#gemini-limits-panel" class="linear-btn linear-btn-primary">Configure Limits in Settings</a>
     </div>
 
-    <!-- Clean 3-Angle Visual Showcase -->
+    <!-- Clean 3-Angle Visual & Video Showcase -->
     <section class="nora-media-grid" data-reveal style="margin-bottom:32px;">
       <figure class="nora-media-card">
         <div class="nora-media-frame">
-          <img src="/media/nora-voice-gif-ai.jpg" alt="Nora Visual Voice AI HUD and Probabilistic GIF-Enabled Text Chat" loading="lazy">
+          <video autoplay loop muted playsinline poster="/media/nora-voice-gif-ai.jpg" style="width:100%;height:100%;object-fit:cover;display:block;">
+            <source src="/media/nora-voice-ai.webm" type="video/webm">
+            <img src="/media/nora-voice-ai.gif" alt="Nora Visual Voice AI 3D spatial motion loop">
+          </video>
         </div>
-        <span class="nora-media-locale-tag" data-nora-locale-badge>Voice AI + Random GIF Chat</span>
-        <figcaption>Multimodal Voice HUD + Smart GIF Chat: reads incoming memes in RAM and chooses safe GIF replies randomly (~28% chance, never every reply).</figcaption>
+        <span class="nora-media-locale-tag" data-nora-locale-badge>Voice AI &bull; 3D Video</span>
+        <figcaption>Spatial 3D Voice AI video + smart random GIF chat: reads incoming memes in RAM and chooses safe GIF replies naturally (~28% chance, never spam).</figcaption>
       </figure>
       <figure class="nora-media-card">
         <div class="nora-media-frame">
@@ -315,9 +318,11 @@ Plan:
     };
     window.setAiHeroVoiceState = function (state, btn) {
       const canvas = document.getElementById('ai-voice-3d-canvas');
-      if (canvas && window.Nora3DStage) {
-        const inst = window.Nora3DStage.mountNora3DStage(canvas);
-        if (inst) inst.setVoiceState(state);
+      if (canvas) {
+        if (typeof window.initAllNora3DStages === 'function') window.initAllNora3DStages();
+        if (canvas._noraStage && typeof canvas._noraStage.setState === 'function') {
+          canvas._noraStage.setState(state);
+        }
       }
       const lbl = document.getElementById('ai-voice-hud-label');
       const dot = document.getElementById('ai-voice-hud-dot');

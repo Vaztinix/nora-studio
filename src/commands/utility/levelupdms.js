@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
 const UserPrefs = require('../../database/models/UserPrefs');
+const { replySmart } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'utility',
@@ -22,22 +23,15 @@ module.exports = {
         prefs.dmNotifLevels = enabled;
         await prefs.save();
 
-        const statusText = enabled ? 'Enabled' : 'Disabled';
-        const statusColor = enabled ? 0x57F287 : 0x4F545C;
-
-        const embed = new EmbedBuilder()
-            .setTitle(`Level-Up DM Notifications: ${statusText}`)
-            .setColor(statusColor)
-            .setDescription(
-                enabled 
-                    ? 'You will receive private DMs whenever you level up in servers where Nora is active, including any newly unlocked role rewards.'
-                    : 'Level-up DMs are now muted. Level-up announcements will only appear in designated server channels.'
-            )
-            .setFooter({ text: 'You can change this setting at any time using /levelupdms' })
-            .setTimestamp();
-
-        return interaction.reply({
-            embeds: [embed],
+        return replySmart(interaction, {
+            tone: enabled ? 'success' : 'info',
+            header: 'Notification Preference',
+            title: `Level-Up Direct Messages: ${enabled ? 'Enabled' : 'Paused'}`,
+            summary: enabled
+                ? 'You will receive warm private DMs whenever you level up or unlock new role rewards.'
+                : 'Level-up DMs are paused. Server announcements continue as configured.',
+            nextSteps: 'Run `/levelupdms` anytime to adjust this preference.',
+            quoteKey: 'home',
             ephemeral: true
         });
     }

@@ -1,7 +1,8 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
 const UserLevel = require('../../database/models/UserLevel');
 const GuildSettings = require('../../database/models/GuildSettings');
-const { handleError } = require('../../utils/embeds');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 function generateProgressBar(current, goal, size = 12) {
     if (goal <= 0) goal = 1;
@@ -81,27 +82,22 @@ module.exports = {
                 progressDisplay = 'Invite rewards not configured by server administrators.';
             }
 
-            const embed = new EmbedBuilder()
-                .setAuthor({ 
-                    name: `Invite Stats: ${targetUser.tag}`, 
-                    iconURL: targetUser.displayAvatarURL({ dynamic: true }) 
-                })
-                .setTitle('Member Referral Overview')
-                .setColor(0x5865F2)
-                .setThumbnail(targetUser.displayAvatarURL({ dynamic: true, size: 256 }))
-                .addFields(
-                    { name: 'Total Invites', value: `**${count.toLocaleString()}** member(s)`, inline: true },
-                    { name: 'Server Rank', value: `**${inviteRank}**`, inline: true },
+            const v2 = buildEmbedV2Container({
+                color: COLORS.DEFAULT,
+                title: `Referrals & Invite Milestones — ${targetUser.tag}`,
+                thumbnail: targetUser.displayAvatarURL({ extension: 'png', size: 256 }),
+                fields: [
+                    { name: 'Total Invites & Rank', value: `**${count.toLocaleString()}** member(s) • Server Rank **${inviteRank}**`, inline: false },
                     { name: 'Milestone Progress', value: progressDisplay, inline: false },
                     { name: 'Reward Tiers', value: rewardsDisplay, inline: false }
-                )
-                .setFooter({ text: `Requested by ${interaction.user.tag}` })
-                .setTimestamp();
+                ],
+                footer: { text: `Requested by ${interaction.user.tag} • ${SIGNATURE_QUOTES.home}` }
+            });
 
-            await interaction.editReply({ embeds: [embed] });
+            await interaction.editReply({ components: v2.components, flags: v2.flags });
         } catch (error) {
             console.error('[Invites Command Error]:', error);
-            await handleError(interaction, 'Error', 'Failed to retrieve invite statistics.');
+            await replySmart(interaction, { tone: 'error', header: 'Invites Lookup', title: 'Could Not Load Invites', summary: 'Database stats could not be retrieved right now.', ephemeral: true });
         }
     },
 };
