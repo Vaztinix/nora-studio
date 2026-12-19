@@ -91,3 +91,8 @@ src/database/team_audit_log.json
 *.cmd
 *.exe
 scripts/fix_dashboard_all.js
+
+# Local-only stream videos & creator broadcast assets (never publish to web or git)
+Broadcast-Media-Local/
+src/web/media/*.webm
+dist/media/*.webm

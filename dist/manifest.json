@@ -1,11 +1,11 @@
 {
-  "name": "Nora 5.0 — Studio Workspace",
+  "name": "Nora 5.0 — Community Manager",
   "short_name": "Nora",
   "start_url": "/dashboard",
   "display": "standalone",
   "background_color": "#08090a",
   "theme_color": "#5e6ad2",
-  "description": "Privacy-first Discord server manager & automation ecosystem engineered by Damien Adams (Vaztinix).",
+  "description": "Privacy-first Discord Community Manager, Visual Voice AI & automation ecosystem engineered by Damien Adams (Vaztinix).",
   "icons": [
     {
       "src": "/favicon.ico",

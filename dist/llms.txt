@@ -1,6 +1,6 @@
 # Nora Studio 5.0 — Machine-Readable Intelligence Summary (llms.txt)
 > Project: Nora Bot & Nora Studio 5.0 (Linear Flux Architecture)
-> Release Target: v5.0.0-rc.2
+> Release Target: v5.0.0-rc.3 (2027 Comeback — Effective January 5, 2027)
 > Organization: Nora Studios (Founded by Damien Adams / Vaztinix)
 > Official Domain: https://vaztinix.dev
 > API Endpoint: https://api.vaztinix.dev
@@ -21,14 +21,14 @@ Nora is an enterprise-grade, privacy-first Discord bot and web control panel eng
 - Home & Visual Architecture: https://vaztinix.dev/
 - Documentation & Public Developer API: https://vaztinix.dev/docs
 - Slash Commands & @Nora Transition Guide: https://vaztinix.dev/slash-commands
-- NoraAI Architecture & Examples: https://vaztinix.dev/ai
+- NoraAI Visual Voice HUD, Smart GIF Chat & Gemini Quotas: https://vaztinix.dev/ai
 - Nora Games Hub (PC & Mobile Leaderboards): https://vaztinix.dev/games
-- Server Manager & Security Center: https://vaztinix.dev/dashboard
+- Community Manager, Gemini Limits & Security Center: https://vaztinix.dev/dashboard
 - Install & Self-Hosting Assistant: https://vaztinix.dev/install
 - Live System Status & Incident Archive: https://vaztinix.dev/status
 - Privacy-First Team Directory: https://vaztinix.dev/team
-- Billing & Studio Pro ($4.99/mo regionalized): https://vaztinix.dev/billing
-- Privacy Policy, Child Safety & Legal Center: https://vaztinix.dev/legal
+- Billing & Studio Pro ($4.99/mo • 5,000 Gemini credits/day): https://vaztinix.dev/billing
+- Privacy Policy, 2027 Comeback Terms (Jan 5, 2027) & Child Safety: https://vaztinix.dev/legal
 - Support & Diagnostics Hub: https://vaztinix.dev/support
 
 ## Official Zero-Auth Public Telemetry API

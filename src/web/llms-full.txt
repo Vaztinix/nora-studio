@@ -36,10 +36,15 @@ Server owners and third-party bot developers can query unauthenticated CORS-open
 Supported language codes: `en` (English), `es` (Spanish), `fr` (French), `de` (German), `pt` (Portuguese), `it` (Italian), `ru` (Russian), `hi` (Hindi), `ja` (Japanese), `ko` (Korean), `zh` (Simplified Chinese).
 Covers HTML templates, image `alt` & media captions, tooltips, modal confirmations, `/slash` command metadata, and canvas rank/welcome cards.
 
-## 6. Representative Visual Media Assets
+## 6. Representative Visual Media Assets & Multimodal Capabilities
+- `/media/nora-worth-the-wait.jpg` — 2027 Comeback Deep Rebuild Comparison for 100+ Communities
+- `/media/nora-voice-gif-ai.jpg` — Visual Voice AI HUD + Probabilistic GIF-Enabled Text Chat
+- `/media/nora-voice-listening.jpg`, `/media/nora-voice-thinking.jpg`, `/media/nora-voice-speaking.jpg` — Real-time Voice Channel HUD State Cards
 - `/media/nora-privacy-core.jpg` — Zero-Access Volatile RAM Inspection Architecture
 - `/media/nora-security-center.jpg` — Security Center Guild Audit & Dry-Run Simulation Engine
-- `/media/nora-workspace-overview.jpg` — Multilingual Flux Server Manager & Security Center
+- `/media/nora-workspace-overview.jpg` — Multilingual Community Manager & Google Gemini Plan Limits
 - `/media/nora-roblox-sync.jpg` — Roblox Open Cloud OAuth2 & Role Rank Synchronization
 - `/media/nora-status-telemetry.jpg` — Live & Preserved Status Telemetry Curves
 - `/media/nora-games-showcase.jpg` — Nora Games Interactive Skill Arena & Leaderboards
+- Gemini Limits API (`GET/POST /api/guilds/:guildId/ai-settings`): Manage Free (`1,000/d`, `12 RPM`, max `35%` GIF) vs Studio Pro (`5,000/d`, `60 RPM`, `gemini-3.8-flash`, max `45%` GIF) inside Community Manager Settings (`#view-prefs`).
+- Legal Charter Effective Date: **January 5, 2027** (`Policy Version 2027.1`).

@@ -16,6 +16,7 @@ const geminiKeyManager = require('../utils/geminiKeyManager');
 const conversationHub = require('../utils/conversationHub');
 const { searchWeb, isSearchQuery } = require('../utils/searchEngine');
 const { getSanitizedSpecsSummary } = require('../utils/deviceSpecs');
+const gifEngine = require('../utils/gifEngine');
 
 /**
  * Nora Core V20.0 - Gemini Multimodal Intelligence & Image Generation Engine
@@ -302,11 +303,12 @@ async function processMessageInternal(message, client) {
             plainContent = plainContent.slice(0, MAX_AI_PROMPT_LENGTH) + '... [text truncated for quota safety]';
         }
 
-        // Empty ping handling (Bypassed if user sent text, image attachments, OR stickers)
+        // Empty ping handling (Bypassed if user sent text, image attachments, stickers, OR GIF embeds)
         const imageAttachments = message.attachments?.filter(a => a.contentType?.startsWith('image/'));
-        if (!plainContent && (!imageAttachments || imageAttachments.size === 0) && !hasStickers) {
+        const incomingGifItems = gifEngine.extractIncomingGifVisionItems(message, replyTargetMsg);
+        if (!plainContent && (!imageAttachments || imageAttachments.size === 0) && !hasStickers && incomingGifItems.length === 0) {
             return message.reply({
-                content: `Hey <@${message.author.id}>! I'm **Nora** (she/her), created and developed by **Vaztinix** (<@1214048435632603137>).\nAsk me anything, ask me to draw/generate an image, or use \`/help\` to explore my commands!`,
+                content: `Hey <@${message.author.id}>! I'm **Nora** (she/her), engineered by **Nora Studios** (<@1214048435632603137>).\nAsk me anything, react with a GIF, use \`/voice-ai join\` in voice, or run \`/help\` to explore my 72 commands!`,
                 allowedMentions: { parse: ['users'], repliedUser: false }
             }).catch(() => {});
         }
@@ -551,7 +553,7 @@ async function processMessageInternal(message, client) {
             }
         }
 
-        // 11d. Direct Image URL Vision: Check for linked image URLs in message
+        // 11d. Direct Image URL & GIF Embed Vision (Tenor / Giphy / Klipy / .gif frames in RAM)
         const imageUrlMatches = (plainContent || '').match(/https?:\/\/[^\s<>]+\.(?:png|jpe?g|webp|gif)(?:\?[^\s<>]*)?/gi);
         if (imageUrlMatches && imageUrlMatches.length > 0) {
             imageUrlMatches.slice(0, 2).forEach((imgUrl, idx) => {
@@ -563,6 +565,15 @@ async function processMessageInternal(message, client) {
                         name: `image_${idx}.png`,
                         contentType: 'image/png'
                     });
+                }
+            });
+        }
+        if (incomingGifItems.length > 0) {
+            incomingGifItems.forEach((gifItem, idx) => {
+                if (!(visionAttachments instanceof Map)) visionAttachments = new Map();
+                const key = `gif_embed_${idx}`;
+                if (!visionAttachments.has(key)) {
+                    visionAttachments.set(key, gifItem);
                 }
             });
         }
@@ -835,8 +846,29 @@ ${deviceSpecsContext}
         // Record Nora's reply into shared conversation hub across all cluster units
         conversationHub.addMessage(message.channel.id, 'Nora', response, true);
 
+        // Probabilistic GIF-Enabled Text Chat (chooses GIF randomly on some turns — never every response)
+        let finalContent = response;
+        try {
+            const gifCfg = gifEngine.parseAiControlsFromSettings(settings);
+            const attachGif = gifEngine.shouldAttachGif({
+                channelId: message.channel.id,
+                promptText: plainContent,
+                responseText: response,
+                hasIncomingGif: incomingGifItems.length > 0,
+                settings
+            });
+            if (attachGif) {
+                const gifUrl = await gifEngine.pickContextualGif(message.channel.id, plainContent, response, gifCfg.gifRating);
+                if (gifUrl && (response.length + gifUrl.length + 2) <= 1995) {
+                    finalContent = `${response}\n${gifUrl}`;
+                }
+            } else {
+                gifEngine.markTextOnlyTurn(message.channel.id);
+            }
+        } catch (_) {}
+
         return message.reply({
-            content: response,
+            content: finalContent,
             allowedMentions: { parse: ['users'], repliedUser: false }
         }).catch((err) => {
             console.error('[ChatAI Reply Error]:', err.message);

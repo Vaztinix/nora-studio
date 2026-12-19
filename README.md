@@ -1,17 +1,17 @@
 <div align="center">
 
-# Nora 5.0 (`v5.0.0-rc.2`)
+# Nora 5.0 (`v5.0.0-rc.3` — 2027 Comeback Edition)
 
-**Privacy-first Discord security & community infrastructure, 72 Components V2 command modules, least-privilege gateway posture, Security Center with dry-run simulation, and 11-language Flux web studio by Nora Studios.**
+**Privacy-first Discord Community Manager ("We Build, You Command"), Visual Voice AI HUD, smart GIF-enabled text chat, Google Gemini Free & Studio Pro quota controls in Settings, 72 Components V2 command modules, Security Center dry-run simulation, and 11-language Flux web studio by Nora Studios.**
 
-[![Version](https://img.shields.io/badge/release-v5.0.0--rc.2-38bdf8?style=flat-square&labelColor=08090a&color=0f1014)](RELEASES/v5.0.0-rc.2.md)
+[![Version](https://img.shields.io/badge/release-v5.0.0--rc.3-38bdf8?style=flat-square&labelColor=08090a&color=0f1014)](RELEASES/v5.0.0-rc.3.md)
 [![Relaunch](https://img.shields.io/badge/public_relaunch-Jan_5%2C_2027-f7f8f8?style=flat-square&labelColor=08090a&color=0f1014)](https://vaztinix.dev/status)
 [![Languages](https://img.shields.io/badge/languages-11-38bdf8?style=flat-square&labelColor=08090a&color=0f1014)](src/web/translate.js)
 [![Commands](https://img.shields.io/badge/commands-72-f7f8f8?style=flat-square&labelColor=08090a&color=0f1014)](src/commands)
 [![Audit](https://img.shields.io/badge/npm_audit-0_vulnerabilities-4cb782?style=flat-square&labelColor=08090a&color=0f1014)](package.json)
 [![Live Servers](https://img.shields.io/endpoint?url=https://api.vaztinix.dev/api/public/badge?metric=servers&format=shields&style=flat-square&labelColor=08090a)](https://vaztinix.dev/status)
 
-[Pre-Release Notes](RELEASES/v5.0.0-rc.2.md) &bull; [Self-Hosting Manual](SELF_HOSTING.md) &bull; [Live Site](https://vaztinix.dev) &bull; [Docs](https://vaztinix.dev/docs) &bull; [Slash Guide](https://vaztinix.dev/slash-commands) &bull; [Games](https://vaztinix.dev/games) &bull; [System Status](https://vaztinix.dev/status) &bull; [Legal](https://vaztinix.dev/legal)
+[Pre-Release Notes](RELEASES/v5.0.0-rc.3.md) &bull; [Self-Hosting Manual](SELF_HOSTING.md) &bull; [Live Site](https://vaztinix.dev) &bull; [Docs](https://vaztinix.dev/docs) &bull; [Slash Guide](https://vaztinix.dev/slash-commands) &bull; [NoraAI](https://vaztinix.dev/ai) &bull; [Games](https://vaztinix.dev/games) &bull; [System Status](https://vaztinix.dev/status) &bull; [2027 Legal](https://vaztinix.dev/legal)
 
 <br>
 
@@ -21,15 +21,15 @@
 
 ---
 
-## Operational Status (`v5.0.0-rc.2` Pre-Release)
+## Operational Status (`v5.0.0-rc.3` Pre-Release)
 
-Nora is currently in **Pre-Release (`v5.0.0-rc.2`)** ahead of the **January 5, 2027** public relaunch.
+Nora is currently in **Pre-Release (`v5.0.0-rc.3`)** ahead of the **January 5, 2027** comeback for **100+ communities**, backed by updated **2027 Terms & Privacy (`v2027.1`, effective Jan 5, 2027)**.
 
 - **Least-Privilege Intent Profiles (`src/index.js`)**: Supports `NORA_INTENT_PROFILE=minimal|standard|full` alongside `NORA_ENABLE_MESSAGE_CONTENT`, `NORA_ENABLE_MEMBERS`, and `NORA_ENABLE_PRESENCES`. Native `/` Slash Commands and `@Nora` Mention parity execute cleanly with privileged intents turned OFF.
 - **Bot Community & Event Lock (`src/utils/testerAccessGuard.js`)**: Runs under the 3-ID pre-release tester lock (`1214048435632603137`, `930089787052916797`, `1367049859114205234`), pausing automated sweeps outside authorized tester servers.
 - **Universal `Tester Stage` & `Tester Login`**: Authorized Discord testers bypass the public hiatus banner via `/tester` and sync persistent testing scratchpads across views.
 
-See [RELEASES/v5.0.0-rc.2.md](RELEASES/v5.0.0-rc.2.md) and [CHANGELOG.md](CHANGELOG.md) for complete release notes.
+See [RELEASES/v5.0.0-rc.3.md](RELEASES/v5.0.0-rc.3.md) and [CHANGELOG.md](CHANGELOG.md) for complete release notes.
 
 ---
 
@@ -52,7 +52,7 @@ See [RELEASES/v5.0.0-rc.2.md](RELEASES/v5.0.0-rc.2.md) and [CHANGELOG.md](CHANGE
 | Route | Workspace | Highlights |
 | :--- | :--- | :--- |
 | **`/`** | Showcase & Explorer | Interactive Flux workspace preview, **72-Command** explorer, localized visual showcase (`src/web/media/`), and live Public API code examples. |
-| **`/dashboard`** | Server Manager & Security Center | Mobile-ready collapsible rail, AutoMod, Velocity Slowmode, Verification, Leveling, Tickets, NoraAI Copilot, and **#security-center** + Read-Only Audit / Simulation Mode. |
+| **`/dashboard`** | Community Manager, Gemini Limits & Security Center | Rebuilt **Community Manager** ("You Command"), Settings-managed **Gemini Free (1,000/d) & Pro (5,000/d)** limits, Visual Voice & GIF controls, AutoMod, Velocity Slowmode, Verification, Leveling, Tickets, NoraAI Copilot, and **#security-center** + Read-Only Audit / Simulation Mode. |
 | **`/games`** | Nora Games Hub | **5 PC & mobile skill games** (*2048 Neon Merge*, *Cyber Serpent*, *Frost Memory*, *Reflex Blitz*, *Nora Overdrive*) with touch swipe controls, Discord XP, and cached-resilient leaderboards. |
 | **`/slash-commands`** | Slash & `@Nora` Guide | Interactive simulator, mobile autocomplete tips, least-privilege benefits, and **February 25, 2027** legacy prefix sunset timeline. |
 | **`/ai`** | NoraAI Architecture | Multimodal Gemini configuration engine, consent-gated screenshot review, interactive examples, and `< 4 ms` / `< 25 ms` RAM guarantees. |

@@ -4805,6 +4805,152 @@ router.post('/moderate', async (req, res) => {
 });
 
 /**
+ * GET /api/guilds/:guildId/ai-settings
+ * Retrieve Google Gemini limits (Free vs Studio Pro), live credit telemetry, Voice AI & GIF Chat toggles.
+ */
+router.get('/ai-settings', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const [settings] = await GuildSettings.findOrCreate({ where: { guildId } });
+        const guild = (req.client && req.client.guilds && req.client.guilds.cache)
+            ? req.client.guilds.cache.get(guildId)
+            : null;
+        const premiumManager = require('../../utils/premiumManager');
+        const premiumStatus = await premiumManager.resolveGuildPremiumStatus(guild, settings, req.user);
+        const isPremium = Boolean(premiumStatus.isPremium);
+        const aiCreditManager = require('../../utils/aiCreditManager');
+        const gifEngine = require('../../utils/gifEngine');
+        const creditInfo = aiCreditManager.getGuildCreditInfo(guildId, settings, isPremium);
+        const gifCfg = gifEngine.parseAiControlsFromSettings(settings);
+        let ext = {};
+        try {
+            ext = typeof settings.extendedModulesConfig === 'string'
+                ? JSON.parse(settings.extendedModulesConfig || '{}')
+                : (settings.extendedModulesConfig || {});
+        } catch (_) { ext = {}; }
+        const aiControls = (ext && typeof ext.aiControls === 'object' && ext.aiControls) ? ext.aiControls : {};
+
+        return res.json({
+            success: true,
+            guildId,
+            guildName: guild?.name || settings.guildName || guildId,
+            isPremium,
+            tierTag: premiumStatus.tierTag || (isPremium ? 'STUDIO PRO' : 'FREE'),
+            noraAiEnabled: settings.noraAiEnabled !== false,
+            aiModel: settings.aiModel || 'gemini-3.5-flash-lite',
+            aiDailyCreditLimit: Number(settings.aiDailyCreditLimit || creditInfo.dailyLimit || 1000),
+            aiRateLimitPerMinute: Number(settings.aiRateLimitPerMinute || 6),
+            aiMemoryEnabled: settings.aiMemoryEnabled !== false,
+            aiCommandExecutionEnabled: settings.aiCommandExecutionEnabled !== false,
+            adaptiveSlowmodeAiEnabled: settings.adaptiveSlowmodeAiEnabled !== false,
+            levelingAiEnabled: settings.levelingAiEnabled !== false,
+            starboardAiEnabled: settings.starboardAiEnabled !== false,
+            voiceAiEnabled: aiControls.voiceAiEnabled !== false,
+            voiceAiPersona: aiControls.voiceAiPersona || 'balanced',
+            gifEnabled: gifCfg.gifEnabled,
+            gifProbability: gifCfg.gifProbability,
+            gifRating: gifCfg.gifRating,
+            creditInfo
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+/**
+ * POST /api/guilds/:guildId/ai-settings
+ * Manage Gemini AI plan limits (within Free or Studio Pro ceilings), Voice AI, and GIF Chat controls.
+ */
+router.post('/ai-settings', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const [settings] = await GuildSettings.findOrCreate({ where: { guildId } });
+        const guild = (req.client && req.client.guilds && req.client.guilds.cache)
+            ? req.client.guilds.cache.get(guildId)
+            : null;
+        const premiumManager = require('../../utils/premiumManager');
+        const premiumStatus = await premiumManager.resolveGuildPremiumStatus(guild, settings, req.user);
+        const isPremium = Boolean(premiumStatus.isPremium);
+        const aiCreditManager = require('../../utils/aiCreditManager');
+        const catalog = aiCreditManager.getPlanCatalog(isPremium);
+        const activePlan = catalog.activePlan;
+        const body = req.body || {};
+
+        let ext = {};
+        try {
+            ext = typeof settings.extendedModulesConfig === 'string'
+                ? JSON.parse(settings.extendedModulesConfig || '{}')
+                : (settings.extendedModulesConfig || {});
+        } catch (_) { ext = {}; }
+        if (!ext || typeof ext !== 'object' || Array.isArray(ext)) ext = {};
+        const aiControls = (ext.aiControls && typeof ext.aiControls === 'object') ? { ...ext.aiControls } : {};
+
+        const updates = {};
+        if (body.noraAiEnabled !== undefined) updates.noraAiEnabled = Boolean(body.noraAiEnabled);
+        if (body.aiMemoryEnabled !== undefined) updates.aiMemoryEnabled = Boolean(body.aiMemoryEnabled);
+        if (body.aiCommandExecutionEnabled !== undefined) updates.aiCommandExecutionEnabled = Boolean(body.aiCommandExecutionEnabled);
+        if (body.adaptiveSlowmodeAiEnabled !== undefined) updates.adaptiveSlowmodeAiEnabled = Boolean(body.adaptiveSlowmodeAiEnabled);
+        if (body.levelingAiEnabled !== undefined) updates.levelingAiEnabled = Boolean(body.levelingAiEnabled);
+        if (body.starboardAiEnabled !== undefined) updates.starboardAiEnabled = Boolean(body.starboardAiEnabled);
+
+        if (body.aiModel !== undefined) {
+            const requestedModel = String(body.aiModel).trim();
+            if (!activePlan.allowedModels.includes(requestedModel)) {
+                return res.status(400).json({
+                    success: false,
+                    error: `Model "${requestedModel}" requires Studio Pro ($4.99/mo). Free plan supports: ${activePlan.allowedModels.join(', ')}.`
+                });
+            }
+            updates.aiModel = requestedModel;
+        }
+        if (body.aiRateLimitPerMinute !== undefined) {
+            const rpm = Math.max(1, Math.min(activePlan.maxRatePerMinute, parseInt(body.aiRateLimitPerMinute, 10) || activePlan.defaultRatePerMinute));
+            updates.aiRateLimitPerMinute = rpm;
+        }
+        if (body.aiDailyCreditLimit !== undefined) {
+            const dailyCap = Math.max(50, Math.min(activePlan.dailyCreditCeiling, parseInt(body.aiDailyCreditLimit, 10) || activePlan.dailyCreditCeiling));
+            updates.aiDailyCreditLimit = dailyCap;
+            if ((settings.aiCreditsRemaining || 0) > dailyCap) {
+                updates.aiCreditsRemaining = dailyCap;
+            }
+        }
+
+        if (body.voiceAiEnabled !== undefined) aiControls.voiceAiEnabled = Boolean(body.voiceAiEnabled);
+        if (body.voiceAiPersona !== undefined) aiControls.voiceAiPersona = String(body.voiceAiPersona || 'balanced').slice(0, 40);
+        if (body.gifEnabled !== undefined) aiControls.gifEnabled = Boolean(body.gifEnabled);
+        if (body.gifProbability !== undefined) {
+            const p = parseInt(body.gifProbability, 10);
+            aiControls.gifProbability = Number.isFinite(p) ? Math.max(0, Math.min(activePlan.maxGifProbability, p)) : 28;
+        }
+        if (body.gifRating !== undefined) {
+            aiControls.gifRating = ['g', 'pg'].includes(String(body.gifRating).toLowerCase()) ? String(body.gifRating).toLowerCase() : 'pg';
+        }
+
+        ext.aiControls = aiControls;
+        updates.extendedModulesConfig = JSON.stringify(ext).slice(0, 65000);
+        await settings.update(updates);
+        settingsCache.invalidate(guildId);
+
+        const creditInfo = aiCreditManager.getGuildCreditInfo(guildId, settings, isPremium);
+        return res.json({
+            success: true,
+            guildId,
+            isPremium,
+            aiModel: settings.aiModel,
+            aiDailyCreditLimit: settings.aiDailyCreditLimit,
+            aiRateLimitPerMinute: settings.aiRateLimitPerMinute,
+            voiceAiEnabled: aiControls.voiceAiEnabled !== false,
+            gifEnabled: aiControls.gifEnabled !== false,
+            gifProbability: aiControls.gifProbability ?? 28,
+            gifRating: aiControls.gifRating || 'pg',
+            creditInfo
+        });
+    } catch (err) {
+        return res.status(500).json({ success: false, error: err.message });
+    }
+});
+
+/**
  * POST /api/guilds/:guildId/ai-test
  * Live interactive testing sandbox for Nora AI responses.
  */
@@ -4885,7 +5031,7 @@ router.post('/ai-copilot', async (req, res) => {
         const t0 = Date.now();
 
         const plannerDirective = [
-            `You are NoraAI 1.0.0 inside the Nora Studio Server Manager for guild "${guildName || guildId}".`,
+            `You are NoraAI 1.0.0 inside the Nora 5.0 Community Manager for community "${guildName || guildId}".`,
             `Language Requirement: User language detected/selected is "${detectedLang}". Understand any language and misspelled words natively and write your response fluently in "${detectedLang}" (preserving exact slash commands like /setup, /mycard, /verify, /christmas).`,
             `Site & Workspace Capabilities: You understand requests to open specific server managers (strictly when user has Administrator or Manage Server permission), filter servers/notifications, change UI/card/embed colors, launch or replay the dashboard tutorial, inspect or purge selective My Data categories, create Delayed Server Tasks, switch languages, or safely sign out.`,
             `You can modify any setting box, text field, color field, toggle, emoji, or card image across Setup, Analytics, Safety, Welcomer, Leveling, Tickets, Starboard, Verification, and Webhooks.`,

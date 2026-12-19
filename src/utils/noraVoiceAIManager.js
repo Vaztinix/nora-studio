@@ -31,14 +31,12 @@ try {
     if (ffmpegPath) process.env.FFMPEG_PATH = ffmpegPath;
 } catch (_) {}
 
-// 🔒 Restricted Server: Milo's World Only
-const BETA_GUILD_ID = '1487342521133830174';
-const BETA_INVITE_URL = 'https://discord.gg/3g2BCaAYDD';
-
-// 🎬 Animated Audio Waveform & Visualizer Assets
-const ANIMATED_VISUALIZER_URL = 'https://media.giphy.com/media/26AHONQJhMhRX5EzK/giphy.gif';
-const SPEAKING_VISUALIZER_URL = 'https://media.giphy.com/media/xT9IgzoKnwFNmISR8I/giphy.gif';
-const IDLE_VISUALIZER_URL = 'https://media1.giphy.com/media/v1.Y2lkPTc5MGI3NjExNmNlcWdrMzhzZXk2c214d2l2dzJ0bHpybGFxNG9mZnVra3h0M21vMyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/13HgwGsXF0aiGY/giphy.gif';
+// 🎬 Crisp Nora Voice AI Visual Studio HUD Banners (Listening / Thinking / Speaking)
+const SITE_PUBLIC_ORIGIN = (process.env.SITE_URL || 'https://vaztinix.dev').replace(/\/$/, '');
+const LISTENING_VISUALIZER_URL = `${SITE_PUBLIC_ORIGIN}/media/nora-voice-listening.jpg`;
+const THINKING_VISUALIZER_URL = `${SITE_PUBLIC_ORIGIN}/media/nora-voice-thinking.jpg`;
+const SPEAKING_VISUALIZER_URL = `${SITE_PUBLIC_ORIGIN}/media/nora-voice-speaking.jpg`;
+const STUDIO_VOICE_FOOTER = 'Nora Voice AI • Visual Studio • Zero-Access RAM';
 
 /**
  * Constructs a 44-byte WAV audio buffer header around raw PCM chunks
@@ -213,6 +211,21 @@ class NoraVoiceAIManager {
             };
         }
 
+        // Check Community Manager AI Controls (Voice AI enable toggle)
+        try {
+            const settingsCache = require('./settingsCache');
+            const gSettings = await settingsCache.get(guildId);
+            if (gSettings && gSettings.noraAiEnabled === false) {
+                return { success: false, message: '⚠️ **Nora AI is disabled** in this community\'s settings.' };
+            }
+            const ext = typeof gSettings?.extendedModulesConfig === 'string'
+                ? JSON.parse(gSettings.extendedModulesConfig || '{}')
+                : (gSettings?.extendedModulesConfig || {});
+            if (ext?.aiControls?.voiceAiEnabled === false) {
+                return { success: false, message: '⚠️ **Nora Voice AI is disabled** in Community Manager → Nora AI Studio.' };
+            }
+        } catch (_) {}
+
         if (this.sessions.has(guildId)) {
             this.leaveVoice(guildId, false);
         }
@@ -257,6 +270,7 @@ class NoraVoiceAIManager {
                 activeSpeakers: new Set(),
                 currentAudioFiles: [],
                 lastActivity: Date.now(),
+                lastLatencyMs: 0,
                 visualizerMessage: null,
                 recentDialogue: []       // Array of { speaker, text, reply, time }
             };
@@ -404,11 +418,12 @@ class NoraVoiceAIManager {
      * Processes speech from a single speaker with multi-user room context and full role intelligence
      */
     async handleSingleUtterance(session, speakerMember, pcmBuffer) {
+        const tStart = Date.now();
         console.log(`[NoraVoiceAI] Processing speech from ${speakerMember.displayName} (${pcmBuffer.length} bytes PCM)...`);
 
         await this.updateVisualizer(session, 'thinking', {
             speaker: speakerMember,
-            statusText: `⚡ Hearing voice from **${speakerMember.displayName}**...`
+            statusText: `⚡ Capturing voice from **${speakerMember.displayName}**...`
         });
 
         try {
@@ -496,7 +511,8 @@ DIRECTIVE: You are Nora, the official high-intelligence AI companion speaking li
             });
 
             const replyText = typeof aiResponse === 'string' ? aiResponse : (aiResponse.reply || aiResponse.text || 'I hear you!');
-            console.log(`[NoraVoiceAI] Generated spoken response for ${speakerMember.displayName}: "${replyText}"`);
+            session.lastLatencyMs = Math.max(1, Date.now() - tStart);
+            console.log(`[NoraVoiceAI] Generated spoken response for ${speakerMember.displayName} (${session.lastLatencyMs}ms): "${replyText}"`);
 
             // Save to recent room dialogue memory
             session.recentDialogue.push({
@@ -659,17 +675,17 @@ DIRECTIVE: You are Nora, the official high-intelligence AI companion speaking li
             .join(' ') || '*No other members*';
 
         const embed = new EmbedBuilder()
-            .setTitle('🎙️ Nora Voice AI — Multi-User Voice Hub')
+            .setTitle('🎙️ Nora Voice AI — Visual Studio Hub')
             .setDescription(
                 `🟢 **Voice Channel:** \`${session.voiceChannel.name}\`\n` +
                 `👥 **Participants in VC:** ${membersList}\n` +
-                `✨ **Status:** Connected & Listening to all speakers\n` +
-                `🗣️ **Voice Engine:** Microsoft Studio Neural TTS (` + '`en-US-JennyNeural`' + `)\n\n` +
-                `*Anyone in the voice channel can speak naturally to chat with Nora!*`
+                `✨ **Status:** Listening cleanly in volatile RAM\n` +
+                `🧠 **Intelligence:** Google Gemini Multimodal + Neural Speech\n\n` +
+                `*Anyone in the voice channel can speak naturally to talk with Nora!*`
             )
-            .setColor(0x00F0FF)
-            .setImage(ANIMATED_VISUALIZER_URL)
-            .setFooter({ text: 'Milo\'s World Multi-User Voice AI • Real-Time Speech Hub' })
+            .setColor(0x38BDF8)
+            .setImage(LISTENING_VISUALIZER_URL)
+            .setFooter({ text: STUDIO_VOICE_FOOTER })
             .setTimestamp();
 
         const row = new ActionRowBuilder().addComponents(
@@ -680,7 +696,7 @@ DIRECTIVE: You are Nora, the official high-intelligence AI companion speaking li
                 .setEmoji('🛑'),
             new ButtonBuilder()
                 .setCustomId('voice_ai_quota')
-                .setLabel('Engine Quota')
+                .setLabel('Gemini Quota & Plans')
                 .setStyle(ButtonStyle.Secondary)
                 .setEmoji('📊')
         );
@@ -701,54 +717,55 @@ DIRECTIVE: You are Nora, the official high-intelligence AI companion speaking li
 
         try {
             const membersCount = session.voiceChannel.members.filter(m => !m.user.bot).size;
+            const latencyTag = session.lastLatencyMs ? ` • ${session.lastLatencyMs}ms` : '';
             const embed = new EmbedBuilder()
-                .setTitle('🎙️ Nora Voice AI — Multi-User Voice Hub')
-                .setColor(state === 'speaking' ? 0x00FF88 : (state === 'thinking' ? 0xFFBB00 : (state === 'answering' ? 0x9B59B6 : 0x00F0FF)))
-                .setFooter({ text: `Milo's World Voice AI • ${membersCount} Participant(s) in VC` })
+                .setTitle('🎙️ Nora Voice AI — Visual Studio Hub')
+                .setColor(state === 'speaking' ? 0x4CB782 : (state === 'thinking' ? 0xF2C94C : (state === 'answering' ? 0x5E6AD2 : 0x38BDF8)))
+                .setFooter({ text: `${STUDIO_VOICE_FOOTER} • ${membersCount} Listener(s)${latencyTag}` })
                 .setTimestamp();
 
             // Format recent dialogue history
             let dialogueSection = '';
             if (session.recentDialogue && session.recentDialogue.length > 0) {
-                dialogueSection = '\n\n📜 **Recent Conversation:**\n' + session.recentDialogue.slice(-3).map(d => 
+                dialogueSection = '\n\n📜 **Live Session Transcript (RAM Only):**\n' + session.recentDialogue.slice(-3).map(d =>
                     `🗣️ **${d.speaker}**: *"${d.text}"*\n✨ **Nora**: "${d.reply}"`
                 ).join('\n\n');
             }
 
             if (state === 'thinking') {
                 embed.setDescription(
-                    `⚡ **Status:** Hearing voice...\n` +
-                    `👤 **Speaker:** ${data.speaker ? `<@${data.speaker.id}>` : 'Unknown'}\n` +
-                    `🔄 **Processing:** Transcribing voice with Gemini...` +
+                    `⚡ **State:** Capturing & Transcribing Voice\n` +
+                    `👤 **Speaker:** ${data.speaker ? `<@${data.speaker.id}>` : 'Member'}\n` +
+                    `🔄 **Pipeline:** Volatile PCM Buffer → Gemini STT` +
                     dialogueSection
                 );
-                embed.setImage(ANIMATED_VISUALIZER_URL);
+                embed.setImage(THINKING_VISUALIZER_URL);
             } else if (state === 'answering') {
                 embed.setDescription(
-                    `⚡ **Status:** Formulating Response\n` +
-                    `👤 **Speaker:** ${data.speaker ? `<@${data.speaker.id}>` : 'Unknown'}\n` +
+                    `🧠 **State:** Reasoning with Google Gemini\n` +
+                    `👤 **Speaker:** ${data.speaker ? `<@${data.speaker.id}>` : 'Member'}\n` +
                     `📝 **Heard:** *"${data.transcription}"*\n` +
-                    `🧠 **Brain:** Synthesizing studio neural speech...` +
+                    `🔊 **Synthesis:** Preparing Neural Audio Stream...` +
                     dialogueSection
                 );
-                embed.setImage(ANIMATED_VISUALIZER_URL);
+                embed.setImage(THINKING_VISUALIZER_URL);
             } else if (state === 'speaking') {
                 embed.setDescription(
-                    `🔊 **Status:** Nora is speaking live in VC!\n` +
-                    `👤 **Speaker:** ${data.speaker ? `<@${data.speaker.id}>` : 'User'}\n` +
+                    `🔊 **State:** Nora Speaking Live${latencyTag}\n` +
+                    `👤 **Reply To:** ${data.speaker ? `<@${data.speaker.id}>` : 'Room'}\n` +
                     `📝 **Heard:** *"${data.transcription || '...'}"*\n` +
-                    `🎙️ **Nora Replied:** "${data.reply || '...'}"` +
+                    `🎙️ **Nora Said:** "${data.reply || '...'}"` +
                     dialogueSection
                 );
                 embed.setImage(SPEAKING_VISUALIZER_URL);
             } else {
                 embed.setDescription(
                     `🟢 **Voice Channel:** \`${session.voiceChannel.name}\`\n` +
-                    `✨ **Status:** Ready & Listening for anyone in VC...\n` +
-                    `*Speak into your microphone anytime to ask Nora questions or chat!*` +
+                    `✨ **State:** Ready & Listening (${membersCount} member(s))\n` +
+                    `*Speak naturally anytime — audio frames are discarded immediately after processing.*` +
                     dialogueSection
                 );
-                embed.setImage(IDLE_VISUALIZER_URL);
+                embed.setImage(LISTENING_VISUALIZER_URL);
             }
 
             const row = new ActionRowBuilder().addComponents(
@@ -759,7 +776,7 @@ DIRECTIVE: You are Nora, the official high-intelligence AI companion speaking li
                     .setEmoji('🛑'),
                 new ButtonBuilder()
                     .setCustomId('voice_ai_quota')
-                    .setLabel('Engine Quota')
+                    .setLabel('Gemini Quota & Plans')
                     .setStyle(ButtonStyle.Secondary)
                     .setEmoji('📊')
             );
@@ -788,8 +805,8 @@ DIRECTIVE: You are Nora, the official high-intelligence AI companion speaking li
             if (notify && session.textChannel) {
                 const leaveEmbed = new EmbedBuilder()
                     .setTitle('👋 Nora Voice AI Disconnected')
-                    .setDescription(`Disconnected from \`${session.voiceChannel.name}\`. Thank you for testing Nora Voice AI in Milo's World!`)
-                    .setColor(0xED4245);
+                    .setDescription(`Disconnected from \`${session.voiceChannel.name}\`. Ephemeral audio buffers cleared cleanly.`)
+                    .setColor(0x5E6AD2);
                 session.textChannel.send({ embeds: [leaveEmbed] }).catch(() => {});
             }
         } catch (e) {

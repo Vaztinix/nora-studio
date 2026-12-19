@@ -498,13 +498,58 @@ class AICreditManager {
     }
 
     /**
+     * Canonical Free vs Studio Pro Google Gemini Plan Limits
+     */
+    getPlanCatalog(isPremium = false) {
+        const free = {
+            tier: 'free',
+            label: 'Free Community Plan',
+            dailyCreditCeiling: 1000,
+            maxRatePerMinute: 12,
+            defaultRatePerMinute: 6,
+            maxGifProbability: 35,
+            voiceAiIncluded: true,
+            voiceAiPriority: 'Standard (1 concurrent VC)',
+            allowedModels: ['gemini-flash-lite-latest', 'gemini-3.5-flash-lite', 'gemini-3.5-flash', 'gemini-flash-latest'],
+            features: [
+                '1,000 Gemini AI credits/day (00:00 UTC auto-reset)',
+                'Burst Shield up to 12 requests/min',
+                'GIF-Enabled Text Chat (up to 35% probabilistic)',
+                'Visual Voice AI & Gemini Flash models'
+            ]
+        };
+        const pro = {
+            tier: 'pro',
+            label: 'Studio Pro Plan ($4.99/mo)',
+            dailyCreditCeiling: 5000,
+            maxRatePerMinute: 60,
+            defaultRatePerMinute: 24,
+            maxGifProbability: 45,
+            voiceAiIncluded: true,
+            voiceAiPriority: 'Priority Studio Neural & Multimodal',
+            allowedModels: ['gemini-3.8-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite'],
+            features: [
+                '5,000+ Gemini AI credits/day (expandable pool)',
+                'Custom Burst Shield 1–60 requests/min',
+                'Gemini 3.8 Flash + Vision Reference Planning',
+                'GIF Vision + Smart GIF Chat (up to 45%)'
+            ]
+        };
+        return {
+            activePlan: isPremium ? pro : free,
+            plans: { free, pro }
+        };
+    }
+
+    /**
      * Get credit telemetry summary for guild dashboard
      */
-    getGuildCreditInfo(guildId, settings) {
+    getGuildCreditInfo(guildId, settings, isPremium = false) {
         const creditState = this.getOrInitGuildCredits(guildId, settings);
         const rateCheck = this.checkRateLimit(guildId, settings?.aiRateLimitPerMinute || creditState.rateLimitPerMinute);
-        const modelName = settings?.aiModel || 'gemini-3.8-flash';
+        const modelName = settings?.aiModel || 'gemini-3.5-flash-lite';
         const cost = this.getModelCreditCost(modelName);
+        const catalog = this.getPlanCatalog(Boolean(isPremium));
 
         return {
             remaining: creditState.remaining,
@@ -517,7 +562,10 @@ class AICreditManager {
             requestsThisMinute: rateCheck.current,
             activeModel: modelName,
             activeModelCost: cost,
-            modelCosts: this.getModelCostBreakdown()
+            modelCosts: this.getModelCostBreakdown(),
+            planTier: catalog.activePlan.tier,
+            activePlan: catalog.activePlan,
+            plans: catalog.plans
         };
     }
 

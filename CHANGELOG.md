@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.0.0-rc.3] — 2027 Comeback Edition, Community Manager, Gemini Limits, Visual Voice AI & Smart GIF Chat
+### Added
+- **Rebuilt Community Manager (`/dashboard`) & Google Gemini Plan Limits (`src/web/dashboard.html`, `src/utils/aiCreditManager.js`, `src/api/routes/guilds.js`)**:
+  - Replaced legacy Server Manager UI with **Community Manager** ("We build it — your community commands it"), unified `#nora-cm-ai-demand-bar`, and per-module Gemini shortcuts.
+  - Added `#gemini-limits-panel` inside Settings (`#view-prefs`) alongside synchronized controls in `#tab-ai`, backed by `GET/POST /api/guilds/:guildId/ai-settings` enforcing **Free** (`1,000/d`, `12 RPM`, max `35%` GIF) vs **Studio Pro** (`5,000/d`, `60 RPM`, `gemini-3.8-flash`, max `45%` GIF) caps.
+- **Visual Voice AI HUD & Probabilistic GIF Text Chat (`src/utils/gifEngine.js`, `src/events/chatAI.js`, `src/utils/noraVoiceAIManager.js`, `src/commands/utility/voiceAI.js`)**:
+  - Upgraded Voice AI with real-time HUD states (**Listening**, **Thinking**, **Speaking**), live latency telemetry, and RAM-only audio disclosure; removed broken 404 Giphy URL and `Milo's World` artifacts.
+  - Built `gifEngine.js` using volatile RAM `sharp` frame-0 extraction so Gemini Vision reads incoming GIFs and selects verified `200 image/gif` SFW reaction GIFs randomly (`28%` default, capped `<= 45%`, cooldown + serious-turn suppression).
+- **2027 Legal Charter (`Policy Version 2027.1`), Google SEO & Local-Only Silent Broadcast Videos**:
+  - Updated `src/web/legal.html` and `LEGAL_NOTICE.md` to take effect **January 5, 2027**.
+  - Added `nora-worth-the-wait.jpg`, `nora-voice-gif-ai.jpg`, and Voice HUD banners; added `WebSite` + `FAQPage` JSON-LD on `/`; rebuilt silent WebM broadcast assets strictly locally under gitignored `Broadcast-Media-Local/`.
+
 ## [5.0.0-rc.2] — Security Hardening, Privacy Controls, Mobile UX & Indexing Candidate
 ### Added
 - **Security Center, Read-Only Guild Audit & Test-Guild Simulation (`src/web/dashboard.html`, `src/index.js`, `src/api/routes/guilds.js`)**: Added `GET /api/security-center/overview`, `GET /api/guilds/:guildId/security-audit`, and `POST /api/guilds/:guildId/simulate-action` dry-run validator (`ban`, `quarantine`, `purge`, `bulkrole`, `lock` with `mutatedLiveGuild: false`).
