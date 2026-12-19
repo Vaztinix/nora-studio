@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
-const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, preflightDiagnostics, sendWarmModDM, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 const Case = require('../../database/models/Case');
 const GuildSettings = require('../../database/models/GuildSettings');
 
@@ -8,91 +9,60 @@ module.exports = {
     ephemeral: true,
     data: new SlashCommandBuilder()
         .setName('mute')
-        .setDescription('Time out / mute a member with direct message alerts and audit logging.')
+        .setDescription('Time out a member safely with duration formatting, DM notice, and audit case.')
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
         .setDMPermission(false)
-        .addUserOption(option => 
-            option.setName('target')
-                .setDescription('The user to mute')
-                .setRequired(true)
-        )
-        .addIntegerOption(option => 
-            option.setName('duration')
-                .setDescription('Duration in minutes (e.g. 5, 60, 1440 for 1 day)')
-                .setRequired(true)
-                .setMinValue(1)
-                .setMaxValue(40320)
-        )
-        .addStringOption(option => 
-            option.setName('reason')
-                .setDescription('Reason for the timeout')
-                .setRequired(false)
-        ),
-    
+        .addUserOption(opt => opt.setName('target').setDescription('The member to time out').setRequired(true))
+        .addIntegerOption(opt => opt.setName('duration').setDescription('Duration in minutes (1 to 40,320 / 28 days)').setRequired(true).setMinValue(1).setMaxValue(40320))
+        .addStringOption(opt => opt.setName('reason').setDescription('Clear reason for the timeout').setRequired(false)),
+
     async execute(interaction) {
-        await interaction.deferReply({ ephemeral: true });
         const target = interaction.options.getUser('target');
         const duration = interaction.options.getInteger('duration');
         const reason = interaction.options.getString('reason') || 'No reason provided';
-        
-        if (target.id === interaction.user.id) {
-            return handleError(interaction, 'Action Denied', 'You cannot mute yourself.');
-        }
 
-        // 🛡️ Owner Immunity Guard
+        if (target.id === interaction.user.id || target.id === interaction.client.user.id) {
+            return replySmart(interaction, { tone: 'warning', header: 'Safety Check', title: 'Invalid Target', summary: 'You cannot time out yourself or Nora.', ephemeral: true });
+        }
         if (target.id === interaction.guild.ownerId && interaction.user.id !== interaction.guild.ownerId) {
-            return handleError(interaction, 'Owner Security Bypass', 'You cannot modify the Server Owner.');
+            return replySmart(interaction, { tone: 'error', header: 'Owner Immunity', title: 'Action Blocked', summary: 'The community owner cannot be timed out.', ephemeral: true });
         }
-
-        if (duration <= 0 || duration > 40320) {
-            return handleError(interaction, 'Invalid Duration', 'Duration must be between 1 and 40,320 minutes (max 28 days).');
+        if (!duration || duration <= 0 || duration > 40320) {
+            return replySmart(interaction, { tone: 'warning', header: 'Invalid Duration', title: 'Check Duration Range', summary: 'Duration must be between `1` and `40,320` minutes (28 days max).', ephemeral: true });
         }
 
         const member = await interaction.guild.members.fetch(target.id).catch(() => null);
-
         if (!member) {
-            return handleError(interaction, 'User Not Found', 'That user is not currently in this server.');
+            return replySmart(interaction, { tone: 'info', header: 'Member Lookup', title: 'Member Not Found', summary: `<@${target.id}> is not currently in this community.`, ephemeral: true });
         }
-        
         if (member.isCommunicationDisabled()) {
-            return handleCasualNotice(interaction, 'Already in Timeout', `<@${target.id}> is already sitting in timeout... trying to give them double detention? 😅`);
+            return replySmart(interaction, { tone: 'info', header: 'Already Active', title: 'Member Already Timed Out', summary: `<@${target.id}> already has an active timeout.`, ephemeral: true });
         }
-
         if (interaction.member.roles.highest.position <= member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
-            return handleError(interaction, 'Hierarchy Error', `You cannot mute <@${target.id}> because their highest role is equal to or higher than yours.`);
+            return replySmart(interaction, { tone: 'warning', header: 'Hierarchy Check', title: 'Target Role Equal or Higher', summary: `<@${target.id}> holds a role equal to or higher than yours.`, ephemeral: true });
         }
 
-        if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.ModerateMembers)) {
-            return handleError(interaction, 'Bot Permission Error', 'I lack the **Timeout Members** permission. Please update my roles.');
-        }
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            botPermissions: [{ flag: PermissionFlagsBits.ModerateMembers, label: 'Moderate Members (Timeout)' }],
+            targetMember: member
+        });
+        if (!check.ok) return;
 
-        if (interaction.guild.members.me.roles.highest.position <= member.roles.highest.position) {
-            return handleError(interaction, 'Bot Hierarchy Error', `I cannot mute <@${target.id}> because their highest role is equal to or higher than my highest role.`);
-        }
-
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
         const settings = await GuildSettings.findOne({ where: { guildId: interaction.guild.id } }).catch(() => null);
 
-        // Format duration display
         let durationDisplay = `${duration} minute(s)`;
-        if (duration >= 1440) {
-            durationDisplay = `${(duration / 1440).toFixed(1)} day(s)`;
-        } else if (duration >= 60) {
-            durationDisplay = `${(duration / 60).toFixed(1)} hour(s)`;
-        }
+        if (duration >= 1440) durationDisplay = `${(duration / 1440).toFixed(1)} day(s)`;
+        else if (duration >= 60) durationDisplay = `${(duration / 60).toFixed(1)} hour(s)`;
 
-        // Direct Message Notice
-        if (settings && settings.sendModDms !== false) {
-            const dmEmbed = new EmbedBuilder()
-                .setTitle(`🔇 You were timed out in ${interaction.guild.name}`)
-                .setColor(0xfaa61a)
-                .addFields(
-                    { name: 'Server', value: interaction.guild.name, inline: true },
-                    { name: 'Duration', value: durationDisplay, inline: true },
-                    { name: 'Moderator', value: interaction.user.tag, inline: true },
-                    { name: 'Reason', value: reason }
-                )
-                .setTimestamp();
-            await target.send({ embeds: [dmEmbed] }).catch(() => {});
+        if (!settings || settings.sendModDms !== false) {
+            await sendWarmModDM(target, interaction.guild, {
+                actionTitle: `Timed Out in ${interaction.guild.name}`,
+                reason,
+                duration: durationDisplay,
+                color: COLORS.WARNING
+            });
         }
 
         try {
@@ -107,38 +77,43 @@ module.exports = {
                 duration: duration * 60 * 1000
             });
 
-            // Mod Log Embed
             const modLogId = settings?.modLogChannelId || settings?.loggingChannelId;
             if (modLogId) {
                 const logChannel = interaction.guild.channels.cache.get(modLogId);
                 if (logChannel) {
-                    const logEmbed = new EmbedBuilder()
-                        .setTitle(`🔇 Member Timed Out | Case #${caseRecord.id}`)
-                        .setColor(0xfaa61a)
-                        .addFields(
-                            { name: 'Target', value: `${target.tag} (\`${target.id}\`)`, inline: true },
-                            { name: 'Moderator', value: `${interaction.user.tag} (\`${interaction.user.id}\`)`, inline: true },
+                    const logV2 = buildEmbedV2Container({
+                        color: COLORS.WARNING,
+                        title: `Member Timed Out • Case #${caseRecord.id}`,
+                        fields: [
+                            { name: 'Member', value: `${target.tag} (\`${target.id}\`)`, inline: true },
+                            { name: 'Moderator', value: `${interaction.user.tag}`, inline: true },
                             { name: 'Duration', value: durationDisplay, inline: true },
                             { name: 'Reason', value: reason }
-                        )
-                        .setTimestamp();
-                    await logChannel.send({ embeds: [logEmbed] }).catch(() => {});
+                        ],
+                        footer: { text: SIGNATURE_QUOTES.privacy }
+                    });
+                    await logChannel.send({ components: logV2.components, flags: logV2.flags }).catch(() => {});
                 }
             }
 
-            let responseText = `${target.username} (<@${target.id}>) has been muted from ${interaction.guild.name} for ${durationDisplay}`;
-            if (reason && reason !== 'No reason provided') {
-                responseText += ` for: ${reason}`;
-            }
-
-            if (interaction.deferred || interaction.replied) {
-                await interaction.editReply({ content: responseText, embeds: [] });
-            } else {
-                await interaction.reply({ content: responseText });
-            }
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Timeout Active',
+                title: `Timed Out ${target.username}`,
+                summary: `<@${target.id}> has been placed in timeout for **${durationDisplay}**.`,
+                details: [`Audit Case: **#${caseRecord.id}**`, `Reason: ${reason}`],
+                quoteKey: 'privacy',
+                ephemeral: true
+            });
         } catch (error) {
             console.error('[Mute Command Error]:', error);
-            await handleError(interaction, 'Execution Error', 'An unexpected error occurred while trying to mute the user. Check my permissions or hierarchy.');
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Execution Error',
+                title: 'Timeout Could Not Complete',
+                summary: 'Please verify **Moderate Members** permission and role hierarchy.',
+                ephemeral: true
+            });
         }
-    },
+    }
 };

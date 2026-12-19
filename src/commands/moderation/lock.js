@@ -1,34 +1,33 @@
 const { SlashCommandBuilder, PermissionFlagsBits, ChannelType } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { replySmart, preflightDiagnostics } = require('../../utils/commandUX');
 const { logServerAction } = require('../../utils/actionLogger');
 
 module.exports = {
     category: 'moderation',
     data: new SlashCommandBuilder()
         .setName('lock')
-        .setDescription('Lock a text or voice channel to prevent members from sending messages or joining.')
+        .setDescription('Temporarily lock a text or voice channel for standard members.')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
         .setDMPermission(false)
-        .addChannelOption(option => 
-            option.setName('target')
-                .setDescription('The channel to lock (default: current channel)')
+        .addChannelOption(opt =>
+            opt.setName('target')
+                .setDescription('Channel to lock (default: current channel)')
                 .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement, ChannelType.GuildVoice, ChannelType.PublicThread, ChannelType.PrivateThread)
                 .setRequired(false)
         )
-        .addStringOption(option => 
-            option.setName('reason')
-                .setDescription('Reason for locking the channel')
-                .setRequired(false)
-        ),
+        .addStringOption(opt => opt.setName('reason').setDescription('Reason for locking').setRequired(false)),
 
     async execute(interaction) {
-        await interaction.deferReply({ ephemeral: true });
         const targetChannel = interaction.options.getChannel('target') || interaction.channel;
         const reason = interaction.options.getString('reason') ?? 'No reason provided';
 
-        if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.ManageChannels)) {
-            return handleError(interaction, 'Bot Permission Error', 'I lack the **Manage Channels** permission physically required to update channel overwrites.');
-        }
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            botPermissions: [{ flag: PermissionFlagsBits.ManageChannels, label: 'Manage Channels' }]
+        });
+        if (!check.ok) return;
+
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
 
         try {
             const overwrites = {
@@ -37,16 +36,12 @@ module.exports = {
                 CreatePublicThreads: false,
                 CreatePrivateThreads: false
             };
-
-            if (targetChannel.type === ChannelType.GuildVoice) {
-                overwrites.Connect = false;
-            }
+            if (targetChannel.type === ChannelType.GuildVoice) overwrites.Connect = false;
 
             await targetChannel.permissionOverwrites.edit(interaction.guild.roles.everyone, overwrites, {
                 reason: `Locked by ${interaction.user.tag}: ${reason}`
             });
 
-            // Record action log for Nora's site accountability
             await logServerAction({
                 guildId: interaction.guild.id,
                 userId: interaction.user.id,
@@ -56,10 +51,25 @@ module.exports = {
                 details: `Locked #${targetChannel.name} (${targetChannel.id}). Reason: ${reason}`
             }).catch(() => {});
 
-            await handleSuccess(interaction, 'Channel Locked 🔒', `Successfully locked <#${targetChannel.id}>.\n**Reason:** ${reason}`);
+            return replySmart(interaction, {
+                tone: 'warning',
+                header: 'Channel Lockdown',
+                title: `Locked #${targetChannel.name}`,
+                summary: `<#${targetChannel.id}> is now restricted for \`@everyone\` until unlocked.`,
+                details: [`Reason: ${reason}`],
+                nextSteps: 'Run `/unlock` anytime to restore normal member messaging.',
+                quoteKey: 'privacy',
+                ephemeral: true
+            });
         } catch (error) {
             console.error('[Lock Command Error]:', error);
-            await handleError(interaction, 'Lock Failed', 'An unexpected error occurred while modifying channel permissions. Ensure the bot role is above the channel overwrites.');
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Lock Check',
+                title: 'Could Not Modify Channel Overwrites',
+                summary: 'Ensure Nora has **Manage Channels** on this channel and sits above existing role overwrites.',
+                ephemeral: true
+            });
         }
-    },
+    }
 };

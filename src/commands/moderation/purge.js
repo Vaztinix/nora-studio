@@ -1,41 +1,22 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, Collection } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { SlashCommandBuilder, PermissionFlagsBits, Collection } = require('discord.js');
+const { replySmart, preflightDiagnostics } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'moderation',
     ephemeral: true,
     data: new SlashCommandBuilder()
         .setName('purge')
-        .setDescription('Massively delete messages in this channel with advanced filtering.')
+        .setDescription('Cleanly clear recent channel messages with smart keyword, user, or bot filtering.')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
         .setDMPermission(false)
-        .addIntegerOption(opt => 
-            opt.setName('amount')
-            .setDescription('Total messages to scan (Max 250)')
-            .setRequired(true)
-            .setMinValue(1)
-            .setMaxValue(250)
-        )
-        .addStringOption(opt => 
-            opt.setName('contains')
-            .setDescription('Only delete messages containing a specific word or phrase')
-            .setRequired(false)
-        )
-        .addStringOption(opt => 
-            opt.setName('filter')
-            .setDescription('Who to delete messages from')
-            .setRequired(false)
-            .addChoices(
-                { name: 'Delete EVERYTHING', value: 'all' },
-                { name: 'Only BOT Messages', value: 'bots' },
-                { name: 'Only HUMAN Messages', value: 'users' }
-            )
-        )
-        .addUserOption(opt => 
-            opt.setName('target')
-            .setDescription('Only delete messages from a specific user')
-            .setRequired(false)
-        )
+        .addIntegerOption(opt => opt.setName('amount').setDescription('Messages to scan (1–250)').setRequired(true).setMinValue(1).setMaxValue(250))
+        .addStringOption(opt => opt.setName('contains').setDescription('Only clear messages matching text').setRequired(false))
+        .addStringOption(opt => opt.setName('filter').setDescription('Message author filter').setRequired(false).addChoices(
+            { name: 'Everything', value: 'all' },
+            { name: 'Only Bots', value: 'bots' },
+            { name: 'Only Humans', value: 'users' }
+        ))
+        .addUserOption(opt => opt.setName('target').setDescription('Only clear messages from this member').setRequired(false))
         .setContexts(0)
         .setIntegrationTypes(0),
 
@@ -45,120 +26,102 @@ module.exports = {
         const filter = interaction.options.getString('filter') || 'all';
         const target = interaction.options.getUser('target');
 
-        if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.ManageMessages)) {
-            return handleError(interaction, 'Bot Permission Error', 'I lack the **Manage Messages** physical permission. Please update my roles.');
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            botPermissions: [{ flag: PermissionFlagsBits.ManageMessages, label: 'Manage Messages' }]
+        });
+        if (!check.ok) return;
+
+        if (!amount || amount < 1 || amount > 250) {
+            return replySmart(interaction, { tone: 'warning', header: 'Invalid Range', title: 'Amount Out of Bounds', summary: 'Choose between `1` and `250` messages to scan.', ephemeral: true });
         }
 
-        if (amount < 1 || amount > 250) {
-            return handleError(interaction, 'Input Error', 'The amount to scan must be strictly between 1 and 250.');
-        }
-
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
 
         try {
-            // Fetch the pool of messages in batches (Discord fetch limit is 100 per request)
             let messages = new Collection();
             let remaining = amount;
             let lastId = null;
 
             while (remaining > 0) {
                 const fetchLimit = Math.min(remaining, 100);
-                const options = { limit: fetchLimit };
-                if (lastId) options.before = lastId;
-
-                const batch = await interaction.channel.messages.fetch(options);
-                if (batch.size === 0) break;
-
-                for (const [id, msg] of batch) {
-                    messages.set(id, msg);
-                }
-
+                const opts = { limit: fetchLimit };
+                if (lastId) opts.before = lastId;
+                const batch = await interaction.channel.messages.fetch(opts);
+                if (!batch.size) break;
+                for (const [id, msg] of batch) messages.set(id, msg);
                 lastId = batch.lastKey();
                 remaining -= batch.size;
-
                 if (batch.size < fetchLimit) break;
             }
 
-            // Apply filtering logic
             let toDelete = messages;
+            if (target) toDelete = toDelete.filter(m => m.author.id === target.id);
+            else if (filter === 'bots') toDelete = toDelete.filter(m => m.author.bot);
+            else if (filter === 'users') toDelete = toDelete.filter(m => !m.author.bot);
 
-            if (target) {
-                // If a specific target is set, we ignore the 'filter' dropdown for precision
-                toDelete = messages.filter(m => m.author.id === target.id);
-            } else if (filter === 'bots') {
-                toDelete = messages.filter(m => m.author.bot);
-            } else if (filter === 'users') {
-                toDelete = messages.filter(m => !m.author.bot);
-            }
-
-            // Word / Keyword filter
             if (contains) {
-                const keyword = contains.toLowerCase();
-                toDelete = toDelete.filter(m => m.content && m.content.toLowerCase().includes(keyword));
+                const kw = contains.toLowerCase();
+                toDelete = toDelete.filter(m => m.content && m.content.toLowerCase().includes(kw));
             }
 
-            // Exclude messages older than 14 days (Discord bulk delete limit)
             const fourteenDaysAgo = Date.now() - 14 * 24 * 60 * 60 * 1000;
             toDelete = toDelete.filter(m => m.createdTimestamp > fourteenDaysAgo);
 
             if (toDelete.size === 0) {
-                return interaction.editReply({ content: 'I scanned the specified range but found zero messages that matched your filter.' });
+                return replySmart(interaction, {
+                    tone: 'info',
+                    header: 'Channel Purge',
+                    title: 'Zero Matching Messages',
+                    summary: `Scanned the last **${messages.size}** messages—none matched your filter within Discord's 14-day bulk-delete window.`,
+                    ephemeral: true
+                });
             }
 
-            // Bulk Delete in chunks of 100 (Discord limit per bulkDelete operation)
-            // Note: interaction reply messages (webhook messages with buttons) cannot be bulk-deleted.
-            // We individually delete any messages that bulkDelete misses.
-            const toDeleteArray = Array.from(toDelete.values());
+            const arr = Array.from(toDelete.values());
             let totalDeleted = 0;
-
-            for (let i = 0; i < toDeleteArray.length; i += 100) {
-                const chunk = toDeleteArray.slice(i, i + 100);
+            for (let i = 0; i < arr.length; i += 100) {
+                const chunk = arr.slice(i, i + 100);
                 try {
                     const deletedBatch = await interaction.channel.bulkDelete(chunk, true);
                     totalDeleted += deletedBatch.size;
-
-                    // Find messages skipped by bulkDelete (interaction responses, messages with components, or older msgs)
-                    const deletedIds = new Set(deletedBatch.keys());
-                    const skipped = chunk.filter(m => !deletedIds.has(m.id));
-                    for (const msg of skipped) {
-                        try {
-                            await msg.delete();
-                            totalDeleted++;
-                        } catch (e) {
-                            // Message may already be gone or undeletable — skip silently
+                    const delIds = new Set(deletedBatch.keys());
+                    for (const msg of chunk) {
+                        if (!delIds.has(msg.id)) {
+                            await msg.delete().then(() => { totalDeleted++; }).catch(() => {});
                         }
                     }
-                } catch (bulkErr) {
-                    // If entire bulkDelete fails, fall back to individual deletes
+                } catch (_) {
                     for (const msg of chunk) {
-                        try {
-                            await msg.delete();
-                            totalDeleted++;
-                        } catch (e) {}
+                        await msg.delete().then(() => { totalDeleted++; }).catch(() => {});
                     }
                 }
             }
 
-            const targetStr = target ? `<@${target.id}>` : (filter === 'all' ? 'everyone' : filter);
-            const wordFilterStr = contains ? ` containing **"${contains}"**` : '';
-
-            const embed = new EmbedBuilder()
-                .setTitle('Purge Successful')
-                .setDescription(`Successfully cleared **${totalDeleted}** messages${wordFilterStr} from **${targetStr}** in the last **${messages.size}** messages scanned.`)
-                .setColor(0x57acf2)
-                .setTimestamp();
-
-            await interaction.editReply({ embeds: [embed] });
-
-            // Optional Logging: If server logging is enabled, we track this action
-            console.log(`[Moderation] ${interaction.user.tag} purged ${totalDeleted} messages from ${targetStr} in #${interaction.channel.name}`);
-
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Channel Cleanup Complete',
+                title: `Cleared ${totalDeleted} Messages`,
+                summary: `Removed **${totalDeleted}** messages from <#${interaction.channel.id}>.`,
+                details: [
+                    `Target Scope: **${target ? target.tag : filter}**`,
+                    contains ? `Matched Keyword: \`${contains}\`` : 'Keyword Filter: None',
+                    'Scanned in RAM — zero message text stored.'
+                ],
+                quoteKey: 'privacy',
+                ephemeral: true
+            });
         } catch (error) {
             console.error('[Purge Fault]:', error);
-            if (error.code === 50034) {
-                return interaction.editReply({ content: 'I cannot delete messages older than 14 days due to Discord limitations.' });
-            }
-            return interaction.editReply({ content: 'I ran into a technical error while attempting the purge. Please ensure I have the "Manage Messages" permission.' });
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Purge Error',
+                title: error.code === 50034 ? 'Messages Too Old (>14 Days)' : 'Could Not Complete Purge',
+                summary: error.code === 50034
+                    ? 'Discord prevents bulk deleting messages older than 14 days.'
+                    : 'Please ensure Nora has **Manage Messages** and **Read Message History** in this channel.',
+                ephemeral: true
+            });
         }
     }
 };

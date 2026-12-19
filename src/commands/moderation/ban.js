@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, preflightDiagnostics, sendWarmModDM, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 const Case = require('../../database/models/Case');
 const GuildSettings = require('../../database/models/GuildSettings');
 
@@ -8,22 +9,14 @@ module.exports = {
     ephemeral: true,
     data: new SlashCommandBuilder()
         .setName('ban')
-        .setDescription('Ban a user from the server with message purge options and audit logging.')
+        .setDescription('Ban a member safely with transparent DM notice, optional purge, and audit case.')
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
         .setDMPermission(false)
-        .addUserOption(option => 
-            option.setName('target')
-                .setDescription('The user or member to ban')
-                .setRequired(true)
-        )
-        .addStringOption(option => 
-            option.setName('reason')
-                .setDescription('Reason for the ban')
-                .setRequired(false)
-        )
+        .addUserOption(option => option.setName('target').setDescription('Member or user ID to ban').setRequired(true))
+        .addStringOption(option => option.setName('reason').setDescription('Clear reason shown in audit log & notice').setRequired(false))
         .addIntegerOption(option =>
             option.setName('delete_messages')
-                .setDescription('Delete message history from this user')
+                .setDescription('Purge recent messages from this member')
                 .setRequired(false)
                 .addChoices(
                     { name: 'None (Keep all messages)', value: 0 },
@@ -36,58 +29,56 @@ module.exports = {
         ),
 
     async execute(interaction) {
-        await interaction.deferReply({ ephemeral: true });
         const target = interaction.options.getUser('target');
         const reason = interaction.options.getString('reason') || 'No reason provided';
         const deleteSeconds = interaction.options.getInteger('delete_messages') || 0;
 
-        if (target.id === interaction.user.id) {
-            return handleError(interaction, 'Action Denied', 'You cannot ban yourself.');
+        if (target.id === interaction.user.id || target.id === interaction.client.user.id) {
+            return replySmart(interaction, {
+                tone: 'warning',
+                header: 'Safety Check',
+                title: 'Invalid Ban Target',
+                summary: target.id === interaction.user.id ? 'You cannot ban yourself.' : 'Nora cannot ban herself.',
+                ephemeral: true
+            });
         }
-
-        if (target.id === interaction.client.user.id) {
-            return handleError(interaction, 'Action Denied', 'You cannot ban me using my own command!');
-        }
-
-        // 🛡️ Owner Immunity Guard
         if (target.id === interaction.guild.ownerId && interaction.user.id !== interaction.guild.ownerId) {
-            return handleError(interaction, 'Owner Security Bypass', 'You cannot modify the Server Owner.');
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Owner Immunity',
+                title: 'Action Blocked',
+                summary: 'The community owner cannot be banned or modified.',
+                ephemeral: true
+            });
         }
 
         const member = await interaction.guild.members.fetch(target.id).catch(() => null);
-
-        if (member) {
-            if (!member.bannable) {
-                return handleError(interaction, 'Missing Permissions', `I cannot ban <@${target.id}>. Their role might be higher than mine, or they are the server owner.`);
-            }
-
-            if (interaction.member.roles.highest.position <= member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
-                return handleError(interaction, 'Hierarchy Error', `You cannot ban <@${target.id}> because their highest role is equal to or higher than yours.`);
-            }
-
-            if (interaction.guild.members.me.roles.highest.position <= member.roles.highest.position) {
-                return handleError(interaction, 'Bot Hierarchy Error', `I cannot ban <@${target.id}> because their highest role is equal to or higher than my highest role.`);
-            }
+        if (member && interaction.member.roles.highest.position <= member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
+            return replySmart(interaction, {
+                tone: 'warning',
+                header: 'Hierarchy Check',
+                title: 'Target Role Equal or Higher',
+                summary: `<@${target.id}> holds a role equal to or higher than your highest role.`,
+                ephemeral: true
+            });
         }
 
-        if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.BanMembers)) {
-            return handleError(interaction, 'Bot Permission Error', 'I lack the **Ban Members** permission. Please update my roles.');
-        }
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            botPermissions: [{ flag: PermissionFlagsBits.BanMembers, label: 'Ban Members' }],
+            targetMember: member
+        });
+        if (!check.ok) return;
 
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
         const settings = await GuildSettings.findOne({ where: { guildId: interaction.guild.id } }).catch(() => null);
 
-        // Send Direct Message to target if enabled before executing the ban
-        if (settings && settings.sendModDms !== false) {
-            const dmEmbed = new EmbedBuilder()
-                .setTitle(`🔨 You were banned from ${interaction.guild.name}`)
-                .setColor(0xed4245)
-                .addFields(
-                    { name: 'Server', value: interaction.guild.name, inline: true },
-                    { name: 'Moderator', value: interaction.user.tag, inline: true },
-                    { name: 'Reason', value: reason }
-                )
-                .setTimestamp();
-            await target.send({ embeds: [dmEmbed] }).catch(() => {});
+        if (!settings || settings.sendModDms !== false) {
+            await sendWarmModDM(target, interaction.guild, {
+                actionTitle: `Banned from ${interaction.guild.name}`,
+                reason,
+                color: COLORS.ERROR
+            });
         }
 
         try {
@@ -105,38 +96,47 @@ module.exports = {
                 status: 'active'
             });
 
-            // Mod Log Embed
             const modLogId = settings?.modLogChannelId || settings?.loggingChannelId;
             if (modLogId) {
                 const logChannel = interaction.guild.channels.cache.get(modLogId);
                 if (logChannel) {
-                    const logEmbed = new EmbedBuilder()
-                        .setTitle(`🔨 Member Banned | Case #${caseRecord.id}`)
-                        .setColor(0xed4245)
-                        .addFields(
-                            { name: 'Target', value: `${target.tag} (\`${target.id}\`)`, inline: true },
-                            { name: 'Moderator', value: `${interaction.user.tag} (\`${interaction.user.id}\`)`, inline: true },
-                            { name: 'Purged Messages', value: deleteSeconds > 0 ? `${deleteSeconds / 3600} hours` : 'None', inline: true },
+                    const logV2 = buildEmbedV2Container({
+                        color: COLORS.ERROR,
+                        title: `Member Banned • Case #${caseRecord.id}`,
+                        fields: [
+                            { name: 'Member', value: `${target.tag} (\`${target.id}\`)`, inline: true },
+                            { name: 'Moderator', value: `${interaction.user.tag}`, inline: true },
+                            { name: 'Message Purge', value: deleteSeconds > 0 ? `${deleteSeconds / 3600}h` : 'None', inline: true },
                             { name: 'Reason', value: reason }
-                        )
-                        .setTimestamp();
-                    await logChannel.send({ embeds: [logEmbed] }).catch(() => {});
+                        ],
+                        footer: { text: SIGNATURE_QUOTES.privacy }
+                    });
+                    await logChannel.send({ components: logV2.components, flags: logV2.flags }).catch(() => {});
                 }
             }
 
-            let responseText = `${target.username} (<@${target.id}>) has been banned from ${interaction.guild.name}`;
-            if (reason && reason !== 'No reason provided') {
-                responseText += ` for: ${reason}`;
-            }
-
-            if (interaction.deferred || interaction.replied) {
-                await interaction.editReply({ content: responseText, embeds: [] });
-            } else {
-                await interaction.reply({ content: responseText });
-            }
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Moderation Executed',
+                title: `Banned ${target.username}`,
+                summary: `<@${target.id}> has been banned from **${interaction.guild.name}**.`,
+                details: [
+                    `Audit Case: **#${caseRecord.id}**`,
+                    `Reason: ${reason}`,
+                    deleteSeconds > 0 ? `Deleted recent messages: **${deleteSeconds / 3600}h**` : 'Message history kept'
+                ],
+                quoteKey: 'privacy',
+                ephemeral: true
+            });
         } catch (error) {
             console.error('[Ban Command Error]:', error);
-            await handleError(interaction, 'Execution Error', 'An unexpected error occurred while trying to ban the user. Please check permissions and try again.');
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Execution Error',
+                title: 'Ban Could Not Complete',
+                summary: 'Discord rejected the ban request—verify role hierarchy and Ban Members permission.',
+                ephemeral: true
+            });
         }
-    },
+    }
 };

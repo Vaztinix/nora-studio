@@ -1,41 +1,44 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
-const { handleError, handleSuccess, handleCasualNotice } = require('../../utils/embeds');
+const { replySmart, preflightDiagnostics } = require('../../utils/commandUX');
 const Case = require('../../database/models/Case');
 
 module.exports = {
     category: 'moderation',
     data: new SlashCommandBuilder()
         .setName('unmute')
-        .setDescription("Remove a user's timeout with secure hierarchy checks.")
+        .setDescription("Restore a timed-out member's ability to chat with clean audit logging.")
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
         .setDMPermission(false)
-        .addUserOption(option => option.setName('target').setDescription('The user to unmute').setRequired(true))
-        .addStringOption(option => option.setName('reason').setDescription('Reason for the unmute')),
+        .addUserOption(opt => opt.setName('target').setDescription('The member to unmute').setRequired(true))
+        .addStringOption(opt => opt.setName('reason').setDescription('Optional note for audit trail')),
 
     async execute(interaction) {
-        await interaction.deferReply({ ephemeral: true });
         const target = interaction.options.getUser('target');
         const reason = interaction.options.getString('reason') ?? 'No reason provided';
 
-        const member = await interaction.guild.members.fetch(target.id).catch(() => null);
-
-        // 🛡️ Owner Immunity Guard
         if (target.id === interaction.guild.ownerId && interaction.user.id !== interaction.guild.ownerId) {
-            return handleError(interaction, 'Owner Security Bypass', 'You cannot physically modify the Server Owner.');
+            return replySmart(interaction, { tone: 'error', header: 'Owner Immunity', title: 'Action Blocked', summary: 'The community owner cannot be modified.', ephemeral: true });
         }
 
+        const member = await interaction.guild.members.fetch(target.id).catch(() => null);
         if (!member) {
-            return handleError(interaction, 'User Not Found', 'That user is not in this server.');
+            return replySmart(interaction, { tone: 'info', header: 'Member Lookup', title: 'Not in This Community', summary: `<@${target.id}> is not currently in this server.`, ephemeral: true });
         }
-
         if (!member.isCommunicationDisabled()) {
-            return handleCasualNotice(interaction, 'Already Free', `<@${target.id}> isn't timed out right now — they can already talk just fine!`);
+            return replySmart(interaction, { tone: 'info', header: 'All Clear', title: 'No Active Timeout', summary: `<@${target.id}> is already able to talk freely.`, ephemeral: true });
         }
-
         if (interaction.member.roles.highest.position <= member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
-            return handleError(interaction, 'Hierarchy Error', `You cannot unmute <@${target.id}> because their highest role is equal to or higher than yours.`);
+            return replySmart(interaction, { tone: 'warning', header: 'Hierarchy Check', title: 'Role Equal or Higher', summary: `<@${target.id}> holds a role equal to or higher than yours.`, ephemeral: true });
         }
 
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            botPermissions: [{ flag: PermissionFlagsBits.ModerateMembers, label: 'Moderate Members (Timeout)' }],
+            targetMember: member
+        });
+        if (!check.ok) return;
+
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
         try {
             await member.timeout(null, reason);
             const caseRecord = await Case.create({
@@ -46,19 +49,18 @@ module.exports = {
                 reason,
                 status: 'resolved'
             });
-            let responseText = `${target.username} (<@${target.id}>) has been unmuted from ${interaction.guild.name}`;
-            if (reason && reason !== 'No reason provided') {
-                responseText += ` for: ${reason}`;
-            }
-
-            if (interaction.deferred || interaction.replied) {
-                await interaction.editReply({ content: responseText, embeds: [] });
-            } else {
-                await interaction.reply({ content: responseText });
-            }
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Timeout Removed',
+                title: `Restored Voice & Chat for ${target.username}`,
+                summary: `<@${target.id}> can speak freely in **${interaction.guild.name}** again.`,
+                details: [`Audit Case: **#${caseRecord.id}**`, `Reason: ${reason}`],
+                quoteKey: 'home',
+                ephemeral: true
+            });
         } catch (error) {
-            console.error(error);
-            await handleError(interaction, 'Execution Error', 'An unexpected error occurred while trying to unmute the user.');
+            console.error('[Unmute Error]:', error);
+            return replySmart(interaction, { tone: 'error', header: 'Execution Error', title: 'Could Not Remove Timeout', summary: 'Verify **Moderate Members** permission and role hierarchy.', ephemeral: true });
         }
-    },
+    }
 };

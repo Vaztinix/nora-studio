@@ -1,137 +1,72 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
+const { replySmart, SIGNATURE_QUOTES, PUBLIC_ORIGIN } = require('../../utils/commandUX');
 
-/**
- * Nora Knowledge Base & Query Assistant
- * Delivers clear, human-written guidance across server setup,
- * moderation policies, leveling mechanics, and Discord tools.
- */
-function getAssistantResponse(prompt) {
+function buildSmartGuide(prompt) {
     const p = prompt.toLowerCase().trim();
-
-    // 1. Leveling & XP questions
-    if (p.includes('level') || p.includes('xp') || p.includes('rank') || p.includes('multiplier')) {
+    if (/(level|xp|rank|multiplier)/.test(p)) {
         return {
-            title: 'Leveling & Progression System',
-            color: 0x5865F2,
-            description: 'Nora calculates user progression dynamically across text and voice channels.',
-            fields: [
-                {
-                    name: 'How XP is calculated',
-                    value: '• **Text Messages**: 15 to 25 XP per message (with a 60-second cooldown to prevent spam).\n• **Voice Activity**: 10 XP per minute in unmuted voice channels.\n• **Multipliers**: Server staff can configure custom role and channel multipliers.'
-                },
-                {
-                    name: 'Level formula',
-                    value: '`XP for next level = 5 * (Level ^ 2) + 50 * Level + 100`\nEach level requires slightly more experience than the last.'
-                },
-                {
-                    name: 'Rank Cards',
-                    value: 'Use `/rank` to check your rank card. Custom themes, animated backgrounds, and colors can be adjusted on the dashboard.'
-                }
+            title: 'Leveling & 3D Rank Progression',
+            summary: 'Members earn XP organically through active chat (15–25 XP / 60s cooldown) and unmuted voice activity (10 XP/min).',
+            details: [
+                'Configure role rewards, multipliers, and server shapes cleanly in Community Manager.',
+                'Inspect your personal 3D Rank Card via `/rank` or customize colors & GIF backdrops via `/mycard`.'
             ],
-            footer: 'You can set up role rewards for specific levels in /setup.'
+            nextSteps: 'Run `/setup leveling` to set reward roles without cluttering public channels.'
         };
     }
-
-    // 2. Moderation & Automod
-    if (p.includes('moderation') || p.includes('automod') || p.includes('mute') || p.includes('ban') || p.includes('warn') || p.includes('filter')) {
+    if (/(mod|automod|mute|ban|warn|filter|nuke|raid)/.test(p)) {
         return {
-            title: 'Server Moderation & Safety',
-            color: 0x4F545C,
-            description: 'Core moderation commands and automated filters available in Nora.',
-            fields: [
-                {
-                    name: 'Staff Commands',
-                    value: '• `/warn <user> [reason]` - Issue a recorded warning\n• `/mute <user> <duration> [reason]` - Discord timeout (1m to 28d)\n• `/kick <user> [reason]` - Kick a member\n• `/ban <user> [delete_days] [reason]` - Ban a member\n• `/purge <amount>` - Bulk delete messages'
-                },
-                {
-                    name: 'Automod Features',
-                    value: '• Anti-Invite and anti-link filters\n• Mass-mention and spam rate limiters\n• Configurable word blacklists\n• Auto-sanction thresholds for repeat warnings'
-                },
-                {
-                    name: 'Case History',
-                    value: 'Each moderation action generates a unique case ID. Use `/case view <id>` or `/user info` to review past infractions.'
-                }
+            title: 'Zero-Access Moderation & AutoMod',
+            summary: 'Safety runs strictly inside volatile RAM (< 4ms fast-path) so regular member messages are never logged to disk.',
+            details: [
+                'Staff actions (`/warn`, `/mute`, `/kick`, `/ban`, `/purge`) create clear traceable Case IDs and transparent DMs.',
+                'Adaptive Slowmode automatically clamps chat bursts smoothly and relaxes once chat calms down.'
             ],
-            footer: 'Make sure Nora\'s role is higher than the roles of members she moderates.'
+            nextSteps: 'Test high-impact moderation actions safely first using Dry-Run Simulation in Community Manager.'
         };
     }
-
-    // 3. Verification & Onboarding
-    if (p.includes('verify') || p.includes('verification') || p.includes('setup') || p.includes('captcha') || p.includes('roblox')) {
+    if (/(voice|gif|ai|gemini|limit|credit)/.test(p)) {
         return {
-            title: 'Member Verification Setup',
-            color: 0x5865F2,
-            description: 'Overview of gatekeeping and verification modes.',
-            fields: [
-                {
-                    name: 'Supported Modes',
-                    value: '• **Button**: Single-click agreement button for quick onboarding.\n• **Captcha**: Image code verification for anti-raid defense.\n• **Roblox**: Links Discord members to verified Roblox accounts.'
-                },
-                {
-                    name: 'Configuration',
-                    value: 'Run `/setup` and choose **Verification** to set the target role and channel.'
-                }
+            title: 'Gemini AI, Voice AI & Smart GIF Chat',
+            summary: 'Real intelligence without bloat or paywalls: Free communities get 1,000 Gemini credits/day (12 RPM), Studio Pro unlocks 5,000/day (60 RPM).',
+            details: [
+                'Summon real-time Visual Voice AI into voice channels via `/voice-ai join`.',
+                'In text chat, Nora reads incoming GIFs in RAM and replies with safe SFW GIFs at random (~28% default, configurable in Settings).'
             ],
-            footer: 'Pair verification with the welcome module to greet members once verified.'
+            nextSteps: 'Tune Voice AI, GIF probability, and plan limits cleanly in Settings -> Gemini Limits.'
         };
     }
-
-    // 4. Tickets
-    if (p.includes('ticket') || p.includes('support') || p.includes('transcript')) {
+    if (/(privacy|data|delete|erase|mycard|safe)/.test(p)) {
         return {
-            title: 'Ticket Support System',
-            color: 0x5865F2,
-            description: 'Private support channels and transcript management.',
-            fields: [
-                {
-                    name: 'Capabilities',
-                    value: '• Multi-panel support categories\n• Staff-only permissions on newly created ticket channels\n• Automatic markdown transcripts sent on ticket close'
-                },
-                {
-                    name: 'Getting Started',
-                    value: 'Configure ticket panels and transcript channels in `/setup` or on the web dashboard.'
-                }
+            title: 'Zero-Access Architecture & User Sovereignty',
+            summary: `"${SIGNATURE_QUOTES.privacy}"`,
+            details: [
+                'Chat streams exist strictly in volatile memory during AutoMod triage—never logged or sold.',
+                'Any user can inspect or permanently purge personal XP, bio, and link data in 1 click via `/mycard`.'
             ],
-            footer: 'Transcripts can be archived directly to a private staff channel.'
+            nextSteps: 'Review our plain-English 2027 Privacy Charter anytime at `/legal`.'
         };
     }
-
-    // 5. Hierarchy & Permissions
-    if (p.includes('permission') || p.includes('hierarchy') || p.includes('role') || p.includes('error')) {
+    if (/(verify|roblox|ticket|setup|perm|hierarchy|role)/.test(p)) {
         return {
-            title: 'Discord Permissions & Role Hierarchy',
-            color: 0x4F545C,
-            description: 'Guidelines for resolving permission conflicts.',
-            fields: [
-                {
-                    name: 'Role Order',
-                    value: 'Discord prevents bots from managing or modifying any member whose highest role is higher than or equal to the bot\'s highest role.'
-                },
-                {
-                    name: 'Recommended Setup',
-                    value: 'Place the **Nora** role above all standard member and moderator roles in Server Settings > Roles.'
-                }
+            title: 'Onboarding, Roblox Sync & Permissions',
+            summary: 'Smooth verification (1-Click, Visual CAPTCHA, Reaction, or passwordless Roblox Open Cloud OAuth2) paired with clean support tickets.',
+            details: [
+                'Ensure the **Nora** role sits above target member roles under **Server Settings -> Roles**.',
+                'Self-hosting and Minimal-Intent modes run all 72 commands cleanly without reading channel chatter.'
             ],
-            footer: 'Granting Administrator permission avoids channel-level permission overrides.'
+            nextSteps: 'Run `/setup` for an interactive server health check or visit `/support`.'
         };
     }
-
-    // 6. General
     return {
-        title: 'Nora Assistant Guide',
-        color: 0x5865F2,
-        description: `Information regarding: **${prompt.length > 100 ? prompt.substring(0, 97) + '...' : prompt}**`,
-        fields: [
-            {
-                name: 'Core Modules',
-                value: '• **Moderation & Logs**: Timeout, ban, warn, kick, and purge with full case tracking.\n• **Community Engagement**: Leveling leaderboards, Starboard, RPS, and Guessing.\n• **Utility & Management**: Member audit dossiers, polls, custom invites, and Roblox profile lookups.'
-            },
-            {
-                name: 'Helpful Commands',
-                value: '• `/help` - Full command list organized by category\n• `/info` - Bot status, latency, and uptime\n• `/mycard` - Profile card with stats and badges\n• `/setup` - Server configuration menu'
-            }
+        title: 'Nora Studio Assistant',
+        summary: `Here is a concise guide for **"${prompt.length > 90 ? prompt.slice(0, 87) + '...' : prompt}"**:`,
+        details: [
+            '**Safety & Home Comfort:** Zero-Access AutoMod, transparent moderation cases, and warm onboarding.',
+            '**Interactive AI & Media:** `/voice-ai` live 3D studio HUD, probabilistic GIF chat, and `/rank` 3D cards.',
+            '**Full Sovereignty:** Global 11-language parity (`/language`) and 1-click user erasure (`/mycard`).'
         ],
-        footer: 'Ask about leveling, moderation, verification, tickets, or permissions for specific guidance.'
+        nextSteps: 'Use `/help` for role-aware command discovery or open Community Manager.'
     };
 }
 
@@ -139,50 +74,30 @@ module.exports = {
     category: 'utility',
     data: new SlashCommandBuilder()
         .setName('ask')
-        .setDescription('Ask Nora for server management guidance, feature explanations, and tips.')
-        .addStringOption(option => 
-            option.setName('prompt')
-                .setDescription('What would you like help with?')
-                .setRequired(true)
-        )
+        .setDescription('Ask Nora for clear, privacy-safe guidance across features, safety, or setup.')
+        .addStringOption(opt => opt.setName('prompt').setDescription('What would you like help with?').setRequired(true))
         .setContexts(0, 1, 2)
         .setIntegrationTypes(0, 1)
         .setDMPermission(true),
 
     async execute(interaction) {
         const query = interaction.options?.getString?.('prompt')?.trim() || 'How does Nora work?';
-        const responseData = getAssistantResponse(query);
-
-        const embed = new EmbedBuilder()
-            .setAuthor({ 
-                name: 'Nora Assistant', 
-                iconURL: interaction.client.user.displayAvatarURL() 
-            })
-            .setTitle(responseData.title)
-            .setColor(responseData.color)
-            .setDescription(responseData.description)
-            .addFields(
-                { name: 'Question', value: `*${query.length > 200 ? query.substring(0, 197) + '...' : query}*` },
-                ...responseData.fields
-            )
-            .setFooter({ text: responseData.footer || 'Nora Assistant • vaztinix.dev' })
-            .setTimestamp();
-
-        const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-                .setLabel('Dashboard')
-                .setURL('https://vaztinix.dev/dashboard')
-                .setStyle(ButtonStyle.Link),
-            new ButtonBuilder()
-                .setLabel('Support')
-                .setURL('https://discord.gg/m9WPYV287q')
-                .setStyle(ButtonStyle.Link)
-        );
-
-        if (interaction.deferred || interaction.replied) {
-            await interaction.editReply({ embeds: [embed], components: [row] });
-        } else {
-            await interaction.reply({ embeds: [embed], components: [row] });
-        }
+        const guide = buildSmartGuide(query);
+        return replySmart(interaction, {
+            tone: 'info',
+            header: 'Nora Studio Assistant',
+            title: guide.title,
+            summary: guide.summary,
+            details: guide.details,
+            nextSteps: guide.nextSteps,
+            quoteKey: 'home',
+            actions: [
+                new ActionRowBuilder().addComponents(
+                    new ButtonBuilder().setLabel('Community Manager').setStyle(ButtonStyle.Link).setURL(`${PUBLIC_ORIGIN}/dashboard`),
+                    new ButtonBuilder().setLabel('Self-Serve Support').setStyle(ButtonStyle.Link).setURL(`${PUBLIC_ORIGIN}/support`)
+                )
+            ],
+            ephemeral: true
+        });
     }
 };

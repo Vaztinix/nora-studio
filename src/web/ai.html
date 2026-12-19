@@ -188,63 +188,75 @@
     <a href="/install" class="linear-nav-link">Install &amp; Setup Assistant</a>
   </div>
 
-  <main style="flex:1;max-width:1080px;width:100%;margin:0 auto;padding:56px 20px 80px;position:relative;z-index:2;">
-    <section data-reveal style="margin-bottom:36px;">
-      <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color:#7dd3fc;margin-bottom:8px;">NORAAI
-        &bull; VISUAL VOICE AI, SMART GIF CHAT &amp; GEMINI LIMITS</div>
-      <h1 style="font-size:clamp(1.9rem,4.5vw,2.8rem);font-weight:600;letter-spacing:-0.03em;margin:0 0 12px 0;">
-        Visual Voice AI, Probabilistic GIF Chats &amp; Gemini Limits.</h1>
-      <p style="font-size:0.95rem;color:#8a8f98;max-width:760px;line-height:1.65;">We build the AI architecture — your community commands it. Inspect Google Gemini Free &amp; Studio Pro quotas inside Settings, summon real-time Visual Voice AI in any Discord voice channel, or chat with Nora in text where she visually inspects incoming GIFs and responds with reaction GIFs at random — never on every reply.</p>
+  <script type="module" src="/nora-3d-stage.js"></script>
+  <main style="flex:1;max-width:1120px;width:100%;margin:0 auto;padding:40px 24px 80px;position:relative;z-index:2;">
+    <!-- 3D Spatial Voice AI Hero -->
+    <section class="nora-hero-spatial" style="padding-top:16px;" data-reveal>
+      <div>
+        <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color:#7dd3fc;margin-bottom:10px;">NORAAI &bull; 3D SPATIAL VOICE &amp; SMART GIF ENGINE</div>
+        <h1 style="font-size:clamp(2rem,4.4vw,2.9rem);font-weight:700;letter-spacing:-0.03em;margin:0 0 14px 0;color:#ffffff;">Voice AI you can see. Intelligence you can trust.</h1>
+        <p style="font-size:0.98rem;color:#a1a8b5;line-height:1.68;margin:0 0 20px 0;">
+          Summon real-time spatial voice inside Discord with live <strong>Listening, Thinking &amp; Speaking</strong> states—processed strictly in volatile RAM with zero saved audio, alongside random SFW reaction GIF chat and transparent Gemini quotas.
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;" role="group" aria-label="Voice AI 3D State Switcher">
+          <button type="button" class="nora-triage-btn active" onclick="setAiHeroVoiceState('listening', this)">Listening</button>
+          <button type="button" class="nora-triage-btn" onclick="setAiHeroVoiceState('thinking', this)">Thinking</button>
+          <button type="button" class="nora-triage-btn" onclick="setAiHeroVoiceState('speaking', this)">Speaking</button>
+        </div>
+        <div style="font-family:var(--nora-font-mono);font-size:0.78rem;color:#4cb782;">0 bytes voice audio written to disk &bull; Drag cursor across 3D core to orbit</div>
+      </div>
+
+      <div class="nora-3d-viewport" style="min-height:320px;">
+        <canvas id="ai-voice-3d-canvas" class="nora-3d-canvas" data-nora-3d="voice-ai" data-voice-state="listening" aria-label="Interactive 3D Voice AI orb and radial frequency waveforms"></canvas>
+        <div class="nora-3d-hud-pill"><span id="ai-voice-hud-dot" style="width:7px;height:7px;border-radius:50%;background:#38bdf8;"></span> <span id="ai-voice-hud-label">VOICE AI &bull; LISTENING</span></div>
+      </div>
     </section>
 
-    <section class="nora-media-grid" data-reveal style="margin-bottom:28px;">
+    <div class="nora-quote-ribbon" style="margin-bottom:32px;" data-reveal>
+      <div>
+        <p class="nora-quote-text">"Your data stays yours&mdash;protected at every step"</p>
+        <p class="nora-quote-sub">Google Gemini powers Voice &amp; GIF Intelligence cleanly without spying, spam, or paywalling basic community safety.</p>
+      </div>
+      <a href="/dashboard#gemini-limits-panel" class="linear-btn linear-btn-primary">Configure Limits in Settings</a>
+    </div>
+
+    <!-- Clean 3-Angle Visual Showcase -->
+    <section class="nora-media-grid" data-reveal style="margin-bottom:32px;">
       <figure class="nora-media-card">
         <div class="nora-media-frame">
           <img src="/media/nora-voice-gif-ai.jpg" alt="Nora Visual Voice AI HUD and Probabilistic GIF-Enabled Text Chat" loading="lazy">
         </div>
         <span class="nora-media-locale-tag" data-nora-locale-badge>Voice AI + Random GIF Chat</span>
-        <figcaption>Visual Voice AI + GIF Intelligence: real-time VC waveform HUD states and occasional random GIF replies (0–45% configurable).</figcaption>
+        <figcaption>Multimodal Voice HUD + Smart GIF Chat: reads incoming memes in RAM and chooses safe GIF replies randomly (~28% chance, never every reply).</figcaption>
       </figure>
       <figure class="nora-media-card">
         <div class="nora-media-frame">
-          <img src="/media/nora-security-center.jpg" alt="Security Center hexagonal shield and zero-mutation action dry-run radar" loading="lazy">
+          <img src="/media/nora-security-center.jpg" alt="Security Center zero-mutation action dry-run simulation" loading="lazy">
         </div>
-        <span class="nora-media-locale-tag" data-nora-locale-badge>Dry-Run Guardrails</span>
-        <figcaption>Inspect guild hierarchy, verify blockers, and preview moderation actions without mutating live roles or channels.</figcaption>
+        <span class="nora-media-locale-tag" data-nora-locale-badge>Zero-Mutation Dry Run</span>
+        <figcaption>Test moderation impact and role blockers before writing a single live change to Discord.</figcaption>
       </figure>
       <figure class="nora-media-card">
         <div class="nora-media-frame">
           <img src="/media/nora-workspace-overview.jpg" alt="Nora 5.0 11-language Community Manager and Free vs Pro Gemini Limits" loading="lazy">
         </div>
         <span class="nora-media-locale-tag" data-nora-locale-badge>Community Manager &amp; Quotas</span>
-        <figcaption>11-Language Community Manager: command any setting via Gemini Copilot with transparent Free &amp; Studio Pro plan limits.</figcaption>
+        <figcaption>Fair Free (1,000/day, 12 RPM) vs Studio Pro (5,000/day, 60 RPM) Gemini limits managed directly in Settings.</figcaption>
       </figure>
     </section>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:28px;"
-      data-reveal>
-      <div class="linear-card" style="padding:24px;">
-        <span style="font-family:var(--nora-font-mono);font-size:0.72rem;color:#4cb782;">NORAAI COPILOT</span>
-        <h2 style="font-size:1.08rem;font-weight:600;margin:8px 0;">Full Community Customization</h2>
-        <p style="font-size:0.85rem;color:#8a8f98;line-height:1.58;">Issue natural-language requests inside the
-          dashboard with step-by-step execution status, per-guild switching, read-only audits, and explicit confirmation
-          prompts before uploading screenshots.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:32px;" data-reveal>
+      <div class="nora-charter-item">
+        <strong>Voice AI in 3D Real-Time</strong>
+        <span>Natural speech-to-text &amp; spoken responses inside VC channels with clear Listening, Thinking &amp; Speaking states and zero saved voice recordings.</span>
       </div>
-      <div class="linear-card" style="padding:24px;">
-        <span style="font-family:var(--nora-font-mono);font-size:0.72rem;color:#38bdf8;">BREAKING BARRIERS</span>
-        <h2 style="font-size:1.08rem;font-weight:600;margin:8px 0;">11-Language Sync &amp; Least Privilege</h2>
-        <p style="font-size:0.85rem;color:#8a8f98;line-height:1.58;">Translates slash responses, embeds, rank cards, and
-          web interfaces cleanly across 11 languages while running without Message Content Intent in slash-and-mention
-          mode.</p>
+      <div class="nora-charter-item">
+        <strong>Smart Probabilistic GIF Chat</strong>
+        <span>Extracts GIF frame-0 in memory so Nora understands memes and replies naturally with SFW GIFs at random (~28% default, never noisy spam).</span>
       </div>
-      <div class="linear-card" style="padding:24px;">
-        <span style="font-family:var(--nora-font-mono);font-size:0.72rem;color:#f2c94c;">AUDIT LOGS &amp;
-          SIMULATION</span>
-        <h2 style="font-size:1.08rem;font-weight:600;margin:8px 0;">Dry-Run Safety &amp; Instant Wipe</h2>
-        <p style="font-size:0.85rem;color:#8a8f98;line-height:1.58;">Every configuration change lands in your server AI
-          audit trail, moderation simulations run zero-mutation checks first, and user data erases cleanly with
-          <code>/mycard</code>.
-        </p>
+      <div class="nora-charter-item">
+        <strong>Fair Quotas &amp; 11 Languages</strong>
+        <span>Transparent credit limits across all 11 languages without surprise paywalls—with full dry-run verification inside Community Manager.</span>
       </div>
     </div>
 
@@ -300,6 +312,21 @@ Plan:
     window.showAiExample = function (key) {
       const el = document.getElementById('ai-example-output');
       if (el && AI_EXAMPLES[key]) el.textContent = AI_EXAMPLES[key];
+    };
+    window.setAiHeroVoiceState = function (state, btn) {
+      const canvas = document.getElementById('ai-voice-3d-canvas');
+      if (canvas && window.Nora3DStage) {
+        const inst = window.Nora3DStage.mountNora3DStage(canvas);
+        if (inst) inst.setVoiceState(state);
+      }
+      const lbl = document.getElementById('ai-voice-hud-label');
+      const dot = document.getElementById('ai-voice-hud-dot');
+      if (lbl) lbl.textContent = 'VOICE AI • ' + state.toUpperCase();
+      if (dot) dot.style.background = state === 'listening' ? '#38bdf8' : (state === 'thinking' ? '#a78bfa' : '#4cb782');
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll('.nora-triage-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
     };
   </script>
 

@@ -145,11 +145,11 @@ module.exports = {
             const embed = new EmbedBuilder()
                 .setColor(getRoleColor(interaction))
                 .setTimestamp()
-                .setFooter({ text: `Nora Dashboard • ${interaction.guild.name}` });
+                .setFooter({ text: `Nora Community Manager • ${interaction.guild.name} • "Built to feel like home, wherever your community gathers"` });
 
             const backRow = new ActionRowBuilder().addComponents(
                 new ButtonBuilder().setCustomId('go_back').setLabel('Main Menu').setStyle(ButtonStyle.Secondary),
-                new ButtonBuilder().setLabel('Web Dashboard').setStyle(ButtonStyle.Link).setURL(`https://vaztinix.dev/dashboard?guild=${interaction.guild.id}`)
+                new ButtonBuilder().setLabel('Open Community Manager').setStyle(ButtonStyle.Link).setURL(`https://vaztinix.dev/dashboard?guild=${interaction.guild.id}`)
             );
 
             // ==========================================
@@ -988,10 +988,10 @@ module.exports = {
                 );
 
                 const rowB = new ActionRowBuilder().addComponents(
-                    new StringSelectMenuBuilder().setCustomId('action_ai_pref').setPlaceholder('Change Nora AI Engine Preference...').addOptions([
-                        { label: 'Google Gemini 2.5 Flash (Default, Ultra-Fast)', value: 'gemini', default: settings.aiPreference === 'gemini' },
-                        { label: 'OpenAI GPT-4o Mini', value: 'openai', default: settings.aiPreference === 'openai' },
-                        { label: 'Anthropic Claude 3.5 Haiku', value: 'claude', default: settings.aiPreference === 'claude' }
+                    new StringSelectMenuBuilder().setCustomId('action_ai_pref').setPlaceholder('Change Google Gemini Model Profile...').addOptions([
+                        { label: 'Google Gemini 2.5 Flash (Fast Free Tier Default)', value: 'gemini-2.5-flash', default: !settings.aiPreference || settings.aiPreference === 'gemini' || settings.aiPreference === 'gemini-2.5-flash' },
+                        { label: 'Google Gemini 3.5 Flash Lite (Low-Latency Chat)', value: 'gemini-3.5-flash-lite', default: settings.aiPreference === 'gemini-3.5-flash-lite' },
+                        { label: 'Google Gemini 3.8 Flash (Studio Pro Multimodal)', value: 'gemini-3.8-flash', default: settings.aiPreference === 'gemini-3.8-flash' }
                     ])
                 );
 

@@ -992,20 +992,21 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
         const syntaxStr = `@Nora ${commandName}${chosenSubcommand ? ' ' + chosenSubcommand : ''} ${formatOptionsSyntax(optionDefs)}`.trim();
         const slashSyntaxStr = `/${commandName}${chosenSubcommand ? ' ' + chosenSubcommand : ''} ${formatOptionsSyntax(optionDefs)}`.trim();
 
+        const { buildEmbedV2Container } = require('./embeds');
+        const { SIGNATURE_QUOTES } = require('./commandUX');
         const missingEmbed = new EmbedBuilder()
-            .setTitle('⚠️ Missing Required Information')
+            .setTitle('Quick Parameter Needed')
             .setDescription(
-                `You must provide the required parameter(s): ${missingNames}\n\n` +
-                `**Mention Usage:** \`${syntaxStr}\`\n` +
-                `**Slash Usage:** \`${slashSyntaxStr}\`\n\n` +
-                `**Parameter Details:**\n` +
-                missingRequired.map(m => `• **\`<${m.name}>\`**: ${m.description || 'No description'}`).join('\n') +
-                `\n\n*Type \`/help command:${commandName}\` or \`@Nora help ${commandName}\` for full instructions, aliases, and examples.*`
+                `To run this cleanly, please include ${missingNames}:\n\n` +
+                `**Mention:** \`${syntaxStr}\`\n` +
+                `**Slash:** \`${slashSyntaxStr}\`\n\n` +
+                missingRequired.map(m => `• **\`<${m.name}>\`** — ${m.description || 'Required input'}`).join('\n')
             )
-            .setColor(0xFEE75C)
-            .setFooter({ text: 'Nora Command Validator' });
+            .setColor(0xF2C94C)
+            .setFooter({ text: `Nora 5.0 • "${SIGNATURE_QUOTES.home}"` });
 
-        const missingPayload = { embeds: [missingEmbed], allowedMentions: { repliedUser: false } };
+        const v2Missing = buildEmbedV2Container(missingEmbed);
+        const missingPayload = { components: v2Missing.components, flags: v2Missing.flags, allowedMentions: { repliedUser: false } };
         await message.reply(usedLegacyPrefix ? appendLegacyPrefixNotice(missingPayload, { cmdName: commandName }) : missingPayload).catch(() => { });
         return true;
     }
@@ -1040,8 +1041,16 @@ Please provide a valid **@role** mention, role name, or **Role ID**.`)
         console.error(`[Prefix Command Error] Failed executing ${commandName}:`, err);
         if (!mockInteraction.replied && !mockInteraction.deferred) {
             const I18n = require('./i18n');
+            const { buildEmbedV2Container } = require('./embeds');
+            const v2Err = buildEmbedV2Container({
+                color: 0xEB5757,
+                title: 'Could Not Complete Command',
+                description: `Something unexpected stopped \`${commandName}\`: \`${String(err.message || 'Unknown error').slice(0, 140)}\`\n\nTry \`/help command:${commandName}\` or inspect permissions if needed.`,
+                footer: { text: 'Nora 5.0 • Command Recovery' }
+            });
             let errPayload = I18n.localizePayload({
-                content: `⚠️ An error occurred while executing **${prefix}${commandName}**: ${err.message || 'Unknown error'}`,
+                components: v2Err.components,
+                flags: v2Err.flags,
                 allowedMentions: { repliedUser: false }
             }, activeLang);
             if (usedLegacyPrefix) {

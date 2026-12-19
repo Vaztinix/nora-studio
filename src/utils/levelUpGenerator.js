@@ -1,5 +1,6 @@
 const axios = require('axios');
 const sharp = require('sharp');
+const { render3DBackdrop, render3DBox, render3DRing } = require('./nora3dCardEngine');
 
 /**
  * Generates a Level-Up card image buffer with custom image background & shape presets.
@@ -79,6 +80,32 @@ async function generateLevelUpCard({
         borderSvg = '<rect x="0.75" y="0.75" width="398.5" height="138.5" rx="19.25" fill="none" stroke="' + borderColor + '" stroke-width="2" />';
     }
 
+    const backdrop = render3DBackdrop({
+        width: 400,
+        height: 140,
+        accent: accentColor || '#38bdf8',
+        secondary: '#7c3aed',
+        prefix: 'lvl3d',
+        floorTilt: 0.58,
+        stars: 16
+    });
+    const badgeCube = render3DBox({
+        w: 36, h: 36, d: 36,
+        rot: { rx: 0.52, ry: 0.72, rz: 0.25 },
+        cam: { cx: 348, cy: 70, fov: 440, dist: 340 },
+        baseColor: '#19223a',
+        rimColor: accentColor || '#38bdf8',
+        edgeOpacity: 0.65
+    });
+    const avatarHalo = render3DRing({
+        radius: 44,
+        thickness: 2,
+        rot: { rx: 1.1, ry: 0.35, rz: 0.25 },
+        cam: { cx: 60, cy: 70, fov: 460, dist: 360 },
+        color: accentColor || '#38bdf8',
+        glowOpacity: 0.7
+    });
+
     const svgString = `
     <svg width="400" height="140" viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -87,15 +114,17 @@ async function generateLevelUpCard({
             </clipPath>
 
             <pattern id="bgPattern" width="400" height="140" patternUnits="userSpaceOnUse">
-                <rect width="400" height="140" fill="${bgColor}" />
-                ${customBgBase64 ? `<image href="${customBgBase64}" x="0" y="0" width="400" height="140" preserveAspectRatio="xMidYMid slice" />` : ''}
-                <rect width="400" height="140" fill="rgba(10, 11, 16, 0.45)" />
+                ${backdrop.defs}
+                ${backdrop.markup}
+                ${customBgBase64 ? `<image href="${customBgBase64}" x="0" y="0" width="400" height="140" preserveAspectRatio="xMidYMid slice" /><rect width="400" height="140" fill="rgba(7, 9, 16, 0.5)" />` : ''}
             </pattern>
         </defs>
 
-        <!-- Base Shape Fill with Background Pattern -->
+        <!-- Base Shape Fill with 3D Backdrop Pattern -->
         ${cardClipSvg}
-        
+        ${badgeCube}
+        ${avatarHalo}
+
         <!-- Shape Outline -->
         ${borderSvg}
 
@@ -109,10 +138,10 @@ async function generateLevelUpCard({
         `}
 
         <!-- Level-up Text details -->
-        <text x="130" y="62" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="900" fill="#ffffff" letter-spacing="-0.5">Level-up!</text>
-        
-        <text x="130" y="98" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="bold" fill="${accentColor}">
-            ${oldLevel} <tspan fill="#a1a1aa" font-weight="normal">•</tspan> ${newLevel}
+        <text x="128" y="54" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="900" fill="#ffffff" letter-spacing="-0.4">Level-up!</text>
+
+        <text x="128" y="96" font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="800" fill="${accentColor}">
+            ${oldLevel} <tspan fill="#cbd5e1" font-weight="400">&rarr;</tspan> ${newLevel}
         </text>
     </svg>
     `.trim();

@@ -1882,24 +1882,32 @@ module.exports = {
                 const logger = require('../utils/logger');
                 await logger.logCommandError(interaction, error);
 
-                // Fallback for native Discord 50013 API faults mid-execution
-                if (error.code === 50013 || (error.message && error.message.includes('Missing Permissions'))) {
-                    const replyData = { content: '❌ **I lack the physical permissions to do this!**\n\nThe most common cause is that my **Bot Role is lower** in the Server Roles list than the user/role I am trying to modify, or I am missing `Manage Roles`/`Manage Channels`.', ephemeral: true };
+        // Fallback for native Discord 50013 API faults mid-execution
+        const { replySmart } = require('../utils/commandUX');
+        if (error.code === 50013 || (error.message && error.message.includes('Missing Permissions'))) {
+            try {
+                await replySmart(interaction, {
+                    tone: 'warning',
+                    header: 'Role & Permission Check',
+                    title: 'Action Needs Higher Role or Permission',
+                    summary: 'Discord blocked this action because Nora lacks the required permission in this channel or her highest role sits below the target.',
+                    nextSteps: 'In **Server Settings -> Roles**, drag **Nora** above target roles and confirm the needed permission.',
+                    ephemeral: true
+                });
+            } catch (_) { }
+            return;
+        }
 
-                    try {
-                        if (!interaction.deferred && !interaction.replied) await interaction.reply(replyData);
-                        else await interaction.followUp(replyData);
-                    } catch (e) { }
-                    return;
-                }
-
-                if (!interaction.deferred && !interaction.replied) {
-                    await handleError(interaction, 'Nora hit a snag', `Something went slightly wrong in her brain. I've sent a quick note to the team to take a look!\n\n**Error details:** \`${error.message || error}\``);
-                } else if (interaction.deferred && !interaction.replied) {
-                    await handleError(interaction, 'Nora hit a snag', `Something went slightly wrong in her brain. I've sent a quick note to the team to take a look!\n\n**Error details:** \`${error.message || error}\``);
-                } else {
-                    await interaction.followUp({ content: '❌ **Nora tripped up**: Something went wrong, but the team has been notified!', ephemeral: true }).catch(() => { });
-                }
+        try {
+            await replySmart(interaction, {
+                tone: 'error',
+                header: 'Command Recovery',
+                title: 'Could Not Complete Action',
+                summary: `Something went wrong while running \`/${interaction.commandName}\`. Zero data was harmed and the studio log recorded this diagnostic.`,
+                details: [`Detail: \`${String(error.message || error).slice(0, 120)}\``],
+                ephemeral: true
+            });
+        } catch (_) { }
             }
         } catch (error) {
             console.error('[System Fatal] Interaction Engine Fault:', error);

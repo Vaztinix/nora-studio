@@ -121,38 +121,87 @@
 
   
   
-<main class="support-wrap">
-    <div data-reveal>
-      <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color: #f7f8f8;margin-bottom:10px;">NORA ON-SITE SUPPORT CENTER</div>
-      <h1 style="font-size:clamp(2rem,4vw,2.85rem);font-weight:600;letter-spacing:-0.035em;margin:0 0 12px 0;">How can Nora Studio assist you?</h1>
-      <p style="font-size:0.98rem;color:#8a8f98;max-width:640px;margin:0 0 36px 0;">
-        Direct support hub maintained by the <strong style="color:#f7f8f8;">Nora Studio</strong> team and staff. Use our instant diagnostic tools below or open a ticket in our official Discord community.
+<main class="support-wrap" style="max-width:1040px;">
+    <div data-reveal style="margin-bottom:28px;">
+      <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color:#7dd3fc;margin-bottom:10px;">NORA SELF-SERVE SUPPORT &amp; DIAGNOSTICS HUB</div>
+      <h1 style="font-size:clamp(2rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-0.035em;margin:0 0 12px 0;color:#ffffff;">Calm help in seconds&mdash;built to feel like home.</h1>
+      <p style="font-size:1rem;color:#a1a8b5;max-width:680px;line-height:1.65;margin:0;">
+        Most permission, verification, and setup questions solve in 30 seconds below. Pick what is happening in your server before opening a staff ticket with <strong style="color:#f7f8f8;">@Vaztinix</strong> &amp; the <strong style="color:#f7f8f8;">Nora Studio</strong> team.
       </p>
     </div>
 
-    <!-- Primary Support Channels -->
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:48px;" data-reveal>
-      <div class="linear-card" style="padding:24px;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
-        <h3 style="font-size:1.05rem;font-weight:600;margin:0 0 6px 0;">Community Support Desk</h3>
-        <p style="font-size:0.84rem;color:#8a8f98;margin:0 0 16px 0;">Speak directly with Nora Studio staff, report edge cases, or request Roblox setup help.</p>
-        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="linear-btn linear-btn-iris" style="width:100%;">Join Nora Discord →</a>
+    <!-- Interactive Self-Serve Diagnostic Triage (Cuts repetitive support tickets cleanly) -->
+    <section class="nora-triage-stage" style="margin-bottom:34px;" data-reveal>
+      <div style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#4cb782;margin-bottom:12px;">1. INSTANT SELF-SERVE SYMPTOM FINDER</div>
+      <div class="nora-triage-tabs" role="tablist">
+        <button type="button" class="nora-triage-btn active" onclick="renderSupportTriage('roles', this)">Roles / Verify Not Assigning</button>
+        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('prefix', this)">Commands Ignored</button>
+        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('privacy', this)">Inspect / Erase My Data</button>
+        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('billing', this)">Billing / Studio Pro Sync</button>
+        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('voice', this)">Voice AI / Gemini Quotas</button>
       </div>
-
-      <div class="linear-card" style="padding:24px;">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
-        <h3 style="font-size:1.05rem;font-weight:600;margin:0 0 6px 0;">Video Guides (@Vaztinix)</h3>
-        <p style="font-size:0.84rem;color:#8a8f98;margin:0 0 16px 0;">Watch development walkthroughs, Breaking Barriers updates, and tutorials.</p>
-        <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-btn linear-btn-ghost" style="width:100%;">YouTube @Vaztinix →</a>
+      <div id="support-triage-body" style="padding-top:6px;">
+        <h3 style="margin:0 0 8px 0;font-size:1.15rem;color:#ffffff;">Drag the Nora Role Above Member &amp; Verification Roles</h3>
+        <p style="margin:0 0 14px 0;color:#cbd5e1;font-size:0.94rem;line-height:1.65;">Discord blocks every bot from granting or removing any role positioned at or above the bot's own highest role. Open <strong>Server Settings &rarr; Roles</strong> and move <strong>Nora</strong> strictly above target roles, then verify cleanly.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="/verify" class="linear-btn linear-btn-primary">Open Verification Portal</a>
+          <a href="/dashboard" class="linear-btn linear-btn-ghost">Open Community Manager</a>
+        </div>
       </div>
+    </section>
 
-      <div class="linear-card" style="padding:24px;">
-        <i class="fas fa-book" style="font-size:1.35rem;color: #f7f8f8;margin-bottom:12px;"></i>
-        <h3 style="font-size:1.05rem;font-weight:600;margin:0 0 6px 0;">Command &amp; Setup Manual</h3>
-        <p style="font-size:0.84rem;color:#8a8f98;margin:0 0 16px 0;">Browse all 72 commands, @Nora mention usage, permissions prerequisites, and Zero-Access documentation.</p>
-        <a href="/docs" class="linear-btn linear-btn-ghost" style="width:100%;">Read Docs →</a>
+    <div class="nora-quote-ribbon" style="margin-bottom:34px;" data-reveal>
+      <div>
+        <p class="nora-quote-text">"Built to feel like home, wherever your community gathers"</p>
+        <p class="nora-quote-sub">Need a real human after trying the quick checks? Reach Nora Studio cleanly without endless waiting.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="linear-btn linear-btn-iris">Join Nora Discord &rarr;</a>
+        <a href="/docs" class="linear-btn linear-btn-ghost">Full Docs</a>
+        <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-btn linear-btn-ghost">YouTube @Vaztinix</a>
       </div>
     </div>
+
+    <script>
+      window.renderSupportTriage = function (key, btn) {
+        const body = document.getElementById('support-triage-body');
+        if (btn && btn.parentElement) {
+          btn.parentElement.querySelectorAll('.nora-triage-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        const guides = {
+          roles: {
+            t: 'Drag the Nora Role Above Member & Verification Roles',
+            p: 'Discord blocks bots from assigning any role at or above their own role slot. Open <strong>Server Settings &rarr; Roles</strong>, move <strong>Nora</strong> above target roles, and re-run <code>/verify check</code> or Community Manager Read-Only Audit.',
+            c1: ['Open Verification Portal', '/verify'], c2: ['Run Guild Security Audit', '/dashboard#security-center']
+          },
+          prefix: {
+            t: 'Check Channel Permissions & Prefix Retirement Schedule',
+            p: 'Use native <code>/command</code> or <code>@Nora command</code> anywhere cleanly—even in Minimal Intent mode. Legacy prefixes (<code>n!</code>, <code>n?</code>) retire February 25, 2027. Verify Nora has <strong>View Channel</strong> and <strong>Send Messages</strong> in that channel.',
+            c1: ['Slash & @Nora Guide', '/slash-commands'], c2: ['System Status', '/status']
+          },
+          privacy: {
+            t: 'Your Data Stays Yours — Instant 1-Click Purge',
+            p: 'Run <code>/mycard</code> inside any server or DMs and click <strong>Delete Data</strong> to permanently erase XP, bio, and preferences immediately. No support ticket needed.',
+            c1: ['Read 2027 Privacy Charter', '/legal'], c2: ['Manage Profile Data', '/dashboard']
+          },
+          billing: {
+            t: 'Syncing Studio Pro ($4.99/mo) & Free Tier Value',
+            p: 'Core moderation, AutoMod, and 72 commands remain free forever. Sign into the dashboard with the Discord account holding your Discord App Directory subscription to verify entitlements automatically.',
+            c1: ['Open Billing Portal', '/billing'], c2: ['Compare Free vs Pro', '/billing-faq']
+          },
+          voice: {
+            t: 'Real-Time Voice AI & Gemini Limit Setup',
+            p: 'Make sure you are inside a voice channel before running <code>/voice-ai join</code> and confirm Nora has Connect &amp; Speak permissions. Community owners can adjust Gemini Free/Pro limits &amp; GIF probability anytime inside <strong>Settings</strong>.',
+            c1: ['Explore Voice AI', '/ai'], c2: ['Gemini Limits in Settings', '/dashboard#gemini-limits-panel']
+          }
+        };
+        const g = guides[key];
+        if (body && g) {
+          body.innerHTML = `<h3 style="margin:0 0 8px 0;font-size:1.15rem;color:#ffffff;">${g.t}</h3><p style="margin:0 0 14px 0;color:#cbd5e1;font-size:0.94rem;line-height:1.65;">${g.p}</p><div style="display:flex;gap:10px;flex-wrap:wrap;"><a href="${g.c1[1]}" class="linear-btn linear-btn-primary">${g.c1[0]}</a><a href="${g.c2[1]}" class="linear-btn linear-btn-ghost">${g.c2[0]}</a></div>`;
+        }
+      };
+    </script>
 
     <!-- Self-Help Troubleshooting Accordion -->
     <div data-reveal>

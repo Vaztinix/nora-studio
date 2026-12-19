@@ -1,80 +1,91 @@
-const {
-    SlashCommandBuilder,
-    EmbedBuilder,
-    ActionRowBuilder,
-    ButtonBuilder,
-    ButtonStyle,
-    PermissionFlagsBits
-} = require('discord.js');
+const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const noraVoiceAIManager = require('../../utils/noraVoiceAIManager');
 const geminiKeyManager = require('../../utils/geminiKeyManager');
+const { replySmart, preflightDiagnostics, SIGNATURE_QUOTES, PUBLIC_ORIGIN } = require('../../utils/commandUX');
 
 module.exports = {
+    category: 'utility',
     data: new SlashCommandBuilder()
         .setName('voice-ai')
-        .setDescription('Summon Nora Voice AI (Speech-to-Text & Real-Time Spoken Audio) into your voice channel')
+        .setDescription('Summon real-time Visual Voice AI into your voice channel (RAM-only audio).')
         .addSubcommand(sub =>
-            sub.setName('join')
-                .setDescription('Summon Nora Voice AI into your current voice channel')
-        )
+            sub.setName('join').setDescription('Join your active voice channel with live 3D Visual Studio HUD'))
         .addSubcommand(sub =>
-            sub.setName('leave')
-                .setDescription('Disconnect Nora Voice AI from the voice channel')
-        )
+            sub.setName('leave').setDescription('Leave voice cleanly and purge all volatile RAM audio buffers'))
         .addSubcommand(sub =>
-            sub.setName('status')
-                .setDescription('View active voice AI pipeline, audio visualizer, and quota status')
-        )
+            sub.setName('status').setDescription('Inspect live Voice AI status and Gemini quota headroom'))
         .setDMPermission(false),
 
     async execute(interaction) {
+        const check = await preflightDiagnostics(interaction, { requireGuild: true });
+        if (!check.ok) return;
+
         const subcommand = interaction.options.getSubcommand();
         const guildId = interaction.guild.id;
 
-        // 1. Execute Subcommands
         if (subcommand === 'join') {
             const voiceChannel = interaction.member?.voice?.channel;
             if (!voiceChannel) {
-                return interaction.reply({
-                    content: '❌ **You must be in a Voice Channel** before summoning Nora Voice AI!',
+                return replySmart(interaction, {
+                    tone: 'warning',
+                    header: 'Voice Channel Required',
+                    title: 'Join a Voice Channel First',
+                    summary: 'Hop into any voice channel in this community, then run `/voice-ai join` so Nora can connect beside you.',
+                    quoteKey: 'home',
                     ephemeral: true
                 });
             }
 
-            await interaction.deferReply();
-
+            await interaction.deferReply().catch(() => {});
             const result = await noraVoiceAIManager.joinVoice(voiceChannel, interaction.channel, interaction.member);
             if (!result.success) {
-                return interaction.editReply({ content: result.message || '❌ Failed to connect to voice channel.' });
+                return replySmart(interaction, {
+                    tone: 'error',
+                    header: 'Voice AI Connection Check',
+                    title: 'Could Not Connect to Voice Channel',
+                    summary: result.message || 'Nora lacked Connect or Speak permissions in that channel.',
+                    nextSteps: 'Verify Connect + Speak permissions on the voice channel or toggle Voice AI inside Settings.',
+                    quoteKey: 'privacy',
+                    actions: [
+                        new ActionRowBuilder().addComponents(
+                            new ButtonBuilder().setLabel('Open AI Studio Settings').setStyle(ButtonStyle.Link).setURL(`${PUBLIC_ORIGIN}/dashboard`)
+                        )
+                    ],
+                    ephemeral: false
+                });
             }
 
-            const successEmbed = new EmbedBuilder()
-                .setTitle('🎙️ Nora Voice AI — Visual Studio Connected')
-                .setDescription(
-                    `✨ Joined **${voiceChannel.name}**!\n\n` +
-                    `• **Speech-to-Text:** Gemini Transcribe (Volatile RAM)\n` +
-                    `• **Voice Synthesis:** Real-Time Neural Audio\n` +
-                    `• **Live Visual Hub:** Active in text channel below\n\n` +
-                    `*Unmute and speak naturally anytime!*`
-                )
-                .setColor(0x38BDF8)
-                .setFooter({ text: 'Nora Voice AI • Visual Studio' });
-
-            return interaction.editReply({ embeds: [successEmbed] });
+            return replySmart(interaction, {
+                tone: 'info',
+                header: 'VOICE AI • LIVE',
+                title: `Connected to ${voiceChannel.name}`,
+                summary: 'Speak naturally anytime. Nora processes speech strictly in volatile RAM and renders live Listening, Thinking & Speaking HUD updates.',
+                details: [
+                    '**Zero Voice Disk Logs:** Audio leaves RAM immediately after responding.',
+                    '**Instant Stop:** Use `/voice-ai leave` or disconnect anytime.'
+                ],
+                quoteKey: 'privacy',
+                ephemeral: false
+            });
         }
 
         if (subcommand === 'leave') {
             const session = noraVoiceAIManager.getSession(guildId);
             if (!session) {
-                return interaction.reply({
-                    content: 'ℹ️ Nora Voice AI is not currently connected to any voice channel in this community.',
+                return replySmart(interaction, {
+                    tone: 'info',
+                    header: 'VOICE AI',
+                    title: 'Already Disconnected',
+                    summary: 'Nora Voice AI is not active in any voice channel in this server right now.',
                     ephemeral: true
                 });
             }
-
             noraVoiceAIManager.leaveVoice(guildId, true);
-            return interaction.reply({
-                content: '🛑 Nora Voice AI disconnected cleanly and cleared volatile audio buffers.',
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'VOICE AI',
+                title: 'Disconnected & RAM Buffers Cleared',
+                summary: `Left voice cleanly and purged all temporary audio state. *"${SIGNATURE_QUOTES.privacy}"*`,
                 ephemeral: true
             });
         }
@@ -82,33 +93,26 @@ module.exports = {
         if (subcommand === 'status') {
             const session = noraVoiceAIManager.getSession(guildId);
             const quotaStats = geminiKeyManager.getQuotaStats();
-
-            const statusEmbed = new EmbedBuilder()
-                .setTitle('📊 Nora Voice AI — Visual Studio Status')
-                .setColor(session ? 0x4CB782 : 0x5E6AD2)
-                .addFields(
-                    {
-                        name: '🎙️ Voice Session',
-                        value: session
-                            ? `🟢 **Online** in \`${session.voiceChannel.name}\`\nInitiator: <@${session.initiatorMember.id}>`
-                            : '⚪ **Standby** (Not connected to voice)',
-                        inline: true
-                    },
-                    {
-                        name: '⚡ Gemini Quota Headroom',
-                        value: `**~${quotaStats.wordsRemainingInWindow.toLocaleString()} words** left in window\nDaily Headroom: ~${quotaStats.wordsRemainingDaily.toLocaleString()} words`,
-                        inline: true
-                    },
-                    {
-                        name: '🔑 Multi-Key Pool',
-                        value: `Active Keys: **${quotaStats.availableKeys}/${quotaStats.totalKeys}**\nTotal Requests: **${quotaStats.totalRequests}**`,
-                        inline: true
-                    }
-                )
-                .setFooter({ text: 'Nora Voice AI • Community Manager Controls' })
-                .setTimestamp();
-
-            return interaction.reply({ embeds: [statusEmbed], ephemeral: true });
+            return replySmart(interaction, {
+                tone: session ? 'success' : 'default',
+                header: 'VOICE AI • STATUS',
+                title: session ? `Active in #${session.voiceChannel.name}` : 'Standby Mode',
+                summary: session
+                    ? `Started by <@${session.initiatorMember.id}> • Live latency: \`${session.lastLatencyMs || 0} ms\``
+                    : 'Run `/voice-ai join` inside any voice channel to start real-time spatial voice conversation.',
+                details: [
+                    `Gemini Quota Window: **~${quotaStats.wordsRemainingInWindow.toLocaleString()} words** remaining`,
+                    `Healthy Model Keys: **${quotaStats.availableKeys}/${quotaStats.totalKeys}**`,
+                    `Audio Storage: **0 bytes persisted to disk**`
+                ],
+                actions: [
+                    new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setLabel('Voice & Gemini Settings').setStyle(ButtonStyle.Link).setURL(`${PUBLIC_ORIGIN}/dashboard`)
+                    )
+                ],
+                quoteKey: 'privacy',
+                ephemeral: true
+            });
         }
     }
 };

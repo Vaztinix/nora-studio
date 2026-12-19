@@ -242,7 +242,19 @@ module.exports = {
             }
 
             const payload = await buildMyCardPayload({ interaction, targetUser: target });
-            await interaction.editReply(payload);
+            const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+            const { SIGNATURE_QUOTES } = require('../../utils/commandUX');
+            if (payload.files && payload.files.length > 0) {
+                const v2 = buildEmbedV2Container({
+                    color: COLORS.INFO,
+                    title: `${target.username} • Identity & Privacy Sovereignty`,
+                    description: `*"${SIGNATURE_QUOTES.privacy}"*\nInspect every record stored for this profile below or erase your data in 1 click.`,
+                    image: `attachment://${payload.files[0].name}`,
+                    footer: { text: SIGNATURE_QUOTES.home }
+                }, payload.components);
+                return await interaction.editReply({ components: v2.components, flags: v2.flags, files: payload.files });
+            }
+            return await interaction.editReply(payload);
         } catch (err) {
             console.error('[MyCard Command Error]', err);
             await handleError(interaction, 'Profile Error', 'An error occurred while building your profile card. Please try again.');

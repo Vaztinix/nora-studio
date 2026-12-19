@@ -1,4 +1,5 @@
 const sharp = require('sharp');
+const { render3DBackdrop, render3DConstellation, render3DRing, render3DBox } = require('./nora3dCardEngine');
 
 /**
  * Fast, non-blocking image buffer fetcher using native fetch and AbortController timeout.
@@ -277,16 +278,31 @@ async function generateRankCard({
     const svgOverlayFill = isAnimatedGif ? 'rgba(7, 9, 16, 0.35)' : 'rgba(7, 9, 16, 0.50)';
 
     const safeUsername = String(username || 'User').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    const rkBackdrop = render3DBackdrop({
+        width: 860,
+        height: 240,
+        accent: accentColor || '#5e6ad2',
+        secondary: '#38bdf8',
+        prefix: 'rk3d',
+        floorTilt: 0.64,
+        stars: 24
+    });
+    const rkConstellation = (!isAnimatedGif)
+        ? render3DConstellation({ cx: 765, cy: 130, scale: 0.72, rotOffset: 0.25, accent: accentColor || '#38bdf8', secondary: '#5e6ad2' })
+        : '';
+    const rkHalo = render3DRing({
+        radius: 76,
+        thickness: 1.8,
+        rot: { rx: 1.12, ry: 0.35, rz: 0.18 },
+        cam: { cx: 106, cy: 120, fov: 500, dist: 380 },
+        color: accentColor || '#38bdf8',
+        glowOpacity: 0.7
+    });
 
     const svgString = `
     <svg width="860" height="240" viewBox="0 0 860 240" xmlns="http://www.w3.org/2000/svg" text-rendering="geometricPrecision" shape-rendering="geometricPrecision" image-rendering="optimizeQuality">
         <defs>
-            <linearGradient id="obsidianGlass" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#090a10" />
-                <stop offset="50%" stop-color="#121320" />
-                <stop offset="100%" stop-color="#07080d" />
-            </linearGradient>
-
+            ${rkBackdrop.defs}
             <linearGradient id="dynamicScrimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#05070d" stop-opacity="0.45" />
                 <stop offset="50%" stop-color="#05070d" stop-opacity="0.25" />
@@ -299,20 +315,10 @@ async function generateRankCard({
             </linearGradient>
 
             <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.85" />
-                <stop offset="50%" stop-color="rgba(255,255,255,0.25)" />
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.75" />
+                <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.88" />
+                <stop offset="50%" stop-color="rgba(255,255,255,0.28)" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.78" />
             </linearGradient>
-
-            <radialGradient id="rankGlow1" cx="20%" cy="30%" r="60%">
-                <stop offset="0%" stop-color="rgba(99, 102, 241, 0.18)" />
-                <stop offset="100%" stop-color="transparent" />
-            </radialGradient>
-
-            <radialGradient id="rankGlow2" cx="80%" cy="80%" r="60%">
-                <stop offset="0%" stop-color="rgba(56, 189, 248, 0.14)" />
-                <stop offset="100%" stop-color="transparent" />
-            </radialGradient>
 
             <filter id="crispShadow" x="-30%" y="-30%" width="160%" height="160%">
                 <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000000" flood-opacity="0.95" />
@@ -320,20 +326,15 @@ async function generateRankCard({
             </filter>
 
             <pattern id="bgPattern" width="860" height="240" patternUnits="userSpaceOnUse">
-                ${isAnimatedGif ? `<rect width="860" height="240" fill="url(#dynamicScrimGrad)" />` : `<rect width="860" height="240" fill="url(#obsidianGlass)" />`}
-                <rect width="860" height="240" fill="url(#rankGlow1)" />
-                <rect width="860" height="240" fill="url(#rankGlow2)" />
-                ${(!isAnimatedGif && customBgBase64) ? `<image href="${customBgBase64}" x="0" y="0" width="860" height="240" preserveAspectRatio="xMidYMid slice" />` : ''}
-                ${(!isAnimatedGif && customBgBase64) ? `<rect width="860" height="240" fill="url(#dynamicScrimGrad)" />` : (!isAnimatedGif ? `<rect width="860" height="240" fill="${svgOverlayFill}" />` : '')}
+                ${isAnimatedGif ? `<rect width="860" height="240" fill="url(#dynamicScrimGrad)" />` : `${rkBackdrop.markup}`}
+                ${(!isAnimatedGif && customBgBase64) ? `<image href="${customBgBase64}" x="0" y="0" width="860" height="240" preserveAspectRatio="xMidYMid slice" /><rect width="860" height="240" fill="url(#dynamicScrimGrad)" />` : ''}
             </pattern>
         </defs>
 
-        <!-- Base Shape Fill with Background Pattern -->
+        <!-- Base Shape Fill with True 3D Depth Pattern -->
         ${cardClipSvg}
-        
-        <!-- Subtle Tech Mesh -->
-        <path d="M 0 60 L 860 60 M 0 120 L 860 120 M 0 180 L 860 180" stroke="rgba(255,255,255,0.025)" stroke-width="1"/>
-        <path d="M 215 0 L 215 240 M 430 0 L 430 240 M 645 0 L 645 240" stroke="rgba(255,255,255,0.025)" stroke-width="1"/>
+        ${rkConstellation}
+        ${rkHalo}
 
         <!-- Shape Outline -->
         ${borderSvg}
@@ -529,33 +530,48 @@ async function generateUserIdCard({
     if (showBadges && Array.isArray(badges) && badges.length > 0) titleAndBadges.push(...badges.slice(0, 3));
     const badgesStr = escXmlText(titleAndBadges.length > 0 ? titleAndBadges.join('  •  ') : I18n.tImage(lang, 'img_std_member'));
 
+    const idBackdrop = render3DBackdrop({
+        width,
+        height,
+        accent,
+        secondary: '#38bdf8',
+        prefix: 'id3d',
+        floorTilt: 0.6,
+        stars: 34
+    });
+    const idSeal = render3DConstellation({ cx: 790, cy: 130, scale: 0.92, rotOffset: 0.4, accent, secondary: '#4cb782' });
+    const idBadgeBox = render3DBox({
+        w: 152, h: 152, d: 24,
+        rot: { rx: 0.12, ry: 0.18, rz: 0 },
+        cam: { cx: 114, cy: 162, fov: 640, dist: 500 },
+        baseColor: '#121828',
+        rimColor: accent,
+        edgeOpacity: 0.55
+    });
+
     const svg = `
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#0b0c10" />
-          <stop offset="50%" stop-color="#12141a" />
-          <stop offset="100%" stop-color="#0b0c10" />
-        </linearGradient>
-      </defs>
+      ${idBackdrop.defs}
 
-      <!-- Outer Base Canvas -->
-      <rect width="${width}" height="${height}" rx="20" fill="url(#bgGrad)" stroke="rgba(255,255,255,0.08)" stroke-width="1.5"/>
+      <!-- 3D Spatial Backdrop -->
+      ${idBackdrop.markup}
       ${customBgLayer}
+      ${idSeal}
 
-      <!-- Inner Glass Container -->
-      <rect x="16" y="16" width="${width - 32}" height="${height - 32}" rx="14" fill="rgba(10, 12, 16, 0.58)" stroke="rgba(255, 255, 255, 0.06)" stroke-width="1"/>
+      <!-- Translucent Lit Security Chassis -->
+      <rect x="16" y="16" width="${width - 32}" height="${height - 32}" rx="16" fill="rgba(8, 11, 19, 0.72)" stroke="rgba(255, 255, 255, 0.1)" stroke-width="1.2"/>
 
       <!-- Top Header Bar -->
-      <rect x="16" y="16" width="${width - 32}" height="48" rx="14" fill="rgba(255, 255, 255, 0.03)"/>
-      <line x1="16" y1="64" x2="${width - 16}" y2="64" stroke="rgba(255, 255, 255, 0.06)" stroke-width="1"/>
+      <rect x="16" y="16" width="${width - 32}" height="48" rx="16" fill="rgba(255, 255, 255, 0.035)"/>
+      <line x1="16" y1="64" x2="${width - 16}" y2="64" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1"/>
 
       <!-- Top Header Text -->
-      <text x="36" y="46" font-family="${fontFam}" font-size="13" font-weight="700" fill="#94A3B8" letter-spacing="1">${escXmlText(I18n.tImage(lang, 'img_id_header'))}</text>
-      <text x="${width - 36}" y="46" font-family="${fontFam}" font-size="12" font-weight="600" fill="#64748B" text-anchor="end" letter-spacing="0.5">${escXmlText(I18n.tImage(lang, 'img_verified_pass'))}</text>
+      <text x="36" y="46" font-family="${fontFam}" font-size="13" font-weight="700" fill="#cbd5e1" letter-spacing="1">${escXmlText(I18n.tImage(lang, 'img_id_header'))}</text>
+      <text x="${width - 36}" y="46" font-family="${fontFam}" font-size="12" font-weight="700" fill="#4cb782" text-anchor="end" letter-spacing="0.5">${escXmlText(I18n.tImage(lang, 'img_verified_pass'))}</text>
 
-      <!-- Left Column: Avatar Border -->
-      <rect x="40" y="88" width="148" height="148" rx="18" fill="rgba(255,255,255,0.03)" stroke="${accent}" stroke-width="2"/>
+      <!-- Left Column: Sculpted 3D Avatar Mount -->
+      ${idBadgeBox}
+      <rect x="40" y="88" width="148" height="148" rx="18" fill="rgba(12, 16, 28, 0.45)" stroke="${accent}" stroke-width="2"/>
 
       <!-- Left Column: Clearance Pill -->
       <rect x="40" y="248" width="148" height="28" rx="8" fill="rgba(255, 255, 255, 0.04)" stroke="rgba(255, 255, 255, 0.08)" stroke-width="1"/>

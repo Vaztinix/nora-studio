@@ -1,48 +1,82 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
-const { handleError, handleSuccess } = require('../../utils/embeds');
+const { COLORS, buildEmbedV2Container } = require('../../utils/embeds');
+const { replySmart, preflightDiagnostics, sendWarmModDM, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 const Case = require('../../database/models/Case');
+const GuildSettings = require('../../database/models/GuildSettings');
 
 module.exports = {
     category: 'moderation',
     ephemeral: true,
     data: new SlashCommandBuilder()
         .setName('kick')
-        .setDescription('Kick a user from the server with detailed logging.')
+        .setDescription('Remove a member cleanly with audit case logging and optional DM notice.')
         .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers)
         .setDMPermission(false)
-        .addUserOption(option => option.setName('target').setDescription('The user to kick').setRequired(true))
-        .addStringOption(option => option.setName('reason').setDescription('Reason for the kick')),
-    
+        .addUserOption(option => option.setName('target').setDescription('The member to kick').setRequired(true))
+        .addStringOption(option => option.setName('reason').setDescription('Clear reason for the removal')),
+
     async execute(interaction) {
-        await interaction.deferReply({ ephemeral: true });
         const target = interaction.options.getUser('target');
         const reason = interaction.options.getString('reason') ?? 'No reason provided';
-        
-        if (target.id === interaction.user.id) {
-            return handleError(interaction, 'Action Denied', 'You cannot kick yourself.');
+
+        if (target.id === interaction.user.id || target.id === interaction.client.user.id) {
+            return replySmart(interaction, {
+                tone: 'warning',
+                header: 'Safety Check',
+                title: 'Invalid Target',
+                summary: 'You cannot kick yourself or Nora.',
+                ephemeral: true
+            });
         }
 
         const member = await interaction.guild.members.fetch(target.id).catch(() => null);
-
         if (!member) {
-            return handleError(interaction, 'User Not Found', 'That user is not in this server.');
+            return replySmart(interaction, {
+                tone: 'info',
+                header: 'Member Lookup',
+                title: 'Not in This Community',
+                summary: `<@${target.id}> is not currently a member of **${interaction.guild.name}**.`,
+                ephemeral: true
+            });
         }
-
-        // 🛡️ Owner Immunity Guard
         if (target.id === interaction.guild.ownerId && interaction.user.id !== interaction.guild.ownerId) {
-            return handleError(interaction, 'Owner Security Bypass', 'You cannot physically modify the Server Owner.');
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Owner Immunity',
+                title: 'Action Blocked',
+                summary: 'The community owner cannot be kicked.',
+                ephemeral: true
+            });
         }
-
-        if (!member.kickable) {
-            return handleError(interaction, 'Missing Permissions', `I cannot kick <@${target.id}>. Their roles may be higher or they are the owner.`);
-        }
-
         if (interaction.member.roles.highest.position <= member.roles.highest.position && interaction.guild.ownerId !== interaction.user.id) {
-            return handleError(interaction, 'Hierarchy Error', `You cannot kick <@${target.id}> because their highest role is equal to or higher than yours.`);
+            return replySmart(interaction, {
+                tone: 'warning',
+                header: 'Hierarchy Check',
+                title: 'Target Role Equal or Higher',
+                summary: `<@${target.id}> has a role equal to or above your highest role.`,
+                ephemeral: true
+            });
+        }
+
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            botPermissions: [{ flag: PermissionFlagsBits.KickMembers, label: 'Kick Members' }],
+            targetMember: member
+        });
+        if (!check.ok) return;
+
+        await interaction.deferReply({ ephemeral: true }).catch(() => {});
+        const settings = await GuildSettings.findOne({ where: { guildId: interaction.guild.id } }).catch(() => null);
+        if (!settings || settings.sendModDms !== false) {
+            await sendWarmModDM(target, interaction.guild, {
+                actionTitle: `Removed from ${interaction.guild.name}`,
+                reason,
+                color: COLORS.WARNING
+            });
         }
 
         try {
-            await member.kick(reason);
+            await member.kick(`${reason} (Moderator: ${interaction.user.tag})`);
             const caseRecord = await Case.create({
                 guildId: interaction.guild.id,
                 userId: target.id,
@@ -51,19 +85,43 @@ module.exports = {
                 reason,
                 status: 'active'
             });
-            let responseText = `${target.username} (<@${target.id}>) has been kicked from ${interaction.guild.name}`;
-            if (reason && reason !== 'No reason provided') {
-                responseText += ` for: ${reason}`;
+
+            const modLogId = settings?.modLogChannelId || settings?.loggingChannelId;
+            if (modLogId) {
+                const logChannel = interaction.guild.channels.cache.get(modLogId);
+                if (logChannel) {
+                    const logV2 = buildEmbedV2Container({
+                        color: COLORS.WARNING,
+                        title: `Member Kicked • Case #${caseRecord.id}`,
+                        fields: [
+                            { name: 'Member', value: `${target.tag} (\`${target.id}\`)`, inline: true },
+                            { name: 'Moderator', value: `${interaction.user.tag}`, inline: true },
+                            { name: 'Reason', value: reason }
+                        ],
+                        footer: { text: SIGNATURE_QUOTES.privacy }
+                    });
+                    await logChannel.send({ components: logV2.components, flags: logV2.flags }).catch(() => {});
+                }
             }
 
-            if (interaction.deferred || interaction.replied) {
-                await interaction.editReply({ content: responseText, embeds: [] });
-            } else {
-                await interaction.reply({ content: responseText });
-            }
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Moderation Executed',
+                title: `Kicked ${target.username}`,
+                summary: `<@${target.id}> has been removed from **${interaction.guild.name}**.`,
+                details: [`Audit Case: **#${caseRecord.id}**`, `Reason: ${reason}`],
+                quoteKey: 'privacy',
+                ephemeral: true
+            });
         } catch (error) {
-            console.error(error);
-            await handleError(interaction, 'Execution Error', 'An unexpected error occurred while trying to kick the user.');
+            console.error('[Kick Command Error]:', error);
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Execution Error',
+                title: 'Kick Could Not Complete',
+                summary: 'Please check Kick Members permission and role position, then try again.',
+                ephemeral: true
+            });
         }
-    },
+    }
 };

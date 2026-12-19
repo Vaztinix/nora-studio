@@ -69,9 +69,9 @@ function buildSingleCommandHelp(client, query, guild) {
 
     if (!command) {
         return new EmbedBuilder()
-            .setTitle('🔍 Command Not Found')
-            .setDescription(`No command found matching \`${query}\`.\n\nType \`n!help\` or \`/help\` to browse all available commands by category.`)
-            .setColor(0xED4245);
+            .setTitle('Command Not Found')
+            .setDescription(`No command matched \`${query}\`.\n\nUse \`/help\` or mention \`@Nora help\` to browse commands cleanly.`)
+            .setColor(0xEB5757);
     }
 
     const name = command.data?.name || resolvedName;
@@ -230,169 +230,74 @@ module.exports = {
         };
 
         const getEmbed = (category) => {
+            const { SIGNATURE_QUOTES, PUBLIC_ORIGIN } = require('../../utils/commandUX');
             const embed = new EmbedBuilder()
                 .setColor(getRoleColor())
                 .setTimestamp()
-                .setFooter({ text: `Nora Assistant • Use / or @Nora <command> (prefixes retire Feb 25, 2027)` });
+                .setFooter({ text: `Nora 5.0 • "${SIGNATURE_QUOTES.home}"` });
 
             if (category === 'main') {
-                embed.setTitle('Nora Help & Commands Manual')
+                embed.setTitle('Nora Studio • Command Concierge')
                     .setDescription(
-                        `**Welcome to Nora.** A streamlined community engagement, moderation, and automation assistant.\n\n` +
-                        `• **Commands:** Use **\`/\`** (Slash) or mention **\`@Nora <command>\`**!\n` +
-                        `• **Prefix Policy Update:** Legacy prefixes (\`n!\`, \`n?\`) retire after **February 25, 2027** due to mandatory Discord platform policy — [Slash Commands Guide](https://vaztinix.dev/slash-commands) • [Docs](https://vaztinix.dev/docs#mention-commands).\n` +
-                        `• **Manual:** Type **\`@Nora help <command>\`** or **\`/help\`** for syntax & parameters.\n` +
-                        `• **Web Dashboard:** [vaztinix.dev/dashboard](https://vaztinix.dev/dashboard)\n\n` +
-                        `Select a category below to explore commands.`
+                        `Welcome home! Run any tool via **\`/\` (Slash)** or **\`@Nora <command>\`**—privacy-first with Zero-Access RAM processing.\n\n` +
+                        `• **Quick Lookup:** \`/help command:<name>\` or \`@Nora help <cmd>\`\n` +
+                        `• **Prefix Transition:** Legacy \`n!\` / \`n?\` prefixes retire **Feb 25, 2027** ([Guide](${PUBLIC_ORIGIN}/slash-commands))\n` +
+                        `• **Community Manager:** [vaztinix.dev/dashboard](${PUBLIC_ORIGIN}/dashboard)\n\n` +
+                        `${isMod ? '*(Showing Staff & Member sections based on your server role.)*' : '*(Showing Member sections. Server Staff can use Moderation & Setup categories below.)*'}`
                     )
                     .addFields(
-                        {
-                            name: 'Safety & Moderation',
-                            value: '`/warn`, `/case`, `/ban`, `/tempban`, `/kick`, `/mute`, `/purge`, `/bulkrole`, `/lock`, `/unlock` (or `@Nora <cmd>`)'
-                        },
-                        {
-                            name: 'Profiles, Leveling & AFK',
-                            value: '`/rank`, `/leaderboard`, `/mycard`, `/afk`, `/levelupdms`, `/invites`, `/language`'
-                        },
-                        {
-                            name: 'Counting Game',
-                            value: '`/counting` (`@Nora counting`), sandboxed math parser, records & milestones'
-                        },
-                        {
-                            name: 'Community & Giveaways',
-                            value: '`/giveaway`, `/story`, `/guess`, `/rps`, `/ask`, `/poll`'
-                        },
-                        {
-                            name: 'Server Setup & Verification',
-                            value: '`/setup` (1-Click, CAPTCHA, Reaction, Roblox), Welcomer, AutoMod, Logging'
-                        },
-                        {
-                            name: 'Support & Utility',
-                            value: '`/ticket`, `/apply`, `/avatar`, `/info`, `/ping`, `/translate`, `/invite`'
-                        },
-                        {
-                            name: '🔒 Privacy, Data Sovereignty & Conduct',
-                            value: 'Zero-Access ephemeral RAM processing • `/mycard` inspection & 1-click erase • [vaztinix.dev/legal](https://vaztinix.dev/legal)'
-                        }
+                        ...(isMod ? [
+                            { name: 'Moderation & Safety', value: '`/warn`, `/case`, `/ban`, `/tempban`, `/kick`, `/mute`, `/purge`, `/bulkrole`, `/lock`, `/unlock`' },
+                            { name: 'Setup & Automation', value: '`/setup`, `/verify`, `/activities`, `/adaptiveslowmode`, `/autoresponder`, `/reactionrole`' }
+                        ] : []),
+                        { name: 'Profiles, Leveling & Language', value: '`/rank`, `/leaderboard`, `/mycard`, `/afk`, `/language`, `/invites`, `/translate`' },
+                        { name: 'Voice AI, Games & Giveaways', value: '`/voice-ai`, `/ask`, `/arcade`, `/giveaway`, `/counting`, `/starboard`, `/poll`, `/rps`' },
+                        { name: 'Privacy & Support', value: `\`/ticket\`, \`/info\`, \`/ping\`, \`/premium\`, \`/apply\` • [Privacy Charter](${PUBLIC_ORIGIN}/legal)` }
                     );
             } else if (category === 'privacy') {
-                embed.setTitle('🔒 Nora Privacy & Data Sovereignty Manual')
-                    .setDescription(
-                        'Nora is built upon an uncompromising **Zero-Access Architecture** designed to preserve privacy across all Discord servers.\n\n' +
-                        '**Key Principles & Policies:**'
-                    )
+                embed.setTitle('Zero-Access Privacy & Data Sovereignty')
+                    .setDescription(`*"${SIGNATURE_QUOTES.privacy}"*\nYour community shouldn\'t trade safety for comfort.`)
                     .addFields(
-                        {
-                            name: '🧠 Ephemeral Volatile RAM Processing',
-                            value: '• Messages analyzed for AutoMod, AI chat, or moderation are processed strictly in volatile RAM and immediately discarded.\n' +
-                                '• Nora **never logs, stores, archives, or sells** message content.'
-                        },
-                        {
-                            name: '🗄️ Instant Self-Service Data Control',
-                            value: '• Use **`/mycard`** to inspect every piece of data associated with your user ID.\n' +
-                                '• Click **"Erase Data"** on your card for immediate, permanent, irreversible data erasure without needing to email staff.'
-                        },
-                        {
-                            name: '📋 Expected Community Conduct',
-                            value: '• Users are expected to respect Discord TOS and Community Guidelines.\n' +
-                                '• Malicious exploitation, raid coordination, hate speech, and harassment are strictly prohibited.\n' +
-                                '• Full Legal Center: [vaztinix.dev/legal](https://vaztinix.dev/legal)'
-                        }
+                        { name: 'Ephemeral Volatile RAM (< 4 ms)', value: '• AutoMod, Voice VAD, and vision previews process strictly in RAM and vanish immediately.\n• Nora **never logs, sells, or mines** member chat.' },
+                        { name: '1-Click Self-Service Control', value: `• Run \`/mycard\` anytime to inspect your data or click **Erase Data** immediately.\n• Plain-English 2027 Charter: [vaztinix.dev/legal](${PUBLIC_ORIGIN}/legal)` }
                     );
             } else if (category === 'counting') {
                 embed.setTitle('Counting Game Guide')
-                    .setDescription(
-                        'Nora features a **sequential counting engine** with sandboxed math evaluation, server streak records, contributor leaderboards, and XP rewards.\n\n' +
-                        '**How it works:** Members take turns counting up sequentially in the designated channel. Chat or emojis are ignored, but wrong numbers or counting twice in a row resets the count.'
-                    )
+                    .setDescription('Sequential counting with safe sandbox math evaluation, streak records, and automatic server backups.')
                     .addFields(
-                        {
-                            name: 'Rules & Mechanics',
-                            value: '• Start counting at **1** and increment by **1** with each message.\n' +
-                                '• **Alternating Turns:** You cannot count twice in a row. Another member must count next.\n' +
-                                '• Entering the wrong number or double counting resets the count to **0** while preserving the server record.'
-                        },
-                        {
-                            name: 'Math Expression Support',
-                            value: '• Nora evaluates mathematical expressions safely in a secure sandbox.\n' +
-                                '• Supported operators: `+`, `-`, `*`, `/`, `^` (power), `%` (modulo), and parentheses `( )`.\n' +
-                                '• Examples: `5 + 5` (=10), `10 * 2 + 5` (=25), `(8 - 2) * 4` (=24), `2^4` (=16).'
-                        },
-                        {
-                            name: 'Counting Commands',
-                            value: '• `n!counting` or `/counting stats` — Live count and server records.\n' +
-                                '• `n!counting top` or `/counting leaderboard` — Top counting contributors.\n' +
-                                '• `n!counting rules` — In-chat quick guide.\n' +
-                                '• `n!counting channel <#channel>` — Set counting channel (Staff).\n' +
-                                '• `n!counting reset [count]` — Calibrate count (Staff).'
-                        }
+                        { name: 'Core Rules', value: '• Start at **1** and alternate members each turn.\n• Expressions (`5+5`, `2^4`, `42:7`) work naturally without breaking streaks.' },
+                        { name: 'Commands', value: '`/counting stats`, `/counting leaderboard`, `/counting rules` (`@Nora counting`)' }
                     );
             } else if (category === 'safety') {
-                embed.setTitle('Safety & Moderation Commands')
-                    .setDescription('Tools to keep your server secure, enforce rules, and audit member activity.\n*Type `n!help <command>` for detailed parameters.*')
+                embed.setTitle('Safety & Moderation Suite')
+                    .setDescription('Transparent moderation cases, hierarchy checks, and warm user notices.')
                     .addFields(
-                        { name: '`n!warn <add|view|remove|clear|edit>`', value: 'Manage formal server strikes and auto-moderation thresholds.' },
-                        { name: '`n!case <view|edit|history|resolve>`', value: 'Inspect, edit, and track moderation audit cases.' },
-                        { name: '`n!ban <user> [reason]`', value: 'Permanently ban a member with optional message purge.' },
-                        { name: '`n!tempban <user> <duration> [reason]`', value: 'Temporarily ban a user with automated unban timer.' },
-                        { name: '`n!kick <user> [reason]`', value: 'Kick a member from the server.' },
-                        { name: '`n!timeout <user> <duration> [reason]`', value: 'Timeout / mute a member for up to 28 days.' },
-                        { name: '`n!untimeout <user>`', value: 'Remove an active timeout from a member.' },
-                        { name: '`n!purge <amount>`', value: 'Bulk delete up to 250 recent messages with keyword/user filters.' },
-                        { name: '`n!bulkrole <add|remove|view|cancel>`', value: 'Bulk assign or remove roles from filtered members with live progress & audit logs.' },
-                        { name: '`n!lock` / `n!unlock`', value: 'Lock or unlock the current channel for regular members.' },
-                        { name: '`n!slowmode <seconds>`', value: 'Set static message cooldown interval on the current channel.' },
-                        { name: '`n!adaptiveslowmode <status|enable|disable|config>`', value: 'Automatically regulate channel slowmode (0s quiet, 3s small, 5-10s large velocity).' }
+                        { name: 'Sanctions & Audits', value: '`/warn`, `/case`, `/ban`, `/tempban`, `/kick`, `/mute`, `/unmute`, `/note`, `/user`' },
+                        { name: 'Channel & Role Control', value: '`/purge`, `/lock`, `/unlock`, `/slowmode`, `/adaptiveslowmode`, `/bulkrole`, `/agesuspension`' }
                     );
             } else if (category === 'profile') {
-                embed.setTitle('Profiles, Leveling & AFK Commands')
-                    .setDescription('Member experience points, customized rank cards, and AFK status.')
+                embed.setTitle('Profiles, 3D Rank Cards & AFK')
+                    .setDescription('Personal 3D Rank Cards, global podium leaderboards, Roblox link status, and AFK alerts.')
                     .addFields(
-                        { name: '`n!afk [status]`', value: 'Set AFK status (prefixes `[AFK]` to nickname, notifies on mention, auto-removes on return).' },
-                        { name: '`n!rank [@user]`', value: 'Display current server level, XP progress, and rank card.' },
-                        { name: '`n!leaderboard`', value: 'View server members ranked by total XP (Aliases: `n!lb`, `n!top`).' },
-                        { name: '`n!mycard [@user]`', value: 'Display interactive digital profile pass with stats, badges, and Roblox identity.' },
-                        { name: '`n!levelupdms`', value: 'Toggle direct message notifications upon leveling up.' },
-                        { name: '`n!invites [@user]`', value: 'Check tracked server invites and statistics.' }
+                        { name: 'Identity & Progression', value: '`/rank [@user]`, `/leaderboard`, `/mycard [@user]`, `/afk [status]`, `/levelupdms`, `/invites`' }
                     );
             } else if (category === 'games') {
-                embed.setTitle('Community Games & Giveaways')
-                    .setDescription('Interactive chat activities, games, and giveaway management.')
+                embed.setTitle('Community Games, Giveaways & AI')
+                    .setDescription('Live Voice AI, playful engagement, and cross-device web games.')
                     .addFields(
-                        { name: '`n!giveaway [panel|start|end|reroll|list]`', value: 'Full Giveaway Manager to host, track, and conclude server giveaways.' },
-                        { name: '`n!counting`', value: 'Sequential counting game with math evaluation and milestones.' },
-                        { name: '`n!starboard`', value: 'Starboard system with dynamic star tiers and Hall of Fame.' },
-                        { name: '`n!story`', value: 'Collaborative One Word Story game.' },
-                        { name: '`n!guess <number>`', value: 'Number guessing game against Nora for XP.' },
-                        { name: '`n!rps <choice>`', value: 'Rock Paper Scissors with optional XP bets.' },
-                        { name: '`n!ask <prompt>`', value: 'Guidance and feature explanations from Nora.' },
-                        { name: '`n!poll <question>`', value: 'Create interactive voting polls.' }
+                        { name: 'Interactive Features', value: '`/voice-ai`, `/ask`, `/arcade`, `/giveaway`, `/starboard`, `/story`, `/guess`, `/rps`, `/wordbomb`, `/trivia`, `/poll`' }
                     );
             } else if (category === 'setup') {
-                embed.setTitle('Setup & Verification Commands')
-                    .setDescription('Configure server features, automated verification gates, and logging.')
+                embed.setTitle('Setup, Verification & Onboarding')
+                    .setDescription('Configure gates cleanly inside Discord or remotely in Community Manager.')
                     .addFields(
-                        { name: '`n!setup`', value: 'Open the full server configuration menu (Manage Server only).' },
-                        { name: '`n!setup verify`', value: 'Configure Verification: 1-Click Button, CAPTCHA, Reaction, or Roblox.' },
-                        { name: '`n!setup welcomer`', value: 'Configure automated welcome cards, channel, and auto-roles.' },
-                        { name: '`n!setup leveling`', value: 'Configure chat/voice XP rates, level-up channels, and rewards.' },
-                        { name: '`n!setup automod`', value: 'Configure filters for profanity, slurs, spam, and invite links.' },
-                        { name: '`n!setup logging`', value: 'Route audit logs across dedicated channels.' }
+                        { name: 'Setup Entry Points', value: '`/setup dashboard`, `/setup verify`, `/setup welcomer`, `/setup automod`, `/setup leveling`, `/setup logging`, `/setup ai`' }
                     );
             } else if (category === 'utility') {
-                embed.setTitle('Support & Utilities')
-                    .setDescription('Support tickets, applications, translations, and bot information.')
+                embed.setTitle('Support, Translation & Tools')
+                    .setDescription(`*"${SIGNATURE_QUOTES.global}"*`)
                     .addFields(
-                        { name: '`n!ticket`', value: 'Open a private support ticket with server staff.' },
-                        { name: '`n!apply`', value: 'Submit custom application forms for server positions.' },
-                        { name: '`n!verify link <username>`', value: 'Link Roblox account to gain verified server roles.' },
-                        { name: '`n!verify check`', value: 'Finalize Roblox verification check.' },
-                        { name: '`n!roblox profile <user>`', value: 'Inspect a Roblox user avatar and profile.' },
-                        { name: '`n!avatar [@user]`', value: 'View high-resolution user avatars (Alias: `n!pfp`).' },
-                        { name: '`n!info`', value: 'View Nora uptime, health metrics, and server count.' },
-                        { name: '`n!ping`', value: 'Test Discord Gateway WebSocket ping and REST API latency.' },
-                        { name: '`n!translate <text>`', value: 'Translate text across 100+ languages.' },
-                        { name: '`n!invite`', value: 'Official invite link for Nora Bot.' }
+                        { name: 'Daily Utilities', value: '`/ticket`, `/apply`, `/roblox`, `/verify`, `/language`, `/translate`, `/info`, `/ping`, `/premium`, `/invite`, `/time`' }
                     );
             }
             return embed;

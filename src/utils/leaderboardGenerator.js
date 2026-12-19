@@ -1,5 +1,6 @@
 const sharp = require('sharp');
 const { getTotalXPForLevel } = require('./noraLeveling');
+const { render3DBackdrop, render3DBox, render3DRing } = require('./nora3dCardEngine');
 
 function escXml(str) {
     return String(str || '')
@@ -59,37 +60,59 @@ function renderPodiumSlot(user, xCenter, yBase, pillarHeight, pillarWidth, avata
     const I18n = require('./i18n');
     const fontFam = I18n.getSvgFontFamily();
     const rHalf = Math.round(avatarSize / 2);
-    const avTop = yBase - pillarHeight - avatarSize - 14;
+    const avTop = yBase - pillarHeight - avatarSize - 18;
     const avLeft = Math.round(xCenter - rHalf);
-    const pillarX = Math.round(xCenter - pillarWidth / 2);
     const pillarY = yBase - pillarHeight;
     const safeName = escXml(String(user.username || 'User').slice(0, 16));
     const safeXp = Number(user.totalXp || 0).toLocaleString();
     const lvlLabel = escXml(I18n.tImage(lang, 'img_lvl_short', { level: user.level || 0 }));
 
+    // Sculpted 3D extruded monolith pedestal rendered via 3D perspective engine
+    const cam3d = { cx: xCenter, cy: pillarY + pillarHeight * 0.52, fov: 620, dist: 500 };
+    const monolithSvg = render3DBox({
+        w: pillarWidth - 28,
+        h: pillarHeight - 10,
+        d: 68,
+        center: { x: 0, y: 0, z: 0 },
+        rot: { rx: 0.14, ry: user.rank === 2 ? 0.24 : (user.rank === 3 ? -0.24 : 0.08), rz: 0 },
+        cam: cam3d,
+        baseColor: user.rank === 1 ? '#1e2136' : '#141928',
+        rimColor: ringColor,
+        edgeOpacity: 0.65,
+        faceOpacity: 0.96
+    });
+    const haloRing = render3DRing({
+        radius: avatarSize * 0.68,
+        thickness: 1.8,
+        rot: { rx: 1.18, ry: user.rank === 2 ? 0.35 : -0.35, rz: 0.1 },
+        cam: { cx: xCenter, cy: avTop + rHalf, fov: 560, dist: 420 },
+        color: ringColor,
+        glowOpacity: 0.65
+    });
+
     return `
     <g>
-        <!-- Pedestal Pillar -->
-        <rect x="${pillarX}" y="${pillarY}" width="${pillarWidth}" height="${pillarHeight}" rx="12" fill="#141720" stroke="${ringColor}" stroke-opacity="0.45" stroke-width="1.5"/>
-        <rect x="${pillarX}" y="${pillarY}" width="${pillarWidth}" height="5" rx="2.5" fill="${ringColor}"/>
+        <!-- True 3D Extruded Pedestal Monolith -->
+        ${monolithSvg}
+        ${haloRing}
 
-        <!-- Avatar & Rank Ring -->
+        <!-- Avatar & Illuminated Ring -->
         ${avatarBase64 ? `
         <image href="${avatarBase64}" x="${avLeft}" y="${avTop}" width="${avatarSize}" height="${avatarSize}" />
         ` : `
-        <circle cx="${xCenter}" cy="${avTop + rHalf}" r="${rHalf}" fill="#1b1f2b" />
-        <text x="${xCenter}" y="${avTop + rHalf + 6}" font-family="${fontFam}" font-size="20" font-weight="800" fill="${ringColor}" text-anchor="middle">#${user.rank}</text>
+        <circle cx="${xCenter}" cy="${avTop + rHalf}" r="${rHalf}" fill="#171c2b" />
+        <text x="${xCenter}" y="${avTop + rHalf + 7}" font-family="${fontFam}" font-size="20" font-weight="800" fill="${ringColor}" text-anchor="middle">#${user.rank}</text>
         `}
-        <circle cx="${xCenter}" cy="${avTop + rHalf}" r="${rHalf}" fill="none" stroke="${ringColor}" stroke-width="2.5" />
+        <circle cx="${xCenter}" cy="${avTop + rHalf}" r="${rHalf}" fill="none" stroke="${ringColor}" stroke-width="2.6" />
 
-        <!-- Rank Pill Overlapping Pedestal Top -->
-        <rect x="${xCenter - 46}" y="${pillarY - 12}" width="92" height="22" rx="11" fill="${badgeBg}" stroke="${ringColor}" stroke-width="1.2"/>
+        <!-- Floating Rank Crest Above Monolith -->
+        <rect x="${xCenter - 48}" y="${pillarY - 12}" width="96" height="22" rx="11" fill="#090c14" stroke="${ringColor}" stroke-width="1.4"/>
         <text x="${xCenter}" y="${pillarY + 3}" font-family="${fontFam}" font-size="10.5" font-weight="800" fill="${ringColor}" text-anchor="middle">${escXml(labelText)}</text>
 
-        <!-- Pedestal User Info -->
-        <text x="${xCenter}" y="${pillarY + 32}" font-family="${fontFam}" font-size="15" font-weight="800" fill="#f7f8f8" text-anchor="middle">@${safeName}</text>
-        <text x="${xCenter}" y="${pillarY + 52}" font-family="${fontFam}" font-size="12" font-weight="700" fill="${ringColor}" text-anchor="middle">${lvlLabel}</text>
-        <text x="${xCenter}" y="${pillarY + 70}" font-family="${fontFam}" font-size="12" font-weight="600" fill="#94a3b8" text-anchor="middle">${safeXp} XP</text>
+        <!-- Clean Scannable Identity Readout -->
+        <text x="${xCenter}" y="${pillarY + 34}" font-family="${fontFam}" font-size="15.5" font-weight="800" fill="#f8fafc" text-anchor="middle">@${safeName}</text>
+        <text x="${xCenter}" y="${pillarY + 54}" font-family="${fontFam}" font-size="12" font-weight="700" fill="${ringColor}" text-anchor="middle">${lvlLabel}</text>
+        <text x="${xCenter}" y="${pillarY + 73}" font-family="${fontFam}" font-size="12" font-weight="600" fill="#cbd5e1" text-anchor="middle">${safeXp} XP</text>
     </g>
     `;
 }
@@ -192,23 +215,33 @@ async function generateLeaderboard({ guildName, page, totalPages, users, bgColor
     const headerTitle = escXml(I18n.tImage(lang, 'img_lb_title'));
     const pageLabel = escXml(I18n.tImage(lang, 'img_lb_page', { p: page, t: totalPages }));
     const footerLabel = escXml(I18n.tImage(lang, 'img_lb_footer'));
+    const backdrop = render3DBackdrop({
+        width,
+        height: totalHeight,
+        accent: accentColor || '#38bdf8',
+        secondary: '#5e6ad2',
+        prefix: 'lb3d',
+        floorTilt: 0.56,
+        stars: 28
+    });
 
     const svgString = `
     <svg width="${width}" height="${totalHeight}" viewBox="0 0 ${width} ${totalHeight}" xmlns="http://www.w3.org/2000/svg">
-        <rect width="${width}" height="${totalHeight}" rx="18" fill="#090a0e" stroke="#20232e" stroke-width="1.5" />
+        ${backdrop.defs}
+        ${backdrop.markup}
 
         <!-- Top Header -->
         <rect x="36" y="26" width="5" height="44" rx="2.5" fill="${escXml(accentColor)}" />
-        <text x="52" y="48" font-family="${fontFam}" font-size="22" font-weight="800" fill="#f7f8f8" letter-spacing="-0.3">${headerTitle}</text>
+        <text x="52" y="48" font-family="${fontFam}" font-size="22" font-weight="800" fill="#f8fafc" letter-spacing="-0.3">${headerTitle}</text>
         <text x="52" y="68" font-family="${fontFam}" font-size="11" font-weight="700" fill="${escXml(accentColor)}" letter-spacing="0.8">${safeGuildHeader}</text>
 
-        <rect x="688" y="32" width="136" height="30" rx="8" fill="#13161f" stroke="#252936" stroke-width="1"/>
-        <text x="756" y="51" font-family="${fontFam}" font-size="10.5" font-weight="700" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">${pageLabel}</text>
+        <rect x="688" y="32" width="136" height="30" rx="8" fill="#0d111b" stroke="#2a3248" stroke-width="1.2"/>
+        <text x="756" y="51" font-family="${fontFam}" font-size="10.5" font-weight="700" fill="#cbd5e1" text-anchor="middle" letter-spacing="0.5">${pageLabel}</text>
 
         ${podiumSvg}
         ${svgRows}
 
-        <text x="430" y="${totalHeight - 16}" font-family="${fontFam}" font-size="10" font-weight="600" fill="#64748b" text-anchor="middle" letter-spacing="0.8">${footerLabel}</text>
+        <text x="430" y="${totalHeight - 16}" font-family="${fontFam}" font-size="10" font-weight="600" fill="#94a3b8" text-anchor="middle" letter-spacing="0.8">${footerLabel}</text>
     </svg>
     `.trim();
 

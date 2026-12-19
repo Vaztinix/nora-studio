@@ -1,36 +1,26 @@
-const { 
-    SlashCommandBuilder, 
-    EmbedBuilder, 
-    ActionRowBuilder, 
-    ButtonBuilder, 
-    ButtonStyle, 
-    PermissionFlagsBits 
-} = require('discord.js');
-const { handleError } = require('../../utils/embeds');
+const { SlashCommandBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require('discord.js');
+const { replySmart, preflightDiagnostics, SIGNATURE_QUOTES, PUBLIC_ORIGIN } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'utility',
     data: new SlashCommandBuilder()
         .setName('invite')
-        .setDescription('Generate a customized server invite link or invite Nora to your own Discord server.')
+        .setDescription('Generate a custom community invite link or add Nora to another Discord server.')
         .setContexts(0, 1, 2)
         .setIntegrationTypes(0, 1)
         .setDMPermission(true)
-        .addStringOption(option =>
-            option.setName('type')
+        .addStringOption(opt =>
+            opt.setName('type')
                 .setDescription('Type of invite link to generate')
                 .addChoices(
-                    { name: 'Invite Nora to a Server (Bot OAuth2 Link)', value: 'bot' },
-                    { name: 'Create Channel / Server Invite Link', value: 'channel' }
+                    { name: 'Invite Nora to a Community (OAuth2)', value: 'bot' },
+                    { name: 'Create Server / Channel Invite Link', value: 'channel' }
                 )
                 .setRequired(false)
         )
-        .addIntegerOption(option =>
-            option.setName('max_uses')
-                .setDescription('Max uses for channel invite (0 for unlimited)')
-                .setRequired(false))
-        .addStringOption(option =>
-            option.setName('expiry')
+        .addIntegerOption(opt => opt.setName('max_uses').setDescription('Max uses for channel invite (0 for unlimited)').setRequired(false))
+        .addStringOption(opt =>
+            opt.setName('expiry')
                 .setDescription('How long until the channel invite expires')
                 .addChoices(
                     { name: '30 Minutes', value: '1800' },
@@ -41,7 +31,8 @@ module.exports = {
                     { name: '7 Days', value: '604800' },
                     { name: 'Permanent (Never Expires)', value: '0' }
                 )
-                .setRequired(false)),
+                .setRequired(false)
+        ),
 
     async execute(interaction) {
         const { checkAndAwardEgg } = require('../../utils/easterEggSystem');
@@ -51,108 +42,71 @@ module.exports = {
         const botId = interaction.client.user.id;
         const botInviteUrl = `https://discord.com/oauth2/authorize?client_id=${botId}&permissions=1102464543799&integration_type=0&scope=bot+applications.commands`;
 
-        // -------------------------------------------------------------
-        // Option 1: Bot Invite Link
-        // -------------------------------------------------------------
         if (type === 'bot' || !interaction.guild) {
-            const embed = new EmbedBuilder()
-                .setAuthor({ 
-                    name: 'Nora Assistant', 
-                    iconURL: interaction.client.user.displayAvatarURL() 
-                })
-                .setTitle('Add Nora to Your Server')
-                .setColor(0x5865F2)
-                .setDescription(
-                    'Invite Nora to manage moderation, leveling rank cards, tickets, anti-raid defenses, and community utilities.'
-                )
-                .addFields(
-                    {
-                        name: 'Permissions',
-                        value: '• **Administrator** (recommended for full automod and channel locking)\n• Or select individual moderation permissions on the Discord authorization page.'
-                    },
-                    {
-                        name: 'Setup',
-                        value: 'Once invited, configure modules at [vaztinix.dev/dashboard](https://vaztinix.dev/dashboard) or run `/setup` in any channel.'
-                    }
-                )
-                .setFooter({ text: 'Nora Assistant • vaztinix.dev' })
-                .setTimestamp();
-
-            const row = new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setLabel('Add to Server')
-                    .setURL(botInviteUrl)
-                    .setStyle(ButtonStyle.Link),
-                new ButtonBuilder()
-                    .setLabel('Support Server')
-                    .setURL('https://discord.gg/m9WPYV287q')
-                    .setStyle(ButtonStyle.Link),
-                new ButtonBuilder()
-                    .setLabel('Dashboard')
-                    .setURL('https://vaztinix.dev/dashboard')
-                    .setStyle(ButtonStyle.Link)
-            );
-
-            return await interaction.reply({ embeds: [embed], components: [row] });
+            return replySmart(interaction, {
+                tone: 'info',
+                header: 'Welcome to Nora Studio',
+                title: 'Add Nora to Your Community',
+                summary: `*"${SIGNATURE_QUOTES.home}"*\nPrivacy-first moderation, 3D Rank Cards, Voice AI, Roblox Open Cloud, and 11-language parity—free without paywalled safety.`,
+                details: [
+                    '**Recommended Permissions:** Standard moderation & channel safety (Zero message chat logging).',
+                    '**Instant Onboarding:** Run `/setup` or open Community Manager after inviting.'
+                ],
+                quoteKey: 'worth',
+                actions: [
+                    new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setLabel('Add Nora to Community').setURL(botInviteUrl).setStyle(ButtonStyle.Link),
+                        new ButtonBuilder().setLabel('Explore Features').setURL(PUBLIC_ORIGIN).setStyle(ButtonStyle.Link)
+                    )
+                ],
+                ephemeral: false
+            });
         }
 
-        // -------------------------------------------------------------
-        // Option 2: Channel Invite Link
-        // -------------------------------------------------------------
+        const check = await preflightDiagnostics(interaction, {
+            requireGuild: true,
+            botPermissions: [{ flag: PermissionFlagsBits.CreateInstantInvite, label: 'Create Invite' }]
+        });
+        if (!check.ok) return;
+
         const maxUses = interaction.options.getInteger('max_uses') || 0;
-        const expirySeconds = parseInt(interaction.options.getString('expiry') || '86400');
-
-        if (!interaction.guild.members.me.permissions.has(PermissionFlagsBits.CreateInstantInvite)) {
-            return handleError(interaction, 'Missing Permissions', 'I lack the **Create Instant Invite** permission in this channel.');
-        }
+        const expirySeconds = parseInt(interaction.options.getString('expiry') || '86400', 10);
 
         try {
             const invite = await interaction.channel.createInvite({
                 maxAge: expirySeconds,
-                maxUses: maxUses,
+                maxUses,
                 unique: true,
                 reason: `Requested by ${interaction.user.tag}`
             });
-
-            const expiryChoices = {
-                '1800': '30 Minutes',
-                '3600': '1 Hour',
-                '21600': '6 Hours',
-                '43200': '12 Hours',
-                '86400': '24 Hours',
-                '604800': '7 Days',
-                '0': 'Permanent'
-            };
-            const expiryDisplay = expiryChoices[expirySeconds.toString()] || '24 Hours';
-
-            const embed = new EmbedBuilder()
-                .setAuthor({ name: interaction.guild.name, iconURL: interaction.guild.iconURL() })
-                .setTitle('Server Invite Link')
-                .setColor(0x5865F2)
-                .setDescription(`An invite link to <#${interaction.channel.id}> has been created.`)
-                .addFields(
-                    { name: 'Invite URL', value: `\`${invite.url}\``, inline: false },
-                    { name: 'Expiration', value: expiryDisplay, inline: true },
-                    { name: 'Max Uses', value: maxUses === 0 ? 'Unlimited' : `${maxUses} user(s)`, inline: true }
-                )
-                .setFooter({ text: `Created by ${interaction.user.tag}` })
-                .setTimestamp();
-
-            const row = new ActionRowBuilder().addComponents(
-                new ButtonBuilder()
-                    .setLabel('Open Link')
-                    .setURL(invite.url)
-                    .setStyle(ButtonStyle.Link),
-                new ButtonBuilder()
-                    .setLabel('Invite Nora Bot')
-                    .setURL(botInviteUrl)
-                    .setStyle(ButtonStyle.Link)
-            );
-
-            await interaction.reply({ embeds: [embed], components: [row] });
+            const expiryMap = { '1800': '30 Minutes', '3600': '1 Hour', '21600': '6 Hours', '43200': '12 Hours', '86400': '24 Hours', '604800': '7 Days', '0': 'Permanent' };
+            return replySmart(interaction, {
+                tone: 'success',
+                header: interaction.guild.name,
+                title: 'Community Invite Ready',
+                summary: `Shareable link for <#${interaction.channel.id}>:\n${invite.url}`,
+                details: [
+                    `Expiration: **${expiryMap[String(expirySeconds)] || '24 Hours'}**`,
+                    `Max Uses: **${maxUses === 0 ? 'Unlimited' : `${maxUses} member(s)`}**`
+                ],
+                quoteKey: 'home',
+                actions: [
+                    new ActionRowBuilder().addComponents(
+                        new ButtonBuilder().setLabel('Open Invite').setURL(invite.url).setStyle(ButtonStyle.Link),
+                        new ButtonBuilder().setLabel('Community Manager').setURL(`${PUBLIC_ORIGIN}/dashboard`).setStyle(ButtonStyle.Link)
+                    )
+                ],
+                ephemeral: false
+            });
         } catch (error) {
-            console.error('Error creating invite:', error);
-            await handleError(interaction, 'Creation Failed', 'Failed to generate the invite link. Please check channel permissions.');
+            console.error('[Invite Error]:', error);
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Invite Creation Check',
+                title: 'Could Not Create Channel Invite',
+                summary: 'Ensure Nora has **Create Invite** enabled on this specific channel.',
+                ephemeral: true
+            });
         }
-    },
+    }
 };

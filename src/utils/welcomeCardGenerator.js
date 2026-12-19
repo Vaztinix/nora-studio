@@ -1,4 +1,5 @@
 const sharp = require('sharp');
+const { render3DBackdrop, render3DConstellation, render3DRing } = require('./nora3dCardEngine');
 
 /**
  * Escapes characters for safe inclusion in SVG text and attributes.
@@ -291,15 +292,31 @@ async function generateWelcomeCard({
         { guild: safeGuildName.toUpperCase(), count: totalMembers.toLocaleString() }
     ));
 
-    // 7. Compose SVG String with Centered Layout
+    const wcBackdrop = render3DBackdrop({
+        width,
+        height,
+        accent: accentColor,
+        secondary: isExit ? '#7c3aed' : '#38bdf8',
+        prefix: 'wc3d',
+        floorTilt: 0.62,
+        stars: 30
+    });
+    const wcPortalLeft = render3DConstellation({ cx: 132, cy: 136, scale: 0.78, rotOffset: -0.3, accent: accentColor, secondary: '#38bdf8' });
+    const wcPortalRight = render3DConstellation({ cx: width - 132, cy: 136, scale: 0.78, rotOffset: 0.5, accent: '#38bdf8', secondary: accentColor });
+    const wcAvatarOrbit = render3DRing({
+        radius: 82,
+        thickness: 2.1,
+        rot: { rx: 1.15, ry: 0.28, rz: 0.14 },
+        cam: { cx: centerX, cy: 116, fov: 560, dist: 420 },
+        color: accentColor,
+        glowOpacity: 0.78
+    });
+
+    // 7. Compose SVG String with True 3D Arrival Portal
     const svgString = `
     <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
         <defs>
-            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="${bgColor || '#080a12'}" />
-                <stop offset="50%" stop-color="#0c101c" />
-                <stop offset="100%" stop-color="#05070c" />
-            </linearGradient>
+            ${wcBackdrop.defs}
 
             <radialGradient id="avatarGlow" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stop-color="${accentColor}" stop-opacity="0.65" />
@@ -335,17 +352,18 @@ async function generateWelcomeCard({
         </defs>
 
         <g clip-path="url(#cardClip)">
-            <!-- Base Canvas Fill -->
-            <rect width="${width}" height="${height}" fill="url(#bgGrad)" />
+            <!-- 3D Spatial Backdrop Fill -->
+            ${wcBackdrop.markup}
 
             <!-- Optional Server Background Image -->
             ${customBgBase64 ? `
             <image href="${customBgBase64}" x="0" y="0" width="${width}" height="${height}" preserveAspectRatio="xMidYMid slice" />
-            <rect width="${width}" height="${height}" fill="rgba(6, 8, 14, 0.55)" />
+            <rect width="${width}" height="${height}" fill="rgba(6, 8, 14, 0.52)" />
             ` : ''}
 
-            <!-- Tech Geometric Pattern Overlay -->
-            <rect width="${width}" height="${height}" fill="url(#bgPattern)" />
+            ${wcPortalLeft}
+            ${wcPortalRight}
+            ${wcAvatarOrbit}
 
             <!-- Top Status Pill -->
             <rect x="340" y="20" width="180" height="24" rx="12" fill="rgba(255, 255, 255, 0.06)" stroke="rgba(255, 255, 255, 0.12)" stroke-width="1" />
@@ -383,9 +401,9 @@ async function generateWelcomeCard({
                 ${safeSubtext}
             </text>
 
-            <!-- Nora Studios Zero-Access Security Tag -->
-            <text x="${centerX}" y="336" text-anchor="middle" font-family="${fontFam}" font-size="10" font-weight="700" fill="rgba(255, 255, 255, 0.26)" letter-spacing="1.5">
-                NORA STUDIOS • PRIVACY FIRST
+            <!-- Warm Nora Studio Home Signature -->
+            <text x="${centerX}" y="338" text-anchor="middle" font-family="${fontFam}" font-size="10.5" font-weight="700" fill="rgba(255, 255, 255, 0.45)" letter-spacing="0.8">
+                ${isExit ? 'NORA STUDIOS • PRIVACY FIRST' : 'BUILT TO FEEL LIKE HOME • NORA STUDIOS'}
             </text>
 
             <!-- Outer Shaped Border -->

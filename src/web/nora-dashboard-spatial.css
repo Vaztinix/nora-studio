@@ -1,0 +1,298 @@
+/* ============================================================================
+   Nora 5.0 Spatial Dashboard System — Ground-Up Visual, Typography & 3D Pass
+   ============================================================================ */
+
+:root {
+  --ns-bg-canvas: #07080d;
+  --ns-bg-stage: rgba(13, 16, 25, 0.86);
+  --ns-bg-elevated: rgba(18, 22, 34, 0.92);
+  --ns-border: rgba(255, 255, 255, 0.1);
+  --ns-border-iris: rgba(94, 106, 210, 0.34);
+  --ns-border-cyan: rgba(56, 189, 248, 0.32);
+  --ns-text: #f8fafc;
+  --ns-text-soft: #cbd5e1;
+  --ns-text-muted: #94a3b8;
+}
+
+/* Effortless readability across all 5 hub views & 24 Community Manager tabs */
+body {
+  background: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(56, 189, 248, 0.08), transparent 65%), var(--ns-bg-canvas);
+}
+
+.view-panel,
+#view-config {
+  font-size: 14.5px;
+  line-height: 1.62;
+}
+
+/* Spatial Atrium Banners injected cleanly per top-level view */
+.nora-dash-spatial-atrium {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(240px, 0.75fr);
+  gap: 24px;
+  align-items: center;
+  padding: 26px 30px;
+  margin-bottom: 26px;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 86% 20%, rgba(56, 189, 248, 0.16), transparent 52%),
+    radial-gradient(circle at 12% 85%, rgba(94, 106, 210, 0.14), transparent 55%),
+    linear-gradient(148deg, rgba(16, 20, 32, 0.94), rgba(8, 10, 16, 0.97));
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.nora-dash-spatial-atrium.compact {
+  grid-template-columns: 1fr;
+  padding: 22px 26px;
+  gap: 12px;
+}
+
+.nora-dash-spatial-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--nora-font-mono, 'Roboto Mono', monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin-bottom: 8px;
+}
+
+.nora-dash-spatial-title {
+  margin: 0 0 8px;
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.nora-dash-spatial-quote {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: rgba(56, 189, 248, 0.07);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.nora-dash-3d-pod {
+  position: relative;
+  height: 196px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.15), rgba(7, 9, 14, 0.96));
+  border: 1px solid rgba(125, 211, 252, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.nora-dash-3d-pod canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Greeting Server Cards: 3D Hover Depth & Clean Spacing */
+#view-greeting .servers-grid,
+.servers-grid {
+  gap: 20px !important;
+}
+
+#view-greeting .server-card {
+  border-radius: 18px !important;
+  padding: 20px !important;
+  background: linear-gradient(155deg, rgba(18, 22, 34, 0.9), rgba(10, 12, 18, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease !important;
+  transform-style: preserve-3d;
+}
+
+#view-greeting .server-card:hover {
+  border-color: rgba(56, 189, 248, 0.42) !important;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.62), 0 0 28px rgba(56, 189, 248, 0.12) !important;
+}
+
+/* Settings Sub-Navigation Bar inside #view-prefs */
+.nora-prefs-subnav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(13, 16, 25, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nora-prefs-subbtn {
+  padding: 10px 16px;
+  border-radius: 11px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nora-prefs-subbtn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.nora-prefs-subbtn.active {
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(94, 106, 210, 0.22));
+  border-color: rgba(125, 211, 252, 0.36);
+}
+
+/* Community Manager Sidebar & Tab Panes: Relaxed Spacing, Clear Typography */
+#view-config .config-header {
+  border-radius: 20px !important;
+  padding: 20px 24px !important;
+  margin-bottom: 22px !important;
+  background: linear-gradient(145deg, rgba(16, 20, 32, 0.92), rgba(9, 11, 17, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.48) !important;
+}
+
+#view-config .config-sidebar {
+  border-radius: 20px !important;
+  padding: 16px !important;
+  background: linear-gradient(160deg, rgba(13, 16, 25, 0.92), rgba(8, 10, 15, 0.96)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+#view-config .config-sidebar .tab-btn,
+#view-config .config-sidebar .side-item {
+  font-size: 0.88rem !important;
+  padding: 10px 13px !important;
+  border-radius: 11px !important;
+  margin-bottom: 4px !important;
+  line-height: 1.4 !important;
+  color: #cbd5e1;
+  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+#view-config .config-sidebar .tab-btn:hover,
+#view-config .config-sidebar .side-item:hover {
+  transform: translateX(3px);
+  color: #ffffff;
+}
+
+#view-config .config-sidebar .tab-btn.active,
+#view-config .config-sidebar .side-item.active {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(94, 106, 210, 0.16)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.34) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(56, 189, 248, 0.12);
+}
+
+#view-config .tab-content {
+  padding: 4px 2px !important;
+}
+
+#view-config .tab-content .panel,
+#view-config .tab-content .overview-accordion-card,
+#view-prefs .panel,
+#view-notifications .panel,
+#view-profile .panel {
+  border-radius: 18px !important;
+  padding: 24px 26px !important;
+  margin-bottom: 22px !important;
+  background: linear-gradient(155deg, rgba(16, 19, 30, 0.88), rgba(10, 12, 18, 0.94)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+}
+
+#view-config .tab-content .row,
+#view-prefs .row {
+  min-height: 50px;
+  padding: 13px 16px !important;
+  border-radius: 12px;
+  gap: 16px;
+}
+
+#view-config .tab-content label,
+#view-prefs label {
+  font-size: 0.88rem !important;
+  color: #e2e8f0 !important;
+  font-weight: 500;
+}
+
+#view-config .tab-content input[type="text"],
+#view-config .tab-content input[type="number"],
+#view-config .tab-content select,
+#view-config .tab-content textarea,
+#view-prefs input[type="text"],
+#view-prefs input[type="number"],
+#view-prefs select {
+  min-height: 42px;
+  font-size: 0.9rem !important;
+  padding: 10px 13px !important;
+  border-radius: 11px !important;
+}
+
+/* Light theme preservation */
+body.theme-light .nora-dash-spatial-atrium,
+body.theme-light #view-config .tab-content .panel,
+body.theme-light #view-prefs .panel,
+body.theme-light #view-notifications .panel,
+body.theme-light #view-profile .panel,
+body.theme-light #view-greeting .server-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  color: #0f172a !important;
+}
+
+body.theme-light .nora-dash-spatial-title,
+body.theme-light #view-config .tab-content label,
+body.theme-light #view-prefs label {
+  color: #0f172a !important;
+}
+
+body.theme-light .nora-dash-spatial-quote {
+  background: rgba(56, 189, 248, 0.12);
+  color: #0369a1;
+}
+
+/* Embedded 3D Voice AI Stage inside #tab-ai */
+.nora-tab-ai-3d-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(240px, 0.85fr);
+  gap: 20px;
+  align-items: center;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.16), transparent 55%), rgba(10, 13, 21, 0.94);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+@media (max-width: 920px) {
+  .nora-dash-spatial-atrium,
+  .nora-tab-ai-3d-stage {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  #view-config .tab-content .panel,
+  #view-prefs .panel,
+  #view-notifications .panel,
+  #view-profile .panel {
+    padding: 18px 16px !important;
+  }
+}

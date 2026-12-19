@@ -1,9 +1,9 @@
 {
   "version": "5.0.0",
-  "trainedAt": "2026-12-19T22:01:23.915Z",
+  "trainedAt": "2026-12-19T22:43:39.375Z",
   "commandCount": 72,
   "documentCount": 101,
-  "lexiconCount": 1034,
+  "lexiconCount": 1041,
   "documents": [
     {
       "id": "nora_train_1",
@@ -60,7 +60,7 @@
         "filter": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_2",
@@ -126,7 +126,7 @@
         "theme": 1,
         "stop": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_3",
@@ -192,7 +192,7 @@
         "accent": 1,
         "white": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_4",
@@ -239,7 +239,7 @@
         "task": 1,
         "card": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_5",
@@ -305,7 +305,7 @@
         "configure": 1,
         "accent": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_6",
@@ -355,7 +355,7 @@
         "show": 1,
         "black": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_7",
@@ -412,7 +412,7 @@
         "groups": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_8",
@@ -463,7 +463,7 @@
         "guilds": 1,
         "embed": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_9",
@@ -539,7 +539,7 @@
         "card": 1,
         "multiplier": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_10",
@@ -595,7 +595,7 @@
         "show": 1,
         "title": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_11",
@@ -645,7 +645,7 @@
         "show": 1,
         "box": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_12",
@@ -694,7 +694,7 @@
         "set": 1,
         "update": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_13",
@@ -749,7 +749,7 @@
         "stats": 1,
         "status": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_14",
@@ -801,7 +801,7 @@
         "message": 1,
         "card": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_15",
@@ -870,7 +870,7 @@
         "schedule": 1,
         "start": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_16",
@@ -924,7 +924,7 @@
         "commands": 1,
         "box": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_17",
@@ -980,7 +980,7 @@
         "filter": 1,
         "message": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_18",
@@ -1027,7 +1027,7 @@
         "undo": 1,
         "antiraid": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_19",
@@ -1073,7 +1073,7 @@
         "portuguese": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_20",
@@ -1118,7 +1118,7 @@
         "command": 1,
         "italian": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_21",
@@ -1164,7 +1164,7 @@
         "безопасность": 1,
         "настройка": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_22",
@@ -1204,7 +1204,7 @@
         "बदल": 1,
         "hi": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_23",
@@ -1235,7 +1235,7 @@
         "コマンド": 1,
         "設定": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_24",
@@ -1280,7 +1280,7 @@
         "명령어": 1,
         "설정": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_25",
@@ -1320,7 +1320,7 @@
         "设置": 1,
         "配置": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_26",
@@ -1407,7 +1407,7 @@
         "mydata": 1,
         "signout": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_27",
@@ -1466,7 +1466,7 @@
         "show": 1,
         "manage": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_28",
@@ -1535,7 +1535,7 @@
         "set": 1,
         "cyan": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_29",
@@ -1595,7 +1595,7 @@
         "signout": 1,
         "text": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_30",
@@ -1627,7 +1627,7 @@
         "user": 1,
         "cyan": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_31",
@@ -1658,7 +1658,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_32",
@@ -1687,7 +1687,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_33",
@@ -1716,7 +1716,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_34",
@@ -1745,7 +1745,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_35",
@@ -1773,7 +1773,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_36",
@@ -1798,7 +1798,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_37",
@@ -1823,7 +1823,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_38",
@@ -1851,7 +1851,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_39",
@@ -1881,7 +1881,7 @@
         "put": 1,
         "errors": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_40",
@@ -1913,7 +1913,7 @@
         "user": 1,
         "message": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_41",
@@ -1942,7 +1942,7 @@
         "show": 1,
         "check": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_42",
@@ -1969,7 +1969,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_43",
@@ -1996,7 +1996,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_44",
@@ -2023,7 +2023,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_45",
@@ -2048,7 +2048,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_46",
@@ -2077,7 +2077,7 @@
         "show": 1,
         "check": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_47",
@@ -2100,7 +2100,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_48",
@@ -2126,7 +2126,7 @@
         "user": 1,
         "warnings": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_49",
@@ -2154,7 +2154,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_50",
@@ -2180,7 +2180,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_51",
@@ -2209,7 +2209,7 @@
         "user": 1,
         "accent": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_52",
@@ -2238,7 +2238,7 @@
         "/task": 1,
         "task": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_53",
@@ -2270,7 +2270,7 @@
         "set": 1,
         "cyan": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_54",
@@ -2301,7 +2301,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_55",
@@ -2328,7 +2328,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_56",
@@ -2360,7 +2360,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_57",
@@ -2392,7 +2392,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_58",
@@ -2417,7 +2417,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_59",
@@ -2443,7 +2443,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_60",
@@ -2478,7 +2478,7 @@
         "user": 1,
         "links": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_61",
@@ -2505,7 +2505,7 @@
         "user": 1,
         "info": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_62",
@@ -2541,7 +2541,7 @@
         "user": 1,
         "stop": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_63",
@@ -2576,7 +2576,7 @@
         "user": 1,
         "title": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_64",
@@ -2615,7 +2615,7 @@
         "user": 1,
         "set": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_65",
@@ -2651,7 +2651,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_66",
@@ -2679,7 +2679,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_67",
@@ -2718,7 +2718,7 @@
         "set": 1,
         "message": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_68",
@@ -2752,7 +2752,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_69",
@@ -2787,7 +2787,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_70",
@@ -2821,7 +2821,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_71",
@@ -2852,7 +2852,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_72",
@@ -2886,7 +2886,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_73",
@@ -2912,7 +2912,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_74",
@@ -2950,7 +2950,7 @@
         "multiplier": 1,
         "task": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_75",
@@ -2976,12 +2976,12 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_76",
       "question": "How do I use /lock?",
-      "text": "`/lock` (prefix: `n!lock`) — Lock a text or voice channel to prevent members from sending messages or joining. [Category: moderation].",
+      "text": "`/lock` (prefix: `n!lock`) — Temporarily lock a text or voice channel for standard members. [Category: moderation].",
       "tags": [
         "command",
         "lock",
@@ -2994,26 +2994,21 @@
         "/lock": 1,
         "prefix": 1,
         "lock": 1,
+        "temporarily": 1,
         "text": 1,
         "or": 1,
         "voice": 1,
         "channel": 1,
-        "to": 1,
-        "prevent": 1,
+        "for": 1,
+        "standard": 1,
         "members": 1,
-        "from": 1,
-        "sending": 1,
-        "messages": 1,
-        "joining": 1,
         "category": 1,
         "moderation": 1,
         "command": 1,
         "show": 1,
-        "user": 1,
-        "preset": 1,
-        "message": 1
+        "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_77",
@@ -3040,7 +3035,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_78",
@@ -3073,7 +3068,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_79",
@@ -3103,7 +3098,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_80",
@@ -3134,7 +3129,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_81",
@@ -3168,12 +3163,12 @@
         "user": 1,
         "message": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_82",
       "question": "How do I use /unlock?",
-      "text": "`/unlock` (prefix: `n!unlock`) — Unlock a locked channel to restore standard member message and join permissions. [Category: moderation].",
+      "text": "`/unlock` (prefix: `n!unlock`) — Restore normal messaging or voice access for a locked channel. [Category: moderation].",
       "tags": [
         "command",
         "unlock",
@@ -3186,23 +3181,22 @@
         "/unlock": 1,
         "prefix": 1,
         "unlock": 1,
+        "restore": 1,
+        "normal": 1,
+        "messaging": 1,
+        "or": 1,
+        "voice": 1,
+        "access": 1,
+        "for": 1,
         "locked": 1,
         "channel": 1,
-        "to": 1,
-        "restore": 1,
-        "standard": 1,
-        "member": 1,
-        "message": 1,
-        "and": 1,
-        "join": 1,
-        "permissions": 1,
         "category": 1,
         "moderation": 1,
         "command": 1,
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_83",
@@ -3233,7 +3227,7 @@
         "user": 1,
         "notifications": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_84",
@@ -3269,7 +3263,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_85",
@@ -3302,7 +3296,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_86",
@@ -3333,7 +3327,7 @@
         "command": 1,
         "show": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_87",
@@ -3367,7 +3361,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_88",
@@ -3401,7 +3395,7 @@
         "applications": 1,
         "panel": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_89",
@@ -3434,7 +3428,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_90",
@@ -3467,7 +3461,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_91",
@@ -3503,7 +3497,7 @@
         "teal": 1,
         "interval": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_92",
@@ -3536,12 +3530,12 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_93",
       "question": "How do I use /ping?",
-      "text": "`/ping` (prefix: `n!ping`) — Check connection latency, gateway heartbeat, and system health. [Category: utility].",
+      "text": "`/ping` (prefix: `n!ping`) — Check 3D real-time gateway heartbeat, API latency, and database speed. [Category: utility].",
       "tags": [
         "command",
         "ping",
@@ -3555,20 +3549,22 @@
         "prefix": 1,
         "ping": 1,
         "check": 1,
-        "connection": 1,
-        "latency": 1,
+        "3d": 1,
+        "real-time": 1,
         "gateway": 1,
         "heartbeat": 1,
+        "api": 1,
+        "latency": 1,
         "and": 1,
-        "system": 1,
-        "health": 1,
+        "database": 1,
+        "speed": 1,
         "category": 1,
         "utility": 1,
         "command": 1,
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_94",
@@ -3599,7 +3595,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_95",
@@ -3631,12 +3627,12 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_96",
       "question": "How do I use /premium?",
-      "text": "`/premium` (prefix: `n!premium`) — View Nora Premium benefits, status, and unlock high-power server features. [Category: utility].",
+      "text": "`/premium` (prefix: `n!premium`) — View honest Free vs Studio Pro plans—core safety & privacy are never paywalled. [Category: utility].",
       "tags": [
         "command",
         "premium",
@@ -3650,21 +3646,25 @@
         "prefix": 1,
         "premium": 1,
         "view": 1,
-        "nora": 1,
-        "benefits": 1,
-        "status": 1,
-        "and": 1,
-        "unlock": 1,
-        "high-power": 1,
-        "server": 1,
-        "features": 1,
+        "honest": 1,
+        "free": 1,
+        "vs": 1,
+        "studio": 1,
+        "pro": 1,
+        "plans": 1,
+        "core": 1,
+        "safety": 1,
+        "privacy": 1,
+        "are": 1,
+        "never": 1,
+        "paywalled": 1,
         "category": 1,
         "utility": 1,
         "command": 1,
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_97",
@@ -3692,7 +3692,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_98",
@@ -3727,7 +3727,7 @@
         "show": 1,
         "user": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_99",
@@ -3762,12 +3762,12 @@
         "user": 1,
         "title": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_100",
       "question": "How do I use /voice-ai?",
-      "text": "`/voice-ai` (prefix: `n!voice-ai`) — Summon Nora Voice AI (Speech-to-Text & Real-Time Spoken Audio) into your voice channel [Category: utility].",
+      "text": "`/voice-ai` (prefix: `n!voice-ai`) — Summon real-time Visual Voice AI into your voice channel (RAM-only audio). [Category: utility].",
       "tags": [
         "command",
         "voice-ai",
@@ -3781,16 +3781,15 @@
         "prefix": 1,
         "voice-ai": 1,
         "summon": 1,
-        "nora": 1,
+        "real-time": 1,
+        "visual": 1,
         "voice": 1,
         "ai": 1,
-        "speech-to-text": 1,
-        "real-time": 1,
-        "spoken": 1,
-        "audio": 1,
         "into": 1,
         "your": 1,
         "channel": 1,
+        "ram-only": 1,
+        "audio": 1,
         "category": 1,
         "utility": 1,
         "command": 1,
@@ -3798,7 +3797,7 @@
         "user": 1,
         "info": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     },
     {
       "id": "nora_train_101",
@@ -3837,7 +3836,7 @@
         "user": 1,
         "reminder": 1
       },
-      "timestamp": 1797717683915
+      "timestamp": 1797720219375
     }
   ],
   "lexicon": [
@@ -4756,9 +4755,7 @@
     "/case",
     "/lock",
     "lock",
-    "prevent",
-    "joining",
-    "preset",
+    "standard",
     "/note",
     "note",
     "moderator",
@@ -4777,9 +4774,11 @@
     "stay",
     "recent",
     "/unlock",
-    "locked",
     "restore",
-    "standard",
+    "normal",
+    "messaging",
+    "access",
+    "locked",
     "/youtube",
     "feeds",
     "/sitebroadcast",
@@ -4830,11 +4829,12 @@
     "up",
     "/ping",
     "ping",
-    "connection",
-    "latency",
+    "3d",
     "gateway",
     "heartbeat",
-    "health",
+    "api",
+    "latency",
+    "speed",
     "/poll-create",
     "poll-create",
     "new",
@@ -4846,8 +4846,15 @@
     "final",
     "results",
     "/premium",
-    "benefits",
-    "high-power",
+    "honest",
+    "free",
+    "vs",
+    "plans",
+    "core",
+    "safety",
+    "are",
+    "never",
+    "paywalled",
     "/ticket",
     "ticket",
     "suite",
@@ -4864,8 +4871,7 @@
     "/voice-ai",
     "voice-ai",
     "summon",
-    "speech-to-text",
-    "spoken",
+    "ram-only",
     "audio",
     "/vote",
     "vote",

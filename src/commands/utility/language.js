@@ -1,14 +1,14 @@
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder } = require('discord.js');
 const UserPrefs = require('../../database/models/UserPrefs');
 const GuildSettings = require('../../database/models/GuildSettings');
-const { handleSuccess, handleError } = require('../../utils/embeds');
 const I18n = require('../../utils/i18n');
+const { replySmart, SIGNATURE_QUOTES } = require('../../utils/commandUX');
 
 module.exports = {
     category: 'utility',
     data: new SlashCommandBuilder()
         .setName('language')
-        .setDescription('Set your preferred language for Nora\'s responses and sync with dashboard.')
+        .setDescription('Switch your preferred language across Nora Discord commands and web Studio (11 languages).')
         .addStringOption(option =>
             option.setName('lang')
                 .setDescription('Select your preferred language')
@@ -36,10 +36,7 @@ module.exports = {
         const userId = interaction.user.id;
 
         try {
-            // Find or create UserPrefs entry
             const [prefs] = await UserPrefs.findOrCreate({ where: { userId } });
-
-            // Save preferred language + synced In-App Command Language across devices
             prefs.language = selectedLang;
             let ds = {};
             try {
@@ -50,25 +47,29 @@ module.exports = {
             prefs.dashboardSettings = JSON.stringify(ds);
             await prefs.save();
 
-            // Load new language pack
-            const isDM = !interaction.guild;
-            const settings = isDM ? null : await GuildSettings.findOne({ where: { guildId: interaction.guild.id } });
+            const settings = interaction.guild ? await GuildSettings.findOne({ where: { guildId: interaction.guild.id } }).catch(() => null) : null;
             const lang = I18n.getLanguage(settings, prefs, interaction);
             interaction._forcedNoraLang = lang;
             interaction.noraLang = lang;
 
-            // Construct beautiful confirmation embed
-            const embed = new EmbedBuilder()
-                .setColor('#26f7af')
-                .setAuthor({ name: 'Nora Localization', iconURL: interaction.client.user.displayAvatarURL() })
-                .setTitle(I18n.t(selectedLang, 'lang_saved_title'))
-                .setDescription(I18n.t(selectedLang, 'lang_saved_desc'))
-                .setTimestamp();
-
-            await interaction.reply({ embeds: [embed], flags: 64 });
-        } catch (e) {
-            console.error('[Language Command Error]', e);
-            await interaction.reply({ content: '❌ Failed to save your language preference. Please try again later.', flags: 64 });
+            return replySmart(interaction, {
+                tone: 'success',
+                header: 'Nora Global • 11 Languages',
+                title: I18n.t(selectedLang, 'lang_saved_title'),
+                summary: `${I18n.t(selectedLang, 'lang_saved_desc')}\n\n*"${SIGNATURE_QUOTES.global}"*`,
+                nextSteps: 'All 72 commands, image cards, and your dashboard preferences now speak your chosen language.',
+                quoteKey: 'global',
+                ephemeral: true
+            });
+        } catch (err) {
+            console.error('[Language Command Error]:', err);
+            return replySmart(interaction, {
+                tone: 'error',
+                header: 'Language Update Failed',
+                title: 'Could Not Save Language Preference',
+                summary: 'An unexpected database error occurred while updating your language profile.',
+                ephemeral: true
+            });
         }
     }
 };
