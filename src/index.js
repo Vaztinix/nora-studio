@@ -7080,8 +7080,27 @@ app.get('/docs', ipRateLimiter, (req, res) => {
     res.sendFile(getWebFilePath('docs.html'));
 });
 
+app.get(['/commands', '/commands.html'], ipRateLimiter, (req, res) => {
+    res.sendFile(getWebFilePath('commands.html'));
+});
+
 app.get(['/slash-commands', '/slash-commands.html'], ipRateLimiter, (req, res) => {
-    res.sendFile(getWebFilePath('slash-commands.html'));
+    res.redirect(301, '/commands');
+});
+
+app.get('/api/commands/catalog', ipRateLimiter, (req, res) => {
+    try {
+        const { collectCommandDefinitions } = require('./utils/deployCommands');
+        const built = collectCommandDefinitions();
+        res.json({
+            success: true,
+            groups: built.commands,
+            groupCount: built.commands.length,
+            subcommandCount: built.subcommandTotal
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
 });
 
 app.get(['/ai', '/ai.html'], ipRateLimiter, (req, res) => {

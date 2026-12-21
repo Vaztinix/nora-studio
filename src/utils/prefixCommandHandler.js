@@ -748,6 +748,45 @@ async function handlePrefixCommand(message, client) {
     }
 
     const resolvedName = COMMAND_ALIASES[rawCmdName] || rawCmdName;
+    const SLASH_REDIRECT_MAP = {
+        warn: '/mod warn', warnings: '/mod warnings', mute: '/mod timeout', timeout: '/mod timeout',
+        kick: '/mod kick', ban: '/mod ban', purge: '/mod purge', case: '/mod cases', slowmode: '/mod slowmode',
+        setup: '/server setup', verify: '/server verify', lock: '/server lock', unlock: '/server lock',
+        ticket: '/ticket panel',
+        rank: '/community rank', leaderboard: '/community leaderboard', starboard: '/community starboard',
+        poll: '/community poll', giveaway: '/community giveaway', remind: '/community remind', mycard: '/community mycard', games: '/community games',
+        help: '/utils help', info: '/utils info', ping: '/utils ping', ask: '/utils ask', 'voice-ai': '/utils voice_ai',
+        language: '/utils language', afk: '/utils afk', roblox: '/utils roblox', privacy: '/utils privacy'
+    };
+
+    const redirectSlash = SLASH_REDIRECT_MAP[resolvedName];
+    if (redirectSlash && !usedLegacyPrefix) {
+        let langForHint = 'en';
+        try {
+            const I18n = require('./i18n');
+            const UserPrefs = require('../database/models/UserPrefs');
+            const [uP, gS] = await Promise.all([
+                message.author?.id ? UserPrefs.findByPk(message.author.id).catch(() => null) : null,
+                message.guild?.id ? settingsCache.get(message.guild.id).catch(() => null) : null
+            ]);
+            langForHint = I18n.getLanguage(gS, uP, { locale: message.guild?.preferredLocale }) || 'en';
+        } catch (_) {}
+        const prefixHint = {
+            es: `Usa \`${redirectSlash}\` en su lugar.`,
+            fr: `Utilisez \`${redirectSlash}\` a la place.`,
+            de: `Verwende stattdessen \`${redirectSlash}\`.`,
+            pt: `Use \`${redirectSlash}\` em vez disso.`,
+            ja: `代わりに \`${redirectSlash}\` をご使用ください。`,
+            ko: `대신 \`${redirectSlash}\` 명령어를 사용하세요.`,
+            zh: `请改用 \`${redirectSlash}\`。`,
+            ru: `Используйте \`${redirectSlash}\` вместо этого.`,
+            it: `Usa \`${redirectSlash}\` invece.`,
+            nl: `Gebruik in plaats daarvan \`${redirectSlash}\`.`
+        }[String(langForHint).split(/[-_]/)[0].toLowerCase()] || `Use \`${redirectSlash}\` instead.`;
+        await message.reply({ content: prefixHint, allowedMentions: { repliedUser: false } }).catch(() => {});
+        return true;
+    }
+
     const command = client.commands.get(resolvedName);
 
     if (!command) {

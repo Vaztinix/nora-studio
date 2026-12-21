@@ -1218,34 +1218,26 @@ module.exports = {
                 return await interaction.reply({ ...errV2, ephemeral: true }).catch(() => { });
             }
             try {
-                const { buildMyCardPayload } = require('../commands/utility/mycard');
+                const { buildMyCardPayload } = require('../commands/community/community');
                 const updatedPayload = await buildMyCardPayload({ interaction, targetUser: interaction.user });
                 return await interaction.update(updatedPayload);
             } catch (e) {
-                const okV2 = buildEmbedV2Container({ title: 'Profile Title Updated', description: eqRes.equipped ? `Equipped **${eqRes.equipped.label}** on your \`/mycard\`.` : 'Cleared special title back to Standard Member.', color: COLORS.SUCCESS });
+                const okV2 = buildEmbedV2Container({ title: 'Profile Title Updated', description: eqRes.equipped ? `Equipped **${eqRes.equipped.label}** on your \`/community mycard\`.` : 'Cleared special title back to Standard Member.', color: COLORS.SUCCESS });
                 return await interaction.reply({ ...okV2, ephemeral: true }).catch(() => { });
             }
         }
 
-        // Christmas 2026 Event Participation & Ornament Easter Egg (Components V2)
+        // Seasonal Event Claim (Components V2)
         if (interaction.isButton() && interaction.customId.startsWith('christmas_claim_event_')) {
-            const ownerId = interaction.customId.replace('christmas_claim_event_', '');
             const { unlockTitle } = require('../utils/titlesManager');
             const { buildEmbedV2Container, COLORS } = require('../utils/embeds');
-            const { buildChristmasPayload } = require('../commands/fun/christmas');
             await unlockTitle(interaction.user.id, 'winter_vanguard', true);
-
-            if (interaction.user.id === ownerId && typeof buildChristmasPayload === 'function') {
-                const updatedPayload = await buildChristmasPayload(ownerId);
-                return await interaction.update(updatedPayload).catch(() => { });
-            } else {
-                const v2 = buildEmbedV2Container({
-                    title: 'Winter Vanguard Title Claimed',
-                    description: `Unlocked & equipped **\`Winter Vanguard\`** for your account! Run \`/mycard\` to inspect or swap titles.`,
-                    color: COLORS.SUCCESS
-                });
-                return await interaction.reply({ ...v2, ephemeral: true }).catch(() => { });
-            }
+            const v2 = buildEmbedV2Container({
+                title: 'Winter Vanguard Title Claimed',
+                description: `Unlocked & equipped **\`Winter Vanguard\`** for your account! Run \`/community mycard\` to inspect titles.`,
+                color: COLORS.SUCCESS
+            });
+            return await interaction.reply({ ...v2, ephemeral: true }).catch(() => { });
         }
 
         if (interaction.isButton() && interaction.customId.startsWith('christmas_secret_egg_')) {
@@ -1286,7 +1278,7 @@ module.exports = {
             try {
                 await interaction.deferUpdate().catch(() => { });
                 const targetUser = await interaction.client.users.fetch(targetId).catch(() => interaction.user);
-                const { buildMyCardPayload } = require('../commands/utility/mycard');
+                const { buildMyCardPayload } = require('../commands/community/community');
                 const payload = await buildMyCardPayload({ interaction, targetUser });
                 return await interaction.editReply(payload);
             } catch (e) {
@@ -1354,7 +1346,7 @@ module.exports = {
         // Giveaway Manager Panel Refresh
         if (interaction.isButton() && interaction.customId === 'gw_panel_refresh') {
             try {
-                const { buildGiveawayManagerPanel } = require('../commands/utility/giveaway');
+                const { buildGiveawayManagerPanel } = require('../commands/community/community');
                 const panelData = await buildGiveawayManagerPanel(interaction.guild);
                 return await interaction.update(panelData);
             } catch (e) {
@@ -1420,6 +1412,124 @@ module.exports = {
                 else await interaction.reply({ content: msg, ephemeral: true }).catch(() => { });
                 return;
             }
+        }
+
+        // Unified Interactive Component Router (Mod quick actions, AutoMod channel select, Guided Setup, Ticket modals, Embed builder, Privacy 2-step delete)
+        if (interaction.isButton() || interaction.isAnySelectMenu?.() || interaction.isModalSubmit()) {
+            try {
+                const { handleInteractiveComponent } = require('../utils/interactiveCommandRouter');
+                const handled = await handleInteractiveComponent(interaction);
+                if (handled) return;
+            } catch (compErr) {
+                console.error('[Interactive Component Router Error]:', compErr);
+            }
+        }
+
+        // Rebuilt Interactive Module Buttons (AutoMod, Welcome Preview, Self-Assign Roles, Polls, Embeds, Tickets)
+        if (interaction.isButton() && interaction.customId.startsWith('automod_toggle_')) {
+            const rule = interaction.customId.replace('automod_toggle_', '');
+            const fieldMap = { spam: 'automodSpam', links: 'automodLinks', profanity: 'automodProfanity' };
+            const field = fieldMap[rule];
+            if (field && interaction.guildId && interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+                let s = await settingsCache.get(interaction.guildId);
+                if (!s) [s] = await GuildSettings.findOrCreate({ where: { guildId: interaction.guildId } });
+                const updated = await settingsCache.update(interaction.guildId, { [field]: !s[field] });
+                const controls = new ActionRowBuilder().addComponents(
+                    new ButtonBuilder().setCustomId('automod_toggle_spam').setLabel(updated.automodSpam ? 'Spam Guard: ON' : 'Spam Guard: OFF').setStyle(updated.automodSpam ? ButtonStyle.Success : ButtonStyle.Secondary),
+                    new ButtonBuilder().setCustomId('automod_toggle_links').setLabel(updated.automodLinks ? 'Link Guard: ON' : 'Link Guard: OFF').setStyle(updated.automodLinks ? ButtonStyle.Success : ButtonStyle.Secondary),
+                    new ButtonBuilder().setCustomId('automod_toggle_profanity').setLabel(updated.automodProfanity ? 'Profanity: ON' : 'Profanity: OFF').setStyle(updated.automodProfanity ? ButtonStyle.Success : ButtonStyle.Secondary)
+                );
+                return await interaction.update({ components: [controls] }).catch(() => {});
+            }
+            return await interaction.reply({ content: 'Manage Server permission required to toggle AutoMod.', ephemeral: true }).catch(() => {});
+        }
+
+        if (interaction.isButton() && interaction.customId === 'welcome_test_preview') {
+            const s = interaction.guildId ? await settingsCache.get(interaction.guildId).catch(() => null) : null;
+            const rawMsg = s?.welcomeMessage || 'Welcome to {server}, {user}!';
+            const previewText = rawMsg.replace(/\{user\}/g, `<@${interaction.user.id}>`).replace(/\{server\}/g, interaction.guild?.name || 'Community');
+            const { replySmart } = require('../utils/commandUX');
+            return await replySmart(interaction, {
+                tone: 'info',
+                header: 'WELCOMER · TEST PREVIEW',
+                title: `Welcome to ${interaction.guild?.name || 'Community'}`,
+                summary: previewText,
+                quoteKey: 'home',
+                ephemeral: true
+            });
+        }
+
+        if (interaction.isButton() && interaction.customId.startsWith('role_toggle_')) {
+            const roleId = interaction.customId.replace('role_toggle_', '');
+            const member = interaction.member;
+            const role = interaction.guild?.roles?.cache?.get(roleId);
+            if (!member || !role) {
+                return await interaction.reply({ content: 'Role not found in this server.', ephemeral: true }).catch(() => {});
+            }
+            try {
+                if (member.roles.cache.has(roleId)) {
+                    await member.roles.remove(role);
+                    return await interaction.reply({ content: `Removed <@&${roleId}>.`, ephemeral: true });
+                } else {
+                    await member.roles.add(role);
+                    return await interaction.reply({ content: `Added <@&${roleId}>.`, ephemeral: true });
+                }
+            } catch (_) {
+                return await interaction.reply({ content: 'Could not update role — ensure the Nora role is positioned above target self-assign roles.', ephemeral: true }).catch(() => {});
+            }
+        }
+
+        if (interaction.isButton() && interaction.customId.startsWith('nora_poll_vote_')) {
+            const idx = Number(interaction.customId.replace('nora_poll_vote_', ''));
+            if (!client._noraPollVotes) client._noraPollVotes = new Map();
+            let tally = client._noraPollVotes.get(interaction.message.id);
+            if (!tally) {
+                tally = new Map();
+                client._noraPollVotes.set(interaction.message.id, tally);
+            }
+            tally.set(interaction.user.id, idx);
+            const counts = [0, 0, 0, 0];
+            for (const v of tally.values()) { if (counts[v] !== undefined) counts[v]++; }
+
+            const existingRows = interaction.message.components || [];
+            if (existingRows.length > 0 && existingRows[0].components) {
+                const updatedBtns = existingRows[0].components.map((btn, i) => {
+                    const cleanLbl = String(btn.label || `Option ${i + 1}`).replace(/\s*\(\d+\)$/, '');
+                    return ButtonBuilder.from(btn).setLabel(`${cleanLbl} (${counts[i] || 0})`);
+                });
+                const nextRow = new ActionRowBuilder().addComponents(updatedBtns);
+                return await interaction.update({ components: [nextRow] }).catch(() => {});
+            }
+            return await interaction.reply({ content: 'Vote recorded.', ephemeral: true }).catch(() => {});
+        }
+
+        if (interaction.isButton() && interaction.customId.startsWith('nora_embed_post_')) {
+            const chId = interaction.customId.replace('nora_embed_post_', '');
+            const targetCh = interaction.guild?.channels?.cache?.get(chId);
+            if (!targetCh || !interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages)) {
+                return await interaction.reply({ content: 'Manage Messages permission and valid target channel required.', ephemeral: true }).catch(() => {});
+            }
+            const emb = interaction.message.embeds?.[0];
+            const payload = emb ? { embeds: [emb] } : { components: interaction.message.components?.slice(0, 1) || [] };
+            if (interaction.message.content) payload.content = interaction.message.content;
+            await targetCh.send(payload).catch(() => {});
+            return await interaction.reply({ content: `Published cleanly to <#${targetCh.id}>.`, ephemeral: true }).catch(() => {});
+        }
+
+        if (interaction.isButton() && interaction.customId === 'ticket_close_modal_btn') {
+            const modal = new ModalBuilder().setCustomId('ticket_close_submit_1').setTitle('Close Support Ticket');
+            const input = new TextInputBuilder().setCustomId('close_reason').setLabel('Closing Reason / Summary').setStyle(TextInputStyle.Paragraph).setRequired(true);
+            modal.addComponents(new ActionRowBuilder().addComponents(input));
+            return await interaction.showModal(modal);
+        }
+
+        if (interaction.isModalSubmit() && interaction.customId.startsWith('ticket_close_submit_')) {
+            const reason = interaction.fields.getTextInputValue('close_reason') || 'Closed via modal';
+            const ActiveTicket = require('../database/models/ActiveTicket');
+            await ActiveTicket.destroy({ where: { channelId: interaction.channelId } }).catch(() => {});
+            await interaction.reply({ content: `Ticket closing in 3 seconds. Reason: **${reason}**` }).catch(() => {});
+            setTimeout(() => interaction.channel?.delete().catch(() => {}), 3000);
+            return;
         }
 
         // 📖 Handle One Word Story End Button
@@ -1622,6 +1732,10 @@ module.exports = {
             const disabledCmds = globalSettings ? JSON.parse(globalSettings.disabledCommands || '[]') : [];
             const disabledCats = globalSettings ? JSON.parse(globalSettings.disabledFeatures || '[]') : [];
 
+            if (globalSettings?.maintenanceMode && interaction.commandName.toLowerCase() !== 'owner') {
+                return handleError(interaction, 'Platform Maintenance', globalSettings.maintenanceNote || 'Nora is briefly running scheduled maintenance. Commands will resume momentarily.');
+            }
+
             if (disabledCmds.includes(interaction.commandName.toLowerCase())) {
                 return handleError(interaction, 'Global Override Active', `The command \`/${interaction.commandName}\` has been globally disabled by the Nora Development Team.`);
             }
@@ -1637,6 +1751,25 @@ module.exports = {
                     if (localDisabled.includes(interaction.commandName.toLowerCase())) {
                         return handleError(interaction, 'Command Disabled', `The command \`/${interaction.commandName}\` has been disabled on this server by an administrator.`);
                     }
+                }
+
+                // Command Permissions Matrix Enforcement (Per-group Role & Channel Allowlists)
+                if (settings && settings.commandPermissions && !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) && interaction.guild.ownerId !== interaction.user.id) {
+                    try {
+                        const matrix = JSON.parse(settings.commandPermissions || '{}');
+                        const rule = matrix[interaction.commandName.toLowerCase()];
+                        if (rule) {
+                            if (Array.isArray(rule.allowedRoles) && rule.allowedRoles.length > 0) {
+                                const hasRole = interaction.member?.roles?.cache && rule.allowedRoles.some(rid => interaction.member.roles.cache.has(rid));
+                                if (!hasRole) {
+                                    return handleError(interaction, 'Command Matrix Restriction', `\`/${interaction.commandName}\` is restricted to designated server roles in Server Manager.`);
+                                }
+                            }
+                            if (Array.isArray(rule.allowedChannels) && rule.allowedChannels.length > 0 && !rule.allowedChannels.includes(interaction.channelId)) {
+                                return handleError(interaction, 'Channel Restriction', `Please run \`/${interaction.commandName}\` inside designated channel(s): ${rule.allowedChannels.map(id => `<#${id}>`).join(', ')}.`);
+                            }
+                        }
+                    } catch (_) {}
                 }
             }
 

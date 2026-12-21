@@ -594,7 +594,7 @@ async function executeUtility(message, client, intent) {
 
     // 2. MyCard (Comprehensive User Dossier Profile Card)
     if (intent.action === 'MYCARD') {
-        const { buildMyCardPayload } = require('../commands/utility/mycard');
+        const { buildMyCardPayload } = require('../commands/community/community');
         const target = (intent.target && intent.target.id !== client.user?.id) ? intent.target : message.author;
         try {
             const payload = await buildMyCardPayload({

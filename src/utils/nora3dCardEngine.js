@@ -1,7 +1,7 @@
 /**
- * Nora 5.0 Smooth Rounded 3D Spatial Projection & Lighting Engine (Node.js / SVG / Sharp)
- * Renders organic beveled 3D rounded pedestals, glossy spherical orbital cores,
- * multi-color aurora gradients, and rounded capsule waveform arrays (zero sharp boxes).
+ * Nora 5.0 Smooth Concave 4-Point Aurora Star & Multi-Angle Card Projection Engine
+ * Renders curved concave 4-point aurora stars, orbital light rings, soft beveled slabs,
+ * and vibrant cosmic lighting for Discord commands & media cards (zero sharp blocky geometry).
  */
 
 const fs = require('fs');
@@ -70,10 +70,7 @@ function transformPoint(pt, rot, cam = { cx: 0, cy: 0, fov: 680, dist: 520 }) {
     return { sx: cam.cx + x * scale, sy: cam.cy + y * scale, x, y, z, scale };
 }
 
-/**
- * Smooth rounded extruded 3D pedestal/slab (aliased as render3DBox for backward caller compatibility).
- */
-function render3DBox({ w, h, d = 24, center = { x: 0, y: 0, z: 0 }, rot, cam, baseColor = '#151b2c', rimColor = '#2dd4bf', edgeOpacity = 0.42, faceOpacity = 0.94 }) {
+function render3DBox({ w, h, d = 24, center = { x: 0, y: 0, z: 0 }, rot, cam, baseColor = '#0f1424', rimColor = '#2dd4bf', edgeOpacity = 0.42, faceOpacity = 0.94 }) {
     const p = transformPoint(center, rot, cam);
     const pw = Math.max(12, w * p.scale);
     const ph = Math.max(12, h * p.scale);
@@ -98,9 +95,6 @@ function render3DBox({ w, h, d = 24, center = { x: 0, y: 0, z: 0 }, rot, cam, ba
     </g>`;
 }
 
-/**
- * Smooth sculpted 3D orbital ellipse halo in tilted perspective space.
- */
 function render3DRing({ radius = 140, thickness = 3.2, segments = 64, rot, cam, color = '#2dd4bf', glowOpacity = 0.72 }) {
     const frontPts = [];
     const allPts = [];
@@ -121,16 +115,48 @@ function render3DRing({ radius = 140, thickness = 3.2, segments = 64, rot, cam, 
 }
 
 /**
- * Generates smooth multi-color aurora gradients, starry depth, and soft flowing spline horizon curves.
+ * Concave smooth 4-point aurora star sculpture in 3D perspective.
  */
-function render3DBackdrop({ width, height, accent = '#2dd4bf', secondary = '#f472b6', gold = '#fbbf24', prefix = 'n3d', stars = 32 }) {
+function render4PointAuroraStar({ cx, cy, outerR = 62, innerR = 16, rot = { rx: 0.18, ry: 0.28, rz: 0.08 }, accent = '#2dd4bf', secondary = '#a78bfa' }) {
+    const cam = { cx, cy, fov: 620, dist: 500 };
+    const uid = `astar${Math.round(Math.abs(cx * 11 + cy * 5 + outerR))}`;
+
+    const top = transformPoint({ x: 0, y: -outerR, z: 0 }, rot, cam);
+    const right = transformPoint({ x: outerR, y: 0, z: 0 }, rot, cam);
+    const bottom = transformPoint({ x: 0, y: outerR, z: 0 }, rot, cam);
+    const left = transformPoint({ x: -outerR, y: 0, z: 0 }, rot, cam);
+
+    const cTR = transformPoint({ x: innerR, y: -innerR, z: 12 }, rot, cam);
+    const cBR = transformPoint({ x: innerR, y: innerR, z: 12 }, rot, cam);
+    const cBL = transformPoint({ x: -innerR, y: innerR, z: 12 }, rot, cam);
+    const cTL = transformPoint({ x: -innerR, y: -innerR, z: 12 }, rot, cam);
+
+    const backOffset = { x: ((rot?.ry || 0) >= 0 ? -7 : 7), y: 6 };
+    const frontPath = `M ${top.sx.toFixed(1)} ${top.sy.toFixed(1)} Q ${cTR.sx.toFixed(1)} ${cTR.sy.toFixed(1)} ${right.sx.toFixed(1)} ${right.sy.toFixed(1)} Q ${cBR.sx.toFixed(1)} ${cBR.sy.toFixed(1)} ${bottom.sx.toFixed(1)} ${bottom.sy.toFixed(1)} Q ${cBL.sx.toFixed(1)} ${cBL.sy.toFixed(1)} ${left.sx.toFixed(1)} ${left.sy.toFixed(1)} Q ${cTL.sx.toFixed(1)} ${cTL.sy.toFixed(1)} ${top.sx.toFixed(1)} ${top.sy.toFixed(1)} Z`;
+
+    return `
+    <defs>
+        <linearGradient id="${uid}-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="35%" stop-color="${accent}"/>
+            <stop offset="100%" stop-color="${secondary}"/>
+        </linearGradient>
+    </defs>
+    <g transform="translate(${backOffset.x},${backOffset.y})" opacity="0.42">
+        <path d="${frontPath}" fill="${secondary}" stroke="${accent}" stroke-width="1.2"/>
+    </g>
+    <path d="${frontPath}" fill="url(#${uid}-grad)" stroke="#ffffff" stroke-opacity="0.48" stroke-width="1.4"/>
+    <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${Math.max(5, outerR * 0.16).toFixed(1)}" fill="#ffffff" fill-opacity="0.88"/>`;
+}
+
+function render3DBackdrop({ width, height, accent = '#2dd4bf', secondary = '#818cf8', gold = '#a78bfa', prefix = 'n3d', stars = 36 }) {
     const starNodes = [];
-    const orbPalette = ['#ffffff', '#bae6fd', '#fde68a', '#fbcfe8'];
+    const orbPalette = ['#ffffff', '#bae6fd', '#c4b5fd', '#99f6e4'];
     for (let i = 0; i < stars; i++) {
         const px = ((i * 197 + 43) % 1000) / 1000 * width;
         const py = ((i * 313 + 71) % 1000) / 1000 * (height * 0.85);
         const r = 0.9 + (i % 3) * 0.65;
-        const op = 0.18 + (i % 4) * 0.12;
+        const op = 0.22 + (i % 4) * 0.12;
         starNodes.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${orbPalette[i % 4]}" fill-opacity="${op.toFixed(2)}"/>`);
     }
 
@@ -141,22 +167,22 @@ function render3DBackdrop({ width, height, accent = '#2dd4bf', secondary = '#f47
         defs: `
         <defs>
             <linearGradient id="${prefix}-space-bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#080c17"/>
-                <stop offset="52%" stop-color="#10172b"/>
-                <stop offset="100%" stop-color="#0b1020"/>
+                <stop offset="0%" stop-color="#070914"/>
+                <stop offset="52%" stop-color="#0f1424"/>
+                <stop offset="100%" stop-color="#090d1c"/>
             </linearGradient>
             <radialGradient id="${prefix}-rim-primary" cx="78%" cy="18%" r="58%">
-                <stop offset="0%" stop-color="${accent}" stop-opacity="0.28"/>
+                <stop offset="0%" stop-color="${accent}" stop-opacity="0.26"/>
                 <stop offset="55%" stop-color="${accent}" stop-opacity="0.06"/>
-                <stop offset="100%" stop-color="#080c17" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#070914" stop-opacity="0"/>
             </radialGradient>
             <radialGradient id="${prefix}-rim-secondary" cx="16%" cy="84%" r="56%">
-                <stop offset="0%" stop-color="${secondary}" stop-opacity="0.24"/>
-                <stop offset="100%" stop-color="#080c17" stop-opacity="0"/>
+                <stop offset="0%" stop-color="${secondary}" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#070914" stop-opacity="0"/>
             </radialGradient>
             <radialGradient id="${prefix}-rim-gold" cx="50%" cy="50%" r="48%">
-                <stop offset="0%" stop-color="${gold}" stop-opacity="0.1"/>
-                <stop offset="100%" stop-color="#080c17" stop-opacity="0"/>
+                <stop offset="0%" stop-color="${gold}" stop-opacity="0.12"/>
+                <stop offset="100%" stop-color="#070914" stop-opacity="0"/>
             </radialGradient>
         </defs>`,
         markup: `
@@ -165,45 +191,26 @@ function render3DBackdrop({ width, height, accent = '#2dd4bf', secondary = '#f47
         <rect width="${width}" height="${height}" fill="url(#${prefix}-rim-secondary)"/>
         <rect width="${width}" height="${height}" fill="url(#${prefix}-rim-gold)"/>
         ${starNodes.join('')}
-        <path d="${wave1}" fill="none" stroke="${accent}" stroke-opacity="0.22" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="${wave1}" fill="none" stroke="${accent}" stroke-opacity="0.24" stroke-width="2.2" stroke-linecap="round"/>
         <path d="${wave2}" fill="none" stroke="${secondary}" stroke-opacity="0.18" stroke-width="1.8" stroke-linecap="round"/>`
     };
 }
 
-/**
- * Smooth 3D orbital constellation sculpture (glossy specular sphere + tilted halo ribbons + orbiting pearl nodes).
- */
-function render3DConstellation({ cx, cy, scale = 1, rotOffset = 0, accent = '#2dd4bf', secondary = '#f472b6' }) {
+function render3DConstellation({ cx, cy, scale = 1, rotOffset = 0, accent = '#2dd4bf', secondary = '#a78bfa' }) {
     const cam = { cx, cy, fov: 560 * scale, dist: 420 };
-    const ring1 = render3DRing({ radius: 96, thickness: 2.6, rot: { rx: 1.05, ry: 0.35 + rotOffset, rz: 0.25 }, cam, color: accent, glowOpacity: 0.78 });
+    const ring1 = render3DRing({ radius: 98, thickness: 2.6, rot: { rx: 1.05, ry: 0.35 + rotOffset, rz: 0.25 }, cam, color: accent, glowOpacity: 0.78 });
     const ring2 = render3DRing({ radius: 74, thickness: 2.2, rot: { rx: 0.55, ry: -0.6 + rotOffset, rz: -0.4 }, cam, color: secondary, glowOpacity: 0.72 });
-    const ring3 = render3DRing({ radius: 120, thickness: 1.5, rot: { rx: 1.25, ry: -0.25 + rotOffset, rz: 0.52 }, cam, color: '#fbbf24', glowOpacity: 0.42 });
-
-    const r = 34 * scale;
-    const uid = `sph${Math.round(cx + cy * 3)}`;
-    const sphere = `
-    <defs>
-        <radialGradient id="${uid}" cx="34%" cy="30%" r="72%">
-            <stop offset="0%" stop-color="#ffffff"/>
-            <stop offset="35%" stop-color="${accent}"/>
-            <stop offset="85%" stop-color="${secondary}"/>
-            <stop offset="100%" stop-color="#0f172a"/>
-        </radialGradient>
-    </defs>
-    <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${uid})" stroke="#ffffff" stroke-opacity="0.32" stroke-width="1.2"/>`;
-
-    return `${ring3}${ring1}${sphere}${ring2}`;
+    const ring3 = render3DRing({ radius: 122, thickness: 1.5, rot: { rx: 1.25, ry: -0.25 + rotOffset, rz: 0.52 }, cam, color: '#818cf8', glowOpacity: 0.45 });
+    const star = render4PointAuroraStar({ cx, cy, outerR: 46 * scale, innerR: 12 * scale, rot: { rx: 0.16, ry: 0.24 + rotOffset, rz: 0.06 }, accent, secondary });
+    return `${ring3}${ring1}${star}${ring2}`;
 }
 
-/**
- * Generates smooth rounded capsule equalizer bars in curved 3D perspective for Voice AI & telemetry cards.
- */
-function render3DWaveformBars({ cx, cy, bars = 15, heights = [], accent = '#2dd4bf', secondary = '#f472b6', yaw = -0.34, pitch = 0.28 }) {
+function render3DWaveformBars({ cx, cy, bars = 15, heights = [], accent = '#2dd4bf', secondary = '#a78bfa', yaw = -0.34, pitch = 0.28 }) {
     const cam = { cx, cy, fov: 620, dist: 480 };
     const rot = { rx: pitch, ry: yaw, rz: 0 };
     const capsules = [];
     const span = bars * 18;
-    const palette = [accent, secondary, '#fbbf24'];
+    const palette = [accent, secondary, '#818cf8'];
     for (let i = 0; i < bars; i++) {
         const h = heights[i] || (26 + Math.abs(Math.sin(i * 0.75)) * 78);
         const bx = -span / 2 + i * 18 + 9;
@@ -227,6 +234,7 @@ module.exports = {
     transformPoint,
     render3DBox,
     render3DRing,
+    render4PointAuroraStar,
     render3DBackdrop,
     render3DConstellation,
     render3DWaveformBars

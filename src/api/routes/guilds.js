@@ -5498,4 +5498,59 @@ router.post('/simulate-action', async (req, res) => {
     }
 });
 
+router.get('/export', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        const GuildSettings = require('../../database/models/GuildSettings');
+        const Autoresponder = require('../../database/models/Autoresponder');
+        const Case = require('../../database/models/Case');
+        const [settings, autoresponders, recentCasesCount] = await Promise.all([
+            GuildSettings.findOne({ where: { guildId } }),
+            Autoresponder.findAll({ where: { guildId } }).catch(() => []),
+            Case.count({ where: { guildId } }).catch(() => 0)
+        ]);
+        res.json({
+            success: true,
+            guildId,
+            exportedAt: new Date().toISOString(),
+            settings: settings ? settings.toJSON() : null,
+            autorespondersCount: autoresponders.length,
+            recentCasesCount
+        });
+    } catch (err) {
+        console.error('[Guild Export Error] guild=%s:', req.params.guildId, err.message);
+        res.status(500).json({ error: 'Failed to export server settings.' });
+    }
+});
+
+router.post('/reset', async (req, res) => {
+    try {
+        const { guildId } = req.params;
+        await settingsCache.update(guildId, {
+            moderationEnabled: true,
+            automodSpam: false,
+            automodProfanity: false,
+            automodLinks: false,
+            antiRaidEnabled: false,
+            welcomeEnabled: false,
+            levelingEnabled: true,
+            loggingEnabled: false,
+            funEnabled: true,
+            utilityEnabled: true,
+            commandPermissions: '{}',
+            language: 'en'
+        });
+        await logServerAction({
+            guildId,
+            req,
+            action: 'GUILD_SETTINGS_RESET',
+            details: 'Server settings reset cleanly to privacy-first defaults via Server Manager.'
+        });
+        res.json({ success: true, message: 'Server settings restored to privacy-by-default baseline.' });
+    } catch (err) {
+        console.error('[Guild Reset Error] guild=%s:', req.params.guildId, err.message);
+        res.status(500).json({ error: 'Failed to reset server settings.' });
+    }
+});
+
 module.exports = router;

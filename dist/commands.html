@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Commands Directory — Nora 5.0</title>
+  <link rel="icon" type="image/png" href="/nora.png">
+  <link rel="stylesheet" href="/aurora-ui.css">
+  <script src="/translate.js" defer></script>
+  <script src="/aurora-shell.js" defer></script>
+  <script type="module" src="/aurora-star-3d.js"></script>
+</head>
+<body>
+  <header id="nora-aurora-header"></header>
+
+  <main class="aurora-main">
+    <div class="aurora-container">
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px;align-items:center;margin-bottom:28px;">
+        <div>
+          <span class="aurora-eyebrow">Grouped Slash Command Explorer</span>
+          <h1 class="aurora-title">Clear syntax, permissions, and <span class="aurora-accent-text">live output previews</span>.</h1>
+          <p class="aurora-lead">Filter all 6 command groups synced directly with Nora's live schema, including required Discord permissions and interactive output previews.</p>
+        </div>
+        <div class="nora-star-stage" style="height:210px;" data-nora-star="commands"></div>
+      </section>
+
+      <section class="aurora-card" style="margin-bottom:22px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;">
+        <input id="cmd-search" class="aurora-input" style="max-width:360px;" placeholder="Search command, option, or permission...">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;" id="cmd-group-filters">
+          <button type="button" class="btn-aurora" data-group="all">All</button>
+          <button type="button" class="btn-aurora-ghost" data-group="mod">/mod</button>
+          <button type="button" class="btn-aurora-ghost" data-group="server">/server</button>
+          <button type="button" class="btn-aurora-ghost" data-group="ticket">/ticket</button>
+          <button type="button" class="btn-aurora-ghost" data-group="community">/community</button>
+          <button type="button" class="btn-aurora-ghost" data-group="utils">/utils</button>
+        </div>
+      </section>
+
+      <section id="cmd-catalog-grid" class="aurora-grid-2"></section>
+    </div>
+  </main>
+
+  <footer id="nora-aurora-footer"></footer>
+
+  <script>
+    (function () {
+      let groups = [];
+      let activeGroup = 'all';
+
+      const PERM_META = {
+        mod: { user: 'Moderate Members / Ban / Kick', bot: 'Moderate Members, Manage Messages, Manage Guild', preview: 'CASE #104 · Warned @Alex (2/3 warnings) · Buttons: [View Cases] [Timeout 1h] [Remove Warning]' },
+        server: { user: 'Manage Server', bot: 'Manage Roles, Manage Channels, Send Messages', preview: 'Guided 3-Step Setup · Log Channel: #mod-logs · Welcome: #welcome · Preset: Gaming Hub' },
+        ticket: { user: 'Everyone (Panel: Manage Server)', bot: 'Manage Channels, Send Messages', preview: 'Need Help? · Click [Open a Ticket] -> Modal Topic -> Private Channel with [Claim] [Close with Reason] [Save Transcript]' },
+        community: { user: 'Everyone (Giveaway/Starboard: Manage Events)', bot: 'Send Messages, Attach Files', preview: 'Movie night Friday? · [1. Sci-Fi (14)] [2. Comedy (9)] [3. Mystery (6)]' },
+        utils: { user: 'Everyone', bot: 'Send Messages', preview: 'Privacy · Message History Stored: Zero (RAM-only) · Buttons: [Export My Data] [Delete My Stored Data]' },
+        owner: { user: 'Verified Bot Owner Only', bot: 'Internal Diagnostics', preview: 'Owner Diagnostics · Connected Guilds · Gateway Ping · Maintenance Guard: OFF' }
+      };
+
+      function esc(str) {
+        return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+      }
+
+      function flattenSubcommands(group) {
+        const list = [];
+        for (const o of (group.options || [])) {
+          if (o.type === 1) {
+            list.push({ name: o.name, description: o.description, options: o.options || [] });
+          } else if (o.type === 2 && Array.isArray(o.options)) {
+            for (const sub of o.options) {
+              list.push({ name: o.name + ' ' + sub.name, description: sub.description, options: sub.options || [] });
+            }
+          }
+        }
+        return list;
+      }
+
+      function render() {
+        const q = (document.getElementById('cmd-search')?.value || '').trim().toLowerCase();
+        const host = document.getElementById('cmd-catalog-grid');
+        if (!host) return;
+
+        const filtered = groups.filter(g => activeGroup === 'all' ? g.name !== 'owner' : g.name === activeGroup);
+        const cards = [];
+
+        filtered.forEach(g => {
+          const subs = flattenSubcommands(g);
+          const meta = PERM_META[g.name] || { user: 'Standard', bot: 'Send Messages', preview: 'Components V2 Output Preview' };
+          const matchingSubs = subs.filter(s =>
+            !q || g.name.includes(q) || s.name.toLowerCase().includes(q) || String(s.description || '').toLowerCase().includes(q)
+          );
+          if (q && matchingSubs.length === 0 && !g.name.includes(q)) return;
+
+          const rows = (matchingSubs.length ? matchingSubs : subs).map(s => {
+            const optText = (s.options || []).map(x => (x.required ? x.name : '[' + x.name + ']')).join(' ');
+            return '<div class="aurora-card-soft" style="margin-top:8px;padding:10px 13px;">'
+              + '  <code style="color:#aeb6fb;font-weight:700;font-family:var(--font-mono);font-size:.86rem;">/' + esc(g.name) + ' ' + esc(s.name) + (optText ? (' ' + esc(optText)) : '') + '</code>'
+              + '  <div style="font-size:.86rem;color:var(--text-secondary);margin-top:3px;">' + esc(s.description) + '</div>'
+              + '</div>';
+          }).join('');
+
+          cards.push(
+            '<article class="aurora-card">'
+            + '  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">'
+            + '    <span class="aurora-badge aurora-badge-brand">/' + esc(g.name) + '</span>'
+            + '    <button type="button" class="aurora-chip-btn cmd-preview-toggle" data-target="prev-' + esc(g.name) + '">Preview Output</button>'
+            + '  </div>'
+            + '  <p style="margin:10px 0 8px;color:var(--text-secondary);font-size:.92rem;">' + esc(g.description) + '</p>'
+            + '  <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">'
+            + '    <span class="aurora-badge">User: ' + esc(meta.user) + '</span>'
+            + '    <span class="aurora-badge">Bot: ' + esc(meta.bot) + '</span>'
+            + '  </div>'
+            + '  <div id="prev-' + esc(g.name) + '" style="display:none;margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#111318;border:1px solid var(--border-subtle);border-left:4px solid var(--brand);font-size:.86rem;color:var(--text-primary);">'
+            + esc(meta.preview)
+            + '  </div>'
+            + rows
+            + '</article>'
+          );
+        });
+
+        host.innerHTML = cards.length
+          ? cards.join('')
+          : '<div class="aurora-card" style="grid-column:1/-1;text-align:center;color:var(--text-muted);">No matching commands found.</div>';
+
+        host.querySelectorAll('.cmd-preview-toggle').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const box = document.getElementById(btn.getAttribute('data-target'));
+            if (!box) return;
+            const open = box.style.display !== 'none';
+            box.style.display = open ? 'none' : 'block';
+            btn.textContent = open ? 'Preview Output' : 'Hide Preview';
+          });
+        });
+      }
+
+      fetch('/api/commands/catalog')
+        .then(r => r.json())
+        .then(data => {
+          groups = Array.isArray(data.groups) ? data.groups : [];
+          render();
+        })
+        .catch(() => {
+          document.getElementById('cmd-catalog-grid').innerHTML = '<div class="aurora-card">Command catalog unavailable right now.</div>';
+        });
+
+      document.getElementById('cmd-search').addEventListener('input', render);
+      document.querySelectorAll('#cmd-group-filters button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeGroup = btn.getAttribute('data-group') || 'all';
+          document.querySelectorAll('#cmd-group-filters button').forEach(b => {
+            b.className = b === btn ? 'btn-aurora' : 'btn-aurora-ghost';
+          });
+          render();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

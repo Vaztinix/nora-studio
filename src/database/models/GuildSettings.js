@@ -1598,8 +1598,12 @@ const GuildSettings = sequelize.define('GuildSettings', {
         type: DataTypes.TEXT,
         defaultValue: '{}'
     },
-    // Unified Extended Configuration Vault (Security Fortress, TempVC/Sticky/Suggestions/ComponentsV2, Economy/Arcade/Seasonal Events, Utility/Tags/VoiceStats)
+    // Unified Extended Configuration Vault
     extendedModulesConfig: {
+        type: DataTypes.TEXT,
+        defaultValue: '{}'
+    },
+    commandPermissions: {
         type: DataTypes.TEXT,
         defaultValue: '{}'
     }

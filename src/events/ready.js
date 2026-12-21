@@ -40,13 +40,19 @@ module.exports = {
                 });
             }
 
-            await client.rest.put(
-                Routes.applicationCommands(client.user.id),
-                { body: commands },
-            );
-            const { getAuthoritativeCommandCount } = require('../utils/commandStats');
-            const coreCount = getAuthoritativeCommandCount(client);
-            console.log(`[System Sync] Global Command Matrix synchronized. Badge eligibility: ACTIVE (${coreCount} command modules + ${Math.max(0, commands.length - coreCount)} entry point).`);
+            if (process.env.NORA_DEPLOY_COMMANDS_LIVE === 'true') {
+                await client.rest.put(
+                    Routes.applicationCommands(client.user.id),
+                    { body: commands },
+                );
+                const { getAuthoritativeCommandCount } = require('../utils/commandStats');
+                const coreCount = getAuthoritativeCommandCount(client);
+                console.log(`[System Sync] Global Command Matrix synchronized LIVE. Badge eligibility: ACTIVE (${coreCount} command modules + ${Math.max(0, commands.length - coreCount)} entry point).`);
+            } else {
+                const { getAuthoritativeCommandCount } = require('../utils/commandStats');
+                const coreCount = getAuthoritativeCommandCount(client);
+                console.log(`[System Sync] Validated ${commands.length} command payloads locally (${coreCount} grouped command modules). Live Discord REST push gated (set NORA_DEPLOY_COMMANDS_LIVE=true to push).`);
+            }
         } catch (error) {
             console.error(`[System Fatal] Critical Sync Failure:`, error);
         }

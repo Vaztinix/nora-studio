@@ -3,257 +3,94 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Support Hub &amp; Troubleshooting — Nora 5.0</title>
-  <meta name="description" content="Official on-site Support Hub for Nora 5.0 by Nora Studios. Interactive troubleshooting checklists, permission repair guides, @Nora command docs, and community support resources.">
-  <meta name="author" content="Nora Studios (Vaztinix)">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://vaztinix.dev/support">
-  <meta property="og:url" content="https://vaztinix.dev/support">
-  <meta name="keywords" content="Nora support, Nora Studios support, Vaztinix Discord bot help, Nora troubleshooting, Discord Components V2 help">
+  <title>Support &amp; Self-Help — Nora 5.0</title>
   <link rel="icon" type="image/png" href="/nora.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
-  <script src="/flux-ui.js?v=5.5" defer></script>
+  <link rel="stylesheet" href="/aurora-ui.css">
+  <script src="/translate.js" defer></script>
+  <script src="/aurora-shell.js" defer></script>
   <style>
-    .support-wrap { max-width: 1040px; margin: 0 auto; padding: 64px 24px 84px; position: relative; z-index: 2; }
-    .faq-item { border: 1px solid var(--nora-border); border-radius: 10px; background: var(--nora-surface); overflow: hidden; margin-bottom: 10px; transition: border-color 0.16s ease; }
-    .faq-item:hover { border-color: var(--nora-border-strong); }
-    .faq-trigger { width: 100%; background: transparent; border: none; color: var(--nora-text); padding: 16px 20px; text-align: left; display: flex; align-items: center; justify-content: space-between; font-size: 0.94rem; font-weight: 500; cursor: pointer; font-family: inherit; }
-    .faq-body { display: none; padding: 0 20px 18px; color: var(--nora-text-secondary); font-size: 0.88rem; line-height: 1.6; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 14px; }
-    .faq-item.open .faq-body { display: block; }
-    .faq-item.open .faq-chevron { transform: rotate(180deg); color: #f7f8f8; }
+    details.help-accordion {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--squircle-md);
+      padding: 18px 20px;
+    }
+    details.help-accordion summary {
+      font-weight: 700;
+      font-size: 1.02rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.help-accordion[open] summary {
+      margin-bottom: 10px;
+      color: #aeb6fb;
+    }
   </style>
 </head>
 <body>
-  <div class="linear-horizon" aria-hidden="true"></div>
-  <div class="linear-grid-mask" aria-hidden="true"></div>
+  <header id="nora-aurora-header"></header>
 
-  <header class="linear-header">
-    <div class="linear-header-inner">
-      <a href="/" class="linear-brand">
-        <img src="/nora.png" alt="Nora Logo">
-        <span>Nora</span>
-        <span class="linear-brand-version">5.0</span>
-      </a>
-      <nav class="linear-nav" aria-label="Primary Navigation">
-        <div class="linear-nav-item">
-          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
-            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">72-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; @Nora triggers</span></a>
-            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Zero-Access architecture &amp; /mycard</span></a>
-            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI Engine</span><span class="linear-dropdown-desc">NoraAI &amp; Gemini Hybrid</span></a>
-            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
-            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
-            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
-            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; shard feeds</span></a>
-            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Under-1-minute CLI setup &amp; Docker</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/support" class="linear-nav-trigger active">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
-            <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Nora's Store</span><span class="linear-dropdown-desc">Manage plans &amp; Discord subscriptions</span></a>
-            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
-            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
-            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">Nora development updates &amp; walkthroughs</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
-            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">6H &amp; 24-hour ping telemetry chart</span></a>
-            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated status &amp; server counts</span></a>
-            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
-            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Studios</span><span class="linear-dropdown-desc">Engineering &amp; Operations</span></a>
-            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
-            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Privacy</span><span class="linear-dropdown-desc">Privacy-first transient processing</span></a>
-            <a href="/legal#data-matrix" class="linear-dropdown-link"><span class="linear-dropdown-title">Data Lifecycle Matrix</span><span class="linear-dropdown-desc">What is never stored vs encrypted</span></a>
-            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">Platform &amp; usage rules</span></a>
-            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR &amp; Disclosures</span><span class="linear-dropdown-desc">1-click /mycard purge &amp; reporting</span></a>
-          </div>
-        </div>
-      </nav>
-      <div class="linear-header-actions">
-        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="cmdk-label">Search</span>
-          <span class="linear-kbd">Ctrl K</span>
-        </button>
-        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
-        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
-      </div>
-    </div>
-  </header>
-  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
-    <a href="/" class="linear-nav-link">Home Overview</a>
-    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
-    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
-    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
-    <a href="/status" class="linear-nav-link">System Status</a>
-    <a href="/team" class="linear-nav-link">Team Directory</a>
-    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
-    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
-  </div>
-
-  
-  
-<main class="support-wrap" style="max-width:1040px;">
-    <div data-reveal style="margin-bottom:28px;">
-      <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color:#7dd3fc;margin-bottom:10px;">NORA SELF-SERVE SUPPORT &amp; DIAGNOSTICS HUB</div>
-      <h1 style="font-size:clamp(2rem,4.2vw,2.9rem);font-weight:700;letter-spacing:-0.035em;margin:0 0 12px 0;color:#ffffff;">Calm help in seconds&mdash;built to feel like home.</h1>
-      <p style="font-size:1rem;color:#a1a8b5;max-width:680px;line-height:1.65;margin:0;">
-        Most permission, verification, and setup questions solve in 30 seconds below. Pick what is happening in your server before opening a staff ticket with <strong style="color:#f7f8f8;">@Vaztinix</strong> &amp; the <strong style="color:#f7f8f8;">Nora Studio</strong> team.
-      </p>
-    </div>
-
-    <!-- Interactive Self-Serve Diagnostic Triage (Cuts repetitive support tickets cleanly) -->
-    <section class="nora-triage-stage" style="margin-bottom:34px;" data-reveal>
-      <div style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#4cb782;margin-bottom:12px;">1. INSTANT SELF-SERVE SYMPTOM FINDER</div>
-      <div class="nora-triage-tabs" role="tablist">
-        <button type="button" class="nora-triage-btn active" onclick="renderSupportTriage('roles', this)">Roles / Verify Not Assigning</button>
-        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('prefix', this)">Commands Ignored</button>
-        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('privacy', this)">Inspect / Erase My Data</button>
-        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('billing', this)">Billing / Studio Pro Sync</button>
-        <button type="button" class="nora-triage-btn" onclick="renderSupportTriage('voice', this)">Voice AI / Gemini Quotas</button>
-      </div>
-      <div id="support-triage-body" style="padding-top:6px;">
-        <h3 style="margin:0 0 8px 0;font-size:1.15rem;color:#ffffff;">Drag the Nora Role Above Member &amp; Verification Roles</h3>
-        <p style="margin:0 0 14px 0;color:#cbd5e1;font-size:0.94rem;line-height:1.65;">Discord blocks every bot from granting or removing any role positioned at or above the bot's own highest role. Open <strong>Server Settings &rarr; Roles</strong> and move <strong>Nora</strong> strictly above target roles, then verify cleanly.</p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="/verify" class="linear-btn linear-btn-primary">Open Verification Portal</a>
-          <a href="/dashboard" class="linear-btn linear-btn-ghost">Open Community Manager</a>
-        </div>
-      </div>
-    </section>
-
-    <div class="nora-quote-ribbon" style="margin-bottom:34px;" data-reveal>
-      <div>
-        <p class="nora-quote-text">"Built to feel like home, wherever your community gathers"</p>
-        <p class="nora-quote-sub">Need a real human after trying the quick checks? Reach Nora Studio cleanly without endless waiting.</p>
-      </div>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a href="https://discord.gg/m9WPYV287q" target="_blank" rel="noopener" class="linear-btn linear-btn-iris">Join Nora Discord &rarr;</a>
-        <a href="/docs" class="linear-btn linear-btn-ghost">Full Docs</a>
-        <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-btn linear-btn-ghost">YouTube @Vaztinix</a>
-      </div>
-    </div>
-
-    <script>
-      window.renderSupportTriage = function (key, btn) {
-        const body = document.getElementById('support-triage-body');
-        if (btn && btn.parentElement) {
-          btn.parentElement.querySelectorAll('.nora-triage-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-        }
-        const guides = {
-          roles: {
-            t: 'Drag the Nora Role Above Member & Verification Roles',
-            p: 'Discord blocks bots from assigning any role at or above their own role slot. Open <strong>Server Settings &rarr; Roles</strong>, move <strong>Nora</strong> above target roles, and re-run <code>/verify check</code> or Community Manager Read-Only Audit.',
-            c1: ['Open Verification Portal', '/verify'], c2: ['Run Guild Security Audit', '/dashboard#security-center']
-          },
-          prefix: {
-            t: 'Check Channel Permissions & Prefix Retirement Schedule',
-            p: 'Use native <code>/command</code> or <code>@Nora command</code> anywhere cleanly—even in Minimal Intent mode. Legacy prefixes (<code>n!</code>, <code>n?</code>) retire February 25, 2027. Verify Nora has <strong>View Channel</strong> and <strong>Send Messages</strong> in that channel.',
-            c1: ['Slash & @Nora Guide', '/slash-commands'], c2: ['System Status', '/status']
-          },
-          privacy: {
-            t: 'Your Data Stays Yours — Instant 1-Click Purge',
-            p: 'Run <code>/mycard</code> inside any server or DMs and click <strong>Delete Data</strong> to permanently erase XP, bio, and preferences immediately. No support ticket needed.',
-            c1: ['Read 2027 Privacy Charter', '/legal'], c2: ['Manage Profile Data', '/dashboard']
-          },
-          billing: {
-            t: 'Syncing Studio Pro ($4.99/mo) & Free Tier Value',
-            p: 'Core moderation, AutoMod, and 72 commands remain free forever. Sign into the dashboard with the Discord account holding your Discord App Directory subscription to verify entitlements automatically.',
-            c1: ['Open Billing Portal', '/billing'], c2: ['Compare Free vs Pro', '/billing-faq']
-          },
-          voice: {
-            t: 'Real-Time Voice AI & Gemini Limit Setup',
-            p: 'Make sure you are inside a voice channel before running <code>/voice-ai join</code> and confirm Nora has Connect &amp; Speak permissions. Community owners can adjust Gemini Free/Pro limits &amp; GIF probability anytime inside <strong>Settings</strong>.',
-            c1: ['Explore Voice AI', '/ai'], c2: ['Gemini Limits in Settings', '/dashboard#gemini-limits-panel']
-          }
-        };
-        const g = guides[key];
-        if (body && g) {
-          body.innerHTML = `<h3 style="margin:0 0 8px 0;font-size:1.15rem;color:#ffffff;">${g.t}</h3><p style="margin:0 0 14px 0;color:#cbd5e1;font-size:0.94rem;line-height:1.65;">${g.p}</p><div style="display:flex;gap:10px;flex-wrap:wrap;"><a href="${g.c1[1]}" class="linear-btn linear-btn-primary">${g.c1[0]}</a><a href="${g.c2[1]}" class="linear-btn linear-btn-ghost">${g.c2[0]}</a></div>`;
-        }
-      };
-    </script>
-
-    <!-- Self-Help Troubleshooting Accordion -->
-    <div data-reveal>
-      <h2 style="font-size:1.35rem;font-weight:600;letter-spacing:-0.02em;margin:0 0 16px 0;">Frequent Solutions &amp; Diagnostics</h2>
-
-      <div class="faq-item open">
-        <button type="button" class="faq-trigger" onclick="this.parentElement.classList.toggle('open')">
-          <span>Nora cannot assign roles during /verify or AutoRole setup</span>
-          <i class="fas fa-chevron-down faq-chevron" style="font-size:0.8rem;transition:transform 0.2s;"></i>
-        </button>
-        <div class="faq-body">
-          Open <strong>Server Settings → Roles</strong> in Discord and drag the <strong>Nora</strong> role strictly <em>above</em> any roles she is configured to assign. Discord prohibits bots from modifying roles at or above their own highest hierarchy slot.
-        </div>
+  <main class="aurora-main">
+    <div class="aurora-container">
+      <div style="margin-bottom:28px;">
+        <span class="aurora-eyebrow">Quick Self-Help &amp; Diagnostics</span>
+        <h1 class="aurora-title">Resolve common issues <span class="aurora-accent-text">in seconds</span>.</h1>
+        <p class="aurora-lead">Expand any common question below for exact step-by-step fixes before opening a support request.</p>
       </div>
 
-      <div class="faq-item">
-        <button type="button" class="faq-trigger" onclick="this.parentElement.classList.toggle('open')">
-          <span>Prefix commands (n!help) are ignored while Slash commands work</span>
-          <i class="fas fa-chevron-down faq-chevron" style="font-size:0.8rem;transition:transform 0.2s;"></i>
-        </button>
-        <div class="faq-body">
-          Check that Nora has <strong>View Channel</strong> and <strong>Send Messages</strong> inside that specific channel, and confirm whether a server staff member toggled off prefix triggers inside your Guild Configuration (<code style="color: #f7f8f8;">/dashboard</code>).
-        </div>
-      </div>
+      <section style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px;">
+        <details class="help-accordion" open>
+          <summary><span>Bot can't assign, timeout, or manage roles</span><span class="aurora-badge aurora-badge-warn">Role Hierarchy</span></summary>
+          <p style="margin:0;color:var(--text-secondary);font-size:.94rem;">
+            Discord prevents bots from modifying members or roles positioned above their own highest role. Open <strong>Server Settings → Roles</strong>, drag the <strong>Nora</strong> role above target member, muted, and verification roles, and retry.
+          </p>
+        </details>
 
-      <div class="faq-item">
-        <button type="button" class="faq-trigger" onclick="this.parentElement.classList.toggle('open')">
-          <span>How do I permanently inspect or erase my user data?</span>
-          <i class="fas fa-chevron-down faq-chevron" style="font-size:0.8rem;transition:transform 0.2s;"></i>
-        </button>
-        <div class="faq-body">
-          Run <code style="color: #f7f8f8;">/mycard</code> or <code style="color: #f7f8f8;">n!mycard</code> inside Discord (or visit your Profile tab in the Dashboard) and click <strong>Erase Data</strong>. All associated XP, AFK states, and cached preferences are deleted permanently across the SQLite datastore.
-        </div>
-      </div>
+        <details class="help-accordion">
+          <summary><span>Slash commands are not showing up in my server</span><span class="aurora-badge aurora-badge-brand">Invite Scope</span></summary>
+          <p style="margin:0;color:var(--text-secondary);font-size:.94rem;">
+            Re-authorize Nora with the <code>applications.commands</code> scope enabled, confirm your channel allows <strong>Use Application Commands</strong>, and check the Command Permissions Matrix inside <a href="/dashboard" style="color:#aeb6fb;">/dashboard</a>.
+          </p>
+        </details>
 
-      <div class="faq-item">
-        <button type="button" class="faq-trigger" onclick="this.parentElement.classList.toggle('open')">
-          <span>How do I reach Nora Studio for urgent security disclosures?</span>
-          <i class="fas fa-chevron-down faq-chevron" style="font-size:0.8rem;transition:transform 0.2s;"></i>
-        </button>
-        <div class="faq-body">
-          Email <code style="color: #f7f8f8;">vaztinixstudios@gmail.com</code> or contact <strong>vaztinix</strong> inside the official Nora Studio Discord server. Responsible security reports receive direct architect review.
+        <details class="help-accordion">
+          <summary><span>Data &amp; privacy questions (export or delete stored records)</span><span class="aurora-badge aurora-badge-ok">Self-Service</span></summary>
+          <p style="margin:0;color:var(--text-secondary);font-size:.94rem;">
+            Any user can run <code>/utils privacy</code> inside Discord to inspect stored records, download a JSON export, or wipe personal preferences and XP with a 2-step confirmation button. Server owners can export or reset server configs under <strong>/dashboard → Notifications &amp; Privacy</strong>.
+          </p>
+        </details>
+
+        <details class="help-accordion">
+          <summary><span>Old standalone commands or legacy prefixes stopped working</span><span class="aurora-badge">Nora 5.0</span></summary>
+          <p style="margin:0;color:var(--text-secondary);font-size:.94rem;">
+            Nora 5.0 consolidated commands cleanly into <code>/mod</code>, <code>/server</code>, <code>/ticket</code>, <code>/community</code>, and <code>/utils</code>. Mentioning <code>@Nora &lt;command&gt;</code> automatically prints a one-line redirect hint to the new slash command.
+          </p>
+        </details>
+      </section>
+
+      <section class="aurora-grid-3">
+        <div class="aurora-card">
+          <h3 style="margin:0 0 8px;">Documentation</h3>
+          <p style="color:var(--text-secondary);font-size:.9rem;">Step-by-step setup, examples, and permission checklists.</p>
+          <a href="/docs" class="btn-aurora-ghost">Read Docs →</a>
         </div>
-      </div>
+        <div class="aurora-card">
+          <h3 style="margin:0 0 8px;">Live System Status</h3>
+          <p style="color:var(--text-secondary);font-size:.9rem;">Check gateway latency, uptime, and security updates.</p>
+          <a href="/status" class="btn-aurora-ghost">View Status →</a>
+        </div>
+        <div class="aurora-card">
+          <h3 style="margin:0 0 8px;">Server Manager</h3>
+          <p style="color:var(--text-secondary);font-size:.9rem;">Run safe dry-run moderation simulations and inspect logs.</p>
+          <a href="/dashboard" class="btn-aurora">Open Dashboard</a>
+        </div>
+      </section>
     </div>
   </main>
 
-  <footer class="linear-footer">
-    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
-      <span>© 2026 Nora Studio &bull; Engineered by Nora Studio</span>
-      <span><a href="/docs" style="color:#8a8f98;text-decoration:none;">Docs</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Privacy &amp; Legal</a> &bull; <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
-    </div>
-  </footer>
+  <footer id="nora-aurora-footer"></footer>
 </body>
 </html>

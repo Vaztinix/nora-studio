@@ -1,338 +1,43 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NoraAI Architecture — Multimodal Discord Config &amp; Zero-Access Boundaries</title>
-  <meta name="description"
-    content="Explore NoraAI: multimodal Gemini reasoning, consent-gated screenshot planning, 72 dual-routed Discord commands, sub-4ms fast-path inspection, and 11-language translation built by Nora Studios.">
-  <meta name="author" content="Nora Studios (Vaztinix)">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://vaztinix.dev/ai">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="NoraAI Architecture — Multimodal Discord Copilot">
-  <meta property="og:description"
-    content="Privacy-first AI server configuration across 72 commands and 11 languages with consent-gated vision review and volatile RAM bounds.">
-  <meta property="og:url" content="https://vaztinix.dev/ai">
-  <meta property="og:image" content="https://vaztinix.dev/media/nora-privacy-core.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="NoraAI Architecture — Nora Studio">
-  <meta name="twitter:description"
-    content="Multimodal server setup, sub-4ms fast-path Zero-Access safety, and 11-language localization.">
-  <meta name="twitter:image" content="https://vaztinix.dev/media/nora-privacy-core.jpg">
+  <title>Voice &amp; AI Architecture â€” Nora 5.0</title>
   <link rel="icon" type="image/png" href="/nora.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
-    rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
-  <script src="/translate.js?v=5.7" defer></script>
-  <script src="/flux-ui.js?v=5.5" defer></script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "TechArticle",
-    "headline": "NoraAI Neural Architecture, Visual Voice AI, GIF Chat & Zero-Access Boundaries",
-    "description": "How NoraAI executes natural-language Discord Community Manager configurations, Visual Voice AI in volatile RAM, GIF-enabled text chats with probabilistic reactions, Free & Pro Gemini limits, and 11-language translation.",
-    "author": { "@type": "Organization", "name": "Nora Studios", "url": "https://vaztinix.dev/team" },
-    "publisher": { "@type": "Organization", "name": "Nora Studios", "logo": "https://vaztinix.dev/nora.png" },
-    "mainEntityOfPage": "https://vaztinix.dev/ai",
-    "image": "https://vaztinix.dev/media/nora-voice-gif-ai.jpg"
-  }
-  </script>
+  <link rel="stylesheet" href="/aurora-ui.css">
+  <script src="/translate.js" defer></script>
+  <script src="/aurora-shell.js" defer></script>
+  <script type="module" src="/aurora-star-3d.js"></script>
 </head>
-
-<body style="min-height:100vh;display:flex;flex-direction:column;">
-  <div class="linear-horizon" aria-hidden="true"></div>
-  <div class="linear-grid-mask" aria-hidden="true"></div>
-
-  <header class="linear-header">
-    <div class="linear-header-inner">
-      <a href="/" class="linear-brand">
-        <img src="/nora.png" alt="Nora Logo">
-        <span>Nora</span>
-        <span class="linear-brand-version">5.0</span>
-      </a>
-      <nav class="linear-nav" aria-label="Primary Navigation">
-        <div class="linear-nav-item">
-          <a href="/" class="linear-nav-trigger active">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span
-                class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
-            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">72-Command
-                Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; @Nora triggers</span></a>
-            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access
-                Architecture</span><span class="linear-dropdown-desc">Privacy-first engineering &amp; /mycard</span></a>
-            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI
-                Engine</span><span class="linear-dropdown-desc">NoraAI &amp; Gemini Hybrid</span></a>
-            <a href="/games" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Games</span><span
-                class="linear-dropdown-desc">5 PC &amp; mobile skill games</span></a>
-            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Setup
-                Assistant</span><span class="linear-dropdown-desc">Download installer &amp; self-host</span></a>
-          </div>
+<body >
+  <header id="nora-aurora-header"></header>
+  <main class="aurora-main">
+    <div class="aurora-container">
+      <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:28px;align-items:center;margin-bottom:32px;">
+        <div>
+          <span class="aurora-eyebrow">VOICE AI Â· RAM-ONLY ARCHITECTURE</span>
+          <h1 class="aurora-title">Neural presence without <span class="aurora-accent-text">invasive logs</span>.</h1>
+          <p class="aurora-lead">Real-time Voice AI and contextual text guidance backed by Google Gemini quotas managed openly in Server Settings.</p>
         </div>
-        <div class="linear-nav-item">
-          <a href="/docs" class="linear-nav-trigger">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp;
-                Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
-            <a href="/slash-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Slash Commands
-                Guide</span><span class="linear-dropdown-desc">Transition timeline &amp; parity guide</span></a>
-            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command
-                Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
-            <a href="/docs#public-api" class="linear-dropdown-link"><span class="linear-dropdown-title">Public
-                API &amp; Badges</span><span class="linear-dropdown-desc">/api/public/stats &amp; SVG widgets</span></a>
-            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting
-                Guide</span><span class="linear-dropdown-desc">Least-privilege setup &amp; assistant</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp;
-                Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
-            <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Nora's
-                Store</span><span class="linear-dropdown-desc">Manage plans &amp; Discord subscriptions</span></a>
-            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro
-                FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
-            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite /
-                Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved
-                Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
-            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span
-                class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">6H &amp;
-                24-hour
-                ping telemetry chart</span></a>
-            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span
-                class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated
-                live status &amp; counts</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span
-                class="linear-dropdown-desc">Privacy-first staff cards &amp; audit trail</span></a>
-            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester
-                Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24"
-              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="6 9 12 15 18 9" />
-            </svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Privacy
-                Policy</span><span class="linear-dropdown-desc">Zero-Access RAM rules &amp; disclosures</span></a>
-            <a href="/legal#child-safety" class="linear-dropdown-link"><span class="linear-dropdown-title">Child Safety
-                Policy</span><span class="linear-dropdown-desc">Age rules, COPPA &amp; zero tolerance</span></a>
-            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR / CCPA
-                &amp; /mycard</span><span class="linear-dropdown-desc">1-click data inspection &amp; deletion</span></a>
-          </div>
-        </div>
-      </nav>
-      <div class="linear-header-actions">
-        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8" />
-            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-          </svg>
-          <span class="cmdk-label">Search</span>
-          <span class="linear-kbd">Ctrl K</span>
-        </button>
-        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
-        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"
-          aria-label="Toggle Menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg></button>
-      </div>
-    </div>
-  </header>
-  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
-    <a href="/" class="linear-nav-link">Home Overview</a>
-    <a href="/dashboard" class="linear-nav-link">Community Manager</a>
-    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
-    <a href="/games" class="linear-nav-link">Nora Games</a>
-    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
-    <a href="/status" class="linear-nav-link">System Status</a>
-    <a href="/team" class="linear-nav-link">Team Directory</a>
-    <a href="/legal" class="linear-nav-link">Legal, Privacy &amp; Child Safety</a>
-    <a href="/install" class="linear-nav-link">Install &amp; Setup Assistant</a>
-  </div>
-
-  <script type="module" src="/nora-3d-stage.js"></script>
-  <main style="flex:1;max-width:1120px;width:100%;margin:0 auto;padding:40px 24px 80px;position:relative;z-index:2;">
-    <!-- 3D Spatial Voice AI Hero -->
-    <section class="nora-hero-spatial" style="padding-top:16px;" data-reveal>
-      <div>
-        <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color:#7dd3fc;margin-bottom:10px;">NORAAI &bull; 3D SPATIAL VOICE &amp; SMART GIF ENGINE</div>
-        <h1 style="font-size:clamp(2rem,4.4vw,2.9rem);font-weight:700;letter-spacing:-0.03em;margin:0 0 14px 0;color:#ffffff;">Voice AI you can see. Intelligence you can trust.</h1>
-        <p style="font-size:0.98rem;color:#a1a8b5;line-height:1.68;margin:0 0 20px 0;">
-          Summon real-time spatial voice inside Discord with live <strong>Listening, Thinking &amp; Speaking</strong> states—processed strictly in volatile RAM with zero saved audio, alongside random SFW reaction GIF chat and transparent Gemini quotas.
-        </p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;" role="group" aria-label="Voice AI 3D State Switcher">
-          <button type="button" class="nora-triage-btn active" onclick="setAiHeroVoiceState('listening', this)">Listening</button>
-          <button type="button" class="nora-triage-btn" onclick="setAiHeroVoiceState('thinking', this)">Thinking</button>
-          <button type="button" class="nora-triage-btn" onclick="setAiHeroVoiceState('speaking', this)">Speaking</button>
-        </div>
-        <div style="font-family:var(--nora-font-mono);font-size:0.78rem;color:#4cb782;">0 bytes voice audio written to disk &bull; Drag cursor across 3D core to orbit</div>
-      </div>
-
-      <div class="nora-3d-viewport" style="min-height:320px;">
-        <canvas id="ai-voice-3d-canvas" class="nora-3d-canvas" data-nora-3d="voice-ai" data-voice-state="listening" aria-label="Interactive 3D Voice AI orb and radial frequency waveforms"></canvas>
-        <div class="nora-3d-hud-pill"><span id="ai-voice-hud-dot" style="width:7px;height:7px;border-radius:50%;background:#38bdf8;"></span> <span id="ai-voice-hud-label">VOICE AI &bull; LISTENING</span></div>
-      </div>
-    </section>
-
-    <div class="nora-quote-ribbon" style="margin-bottom:32px;" data-reveal>
-      <div>
-        <p class="nora-quote-text">"Your data stays yours&mdash;protected at every step"</p>
-        <p class="nora-quote-sub">Google Gemini powers Voice &amp; GIF Intelligence cleanly without spying, spam, or paywalling basic community safety.</p>
-      </div>
-      <a href="/dashboard#gemini-limits-panel" class="linear-btn linear-btn-primary">Configure Limits in Settings</a>
-    </div>
-
-    <!-- Clean 3-Angle Visual & Video Showcase -->
-    <section class="nora-media-grid" data-reveal style="margin-bottom:32px;">
-      <figure class="nora-media-card">
-        <div class="nora-media-frame">
-          <video autoplay loop muted playsinline poster="/media/nora-voice-gif-ai.jpg" style="width:100%;height:100%;object-fit:cover;display:block;">
+        <div class="nora-star-stage" style="height:280px;" data-nora-star="voice"></div>
+      </section>
+      <section class="aurora-grid-2">
+        <div class="aurora-card">
+          <h3>Voice AI Live Showcase</h3>
+          <video autoplay loop muted playsinline style="width:100%;border-radius:16px;border:1px solid var(--border-subtle);" poster="/media/nora-privacy-core.jpg">
             <source src="/media/nora-voice-ai.webm" type="video/webm">
-            <img src="/media/nora-voice-ai.gif" alt="Nora Visual Voice AI 3D spatial motion loop">
+            <img src="/media/nora-voice-ai.gif" alt="Voice AI Live Showcase" style="width:100%;border-radius:16px;">
           </video>
         </div>
-        <span class="nora-media-locale-tag" data-nora-locale-badge>Voice AI &bull; 3D Video</span>
-        <figcaption>Spatial 3D Voice AI video + smart random GIF chat: reads incoming memes in RAM and chooses safe GIF replies naturally (~28% chance, never spam).</figcaption>
-      </figure>
-      <figure class="nora-media-card">
-        <div class="nora-media-frame">
-          <img src="/media/nora-security-center.jpg" alt="Security Center zero-mutation action dry-run simulation" loading="lazy">
+        <div class="aurora-card">
+          <h3>Transparent Limits &amp; Zero Audio Disk Retention</h3>
+          <p style="color:var(--text-secondary);">Audio streams live in RAM and wipes automatically on disconnect. Free communities get 1,000 daily credits (12 RPM); Studio Pro unlocks 5,000/day (60 RPM).</p>
+          <a href="/commands" class="btn-aurora">Explore /utils voice_ai</a>
         </div>
-        <span class="nora-media-locale-tag" data-nora-locale-badge>Zero-Mutation Dry Run</span>
-        <figcaption>Test moderation impact and role blockers before writing a single live change to Discord.</figcaption>
-      </figure>
-      <figure class="nora-media-card">
-        <div class="nora-media-frame">
-          <img src="/media/nora-workspace-overview.jpg" alt="Nora 5.0 11-language Community Manager and Free vs Pro Gemini Limits" loading="lazy">
-        </div>
-        <span class="nora-media-locale-tag" data-nora-locale-badge>Community Manager &amp; Quotas</span>
-        <figcaption>Fair Free (1,000/day, 12 RPM) vs Studio Pro (5,000/day, 60 RPM) Gemini limits managed directly in Settings.</figcaption>
-      </figure>
-    </section>
-
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:32px;" data-reveal>
-      <div class="nora-charter-item">
-        <strong>Voice AI in 3D Real-Time</strong>
-        <span>Natural speech-to-text &amp; spoken responses inside VC channels with clear Listening, Thinking &amp; Speaking states and zero saved voice recordings.</span>
-      </div>
-      <div class="nora-charter-item">
-        <strong>Smart Probabilistic GIF Chat</strong>
-        <span>Extracts GIF frame-0 in memory so Nora understands memes and replies naturally with SFW GIFs at random (~28% default, never noisy spam).</span>
-      </div>
-      <div class="nora-charter-item">
-        <strong>Fair Quotas &amp; 11 Languages</strong>
-        <span>Transparent credit limits across all 11 languages without surprise paywalls—with full dry-run verification inside Community Manager.</span>
-      </div>
-    </div>
-
-    <section class="linear-card" style="padding:24px;margin-bottom:28px;" data-reveal>
-      <div
-        style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-        <div>
-          <span style="font-family:var(--nora-font-mono);font-size:0.72rem;color:#a78bfa;">INTERACTIVE EXAMPLES</span>
-          <h2 style="font-size:1.12rem;font-weight:600;margin:4px 0 0;">Try Example Prompts &amp; Security Checklists
-          </h2>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="linear-btn linear-btn-ghost" style="font-size:0.78rem;padding:6px 12px;"
-            onclick="showAiExample('voice')">Voice AI HUD</button>
-          <button type="button" class="linear-btn linear-btn-ghost" style="font-size:0.78rem;padding:6px 12px;"
-            onclick="showAiExample('gif')">GIF Chat Sampler</button>
-          <button type="button" class="linear-btn linear-btn-ghost" style="font-size:0.78rem;padding:6px 12px;"
-            onclick="showAiExample('sim')">Dry-Run Simulation</button>
-        </div>
-      </div>
-      <pre id="ai-example-output"
-        style="margin:0;padding:16px;border-radius:10px;background:#0a0b10;border:1px solid rgba(255,255,255,0.08);font-family:var(--nora-font-mono);font-size:0.8rem;line-height:1.55;color:#cbd5e1;overflow-x:auto;white-space:pre-wrap;">Prompt: "Enable Anti-Nuke quarantine for 5+ rapid channel deletions and verify without changing live roles."
-Plan:
-  1. Read-Only Security Audit -> Checks bot role hierarchy &amp; Admin role exposure
-  2. Simulation Mode (dry-run) -> Validates quarantine &amp; lock permissions without mutating guild state
-  3. Apply &amp; Log -> Records timestamped entry in /api/guilds/:id/ai-logs</pre>
-    </section>
-
-    <div style="display:flex;gap:12px;flex-wrap:wrap;" data-reveal>
-      <a href="/dashboard#security-center" class="linear-btn linear-btn-primary">Open Security Center</a>
-      <a href="/docs#public-api" class="linear-btn linear-btn-ghost">Explore Developer API</a>
-      <a href="/support" class="linear-btn linear-btn-ghost">Visit Support Hub</a>
+      </section>
     </div>
   </main>
-
-  <footer class="linear-footer" style="padding:28px 24px;">
-    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
-      <span>&copy; 2026&ndash;2027 Nora Studios</span>
-      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support Hub</a> &bull; <a href="/docs"
-          style="color:#8a8f98;text-decoration:none;">Docs</a> &bull; <a href="/legal"
-          style="color:#8a8f98;text-decoration:none;">Privacy &amp; Legal (Jan 5, 2027)</a></span>
-    </div>
-  </footer>
-
-  <script>
-    const AI_EXAMPLES = {
-      raid: 'Prompt: "Enable Anti-Nuke quarantine for 5+ rapid channel deletions and verify without changing live roles."\nPlan:\n  1. Read-Only Security Audit -> Checks bot role hierarchy & Admin role exposure\n  2. Simulation Mode (dry-run) -> Validates quarantine & lock permissions without mutating guild state\n  3. Apply & Log -> Records timestamped entry in /api/guilds/:id/ai-logs',
-      locale: 'Prompt: "Set default community locale to Spanish (es) and translate /rank and welcome banners."\nPlan:\n  1. Updates community locale key across all 72 command handlers\n  2. Switches /mycard & leaderboard labels using native i18n bundles (11 languages)\n  3. Keeps message inspection strictly in RAM (<4ms fast-path / <25ms hard limit)',
-      sim: 'Prompt: "Test locking #general and purging 25 messages before executing."\nAPI Call: POST /api/guilds/:guildId/simulate-action { "action": "lock" }\nResult:\n  - mutatedLiveGuild: false\n  - wouldSucceed: true (Bot role above target overwrites)\n  - previewEffects: ["Channel permissions would switch SendMessages=false for @everyone"]',
-      voice: 'Command: /voiceai action:join persona:friendly_guide\nVisual Studio HUD State Machine:\n  1. Listening -> Displays nora-voice-listening.jpg with <250ms VAD framing in volatile RAM\n  2. Thinking  -> Displays nora-voice-thinking.jpg during Gemini Flash inference (zero audio saved)\n  3. Speaking  -> Displays nora-voice-speaking.jpg with live latency telemetry & interrupt support',
-      gif: 'Prompt: "React when members drop memes or hype GIFs, but keep chat natural."\nGIF Engine Policy (/api/guilds/:id/ai-settings):\n  - visionInspection: Inspects incoming Tenor/Giphy/attachment frame-0 purely in RAM\n  - gifProbability: 28% default (max 45% Pro / 35% Free) — never on every reply\n  - safetyGuards: Cooldown active + auto-suppresses GIFs on crisis, moderation, or code-help replies'
-    };
-    window.showAiExample = function (key) {
-      const el = document.getElementById('ai-example-output');
-      if (el && AI_EXAMPLES[key]) el.textContent = AI_EXAMPLES[key];
-    };
-    window.setAiHeroVoiceState = function (state, btn) {
-      const canvas = document.getElementById('ai-voice-3d-canvas');
-      if (canvas) {
-        if (typeof window.initAllNora3DStages === 'function') window.initAllNora3DStages();
-        if (canvas._noraStage && typeof canvas._noraStage.setState === 'function') {
-          canvas._noraStage.setState(state);
-        }
-      }
-      const lbl = document.getElementById('ai-voice-hud-label');
-      const dot = document.getElementById('ai-voice-hud-dot');
-      if (lbl) lbl.textContent = 'VOICE AI • ' + state.toUpperCase();
-      if (dot) dot.style.background = state === 'listening' ? '#38bdf8' : (state === 'thinking' ? '#a78bfa' : '#4cb782');
-      if (btn && btn.parentElement) {
-        btn.parentElement.querySelectorAll('.nora-triage-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-      }
-    };
-  </script>
-
+  <footer id="nora-aurora-footer"></footer>
+</body>
 </html>

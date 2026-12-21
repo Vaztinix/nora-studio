@@ -3,806 +3,118 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Documentation &amp; Architecture — Nora 5.0</title>
-  <meta name="description" content="Complete technical documentation for Nora 5.0 by Nora Studios: Zero-Access RAM processing, Discord Components V2, Anti-Nuke Quarantine, Roblox Sync, and 72 commands.">
-  <meta name="author" content="Nora Studios">
-  <meta name="robots" content="index, follow, max-image-preview:large">
-  <link rel="canonical" href="https://vaztinix.dev/docs">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Documentation &amp; Architecture — Nora 5.0">
-  <meta property="og:description" content="Architecture guide, 72-command catalog, least-privilege Discord intents, Security Center APIs, and Zero-Access guarantees.">
-  <meta property="og:url" content="https://vaztinix.dev/docs">
-  <meta property="og:image" content="https://vaztinix.dev/media/nora-workspace-overview.jpg">
-  <meta name="keywords" content="Nora documentation, Nora Studios, Discord Components V2, Zero-Access Discord bot, slash commands, @Nora mention commands, Roblox Discord verification">
+  <title>Documentation — Nora 5.0</title>
   <link rel="icon" type="image/png" href="/nora.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
-  <script src="/flux-ui.js?v=5.5" defer></script>
-  <style>
-    .docs-layout {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 40px 24px 96px;
-      display: grid;
-      grid-template-columns: 248px minmax(0, 1fr);
-      gap: 44px;
-      position: relative;
-      z-index: 2;
-    }
-    @media (max-width: 900px) {
-      .docs-layout { grid-template-columns: 1fr; gap: 28px; }
-      .docs-aside { position: static !important; }
-    }
-    .docs-aside {
-      position: sticky;
-      top: 86px;
-      height: fit-content;
-      background: rgba(13, 15, 20, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 16px;
-      backdrop-filter: blur(16px);
-    }
-    .docs-find-wrap {
-      position: relative;
-      margin-bottom: 10px;
-    }
-    .docs-find-wrap i.fa-search {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.78rem;
-      color: #6b7280;
-      pointer-events: none;
-    }
-    .docs-find-input {
-      width: 100%;
-      background: #08090c;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      color: #f7f8f8;
-      padding: 8px 28px 8px 31px;
-      font-size: 0.82rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .docs-find-input:focus {
-      border-color: #5e6ad2;
-      box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.18);
-    }
-    .docs-find-clear {
-      position: absolute;
-      right: 7px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: #8a8f98;
-      cursor: pointer;
-      display: none;
-      font-size: 1rem;
-      line-height: 1;
-      padding: 2px 5px;
-    }
-    .docs-find-clear.visible { display: block; }
-    .docs-find-meta {
-      font-size: 0.74rem;
-      color: #6b7280;
-      padding: 0 4px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 10px;
-      font-family: var(--nora-font-mono);
-    }
-    .docs-nav-item {
-      display: block;
-      padding: 7px 10px;
-      border-left: 2px solid transparent;
-      border-radius: 0 7px 7px 0;
-      font-size: 0.82rem;
-      color: #9ca3af;
-      text-decoration: none;
-      margin-bottom: 2px;
-      transition: all 0.14s ease;
-    }
-    .docs-nav-item:hover {
-      color: #f7f8f8;
-      background: rgba(255, 255, 255, 0.035);
-    }
-    .docs-nav-item.active {
-      border-left-color: #5e6ad2;
-      background: rgba(94, 106, 210, 0.12);
-      color: #ffffff;
-      font-weight: 500;
-    }
-    .docs-nav-item.hidden-match { display: none; }
-    .docs-aside-tools {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .docs-tool-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 7px;
-      padding: 7px 10px;
-      color: #cbd5e1;
-      font-size: 0.78rem;
-      text-decoration: none;
-      cursor: pointer;
-      transition: border-color 0.14s ease, color 0.14s ease;
-    }
-    .docs-tool-btn:hover { border-color: rgba(255, 255, 255, 0.22); color: #ffffff; }
-    .docs-doc { max-width: 780px; }
-    .docs-header-block {
-      padding-bottom: 28px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      margin-bottom: 8px;
-    }
-    .docs-updated {
-      font-family: var(--nora-font-mono);
-      font-size: 0.75rem;
-      color: #9aa5ff;
-      letter-spacing: 0.03em;
-      margin-bottom: 10px;
-    }
-    .docs-section {
-      padding: 30px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      scroll-margin-top: 86px;
-    }
-    .docs-section.hidden-match { display: none; }
-    .docs-section h2 {
-      font-size: 1.32rem;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-      margin: 0 0 12px;
-    }
-    .docs-section h3 {
-      font-size: 0.98rem;
-      font-weight: 600;
-      color: #e5e7eb;
-      margin: 18px 0 8px;
-    }
-    .docs-section p, .docs-section li {
-      font-size: 0.91rem;
-      line-height: 1.68;
-      color: #9ca3af;
-    }
-    .docs-section ul {
-      margin: 10px 0 0 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    .docs-notice {
-      background: rgba(94, 106, 210, 0.08);
-      border-left: 3px solid #5e6ad2;
-      border-radius: 0 8px 8px 0;
-      padding: 13px 16px;
-      font-size: 0.88rem;
-      line-height: 1.62;
-      color: #d1d5db;
-      margin: 14px 0;
-    }
-    pre.code-box {
-      background: #08090c;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 8px;
-      padding: 14px 16px;
-      overflow-x: auto;
-      font-family: var(--nora-font-mono);
-      font-size: 0.79rem;
-      color: #cbd5e1;
-      margin: 14px 0 0;
-    }
-    table.docs-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 14px;
-      font-size: 0.84rem;
-    }
-    table.docs-table th, table.docs-table td {
-      text-align: left;
-      padding: 10px 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      vertical-align: top;
-    }
-    table.docs-table th {
-      color: #9aa5ff;
-      font-weight: 600;
-      font-size: 0.73rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-    table.docs-table td { color: #9ca3af; line-height: 1.55; }
-    table.docs-table td strong { color: #f7f8f8; }
-    .docs-filter-input {
-      width: 100%;
-      background: #08090c;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 8px;
-      color: #f7f8f8;
-      padding: 9px 14px 9px 36px;
-      font-size: 0.85rem;
-      outline: none;
-      margin: 10px 0 8px;
-    }
-    .docs-filter-input:focus { border-color: #5e6ad2; box-shadow: 0 0 0 3px rgba(94, 106, 210, 0.18); }
-    .docs-badge {
-      font-family: var(--nora-font-mono);
-      font-size: 0.7rem;
-      padding: 2px 7px;
-      border-radius: 5px;
-      background: rgba(94, 106, 210, 0.14);
-      color: #9aa5ff;
-      border: 1px solid rgba(94, 106, 210, 0.3);
-      white-space: nowrap;
-    }
-    .docs-step-card {
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 9px;
-      padding: 13px 15px;
-      background: rgba(255, 255, 255, 0.02);
-    }
-    .docs-empty-msg {
-      display: none;
-      padding: 28px 0;
-      color: #8a8f98;
-      font-size: 0.9rem;
-    }
-    .docs-empty-msg.visible { display: block; }
-  </style>
+  <link rel="stylesheet" href="/aurora-ui.css">
+  <script src="/translate.js" defer></script>
+  <script src="/aurora-shell.js" defer></script>
 </head>
 <body>
-  <div class="linear-horizon" aria-hidden="true"></div>
-  <div class="linear-grid-mask" aria-hidden="true"></div>
+  <header id="nora-aurora-header"></header>
 
-  <header class="linear-header">
-    <div class="linear-header-inner">
-      <a href="/" class="linear-brand">
-        <img src="/nora.png" alt="Nora Logo">
-        <span>Nora</span>
-        <span class="linear-brand-version">5.0</span>
-      </a>
-      <nav class="linear-nav" aria-label="Primary Navigation">
-        <div class="linear-nav-item">
-          <a href="/" class="linear-nav-trigger">Home <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/" class="linear-dropdown-link"><span class="linear-dropdown-title">Overview &amp; Hero</span><span class="linear-dropdown-desc">Interactive Flux Workspace showcase</span></a>
-            <a href="/#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">72-Command Explorer</span><span class="linear-dropdown-desc">Filter slash &amp; @Nora triggers</span></a>
-            <a href="/#architecture" class="linear-dropdown-link"><span class="linear-dropdown-title">Zero-Access Architecture</span><span class="linear-dropdown-desc">Privacy-first engineering &amp; /mycard</span></a>
-            <a href="/ai" class="linear-dropdown-link"><span class="linear-dropdown-title">NoraAI Neural Engine</span><span class="linear-dropdown-desc">NoraAI &amp; Gemini Hybrid</span></a>
-            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Install &amp; Self-Host</span><span class="linear-dropdown-desc">Bot, Site, or Full Suite packages</span></a>
-          </div>
+  <main class="aurora-main">
+    <div class="aurora-container">
+      <div style="margin-bottom:28px;">
+        <span class="aurora-eyebrow">Nora Studio Guides</span>
+        <h1 class="aurora-title">Clear setup in <span class="aurora-accent-text">three simple steps</span>.</h1>
+        <p class="aurora-lead">Structured guides covering onboarding, moderation, tickets, roles, community tools, and 11-language support—with copyable examples.</p>
+      </div>
+
+      <div style="display:grid;grid-template-columns:230px 1fr;gap:24px;align-items:start;" class="docs-grid">
+        <aside class="aurora-card" style="position:sticky;top:90px;padding:16px;">
+          <nav style="display:flex;flex-direction:column;gap:4px;">
+            <a href="#quickstart" class="aurora-nav-link">3-Step Quick Start</a>
+            <a href="#mod-guide" class="aurora-nav-link">Moderation &amp; AutoMod</a>
+            <a href="#verify-roles" class="aurora-nav-link">Verification &amp; Roles</a>
+            <a href="#tickets-guide" class="aurora-nav-link">Tickets &amp; Transcripts</a>
+            <a href="#community-guide" class="aurora-nav-link">Community &amp; Polls</a>
+            <a href="#translations-guide" class="aurora-nav-link">Translations &amp; Prefix Note</a>
+          </nav>
+        </aside>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <section id="quickstart" class="aurora-card">
+            <span class="aurora-badge aurora-badge-brand">Quick Start</span>
+            <h2 style="margin:10px 0 14px;font-size:1.35rem;">Up and Running in 2 Minutes</h2>
+            <div class="aurora-grid-3">
+              <div class="aurora-card-soft">
+                <strong>1. Invite Nora</strong>
+                <p style="margin:6px 0 0;font-size:.88rem;color:var(--text-secondary);">Invite with `applications.commands` and move the Nora role above member roles under <em>Server Settings → Roles</em>.</p>
+              </div>
+              <div class="aurora-card-soft">
+                <strong>2. Sign in with Discord</strong>
+                <p style="margin:6px 0 0;font-size:.88rem;color:var(--text-secondary);">Open <a href="/dashboard" style="color:#aeb6fb;">/dashboard</a> via official Discord OAuth—zero extra passwords.</p>
+              </div>
+              <div class="aurora-card-soft">
+                <strong>3. Enable Modules</strong>
+                <p style="margin:6px 0 0;font-size:.88rem;color:var(--text-secondary);">Run <code>/server setup</code> or toggle modules with live previews inside Server Manager.</p>
+              </div>
+            </div>
+          </section>
+
+          <section id="mod-guide" class="aurora-card">
+            <h2 style="margin:0 0 8px;font-size:1.25rem;">Moderation, AutoMod &amp; Anti-Raid</h2>
+            <p style="color:var(--text-secondary);font-size:.93rem;">Every warning and timeout logs a numbered Case ID with quick action buttons, clear hierarchy error hints, and opt-in ignored channels.</p>
+            <div class="aurora-card-soft" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <code style="font-family:var(--font-mono);font-size:.85rem;color:#aeb6fb;">/mod warn user:@Alex reason:"Spamming invite links" dm_user:true</code>
+              <button type="button" class="aurora-chip-btn copy-snippet-btn" data-copy='/mod warn user:@Alex reason:"Spamming invite links" dm_user:true'>Copy</button>
+            </div>
+          </section>
+
+          <section id="verify-roles" class="aurora-card">
+            <h2 style="margin:0 0 8px;font-size:1.25rem;">Verification, Welcomes &amp; Role Menus</h2>
+            <p style="color:var(--text-secondary);font-size:.93rem;">Preview welcome cards before going live, post one-click verification panels, and publish clean self-assign role buttons.</p>
+            <div class="aurora-card-soft" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <code style="font-family:var(--font-mono);font-size:.85rem;color:#aeb6fb;">/server welcome channel:#welcome message:"Welcome {user} to {server}!" preview:true</code>
+              <button type="button" class="aurora-chip-btn copy-snippet-btn" data-copy='/server welcome channel:#welcome message:"Welcome {user} to {server}!" preview:true'>Copy</button>
+            </div>
+          </section>
+
+          <section id="tickets-guide" class="aurora-card">
+            <h2 style="margin:0 0 8px;font-size:1.25rem;">Support Tickets &amp; Transcripts</h2>
+            <p style="color:var(--text-secondary);font-size:.93rem;">Launch a ticket button panel that opens a concise topic modal and creates a private channel with Claim, Close with Reason, and Save Transcript controls.</p>
+            <div class="aurora-card-soft" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <code style="font-family:var(--font-mono);font-size:.85rem;color:#aeb6fb;">/ticket panel channel:#support title:"Need Help?" button_label:"Open a Ticket"</code>
+              <button type="button" class="aurora-chip-btn copy-snippet-btn" data-copy='/ticket panel channel:#support title:"Need Help?" button_label:"Open a Ticket"'>Copy</button>
+            </div>
+          </section>
+
+          <section id="community-guide" class="aurora-card">
+            <h2 style="margin:0 0 8px;font-size:1.25rem;">Community Engagement &amp; Live Polls</h2>
+            <p style="color:var(--text-secondary);font-size:.93rem;">Run button-based polls, one-click giveaways with reroll support, rank cards, leaderboards, and private reminders.</p>
+            <div class="aurora-card-soft" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+              <code style="font-family:var(--font-mono);font-size:.85rem;color:#aeb6fb;">/community poll question:"Movie night Friday?" options:"Sci-Fi, Comedy, Mystery"</code>
+              <button type="button" class="aurora-chip-btn copy-snippet-btn" data-copy='/community poll question:"Movie night Friday?" options:"Sci-Fi, Comedy, Mystery"'>Copy</button>
+            </div>
+          </section>
+
+          <section id="translations-guide" class="aurora-card">
+            <h2 style="margin:0 0 8px;font-size:1.25rem;">11 Languages &amp; Legacy Prefix Retirement (Feb 25, 2027)</h2>
+            <p style="color:var(--text-secondary);font-size:.93rem;">Use <code>/utils translate</code> or the Server Manager language selector for English, Spanish, French, German, Portuguese, Japanese, Korean, Chinese, Russian, Italian, and Dutch. Legacy text prefixes retire February 25, 2027; mentioning <code>@Nora &lt;command&gt;</code> prints a concise one-line slash redirect.</p>
+          </section>
         </div>
-        <div class="linear-nav-item">
-          <a href="/docs" class="linear-nav-trigger active">Docs <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/docs#quickstart" class="linear-dropdown-link"><span class="linear-dropdown-title">Quickstart &amp; Routing</span><span class="linear-dropdown-desc">/command &amp; @Nora mention parity</span></a>
-            <a href="/slash-commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Discord Slash Commands Guide</span><span class="linear-dropdown-desc">Autocomplete, permissions &amp; Feb 25, 2027 sunset</span></a>
-            <a href="/docs#components-v2" class="linear-dropdown-link"><span class="linear-dropdown-title">Components V2 Spec</span><span class="linear-dropdown-desc">Type 17 container payloads (32768)</span></a>
-            <a href="/docs#commands" class="linear-dropdown-link"><span class="linear-dropdown-title">Command Catalog</span><span class="linear-dropdown-desc">Searchable matrix of all 72 commands</span></a>
-            <a href="/docs#public-api" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats &amp; Badges API</span><span class="linear-dropdown-desc">Embed server counts, SVG badges &amp; fun stats</span></a>
-            <a href="/docs#api-reference" class="linear-dropdown-link"><span class="linear-dropdown-title">REST &amp; Public Status API</span><span class="linear-dropdown-desc">/api/public/stats &amp; public shard feeds</span></a>
-            <a href="/docs#self-hosting" class="linear-dropdown-link"><span class="linear-dropdown-title">Self-Hosting Guide</span><span class="linear-dropdown-desc">Step-by-step setup &amp; assistant</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/support" class="linear-nav-trigger">Support <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/support" class="linear-dropdown-link"><span class="linear-dropdown-title">Support &amp; Diagnostics</span><span class="linear-dropdown-desc">Interactive checklists &amp; permissions</span></a>
-            <a href="/billing" class="linear-dropdown-link"><span class="linear-dropdown-title">Billing &amp; Nora's Store</span><span class="linear-dropdown-desc">Manage plans &amp; Discord subscriptions</span></a>
-            <a href="/billing-faq" class="linear-dropdown-link"><span class="linear-dropdown-title">Studio Pro FAQ</span><span class="linear-dropdown-desc">Transparent $4.99/mo tier details</span></a>
-            <a href="/install" class="linear-dropdown-link"><span class="linear-dropdown-title">Invite / Deployment</span><span class="linear-dropdown-desc">Authorize OAuth2 &amp; self-host kits</span></a>
-            <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg> YouTube (@Vaztinix)</span><span class="linear-dropdown-desc">V3 development updates &amp; walkthroughs</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/status" class="linear-nav-trigger">Status <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/status" class="linear-dropdown-link"><span class="linear-dropdown-title">Live &amp; Preserved Status</span><span class="linear-dropdown-desc">API, SQLite Vault &amp; Gateway telemetry</span></a>
-            <a href="/status#latency-chart-card" class="linear-dropdown-link"><span class="linear-dropdown-title">WebSocket Latency HUD</span><span class="linear-dropdown-desc">24-hour ping telemetry chart</span></a>
-            <a href="/api/public/stats" target="_blank" rel="noopener" class="linear-dropdown-link"><span class="linear-dropdown-title">Public Stats JSON</span><span class="linear-dropdown-desc">Unauthenticated status, server counts &amp; uptime</span></a>
-            <a href="/offline" class="linear-dropdown-link"><span class="linear-dropdown-title">Offline Notice Page</span><span class="linear-dropdown-desc">Gateway standby &amp; snapshot status</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/team" class="linear-nav-trigger">Team <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Staff Directory</span><span class="linear-dropdown-desc">Engineering, ops &amp; verified staff</span></a>
-            <a href="/team" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Studios Team</span><span class="linear-dropdown-desc">Core developers &amp; contributors</span></a>
-            <a href="/team#btn-staff-login" class="linear-dropdown-link"><span class="linear-dropdown-title">Team Card Studio</span><span class="linear-dropdown-desc">Customize card colors, layouts &amp; tags</span></a>
-            <a href="/tester-application" class="linear-dropdown-link"><span class="linear-dropdown-title">Tester Program</span><span class="linear-dropdown-desc">Apply for pre-release testing</span></a>
-          </div>
-        </div>
-        <div class="linear-nav-item">
-          <a href="/legal" class="linear-nav-trigger">Legal <svg class="linear-nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></a>
-          <div class="linear-nav-dropdown">
-            <a href="/legal#nora-services" class="linear-dropdown-link"><span class="linear-dropdown-title">Nora Services Scope</span><span class="linear-dropdown-desc">Bot, Studio, NoraAI &amp; Self-Hosting</span></a>
-            <a href="/legal#privacy" class="linear-dropdown-link"><span class="linear-dropdown-title">Privacy Policy</span><span class="linear-dropdown-desc">Data processing &amp; zero-access rules</span></a>
-            <a href="/legal#child-safety" class="linear-dropdown-link"><span class="linear-dropdown-title">Child Safety Policy</span><span class="linear-dropdown-desc">Age rules, COPPA &amp; zero tolerance</span></a>
-            <a href="/legal#terms" class="linear-dropdown-link"><span class="linear-dropdown-title">Terms of Service</span><span class="linear-dropdown-desc">Usage, Studio Pro &amp; self-hosting terms</span></a>
-            <a href="/legal#compliance" class="linear-dropdown-link"><span class="linear-dropdown-title">GDPR / CCPA &amp; /mycard</span><span class="linear-dropdown-desc">1-click data inspection &amp; deletion</span></a>
-          </div>
-        </div>
-      </nav>
-      <div class="linear-header-actions">
-        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <span class="cmdk-label">Search</span>
-          <span class="linear-kbd">Ctrl K</span>
-        </button>
-        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
-        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
       </div>
     </div>
-  </header>
-  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
-    <a href="/" class="linear-nav-link">Home Overview</a>
-    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
-    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
-    <a href="/slash-commands" class="linear-nav-link">Slash Commands Guide</a>
-    <a href="/games" class="linear-nav-link">Nora Games</a>
-    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
-    <a href="/status" class="linear-nav-link">System Status</a>
-    <a href="/team" class="linear-nav-link">Team Directory</a>
-    <a href="/legal" class="linear-nav-link">Legal &amp; Zero-Access Privacy</a>
-    <a href="/install" class="linear-nav-link">Install &amp; Self-Host</a>
-  </div>
+  </main>
 
-  <div class="docs-layout">
-    <aside class="docs-aside" aria-label="Find in Documentation">
-      <div class="docs-find-wrap">
-        <i class="fas fa-search" aria-hidden="true"></i>
-        <input id="docs-find-input" class="docs-find-input" type="search" placeholder="Find in docs..." oninput="filterDocsSections(this.value)" aria-label="Find in Documentation">
-        <button type="button" id="docs-find-clear" class="docs-find-clear" onclick="clearDocsFilter()" title="Clear search">&times;</button>
-      </div>
-      <div class="docs-find-meta" id="docs-find-count">15 sections</div>
+  <footer id="nora-aurora-footer"></footer>
 
-      <nav id="docs-nav-list">
-        <a href="#quickstart" class="docs-nav-item active" data-sec="quickstart">1. Quickstart &amp; Routing</a>
-        <a href="#mention-commands" class="docs-nav-item" data-sec="mention-commands">2. @Nora Mentions &amp; Prefix Removal</a>
-        <a href="#privacy" class="docs-nav-item" data-sec="privacy">3. Zero-Access Privacy</a>
-        <a href="#components-v2" class="docs-nav-item" data-sec="components-v2">4. Components V2</a>
-        <a href="#server-manager" class="docs-nav-item" data-sec="server-manager">5. Server Configuration</a>
-        <a href="#security" class="docs-nav-item" data-sec="security">6. Threat Shield &amp; Shards</a>
-        <a href="#roblox" class="docs-nav-item" data-sec="roblox">7. Roblox Open Cloud</a>
-        <a href="#nora-ai" class="docs-nav-item" data-sec="nora-ai">8. NoraAI &amp; Breaking Barriers</a>
-        <a href="#profile-rewards" class="docs-nav-item" data-sec="profile-rewards">9. Profile &amp; Streaks</a>
-        <a href="#notifications" class="docs-nav-item" data-sec="notifications">10. Alerts &amp; Reminders</a>
-        <a href="#team-studio" class="docs-nav-item" data-sec="team-studio">11. Team Card Studio</a>
-        <a href="#commands" class="docs-nav-item" data-sec="commands">12. Interactive Command Matrix</a>
-        <a href="#public-api" class="docs-nav-item" data-sec="public-api">13. Public Stats &amp; Embeds API</a>
-        <a href="#api-reference" class="docs-nav-item" data-sec="api-reference">14. Full Studio REST API</a>
-        <a href="#self-hosting" class="docs-nav-item" data-sec="self-hosting">15. Self-Hosting Manual</a>
-      </nav>
-
-      <div class="docs-aside-tools">
-        <button type="button" class="docs-tool-btn" onclick="window.print()"><i class="fas fa-print" aria-hidden="true"></i> Print / Save PDF</button>
-        <a href="/install" class="docs-tool-btn"><i class="fas fa-download" aria-hidden="true"></i> Setup Assistant</a>
-        <a href="/support" class="docs-tool-btn"><i class="fas fa-life-ring" aria-hidden="true"></i> Support Hub</a>
-      </div>
-    </aside>
-
-    <main class="docs-doc" id="docs-main-content">
-      <div class="docs-header-block" style="background:radial-gradient(circle at 85% 20%, rgba(56,189,248,0.14), transparent 50%), linear-gradient(155deg, rgba(18,22,34,0.92), rgba(9,11,16,0.96));border:1px solid rgba(125,211,252,0.2);border-radius:18px;padding:28px 30px;margin-bottom:26px;">
-        <div class="docs-updated">TECHNICAL REFERENCE &bull; NORA STUDIOS &bull; VERSION 5.0</div>
-        <h1 style="font-size:clamp(1.95rem,3.6vw,2.65rem);letter-spacing:-0.03em;margin:0 0 12px;color:#ffffff;">Nora Studios Documentation</h1>
-        <p style="font-size:0.98rem;color:#cbd5e1;line-height:1.7;margin:0 0 16px;">
-          Complete specification for all 72 Discord commands, Slash (<code>/</code>) &amp; <code>@Nora</code> mention routing, <strong>Breaking Barriers</strong> 11-language command &amp; 3D image card translations, Community Manager suites, NoraAI &amp; Voice AI, User Profiles, REST APIs, and Step-by-Step Self-Hosting.
-        </p>
-        <div class="nora-quote-ribbon" style="margin:0;">
-          <i class="fas fa-globe" aria-hidden="true"></i>
-          <span>&ldquo;Connected across every language, built to bring people closer&rdquo; &bull; Press <kbd class="linear-kbd">Ctrl+K</kbd> or filter commands cleanly below.</span>
-        </div>
-      </div>
-
-      <section id="quickstart" class="docs-section">
-        <h2>1. Quickstart &amp; Slash / Mention Command Routing</h2>
-        <p>Every feature across all 72 commands supports native Discord Slash Commands (<code>/</code>) and explicit bot mentions (<code>@Nora &lt;command&gt;</code>), alongside global Search Center chords (<code>Ctrl/Cmd+K</code> or <code>G</code> then <code>H</code>, <code>D</code>, <code>S</code>, <code>T</code>, <code>L</code>, <code>I</code>, <code>O</code>) and per-user In-App Command Language sync.</p>
-        <pre class="code-box">/setup               # Interactive Linear-grade Discord configuration panel
-/verify link         # Bind Roblox identity &amp; synchronize group rank roles
-@Nora help counting  # Open the mathematical counting manual via mention
-@Nora mycard         # Inspect &amp; erase your personal XP/AFK records &amp; titles</pre>
-      </section>
-
-      <section id="mention-commands" class="docs-section">
-        <h2>2. Using <code>@Nora</code> Mention Commands &amp; Legacy Prefix Removal (February 25, 2027)</h2>
-        <div class="docs-notice">
-          <strong>Important Disclosure:</strong> Nora Studios did <strong>not</strong> choose to remove standalone text prefixes (<code>n!</code>, <code>n?</code>, <code>!</code>). Alongside many other verified Discord application owners, Nora Studios was required to make this change due to updated Discord platform policies. We extended our transition cutoff to <strong>February 25, 2027</strong>.
-        </div>
-        <h3>How <code>@bot_mention &lt;command&gt;</code> Works</h3>
-        <p>Instead of typing a standalone punctuation prefix like <code>n!help</code>, mention Nora directly followed by any command name or alias and its arguments:</p>
-        <pre class="code-box">@Nora ping
-@Nora rank @Member
-@Nora info
-@Nora setup automod
-@Nora warn @User Spamming in chat</pre>
-        <p>When Discord delivers a message that explicitly mentions the bot (<code>&lt;@bot_id&gt; command ...</code>) — or when you run a native <code>/command</code> — Discord guarantees verified delivery without requiring background snooping on unmentioned guild chat.</p>
-        <h3>Why Discord Chose This Direction</h3>
-        <p>Discord transitioned verified bot applications away from arbitrary text prefixes toward Slash Commands (<code>/</code>) and explicit bot mentions (<code>@bot_mention</code>) under its <strong>Message Content Privileged Intent</strong> and Interaction policies in order to:</p>
-        <ul>
-          <li><strong>Protect Member Privacy by Default:</strong> Reading raw text prefixes forces bots to receive and inspect every single unmentioned message sent in a channel just to test whether it starts with <code>!</code> or <code>n!</code>. Moving to <code>/</code> and <code>@Nora</code> ensures Discord only dispatches commands explicitly directed at the app.</li>
-          <li><strong>Enforce Native Discord Permissions &amp; Discovery:</strong> Slash commands respect server role/channel permission overrides inside Discord's client UI and provide autocomplete menus across desktop and mobile (<a href="/slash-commands" style="color:#7dd3fc;">Discord Slash Commands Guide &rarr;</a>).</li>
-          <li><strong>Prevent Prefix Collisions:</strong> Multiple bots in the same server can share <code>@bot_mention</code> safely without colliding over <code>!help</code> or <code>!ban</code>.</li>
-        </ul>
-        <h3>Transition Timeline Through February 25, 2027</h3>
-        <p>Legacy text prefixes (<code>n!</code>, <code>n?</code>, <code>!bl</code>, <code>!tag</code>, and custom <code>!</code> triggers) remain operational through <strong>February 25, 2027</strong>, displaying an automatic migration reminder and direct guide links underneath every response so communities can transition smoothly. Starting after February 25, 2027, legacy prefixes stop executing commands and redirect members to <code>/command</code> and <code>@Nora command</code>.</p>
-        <div style="margin-top:14px;">
-          <a href="/slash-commands" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;font-size:0.83rem;text-decoration:none;"><i class="fas fa-terminal" aria-hidden="true"></i> Open Full Discord Slash Commands Guide &rarr;</a>
-        </div>
-      </section>
-
-      <section id="privacy" class="docs-section">
-        <h2>3. Zero-Access Privacy Architecture &amp; /mycard</h2>
-        <p>Unlike legacy Discord bots that store message transcripts for third-party monetization, Nora enforces structural privacy:</p>
-        <div class="docs-notice">
-          Message content is inspected strictly inside volatile RAM and discarded immediately after AutoMod screening or <code>@Nora</code> command routing. Sensitive server tokens are sealed with AES-256-GCM encryption before touching SQLite WAL storage.
-        </div>
-        <ul>
-          <li><strong>1-Week Authenticated Sessions:</strong> Signed-in Web Studio sessions expire automatically after 7 days and invalidate immediately on Sign Out.</li>
-          <li><strong>1-Click User Sovereignty (<code>/mycard</code>):</strong> Inspect stored XP, AFK notes, Roblox links, equippable event Titles (including Obsidian Seeker), and erase personal records cleanly anytime.</li>
-        </ul>
-      </section>
-
-      <section id="components-v2" class="docs-section">
-        <h2>4. Discord Components V2 Pipeline</h2>
-        <p>Nora deprecates legacy V1 embeds in favor of modern Discord Components V2 Containers (<code>MessageFlags.IsComponentsV2 = 32768</code>), compiling TextDisplays (Type 10), Sections (Type 9), Thumbnails (Type 11), MediaGalleries (Type 12), and interactive ActionRows inside clean Type 17 Containers.</p>
-      </section>
-
-      <section id="server-manager" class="docs-section">
-        <h2>5. Server Configuration Suites &amp; /setup Subcommands</h2>
-        <p>Configure every subsystem visually inside the <a href="/dashboard" style="color:#7dd3fc;">Server Configuration</a> workspace, natively inside Discord with <code>/setup</code>, or via natural-language NoraAI instructions.</p>
-        <table class="docs-table">
-          <thead><tr><th>Workspace Suite / Module</th><th>Category</th><th>Capabilities &amp; Editable Surfaces</th></tr></thead>
-          <tbody>
-            <tr><td><strong>Overview &amp; Analytics</strong></td><td>Core</td><td>Live guild velocity metrics, readiness bar, quick templates, safety score, and command-level toggles.</td></tr>
-            <tr><td><strong>Security Fortress</strong> &bull; <code>/setup automod</code></td><td>Security</td><td>AutoMod Shield, Adaptive Slowmode (3s&ndash;10s), Anti-Raid Gate, Anti-Nuke Quarantine, Captcha &amp; In-Site Verify, and Split Audit Trails.</td></tr>
-            <tr><td><strong>Community &amp; Interaction</strong> &bull; <code>/setup ticket</code></td><td>Interaction</td><td>Support Tickets, Role Menus, Auto-Responders, Sticky Messages, Suggestions Board, Thread Auto-Manager, and Components V2 Builder.</td></tr>
-            <tr><td><strong>Entertainment &amp; Games</strong> &bull; <code>/setup leveling</code></td><td>Entertainment</td><td>XP &amp; Rank Card Studio, Nora Games (<a href="/games" style="color:#7dd3fc;">/games</a>), Starboard V3, MyTV Lounge, Server Economy &amp; Shop, Trivia, Giveaways, Counting &amp; Seasonal Events.</td></tr>
-            <tr><td><strong>Utility &amp; Automation</strong> &bull; <code>/verify</code></td><td>Utility</td><td>Welcomer &amp; Goodbye cards, Scheduled Tasks (managed servers only), Social Feeds, Webhook Relays, Promoter Status Rewards, Activity VC Lock, AFK &amp; Roblox Open Cloud.</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section id="security" class="docs-section">
-        <h2>6. Threat Shield, Quarantine &amp; Auto-Sharding</h2>
-        <p>Nora protects communities against compromised moderator accounts by tracking destructive action bursts (mass role/channel deletions or bulk bans within a 15-second window). When triggered, Nora strips dangerous admin roles, applies a containment timeout, writes a tamper-evident audit case, and DMs the server owner.</p>
-        <p>The Auto-Shard Manager splits shards proactively before Discord's 2,500-guild limit with real-time <strong>6H / 12H / 24H</strong> latency telemetry on <a href="/status" style="color:#7dd3fc;">/status</a> (operator shard simulation diagnostics require authenticated Admin/Owner credentials). Chat moderation filters evaluate payloads in volatile RAM using a &lt; 4 ms fast-path and &lt; 25 ms hard memory ceiling (0 ms persistent chat storage).</p>
-      </section>
-
-      <section id="roblox" class="docs-section">
-        <h2>7. Roblox Open Cloud Sync</h2>
-        <p>Bind your community's Roblox group ranks directly to Discord roles via <code>/roblox</code> and <code>/verify</code>. Backed by token-bucket rate limiting and parallel caching to avoid 429 congestion.</p>
-      </section>
-
-      <section id="nora-ai" class="docs-section">
-        <h2>8. NoraAI Copilot &amp; Breaking Barriers Translations</h2>
-        <p><strong>Breaking Barriers:</strong> Every slash/mention command and every generated image card (<code>/info</code>, <code>/rank</code>, <code>/leaderboard</code>, <code>/mycard</code>, Welcome &amp; Departure cards) adapts automatically to your Discord <strong>In-App Command Language</strong> across 11 languages — avoiding multi-device browser mismatches. NoraAI pairs local corpus classification with Google Gemini hybrid reasoning directly inside the Studio Copilot drawer:</p>
-        <ul>
-          <li><strong>Full Server Mutability:</strong> Edit toggles, textbox copy, numeric thresholds, emojis, and Components V2 card images in natural language with inline drawer progress.</li>
-          <li><strong>Image Upload Review Consent:</strong> Attached reference screenshots ask permission before inspection and render live previews prior to applying edits.</li>
-          <li><strong>Per-Server Audit Logs:</strong> Records every AI change per server with 1-click Revert.</li>
-        </ul>
-      </section>
-
-      <section id="profile-rewards" class="docs-section">
-        <h2>9. User Profile, Cumulative Weekly Streaks &amp; Inventory</h2>
-        <p>Your Profile tracks cumulative Top.gg vote streaks, provides a 1-click <strong>Refresh Vote</strong> status verifier, auto-loads inventory vouchers, and unlocks special equippable Titles:</p>
-        <ul>
-          <li><strong>Continuous Multi-Week Multiplier:</strong> Uninterrupted 7-day vote cycles scale rewards each consecutive week (Week 1 = <code>1.0x</code>, Week 2 = <code>1.5x</code>, Week 3 = <code>2.0x</code>...) across XP Boosters, AI credits, MyTV passes, and Studio Pro passes.</li>
-          <li><strong>Live Inventory &amp; Titles:</strong> Inventory items load automatically when opening Profile and redeem cleanly into any managed server.</li>
-        </ul>
-      </section>
-
-      <section id="notifications" class="docs-section">
-        <h2>10. Notification Center, Glass Themes &amp; Custom Reminders</h2>
-        <p>Manage real-time Web Push subscriptions, collapsible notification groups with hover/click Mark Read &amp; Delete controls, smart error-only diagnostics, uniform Glass UI Opacity (<code>10&ndash;100</code>) &amp; Blur (<code>0&ndash;100</code>) sliders, and Delayed Server Tasks restricted strictly to servers you administer.</p>
-      </section>
-
-      <section id="team-studio" class="docs-section">
-        <h2>11. Team Card Studio &amp; Full Discord Profile Sync</h2>
-        <p>Verified staff members can import their Discord profile on <a href="/team" style="color:#7dd3fc;">/team</a> (animated GIF avatar, banner, accent color, display name, username, user ID, and public badges), override any value individually, tune avatar shape &amp; glow intensity, write up to 6 scrollable lines of bio copy, and add up to 2 custom links with uniform monochrome logo &amp; title detection.</p>
-      </section>
-
-      <section id="commands" class="docs-section">
-        <h2>12. Interactive Command Reference (All 72 Commands)</h2>
-        <p>Filter Nora's slash (<code>/</code>) &amp; mention (<code>@Nora</code>) command surface by module, alias, or capability.</p>
-        <div style="position:relative;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#62666d" stroke-width="2" style="position:absolute;left:12px;top:21px;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="docs-cmd-filter" class="docs-filter-input" placeholder="Search commands (e.g. /setup, ban, roblox, mycard, counting)..." oninput="filterDocsCommands(this.value)">
-        </div>
-        <table class="docs-table" id="docs-cmd-table">
-          <thead><tr><th>Command</th><th>Category</th><th>Behavior &amp; Privacy Notes</th></tr></thead>
-          <tbody>
-            <tr><td><code>/setup [module]</code></td><td>Setup</td><td>Configure AutoMod, Adaptive Slowmode, Starboard, Verify, Leveling, Tickets, Logging, or Security Gatekeeper.</td></tr>
-            <tr><td><code>/mycard [erase]</code></td><td>Privacy</td><td>Inspect all personal stored XP/AFK metadata or run 1-click irreversible Erasure.</td></tr>
-            <tr><td><code>/help [query]</code></td><td>Utility</td><td>Interactive categorized manual rendered cleanly via Components V2 Type 17 containers.</td></tr>
-            <tr><td><code>/info</code></td><td>Utility</td><td>Runtime shard metrics, memory health, build version, and Zero-Access architecture verification.</td></tr>
-            <tr><td><code>/ban</code> &bull; <code>/kick</code> &bull; <code>/timeout</code></td><td>Moderation</td><td>Enforce guild actions with tamper-evident Case IDs, reason logging, and auto-revert support.</td></tr>
-            <tr><td><code>/purge</code> &bull; <code>/lockdown</code> &bull; <code>/slowmode</code></td><td>Moderation</td><td>Bulk channel message cleanup, emergency channel freeze, and velocity throttling.</td></tr>
-            <tr><td><code>/verify</code> &bull; <code>/roblox</code></td><td>Roblox Sync</td><td>Bind Roblox Open Cloud identity, inspect avatar verification, and auto-assign group rank roles.</td></tr>
-            <tr><td><code>/rank</code> &bull; <code>/leaderboard</code></td><td>Leveling</td><td>Render vector rank progression cards and server activity standings.</td></tr>
-            <tr><td><code>/starboard</code> &bull; <code>/ticket</code> &bull; <code>/giveaway</code></td><td>Community</td><td>Manage reaction highlight boards, private staff support panels, and verifiable winner draws.</td></tr>
-            <tr><td><code>/count</code> &bull; <code>/afk</code> &bull; <code>/remind</code></td><td>Utility &amp; Games</td><td>Collaborative math counting (e.g. <code>sqrt(16) + 2</code>), auto-away notices, and scheduled timers.</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section id="public-api" class="docs-section">
-        <h2>13. Public Developer API &mdash; Embeds, Server Counts &amp; Fun Stats</h2>
-        <p>Nora Studios exposes CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), zero-auth public telemetry endpoints for <strong>server owners</strong>, <strong>partner dashboards</strong>, and <strong>other bot developers</strong> to query live server counts, total members, WebSocket ping, uptime, fun community stats, or embed live SVG badges without needing an API key.</p>
-        <div class="docs-notice">
-          <strong>Rate Limit &amp; Snapshot Continuity:</strong> Public endpoints allow 60 requests/minute per IP and never return private guild messages or user secrets. When Discord Gateway is offline or rebooting, preserved server/member metrics and accurate <code>offlineSince</code> / <code>isOnline</code> flags continue serving seamlessly.
-        </div>
-
-        <table class="docs-table">
-          <thead><tr><th>Public Endpoint</th><th>Format</th><th>What It Returns &amp; Embed Use Cases</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><code>/api/public/stats</code><br><small style="color:#6b7280;">Optional: <code>?guildId=ID</code></small></td>
-              <td><span class="docs-badge">JSON</span></td>
-              <td>Returns <code>status</code>, <code>isOnline</code>, <code>servers</code>, <code>members</code>, <code>commands</code>, <code>pingMs</code>, <code>lastWorkingPingMs</code>, <code>uptimePct90d</code>, <code>activeIncidents</code>, <code>offlineSince</code>, and optional public guild badge metadata.</td>
-            </tr>
-            <tr>
-              <td><code>/api/public/badge/:metric.svg</code><br><small style="color:#6b7280;"><code>servers</code>, <code>members</code>, <code>status</code>, <code>ping</code>, <code>commands</code>, <code>uptime</code></small></td>
-              <td><span class="docs-badge">SVG / JSON</span></td>
-              <td>Renders an Obsidian/Flux SVG status pill badge safe to embed in Markdown READMEs or HTML pages. Append <code>?format=shields</code> for <strong>Shields.io endpoint JSON</strong>.</td>
-            </tr>
-            <tr>
-              <td><code>/api/public/fun</code></td>
-              <td><span class="docs-badge">JSON</span></td>
-              <td>Fun ecosystem data: <code>quoteOfTheMoment</code>, <code>supportedLanguages: 11</code>, <code>zeroAccessRamRetentionMs: 0</code>, <code>gamesCatalog</code>, and live <code>topGameLeaders</code>.</td>
-            </tr>
-            <tr>
-              <td><code>/api/games/leaderboard?game=all&amp;limit=10</code></td>
-              <td><span class="docs-badge">JSON</span></td>
-              <td>Public leaderboard entries across 2048, Cyber Serpent, Frost Memory, Reflex Blitz, and Overdrive (with PC/Mobile tags).</td>
-            </tr>
-            <tr>
-              <td><code>/api/public/guilds/:guildId</code> &bull; <code>/api/public/user/:userId</code></td>
-              <td><span class="docs-badge">JSON</span></td>
-              <td>Public server icon/Roblox verification toggle and public Discord user avatar/display name resolution.</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <h3>Embed SVG Badges in Markdown or Websites</h3>
-        <pre class="code-box">&lt;!-- HTML / Website Footer or Server Portal --&gt;
-&lt;img src="https://api.vaztinix.dev/api/public/badge/servers.svg" alt="Nora Servers"&gt;
-&lt;img src="https://api.vaztinix.dev/api/public/badge/status.svg" alt="Nora Status"&gt;
-
-&lt;!-- GitHub README Markdown / Shields.io Dynamic Endpoint --&gt;
-![Nora Servers](https://img.shields.io/endpoint?url=https://api.vaztinix.dev/api/public/badge?metric=servers&amp;format=shields)</pre>
-
-        <h3>Fetch Live Stats in JavaScript / Other Bot Commands (Discord.js v14)</h3>
-        <pre class="code-box">// Inside any bot slash command or Node.js web widget:
-const [stats, fun] = await Promise.all([
-  fetch('https://api.vaztinix.dev/api/public/stats').then(r =&gt; r.json()),
-  fetch('https://api.vaztinix.dev/api/public/fun').then(r =&gt; r.json())
-]);
-
-const embed = new EmbedBuilder()
-  .setTitle('Nora Live Telemetry &amp; Fun Stats')
-  .setColor(stats.isOnline ? 0x4CB782 : 0xEB5757)
-  .addFields(
-    { name: 'Servers', value: stats.servers.toLocaleString(), inline: true },
-    { name: 'Users Protected', value: stats.members.toLocaleString(), inline: true },
-    { name: 'Gateway Ping', value: stats.isOnline ? `${stats.pingMs} ms` : 'Offline Standby', inline: true },
-    { name: 'Zero-Access Memory', value: `${fun.zeroAccessRamRetentionMs} ms retention`, inline: true },
-    { name: 'Top Game Champion', value: fun.topGameLeaders?.[0]?.username || 'Open Leaderboard', inline: true }
-  )
-  .setFooter({ text: fun.quoteOfTheMoment });</pre>
-
-        <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <button type="button" class="linear-btn linear-btn-primary" style="font-size:0.82rem;padding:8px 14px;" onclick="previewPublicStatsApi()"><i class="fas fa-play" aria-hidden="true"></i> Test Live <code>/api/public/stats</code></button>
-          <a id="docs-public-stats-link" href="https://api.vaztinix.dev/api/public/stats" target="_blank" class="docs-tool-btn" style="width:auto;padding:8px 12px;">Open Raw JSON &nearr;</a>
-          <a id="docs-public-fun-link" href="https://api.vaztinix.dev/api/public/fun" target="_blank" class="docs-tool-btn" style="width:auto;padding:8px 12px;">Open <code>/api/public/fun</code> &nearr;</a>
-        </div>
-        <pre id="docs-public-api-preview" class="code-box" style="display:none;color:#a5f3fc;border-color:rgba(56,189,248,0.35);"></pre>
-      </section>
-
-      <section id="api-reference" class="docs-section">
-        <h2>14. Complete REST &amp; Web Studio API Reference</h2>
-        <p>All status endpoints remain available and serve preserved snapshot telemetry even when the Discord Gateway operates in Web-Only Standby mode.</p>
-        <table class="docs-table">
-          <thead><tr><th>Endpoint</th><th>Method</th><th>Response Guarantees</th></tr></thead>
-          <tbody>
-            <tr><td><code>/api/auth/session</code> &bull; <code>/api/auth/logout</code></td><td><span class="docs-badge">POST</span></td><td>Mint 1-week scoped <code>nora_sess_</code> tokens on sign-in and revoke active sessions immediately on logout.</td></tr>
-            <tr><td><code>/api/status/public</code> &bull; <code>/api/status/shards</code></td><td><span class="docs-badge">GET</span></td><td>Public system status, preserved downtime continuity, 90-day uptime bars, and sanitized shard availability.</td></tr>
-            <tr><td><code>/api/status/report</code> &bull; <code>/api/status/shards/simulate</code></td><td><span class="docs-badge">GET (Operator)</span></td><td>Restricted diagnostics (SQLite counts, memory telemetry, capacity simulation); requires Admin/Owner Bearer session.</td></tr>
-            <tr><td><code>/api/security-center/overview</code> &bull; <code>/api/guilds/:id/security-audit</code> &bull; <code>/api/guilds/:id/simulate-action</code></td><td><span class="docs-badge">GET / POST</span></td><td>Inspect Discord intent posture, active sessions, audit history, read-only guild audit score, and non-destructive moderation simulation.</td></tr>
-            <tr><td><code>/api/guilds/:id/settings</code> &bull; <code>/api/guilds/:id/analytics</code></td><td><span class="docs-badge">GET / PATCH</span></td><td>Read and update every Server Configuration suite and guild insight dataset cleanly without full-DOM clears.</td></tr>
-            <tr><td><code>/api/guilds/:id/ai-copilot</code> &bull; <code>/api/guilds/:id/ai-logs</code></td><td><span class="docs-badge">GET / POST</span></td><td>Execute NoraAI multimodal guild updates and inspect per-server AI change logs.</td></tr>
-            <tr><td><code>/api/user/rewards/status</code> &bull; <code>/api/user/inventory</code></td><td><span class="docs-badge">GET / POST</span></td><td>Cumulative weekly vote streak multipliers, on-demand Top.gg vote refresh, auto-loaded inventory vouchers, and equippable event titles.</td></tr>
-            <tr><td><code>/api/notifications</code> &bull; <code>/api/notifications/:id/read</code> &bull; <code>/api/notifications/:id</code></td><td><span class="docs-badge">GET / PATCH / DELETE</span></td><td>Grouped alert feed, per-notification read/delete actions, Web Push subscriptions, and custom-delay scheduled reminders.</td></tr>
-            <tr><td><code>/api/team/cards</code> &bull; <code>/api/team/my-card</code></td><td><span class="docs-badge">GET / POST</span></td><td>Public staff card roster, full live Discord profile import (<code>?refreshDiscord=1</code>), and Studio customizations.</td></tr>
-            <tr><td><code>/api/install/preflight</code> &bull; <code>/api/download/setup-assistant</code></td><td><span class="docs-badge">GET</span></td><td>Environment requirement inspector and standalone <code>Nora-Setup-Assistant.zip</code> generator.</td></tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section id="self-hosting" class="docs-section" style="border-bottom:none;">
-        <h2>15. Step-by-Step Self-Hosting Manual</h2>
-        <div class="nora-media-grid-2" style="margin:0 0 18px 0;">
-          <figure class="nora-media-card">
-            <div class="nora-media-frame">
-              <img src="/media/nora-workspace-overview.jpg" alt="Nora 5.0 Studio Server Manager and 11-language control dashboard" loading="lazy">
-            </div>
-            <span class="nora-media-locale-tag" data-nora-locale-badge>11 Languages &bull; Modular Studio</span>
-            <figcaption>Configure least-privilege intents via <code>NORA_INTENT_PROFILE=minimal|standard|full</code> across Web Studio, Bot Core, or Full packages.</figcaption>
-          </figure>
-          <figure class="nora-media-card">
-            <div class="nora-media-frame">
-              <img src="/media/nora-security-center.jpg" alt="Nora Security Center audit shield and non-destructive simulation panel" loading="lazy">
-            </div>
-            <span class="nora-media-locale-tag" data-nora-locale-badge>Security Center &amp; Dry-Run</span>
-            <figcaption>Verify permissions and test moderation actions via read-only guild audits and non-mutating simulation checks before enforcement.</figcaption>
-          </figure>
-        </div>
-        <p>Written for first-time hosts (also kept in the repository at <code>SELF_HOSTING.md</code>). Use the downloadable <strong>Nora Setup Assistant</strong> or follow the numbered steps manually below.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px;">
-          <a href="/api/download/setup-assistant?platform=zip" download="Nora-Setup-Assistant.zip" class="linear-btn linear-btn-primary" style="display:inline-flex;align-items:center;gap:8px;padding:9px 15px;font-size:0.84rem;text-decoration:none;"><i class="fas fa-download" aria-hidden="true"></i> Download Nora-Setup-Assistant.zip</a>
-          <a href="/install" class="docs-tool-btn" style="width:auto;padding:8px 14px;">Open Deployment &amp; Installer Center</a>
-        </div>
-        <table class="docs-table" style="margin-bottom:16px;">
-          <thead>
-            <tr><th>Mode</th><th>Rec RAM</th><th>Rec Disk</th><th>Included Processes</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>@nora-studio/site</code> (Web Studio Only)</td><td>2,048 MB</td><td>1.5 GB</td><td>Dashboard, Docs, Legal &amp; Status API (Discord gateway off)</td></tr>
-            <tr><td><code>@nora-studio/bot</code> (Discord Bot Only)</td><td>2,048 MB</td><td>2.0 GB</td><td>Headless Discord bot, 72 commands, AutoMod &amp; leveling</td></tr>
-            <tr><td><code>@nora-studio/full</code> (Bot + Site + AI)</td><td>4,096 MB</td><td>4.0 GB</td><td>Unified Web Studio, Discord gateway, NoraAI &amp; SQLite WAL</td></tr>
-          </tbody>
-        </table>
-        <div style="display:grid;gap:10px;margin:14px 0 18px;">
-          <div class="docs-step-card">
-            <strong style="color:#fff;">Step 1 &mdash; Install Node.js 20+ LTS</strong>
-            <p style="margin:6px 0 8px;font-size:0.86rem;">Download <strong>Node.js 20+ LTS</strong> (<a href="https://nodejs.org/" target="_blank" rel="noopener" style="color:#38bdf8;">nodejs.org</a>). Git is optional; Nora Setup Assistant includes an automatic HTTPS ZIP download fallback.</p>
-            <pre class="code-box" style="margin:0;">node -v</pre>
-          </div>
-          <div class="docs-step-card">
-            <strong style="color:#fff;">Step 2 &mdash; Extract &amp; Launch Nora Setup Assistant</strong>
-            <p style="margin:6px 0 0;font-size:0.86rem;">Right-click <code>Nora-Setup-Assistant.zip</code> &rarr; Extract All &rarr; double-click <code>Start-Nora-Setup-Assistant.bat</code> (Windows) or run <code>bash Start-Nora-Setup-Assistant.sh</code> (macOS/Linux). Pick a folder, toggle features you want, paste keys, accept ToS (<a href="/legal" style="color:#38bdf8;">/legal</a>), and click Install.</p>
-          </div>
-          <div class="docs-step-card">
-            <strong style="color:#fff;">Step 3 &mdash; Create Your Discord Bot &amp; Copy OAuth Keys (Skip for Site Only)</strong>
-            <p style="margin:6px 0 0;font-size:0.86rem;">Open <a href="https://discord.com/developers/applications" target="_blank" rel="noopener" style="color:#38bdf8;">Discord Developer Portal</a> &rarr; <strong>New Application</strong>. Under <strong>Least-Privilege Intents</strong>: Slash commands (<code>/</code>) and explicit <code>@Nora</code> mentions run with <strong>zero privileged intents</strong> (<code>NORA_INTENT_PROFILE=minimal</code>). Only toggle on optional Bot intents that match features you enable: <strong>Message Content</strong> (grants reading message text for legacy prefixes <code>n!</code>/<code>n?</code> until Feb 25, 2027 &amp; keyword AutoMod), <strong>Server Members</strong> (Welcome/Goodbye events &amp; Anti-Nuke role checks), and <strong>Presence</strong> (off by default unless displaying live status cards). Under <strong>OAuth2 &rarr; Redirects</strong>, add <code>http://localhost:3000/dashboard</code> and copy your Bot Token, Client ID &amp; Secret.</p>
-          </div>
-          <div class="docs-step-card">
-            <strong style="color:#fff;">Step 4 &mdash; Manual CLI Install &amp; Launch</strong>
-            <pre class="code-box" style="margin:6px 0 0;">git clone https://github.com/Vaztinix/nora-studio.git &amp;&amp; cd nora-studio
-npm install
-npm run setup     # Interactive config + ToS gate
-npm run train     # Index all 72 commands into aura_vector_graph.json
-npm run build     # Compile dist/ and run verification
-npm run full      # Launch @nora-studio/full (or npm run web / npm run bot)</pre>
-          </div>
-        </div>
-      </section>
-
-      <div id="docs-empty-state" class="docs-empty-msg">No documentation sections matched your search query.</div>
-    </main>
-  </div>
-
-  <footer class="linear-footer">
-    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
-      <span>&copy; 2026 Nora Studios &bull; Technical Reference</span>
-      <span><a href="/support" style="color:#8a8f98;text-decoration:none;">Support Hub</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Privacy &amp; Terms</a> &bull; <a href="https://www.youtube.com/@Vaztinix" target="_blank" rel="noopener" style="color:#8a8f98;text-decoration:none;">YouTube @Vaztinix</a></span>
-    </div>
-  </footer>
-<script>
-function filterDocsCommands(q) {
-  const s = (q || '').toLowerCase().trim();
-  document.querySelectorAll('#docs-cmd-table tbody tr').forEach(tr => {
-    tr.style.display = (!s || tr.textContent.toLowerCase().includes(s)) ? '' : 'none';
-  });
-}
-
-function filterDocsSections(rawQuery) {
-  const q = String(rawQuery || '').toLowerCase().trim();
-  const sections = document.querySelectorAll('#docs-main-content .docs-section');
-  const navItems = document.querySelectorAll('#docs-nav-list .docs-nav-item');
-  const clearBtn = document.getElementById('docs-find-clear');
-  const countEl = document.getElementById('docs-find-count');
-  const emptyEl = document.getElementById('docs-empty-state');
-
-  if (clearBtn) clearBtn.classList.toggle('visible', q.length > 0);
-  let visibleCount = 0;
-
-  sections.forEach(sec => {
-    const match = !q || sec.textContent.toLowerCase().includes(q);
-    sec.classList.toggle('hidden-match', !match);
-    if (match) visibleCount++;
-    const navMatch = document.querySelector('#docs-nav-list .docs-nav-item[data-sec="' + sec.id + '"]');
-    if (navMatch) navMatch.classList.toggle('hidden-match', !match);
-  });
-
-  if (countEl) {
-    countEl.textContent = q
-      ? `${visibleCount} ${visibleCount === 1 ? 'section' : 'sections'} matching`
-      : `${sections.length} sections`;
-  }
-  if (emptyEl) emptyEl.classList.toggle('visible', visibleCount === 0);
-  if (q && visibleCount > 0) {
-    const firstNav = document.querySelector('#docs-nav-list .docs-nav-item:not(.hidden-match)');
-    if (firstNav) {
-      navItems.forEach(n => n.classList.remove('active'));
-      firstNav.classList.add('active');
+  <style>
+    @media (max-width: 820px) {
+      .docs-grid { grid-template-columns: 1fr !important; }
+      .docs-grid aside { position: static !important; }
     }
-  }
-}
-
-function getDocsPublicApiBase() {
-  const h = (window.location && window.location.hostname || '').toLowerCase();
-  if (h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '::1' || h === 'api.vaztinix.dev') {
-    return window.location.origin;
-  }
-  return 'https://api.vaztinix.dev';
-}
-
-(function syncDocsPublicApiLinks() {
-  const apiBase = getDocsPublicApiBase();
-  const stLink = document.getElementById('docs-public-stats-link');
-  const fnLink = document.getElementById('docs-public-fun-link');
-  if (stLink) stLink.href = apiBase + '/api/public/stats';
-  if (fnLink) fnLink.href = apiBase + '/api/public/fun';
-})();
-
-async function previewPublicStatsApi() {
-  const pre = document.getElementById('docs-public-api-preview');
-  if (!pre) return;
-  const apiBase = getDocsPublicApiBase();
-  pre.style.display = 'block';
-  pre.textContent = 'Fetching live GET ' + apiBase + '/api/public/stats & /api/public/fun...';
-  try {
-    const [statsRes, funRes] = await Promise.all([
-      fetch(apiBase + '/api/public/stats'),
-      fetch(apiBase + '/api/public/fun')
-    ]);
-    const stats = await statsRes.json();
-    const fun = await funRes.json();
-    pre.textContent = JSON.stringify({ stats, fun }, null, 2);
-  } catch (err) {
-    pre.textContent = 'Request failed: ' + (err && err.message ? err.message : 'Network error');
-  }
-}
-
-function clearDocsFilter() {
-  const input = document.getElementById('docs-find-input');
-  if (input) {
-    input.value = '';
-    filterDocsSections('');
-    input.focus();
-  }
-}
-
-(function initDocsSpy() {
-  const sections = document.querySelectorAll('#docs-main-content .docs-section');
-  const navItems = document.querySelectorAll('#docs-nav-list .docs-nav-item');
-  if (!sections.length || !('IntersectionObserver' in window)) return;
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const id = entry.target.id;
-        navItems.forEach(n => n.classList.toggle('active', n.dataset.sec === id));
-      }
+  </style>
+  <script>
+    document.querySelectorAll('.copy-snippet-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const text = btn.getAttribute('data-copy') || '';
+        navigator.clipboard?.writeText(text).then(() => {
+          btn.textContent = 'Copied';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+        }).catch(() => {});
+      });
     });
-  }, { rootMargin: '-20% 0px -68% 0px', threshold: 0 });
-  sections.forEach(s => observer.observe(s));
-})();
-</script>
+  </script>
 </body>
 </html>

@@ -2097,6 +2097,97 @@ router.post('/delayed-tasks/:id/cancel', requireOwner, async (req, res) => {
     }
 });
 
+router.get('/flags', requireOwner, async (req, res) => {
+    try {
+        const GlobalSettings = require('../../database/models/GlobalSettings');
+        const [gs] = await GlobalSettings.findOrCreate({ where: { id: 1 } });
+        res.json({
+            success: true,
+            disabledCommands: JSON.parse(gs.disabledCommands || '[]'),
+            disabledFeatures: JSON.parse(gs.disabledFeatures || '[]'),
+            maintenanceMode: Boolean(gs.maintenanceMode),
+            maintenanceNote: String(gs.maintenanceNote || ''),
+            lastHeartbeat: gs.lastHeartbeat
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+router.post('/flags', requireOwner, async (req, res) => {
+    try {
+        const GlobalSettings = require('../../database/models/GlobalSettings');
+        const [gs] = await GlobalSettings.findOrCreate({ where: { id: 1 } });
+        const updates = {};
+        if (Array.isArray(req.body?.disabledCommands)) {
+            updates.disabledCommands = JSON.stringify(req.body.disabledCommands.map(x => String(x).trim().toLowerCase()).filter(Boolean));
+        }
+        if (Array.isArray(req.body?.disabledFeatures)) {
+            updates.disabledFeatures = JSON.stringify(req.body.disabledFeatures.map(x => String(x).trim().toLowerCase()).filter(Boolean));
+        }
+        if (typeof req.body?.maintenanceMode === 'boolean') {
+            updates.maintenanceMode = req.body.maintenanceMode;
+        }
+        if (typeof req.body?.maintenanceNote === 'string') {
+            updates.maintenanceNote = req.body.maintenanceNote.slice(0, 300);
+        }
+        await gs.update(updates);
+        res.json({
+            success: true,
+            disabledCommands: JSON.parse(gs.disabledCommands || '[]'),
+            disabledFeatures: JSON.parse(gs.disabledFeatures || '[]'),
+            maintenanceMode: Boolean(gs.maintenanceMode),
+            maintenanceNote: String(gs.maintenanceNote || '')
+        });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
+router.get('/audit-feed', requireOwner, async (req, res) => {
+    try {
+        const ActionLog = require('../../database/models/ActionLog');
+        const StatusFlag = require('../../database/models/StatusFlag');
+        const q = String(req.query.q || '').trim().toLowerCase();
+
+        const [actions, flags] = await Promise.all([
+            ActionLog.findAll({ order: [['createdAt', 'DESC']], limit: 50 }).catch(() => []),
+            StatusFlag.findAll({ order: [['createdAt', 'DESC']], limit: 25 }).catch(() => [])
+        ]);
+
+        const combined = [
+            ...actions.map(a => ({
+                kind: 'ACTION',
+                title: a.action || 'Action',
+                detail: a.details || '',
+                guildId: a.guildId || null,
+                actor: a.actorTag || a.actorId || 'System',
+                createdAt: a.createdAt
+            })),
+            ...flags.map(f => ({
+                kind: 'STATUS',
+                title: f.title || 'Status Event',
+                detail: f.message || '',
+                guildId: null,
+                actor: f.createdBy || 'System',
+                createdAt: f.createdAt
+            }))
+        ].sort((a, b) => new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime());
+
+        const filtered = q
+            ? combined.filter(item =>
+                String(item.title).toLowerCase().includes(q)
+                || String(item.detail).toLowerCase().includes(q)
+                || String(item.actor).toLowerCase().includes(q)
+                || String(item.guildId || '').includes(q))
+            : combined;
+
+        res.json({ success: true, events: filtered.slice(0, 60) });
+    } catch (e) {
+        res.status(500).json({ error: e.message });
+    }
+});
+
 router.post('/i18n/clear-cache', requireOwner, async (req, res) => {
     try {
         const cleared = req.app?.locals?.noraI18nCache?.clear?.() || { clearedDynamicKeys: 0, clearedPacks: 0 };
