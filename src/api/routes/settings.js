@@ -59,6 +59,7 @@ router.get('/', settingsRateLimiter, async (req, res) => {
 
         res.json({
             ...settingsData,
+            themeBackgroundImage: null,
             isPremium,
             isManualPremium: Boolean(settings.isManualPremium),
             tierTag: premiumStatus.tierTag,
@@ -114,9 +115,16 @@ router.post('/', settingsRateLimiter, async (req, res) => {
             }
         }
 
-        // Prevent updating the guildId itself
+        // Prevent updating the guildId itself and lock background switching
         if (payload.guildId) {
             delete payload.guildId;
+        }
+        const lockedBackgroundFields = [
+            'themeBackgroundImage', 'dashboardBgImage', 'dashboardBgType',
+            'dashboardBgOpacity', 'dashboardBgBlur', 'dashboardBgFraming'
+        ];
+        for (const bgKey of lockedBackgroundFields) {
+            delete payload[bgKey];
         }
 
         // Clean payload: convert empty strings to null for nullable database fields

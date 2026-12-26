@@ -9,7 +9,6 @@ function computeCommandSummary(forceRefresh = false) {
     const commandsDir = path.join(__dirname, '..', 'commands');
     const byCategory = {};
     const commandNames = new Set();
-    let subcommandCount = 0;
 
     if (fs.existsSync(commandsDir)) {
         const categories = fs.readdirSync(commandsDir);
@@ -22,22 +21,16 @@ function computeCommandSummary(forceRefresh = false) {
                 for (const file of files) {
                     commandNames.add(`${cat}/${file.replace(/\.js$/, '')}`);
                     byCategory[cat]++;
-                    try {
-                        const mod = require(path.join(catPath, file));
-                        const opts = mod?.data?.toJSON?.()?.options || [];
-                        subcommandCount += opts.filter(o => o.type === 1).length;
-                    } catch (_) {}
                 }
             } catch (_) {}
         }
     }
 
     _cachedCommandSummary = {
-        commandCount: commandNames.size || 6,
-        subcommandCount: subcommandCount || 44,
+        commandCount: commandNames.size || 72,
         categoryCounts: byCategory,
         includesActivityEntryPoint: true,
-        activityTotalCount: (commandNames.size || 6) + 1
+        activityTotalCount: (commandNames.size || 72) + 1
     };
     return _cachedCommandSummary;
 }

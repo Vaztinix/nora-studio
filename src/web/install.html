@@ -1,56 +1,119 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Self-Host &amp; Install â€” Nora 5.0</title>
+  <title>Add Nora to Discord — Nora 5.0</title>
+  <meta name="description" content="Invite hosted Nora 5.0 to your Discord community in seconds and manage your servers from the Nora Studio dashboard.">
+  <meta name="author" content="Demi (LunarzLynz)">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://vaztinix.dev/install">
+  <meta property="og:url" content="https://vaztinix.dev/install">
   <link rel="icon" type="image/png" href="/nora.png">
-  <link rel="stylesheet" href="/aurora-ui.css">
-  <script src="/translate.js" defer></script>
-  <script src="/aurora-shell.js" defer></script>
-</head>
-<body >
-  <header id="nora-aurora-header"></header>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="/flux-ui.css?v=5.5">
+  <script src="/flux-ui.js?v=5.5" defer></script>
+  <style>
+    .inst-wrap { flex:1; max-width:860px; width:100%; margin:0 auto; padding:56px 24px 84px; position:relative; z-index:2; box-sizing:border-box; }
+    .inst-card { background:#0d0f14; border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:26px; margin-top:20px; }
+    .inst-steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:20px; }
+    .inst-step { background:#090b0f; border:1px solid rgba(255,255,255,0.07); border-radius:10px; padding:16px; }
+    .inst-step-num { font-family:var(--nora-font-mono); font-size:0.74rem; color:#7dd3fc; margin-bottom:6px; }
+  </style>
 
-  <main class="aurora-main">
-    <div class="aurora-container">
-      <div style="margin-bottom:28px;">
-        <span class="aurora-eyebrow">Minimal Intent Self-Hosting</span>
-        <h1 class="aurora-title">Run Nora Studio on <span class="aurora-accent-text">your own infrastructure</span>.</h1>
-        <p class="aurora-lead">Install cleanly with our Setup Assistant or run only the intents your server needsâ€”keeping Message Content strictly optional.</p>
+  <style id="nora-i18n-prepaint-css">html.nora-lang-loading body>*:not(#nora-lang-loader){opacity:0!important;visibility:hidden!important}#nora-lang-loader{position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:rgba(8,9,12,0.95);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;transition:opacity .16s ease}#nora-lang-loader.is-hiding{opacity:0;pointer-events:none}.nora-ll-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px 30px;border-radius:14px;background:#101218;border:1px solid rgba(255,255,255,0.1);box-shadow:0 20px 50px rgba(0,0,0,0.65);min-width:260px;max-width:90vw;text-align:center}.nora-ll-spinner{width:32px;height:32px;border-radius:50%;border:2.5px solid rgba(255,255,255,0.12);border-top-color:#7dd3fc;border-right-color:#5e6ad2;animation:noraLangSpin .72s linear infinite}.nora-ll-title{display:inline-flex;align-items:center;gap:8px;font-size:.95rem;font-weight:600;color:#f7f8f8}.nora-ll-sub{font-size:.78rem;color:#9ca3af;line-height:1.45}.nora-ll-bar{width:180px;height:3px;border-radius:99px;background:rgba(255,255,255,0.08);overflow:hidden}.nora-ll-bar-fill{width:48%;height:100%;border-radius:99px;background:#5e6ad2;animation:noraLangSlide 1.1s ease-in-out infinite}@keyframes noraLangSpin{to{transform:rotate(360deg)}}@keyframes noraLangSlide{0%{transform:translateX(-110%)}50%{transform:translateX(65%)}100%{transform:translateX(220%)}}</style>
+  <script id="nora-i18n-prepaint">(function(){try{var S={es:['Cargando Español…','Preparando traducciones antes de mostrar la página'],fr:['Chargement du Français…','Préparation des traductions avant affichage'],de:['Deutsch wird geladen…','Übersetzungen werden vor dem Anzeigen vorbereitet'],pt:['Carregando Português…','Preparando traduções antes de exibir a página'],it:['Caricamento Italiano…','Preparazione delle traduzioni prima della visualizzazione'],ru:['Загрузка русского языка…','Подготовка переводов перед отображением страницы'],hi:['हिन्दी लोड हो रही है…','पृष्ठ दिखाने से पहले अनुवाद तैयार किए जा रहे हैं'],ja:['日本語を読み込んでいます…','ページを表示する前に翻訳を準備しています'],ko:['한국어 불러오는 중…','페이지를 표시하기 전에 번역을 준비하는 중입니다'],zh:['正在加载中文…','正在显示页面前准备翻译']};var l=(localStorage.getItem('nora_language')||'').trim().toLowerCase().split(/[-_]/)[0];if(!l||l==='auto'){var nl=((navigator.languages&&navigator.languages[0])||navigator.language||'en').toLowerCase().split(/[-_]/)[0];if(S[nl])l=nl;}if(l&&S[l]){document.documentElement.classList.add('nora-lang-loading');var m=S[l];var mount=function(){if(document.getElementById('nora-lang-loader'))return;var d=document.createElement('div');d.id='nora-lang-loader';d.setAttribute('data-no-translate','true');d.setAttribute('role','status');d.innerHTML='<div class="nora-ll-card"><div class="nora-ll-spinner"></div><div class="nora-ll-title"><span class="nora-ll-flag"></span><span class="nora-ll-title-text"></span></div><div class="nora-ll-sub"></div><div class="nora-ll-bar"><div class="nora-ll-bar-fill"></div></div></div>';d.querySelector('.nora-ll-title-text').textContent=m[0];d.querySelector('.nora-ll-sub').textContent=m[1];(document.body||document.documentElement).appendChild(d);};if(document.body)mount();else document.addEventListener('DOMContentLoaded',mount,{once:true});setTimeout(function(){document.documentElement.classList.remove('nora-lang-loading');var n=document.getElementById('nora-lang-loader');if(n)n.remove();},3500);}}catch(_){}})();</script>
+  <script src="/translate.js?v=5.8" defer></script>
+</head>
+<body style="min-height:100vh;display:flex;flex-direction:column;">
+  <div class="linear-horizon" aria-hidden="true"></div>
+  <div class="linear-grid-mask" aria-hidden="true"></div>
+
+  <header class="linear-header">
+    <div class="linear-header-inner">
+      <a href="/" class="linear-brand">
+        <img src="/nora.png" alt="Nora Logo">
+        <span>Nora</span>
+        <span class="linear-brand-version">5.0</span>
+      </a>
+      <nav class="linear-nav" aria-label="Primary Navigation">
+        <div class="linear-nav-item"><a href="/" class="linear-nav-trigger">Home</a></div>
+        <div class="linear-nav-item"><a href="/docs" class="linear-nav-trigger">Docs</a></div>
+        <div class="linear-nav-item"><a href="/support" class="linear-nav-trigger">Support</a></div>
+        <div class="linear-nav-item"><a href="/status" class="linear-nav-trigger">Status</a></div>
+        <div class="linear-nav-item"><a href="/team" class="linear-nav-trigger">Team</a></div>
+        <div class="linear-nav-item"><a href="/legal" class="linear-nav-trigger">Legal</a></div>
+      </nav>
+      <div class="linear-header-actions">
+        <button type="button" class="linear-cmdk-trigger" onclick="openNoraCmdk()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="cmdk-label">Search</span>
+          <span class="linear-kbd">Ctrl K</span>
+        </button>
+        <a href="/dashboard" class="linear-btn linear-btn-primary">Open Dashboard</a>
+        <button type="button" class="linear-mobile-toggle" onclick="toggleLinearMobileNav()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div id="linear-mobile-drawer" class="linear-mobile-drawer">
+    <a href="/" class="linear-nav-link">Home Overview</a>
+    <a href="/dashboard" class="linear-nav-link">Server Dashboard</a>
+    <a href="/docs" class="linear-nav-link">Documentation &amp; Commands</a>
+    <a href="/support" class="linear-nav-link">Support &amp; Diagnostics</a>
+    <a href="/status" class="linear-nav-link">System Status</a>
+    <a href="/team" class="linear-nav-link">Team Directory</a>
+    <a href="/legal" class="linear-nav-link">Legal &amp; Privacy</a>
+  </div>
+
+  <main class="inst-wrap">
+    <div style="font-family:var(--nora-font-mono);font-size:0.76rem;color:#7dd3fc;margin-bottom:8px;">NORA 5.0 &bull; OFFICIAL HOSTED BOT</div>
+    <h1 style="font-size:clamp(1.9rem,3.6vw,2.6rem);letter-spacing:-0.03em;margin:0 0 10px;color:#ffffff;">Add Nora to your Discord server.</h1>
+    <p style="font-size:0.95rem;color:#9ca3af;max-width:62ch;line-height:1.6;margin:0;">
+      Nora runs on managed Nora Studio infrastructure with Zero-Access RAM processing, automatic updates, and 24/7 uptime. Self-hosting packages have been retired so everything stays fast and easy to maintain.
+    </p>
+
+    <div class="inst-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+        <div>
+          <h2 style="margin:0 0 6px;font-size:1.15rem;color:#ffffff;">Invite Official Hosted Nora</h2>
+          <p style="margin:0;font-size:0.86rem;color:#8a8f98;">Authorize Nora with Discord OAuth2 and configure your community from the dashboard.</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="https://discord.com/oauth2/authorize?client_id=1375943730951098549&permissions=8&scope=bot%20applications.commands" target="_blank" rel="noopener noreferrer" class="linear-btn linear-btn-primary">
+            <i class="fab fa-discord"></i> Add to Discord
+          </a>
+          <a href="/dashboard" class="linear-btn linear-btn-ghost">Open Dashboard</a>
+        </div>
       </div>
 
-      <section class="aurora-grid-2">
-        <article class="aurora-card">
-          <span class="aurora-badge aurora-badge-teal">Setup Assistant</span>
-          <h3 style="margin:12px 0 8px;">Interactive Installer Bundle</h3>
-          <p style="color:var(--text-secondary);font-size:.93rem;">Download our cross-platform setup launcher or run preflight hardware readiness checks right here.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;">
-            <a href="/api/download/setup-assistant?platform=zip" class="btn-aurora">Download Setup ZIP</a>
-            <button type="button" id="preflight-btn" class="btn-aurora-ghost">Check Preflight API</button>
-          </div>
-          <pre id="preflight-out" style="display:none;margin-top:16px;padding:12px;border-radius:12px;background:var(--bg-input);font-size:.82rem;overflow-x:auto;"></pre>
-        </article>
-
-        <article class="aurora-card">
-          <span class="aurora-badge aurora-badge-ok">Least-Privilege Intents</span>
-          <h3 style="margin:12px 0 8px;">Choose Minimal vs. Full Mode</h3>
-          <p style="color:var(--text-secondary);font-size:.93rem;">All 6 slash command groups run with zero message content intent. Enable Message Content only for optional chat AI or pre-Feb 25, 2027 prefix redirects.</p>
-        </article>
-      </section>
+      <div class="inst-steps">
+        <div class="inst-step">
+          <div class="inst-step-num">STEP 01</div>
+          <strong style="color:#fff;font-size:0.9rem;display:block;margin-bottom:4px;">Authorize in Discord</strong>
+          <span style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Select your server and approve Slash Commands + Bot permissions.</span>
+        </div>
+        <div class="inst-step">
+          <div class="inst-step-num">STEP 02</div>
+          <strong style="color:#fff;font-size:0.9rem;display:block;margin-bottom:4px;">Run /setup or Open Dashboard</strong>
+          <span style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">Use <code>/setup</code> inside Discord or sign in at <code>/dashboard</code>.</span>
+        </div>
+        <div class="inst-step">
+          <div class="inst-step-num">STEP 03</div>
+          <strong style="color:#fff;font-size:0.9rem;display:block;margin-bottom:4px;">Always Up to Date</strong>
+          <span style="font-size:0.82rem;color:#8a8f98;line-height:1.5;">No local servers, Docker containers, or manual updates required.</span>
+        </div>
+      </div>
     </div>
   </main>
 
-  <footer id="nora-aurora-footer"></footer>
-
-  <script>
-    document.getElementById('preflight-btn').addEventListener('click', async () => {
-      const out = document.getElementById('preflight-out');
-      out.style.display = 'block';
-      out.textContent = 'Running preflight check...';
-      const data = await fetch('/api/install/preflight?mode=full').then(r => r.json()).catch(e => ({ error: e.message }));
-      out.textContent = JSON.stringify(data, null, 2);
-    });
-  </script>
+  <footer class="linear-footer" style="padding:28px 24px;">
+    <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
+      <span>&copy; 2026 Nora Studio</span>
+      <span><a href="/docs" style="color:#8a8f98;text-decoration:none;">Docs</a> &bull; <a href="/support" style="color:#8a8f98;text-decoration:none;">Support</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Privacy &amp; Terms</a></span>
+    </div>
+  </footer>
 </body>
 </html>

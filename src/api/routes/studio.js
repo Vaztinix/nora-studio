@@ -823,19 +823,13 @@ router.get('/entitlements', requireAuth, async (req, res) => {
             console.error('[Entitlements] Error fetching user manageable guilds:', e.message);
         }
 
-        // If user already has a bound guild, ensure we have its latest name
-        let boundGuildName = prefs.boundGuildName;
-        if (prefs.boundGuildId) {
-            const cachedG = req.client && req.client.guilds && req.client.guilds.cache.get(prefs.boundGuildId);
-            if (cachedG) boundGuildName = cachedG.name;
-        }
-
         res.json({
             isPremium,
             tierName,
             paidExpiresAt: prefs.paidExpiresAt,
-            boundGuildId: prefs.boundGuildId || null,
-            boundGuildName: boundGuildName || null,
+            boundGuildId: null,
+            boundGuildName: null,
+            serverBindingEnabled: false,
             availableGuilds
         });
     } catch (e) {
@@ -844,107 +838,31 @@ router.get('/entitlements', requireAuth, async (req, res) => {
     }
 });
 
-// POST /api/user/bind-target-server
-// Binds or moves a user's personal premium booster entitlement slot to a target server
+// POST /api/user/bind-target-server (Removed for simplicity)
 router.post('/bind-target-server', requireAuth, async (req, res) => {
-    try {
-        const { guildId } = req.body;
-        if (!guildId) {
-            return res.status(400).json({ error: 'Missing guildId parameter' });
-        }
-
-        const [prefs] = await UserPrefs.findOrCreate({ where: { userId: req.user.id } });
-        const isOwner = APP_OWNER_IDS.includes(req.user.id);
-        const hasTime = prefs.paidExpiresAt && new Date(prefs.paidExpiresAt).getTime() > Date.now();
-        const isPremium = isOwner || !!prefs.isPremium || !!prefs.isManualPremium || !!hasTime;
-
-        if (!isPremium) {
-            return res.status(403).json({
-                error: 'No active personal premium slot found. Please upgrade to Studio Pro or Booster Tier to unlock entitlement server binding.'
-            });
-        }
-
-        // Verify the user has administrative or ownership permissions on this guild
-        const authHeader = req.headers.authorization;
-        const token = authHeader.split(' ')[1];
-        const { getCachedUserGuilds } = require('../middleware/auth');
-        const guilds = await getCachedUserGuilds(token).catch(() => []);
-        
-        const targetGuildData = guilds.find(g => g.id === guildId);
-        if (!targetGuildData && !isOwner) {
-            return res.status(403).json({ error: 'You do not have management permissions on the selected guild.' });
-        }
-
-        const targetGuildName = targetGuildData ? targetGuildData.name : (req.client.guilds.cache.get(guildId)?.name || 'Unknown Guild');
-        const oldGuildId = prefs.boundGuildId;
-
-        // If transferring from a previous guild, invalidate old guild cache
-        const settingsCache = require('../../utils/settingsCache');
-        if (oldGuildId && oldGuildId !== guildId) {
-            settingsCache.invalidate(oldGuildId);
-        }
-
-        // Update user record
-        prefs.boundGuildId = guildId;
-        prefs.boundGuildName = targetGuildName;
-        await prefs.save();
-
-        // Ensure GuildSettings exist and refresh cache
-        const GuildSettings = require('../../database/models/GuildSettings');
-        const [settings] = await GuildSettings.findOrCreate({ where: { guildId } });
-        settingsCache.invalidate(guildId);
-
-        // Send confirmation notification
-        const Notification = require('../../database/models/Notification');
-        await Notification.create({
-            userId: req.user.id,
-            title: '✨ Studio Pro Slot Bound',
-            content: `Your personal Studio Pro entitlement has been successfully bound to **${targetGuildName}**! All Studio Pro perks are now active on that server.`,
-            type: 'special',
-            isSpecial: true,
-            serverName: targetGuildName
-        }).catch(() => {});
-
-        console.log('[Entitlement Manager] User %s (%s) successfully bound premium slot to guild %s (%s).', String(req.user.id || ''), String(req.user.username || ''), String(guildId || ''), String(targetGuildName || ''));
-
-        res.json({
-            success: true,
-            boundGuildId: guildId,
-            boundGuildName: targetGuildName,
-            message: `Successfully transferred and bound your personal premium slot to ${targetGuildName}!`
-        });
-    } catch (e) {
-        console.error('Error binding target server:', e);
-        res.status(500).json({ error: e.message });
-    }
+    return res.status(410).json({
+        success: false,
+        serverBindingEnabled: false,
+        error: 'Server binding has been removed for simplicity.'
+    });
 });
 
-// POST /api/user/unbind-target-server
-// Releases the user's bound premium slot so it can float freely
+// POST /api/user/unbind-target-server (Removed for simplicity)
 router.post('/unbind-target-server', requireAuth, async (req, res) => {
     try {
         const [prefs] = await UserPrefs.findOrCreate({ where: { userId: req.user.id } });
-        const oldGuildId = prefs.boundGuildId;
-        const oldGuildName = prefs.boundGuildName || 'Server';
-
-        if (!oldGuildId) {
-            return res.json({ success: true, message: 'No premium slot was currently bound.' });
+        if (prefs.boundGuildId) {
+            prefs.boundGuildId = null;
+            prefs.boundGuildName = null;
+            await prefs.save();
         }
-
-        prefs.boundGuildId = null;
-        prefs.boundGuildName = null;
-        await prefs.save();
-
-        const settingsCache = require('../../utils/settingsCache');
-        settingsCache.invalidate(oldGuildId);
-
-        res.json({
+        return res.json({
             success: true,
-            message: `Successfully unassigned your premium slot from ${oldGuildName}. You can re-bind it to any server anytime.`
+            serverBindingEnabled: false,
+            message: 'Server binding has been removed.'
         });
     } catch (e) {
-        console.error('Error unbinding target server:', e);
-        res.status(500).json({ error: e.message });
+        return res.status(500).json({ error: e.message });
     }
 });
 

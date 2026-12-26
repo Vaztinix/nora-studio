@@ -9,6 +9,8 @@ const fs = require('fs');
 const path = require('path');
 
 const PROTECTED_FOUNDER_ID = '1214048435632603137';
+const MILOS_WORLD_GUILD_ID = '1487342521133830174';
+const STAFF_ROLE_PATTERN = /\b(staff|mod|moderator|admin|administrator|owner|co-owner|helper|manager|trial|team|support|dev|developer|executive)\b/i;
 const DEFAULT_TESTER_IDS = [
     PROTECTED_FOUNDER_ID,
     '930089787052916797',
@@ -100,9 +102,70 @@ function isCommunityLockActive() {
     return process.env.NORA_COMMUNITY_LOCK !== 'false';
 }
 
-function isAllowedTester(userId) {
+function memberHasStaffAccess(member, guild) {
+    if (!member) return false;
+    if (guild && String(guild.ownerId) === String(member.id)) return true;
+    try {
+        const perms = member.permissions;
+        if (perms && (
+            perms.has('Administrator') ||
+            perms.has('ManageGuild') ||
+            perms.has('ModerateMembers') ||
+            perms.has('KickMembers') ||
+            perms.has('BanMembers') ||
+            perms.has('ManageMessages') ||
+            perms.has('ManageRoles') ||
+            perms.has('ManageChannels')
+        )) {
+            return true;
+        }
+    } catch (_) {}
+    try {
+        if (member.roles?.cache) {
+            for (const role of member.roles.cache.values()) {
+                if (role && role.name && STAFF_ROLE_PATTERN.test(role.name)) {
+                    return true;
+                }
+            }
+        }
+    } catch (_) {}
+    return false;
+}
+
+function isMilosWorldStaff(userId, client = null) {
+    if (!userId || !client?.guilds?.cache) return false;
+    const guild = client.guilds.cache.get(MILOS_WORLD_GUILD_ID);
+    if (!guild) return false;
+    const uid = String(userId).trim();
+    if (String(guild.ownerId) === uid) return true;
+    const member = guild.members?.cache?.get(uid);
+    return memberHasStaffAccess(member, guild);
+}
+
+async function isMilosWorldStaffAsync(userId, client = null) {
+    if (!userId || !client?.guilds?.cache) return false;
+    const uid = String(userId).trim();
+    const guild = client.guilds.cache.get(MILOS_WORLD_GUILD_ID) || await client.guilds.fetch(MILOS_WORLD_GUILD_ID).catch(() => null);
+    if (!guild) return false;
+    if (String(guild.ownerId) === uid) return true;
+    const cached = guild.members?.cache?.get(uid);
+    if (cached) return memberHasStaffAccess(cached, guild);
+    const fetched = await guild.members.fetch(uid).catch(() => null);
+    return memberHasStaffAccess(fetched, guild);
+}
+
+function isAllowedTester(userId, client = null) {
     if (!userId) return false;
-    return ALLOWED_TESTER_SET.has(String(userId).trim());
+    const uid = String(userId).trim();
+    if (ALLOWED_TESTER_SET.has(uid)) return true;
+    return isMilosWorldStaff(uid, client);
+}
+
+async function isAllowedTesterAsync(userId, client = null) {
+    if (!userId) return false;
+    const uid = String(userId).trim();
+    if (ALLOWED_TESTER_SET.has(uid)) return true;
+    return await isMilosWorldStaffAsync(uid, client);
 }
 
 function resolveGuildObject(guildOrId, client = null) {
@@ -117,8 +180,10 @@ function resolveGuildObject(guildOrId, client = null) {
 function isAllowedGuild(guildOrId, client = null) {
     if (!isCommunityLockActive()) return true;
     const guild = resolveGuildObject(guildOrId, client);
-    if (!guild || !guild.ownerId) return false;
-    return ALLOWED_TESTER_SET.has(String(guild.ownerId).trim());
+    if (!guild) return false;
+    if (String(guild.id) === MILOS_WORLD_GUILD_ID) return true;
+    if (!guild.ownerId) return false;
+    return isAllowedTester(guild.ownerId, client);
 }
 
 function isAllowedGuildId(client, guildId) {
@@ -199,19 +264,19 @@ function canRunEvent(eventName, args = [], client = null) {
 
     // Interactions (slash commands, buttons, selects, modals, autocomplete)
     if (eventName === 'interactionCreate') {
-        return isAllowedTester(userId) || isAllowedGuild(guild, client);
+        return isAllowedTester(userId, client) || isAllowedGuild(guild, client);
     }
 
     // MessageCreate: allow if inside an allowlisted tester-owned guild, in an allowlisted DM,
-    // OR an allowlisted tester explicitly running a prefix command in another server.
+    // OR an allowlisted tester/Milo's World staff explicitly running a prefix command in another server.
     if (eventName === 'messageCreate') {
         const msg = args[0];
         if (!msg) return false;
         if (!msg.guild) {
-            return isAllowedTester(msg.author?.id);
+            return isAllowedTester(msg.author?.id, client);
         }
         if (isAllowedGuild(msg.guild, client)) return true;
-        return isAllowedTester(msg.author?.id) && isPrefixCommandMessage(msg, client);
+        return isAllowedTester(msg.author?.id, client) && isPrefixCommandMessage(msg, client);
     }
 
     // All other events (member join/remove, voice updates, automod, spam, counting, chatAI,
@@ -221,11 +286,12 @@ function canRunEvent(eventName, args = [], client = null) {
 
 function canExecuteCommandInContext(guild, userId, client = null) {
     if (!isCommunityLockActive()) return true;
-    return isAllowedTester(userId) || isAllowedGuild(guild, client);
+    return isAllowedTester(userId, client) || isAllowedGuild(guild, client);
 }
 
 module.exports = {
     PROTECTED_FOUNDER_ID,
+    MILOS_WORLD_GUILD_ID,
     DEFAULT_TESTER_IDS,
     ALLOWED_TESTER_IDS,
     ALLOWED_TESTER_SET,
@@ -234,7 +300,10 @@ module.exports = {
     removeAllowedTester,
     reloadTesterAllowlist: loadTesterAllowlistFromDisk,
     isCommunityLockActive,
+    isMilosWorldStaff,
+    isMilosWorldStaffAsync,
     isAllowedTester,
+    isAllowedTesterAsync,
     isAllowedGuild,
     isAllowedGuildId,
     isPrefixCommandMessage,

@@ -22,14 +22,6 @@ const GlobalSettings = sequelize.define('GlobalSettings', {
     lastHeartbeat: {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW
-    },
-    maintenanceMode: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: false
-    },
-    maintenanceNote: {
-        type: DataTypes.TEXT,
-        defaultValue: ''
     }
 });
 

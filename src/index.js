@@ -1693,20 +1693,7 @@ app.get(['/billing', '/billing.html'], ipRateLimiter, (req, res) => {
 });
 
 app.get(['/billing-faq', '/billing-faq.html'], ipRateLimiter, (req, res) => {
-    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('Expires', '0');
-
-    const distPath = path.join(__dirname, '../dist/billing-faq.html');
-    const webPath = path.join(__dirname, 'web/billing-faq.html');
-    const filePath = fs.existsSync(distPath) ? distPath : webPath;
-
-    if (fs.existsSync(filePath)) {
-        res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.sendFile(filePath);
-    } else {
-        res.status(404).send('Billing FAQ page not found.');
-    }
+    return res.redirect(301, '/billing#faq');
 });
 
 app.get('/api/public/guilds/:guildId', async (req, res) => {
@@ -1900,7 +1887,7 @@ app.get('/api/public/fun', ipRateLimiter, async (req, res) => {
             supportedLanguages: 11,
             breakingBarriersLocales: ['en', 'es', 'fr', 'de', 'pt', 'it', 'ru', 'hi', 'ja', 'ko', 'zh'],
             zeroAccessRamRetentionMs: 0,
-            winterModeAvailable: true,
+            winterModeAvailable: false,
             gamesUrl: 'https://vaztinix.dev/games',
             gamesCatalog: [
                 { id: '2048', name: '2048 Neon Merge' },
@@ -1953,6 +1940,42 @@ app.get('/status', (req, res) => {
 });
 app.get(['/offline', '/offline.html'], (req, res) => {
     res.sendFile(path.join(__dirname, 'web/offline.html'));
+});
+
+// Fast RAM-cached gzip serving for /i18n/:lang.json language packs (~7x smaller, <1ms hit)
+const zlib = require('zlib');
+const I18N_GZIP_CACHE = new Map();
+app.get('/i18n/:file', (req, res, next) => {
+    const file = String(req.params.file || '');
+    if (!/^[a-z]{2}\.json$/i.test(file)) return next();
+    const langCode = file.slice(0, 2).toLowerCase();
+    const filePath = path.join(__dirname, 'web', 'i18n', `${langCode}.json`);
+    if (!fs.existsSync(filePath)) return next();
+    try {
+        const stat = fs.statSync(filePath);
+        let entry = I18N_GZIP_CACHE.get(langCode);
+        if (!entry || entry.mtimeMs !== stat.mtimeMs) {
+            const raw = fs.readFileSync(filePath);
+            const gz = zlib.gzipSync(raw, { level: 6 });
+            entry = { mtimeMs: stat.mtimeMs, raw, gz, etag: `"i18n-${langCode}-${Math.floor(stat.mtimeMs)}"` };
+            I18N_GZIP_CACHE.set(langCode, entry);
+        }
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        res.setHeader('ETag', entry.etag);
+        res.setHeader('Vary', 'Accept-Encoding');
+        if (req.headers['if-none-match'] === entry.etag) {
+            return res.status(304).end();
+        }
+        const acceptEnc = String(req.headers['accept-encoding'] || '');
+        if (acceptEnc.includes('gzip')) {
+            res.setHeader('Content-Encoding', 'gzip');
+            return res.send(entry.gz);
+        }
+        return res.send(entry.raw);
+    } catch (_) {
+        return next();
+    }
 });
 
 // Serve static assets (JS, CSS, images) — dashboard.html itself is handled above
@@ -2708,10 +2731,10 @@ app.post('/api/tester-portal/session', ipRateLimiter, async (req, res) => {
             return res.status(401).json({ allowed: false, error: 'Invalid or expired Discord token.' });
         }
 
-        if (!testerAccessGuard.isAllowedTester(user.id)) {
+        if (!(await testerAccessGuard.isAllowedTesterAsync(user.id, client))) {
             return res.status(403).json({
                 allowed: false,
-                error: `Access Denied: Discord ID ${user.id} is not authorized to bypass the temporary hiatus notice.`
+                error: `Access Denied: Discord ID ${user.id} is not authorized or Milo's World staff.`
             });
         }
 
@@ -2769,8 +2792,8 @@ app.get('/api/tester-portal/verify', ipRateLimiter, async (req, res) => {
             return res.status(401).json({ valid: false, allowed: false, error: 'Session expired or invalid.' });
         }
 
-        if (!testerAccessGuard.isAllowedTester(user.id)) {
-            return res.status(403).json({ valid: false, allowed: false, error: 'Discord account not on authorized tester bypass list.' });
+        if (!(await testerAccessGuard.isAllowedTesterAsync(user.id, client))) {
+            return res.status(403).json({ valid: false, allowed: false, error: 'Discord account is not an authorized tester or Milo\'s World staff member.' });
         }
 
         return res.json({
@@ -2798,7 +2821,7 @@ app.get('/api/tester-portal/notes', ipRateLimiter, async (req, res) => {
         }
         const user = await getDiscordUser(token).catch(() => null);
         if (!user || !user.id) return res.status(401).json({ error: 'Invalid session' });
-        if (!testerAccessGuard.isAllowedTester(user.id)) return res.status(403).json({ error: 'Forbidden' });
+        if (!(await testerAccessGuard.isAllowedTesterAsync(user.id, client))) return res.status(403).json({ error: 'Forbidden' });
 
         const store = readTesterNotesStore();
         const entry = store[user.id] || { notes: '', updatedAt: null };
@@ -2817,7 +2840,7 @@ app.post('/api/tester-portal/notes', ipRateLimiter, async (req, res) => {
         }
         const user = await getDiscordUser(token).catch(() => null);
         if (!user || !user.id) return res.status(401).json({ error: 'Invalid session' });
-        if (!testerAccessGuard.isAllowedTester(user.id)) return res.status(403).json({ error: 'Forbidden' });
+        if (!(await testerAccessGuard.isAllowedTesterAsync(user.id, client))) return res.status(403).json({ error: 'Forbidden' });
 
         const notes = String(req.body?.notes ?? '').slice(0, 12000);
         const updatedAt = new Date().toISOString();
@@ -2831,6 +2854,113 @@ app.post('/api/tester-portal/notes', ipRateLimiter, async (req, res) => {
         return res.json({ success: true, notes, updatedAt });
     } catch (e) {
         return res.status(500).json({ error: 'Failed to save tester notes.' });
+    }
+});
+
+const TESTER_OWNER_ID = '1214048435632603137';
+const TESTER_OWNER_NOTES_FILE = path.join(__dirname, '..', '.nora_tester_owner_notes.json');
+
+function readTesterOwnerNotes() {
+    try {
+        if (fs.existsSync(TESTER_OWNER_NOTES_FILE)) {
+            const parsed = JSON.parse(fs.readFileSync(TESTER_OWNER_NOTES_FILE, 'utf8'));
+            if (Array.isArray(parsed)) return parsed;
+        }
+    } catch (_) { }
+    return [];
+}
+
+function writeTesterOwnerNotes(list) {
+    try {
+        fs.writeFileSync(TESTER_OWNER_NOTES_FILE, JSON.stringify(list.slice(-250), null, 2), 'utf8');
+    } catch (e) {
+        console.warn('[Tester Owner Notes] Failed to persist note:', e.message);
+    }
+}
+
+app.post('/api/tester-portal/send-owner-note', ipRateLimiter, async (req, res) => {
+    try {
+        const testerAccessGuard = require('./utils/testerAccessGuard');
+        const token = extractBearerToken(req);
+        if (!token || token === 'nora_mock_token') {
+            return res.status(401).json({ error: 'Unauthorized' });
+        }
+        const user = await getDiscordUser(token).catch(() => null);
+        if (!user || !user.id) return res.status(401).json({ error: 'Invalid session' });
+        if (!(await testerAccessGuard.isAllowedTesterAsync(user.id, client))) {
+            return res.status(403).json({ error: 'Forbidden' });
+        }
+
+        const rawMessage = String(req.body?.message ?? '').trim().slice(0, 1800);
+        const rawSubject = String(req.body?.subject ?? 'Tester Stage Note').trim().slice(0, 100) || 'Tester Stage Note';
+        const rawPageUrl = String(req.body?.pageUrl ?? '').trim().slice(0, 300);
+
+        if (!rawMessage) {
+            return res.status(400).json({ error: 'Please write a note before sending.' });
+        }
+
+        const noteId = 'NOTE-' + Date.now().toString(36).toUpperCase();
+        const sentAt = new Date().toISOString();
+        const senderName = user.global_name || user.username || user.id;
+        const senderHandle = user.username ? `@${user.username}` : user.id;
+
+        let dmDelivered = false;
+        try {
+            if (client && client.isReady && client.isReady()) {
+                const ownerUser = await client.users.fetch(TESTER_OWNER_ID).catch(() => null);
+                if (ownerUser) {
+                    const dmLines = [
+                        `**Tester Stage Note** — ${rawSubject}`,
+                        `**From:** ${senderName} (${senderHandle} • \`${user.id}\`)`,
+                        rawPageUrl ? `**Page:** ${rawPageUrl}` : null,
+                        `**Note ID:** \`${noteId}\``,
+                        '',
+                        rawMessage
+                    ].filter(v => v !== null).join('\n').slice(0, 1980);
+                    await ownerUser.send({ content: dmLines });
+                    dmDelivered = true;
+                }
+            }
+        } catch (dmErr) {
+            console.warn('[Tester Owner Notes] DM delivery skipped:', dmErr.message);
+        }
+
+        const list = readTesterOwnerNotes();
+        list.push({
+            noteId,
+            recipientId: TESTER_OWNER_ID,
+            fromUserId: user.id,
+            fromUsername: user.username || senderName,
+            fromDisplayName: senderName,
+            subject: rawSubject,
+            message: rawMessage,
+            pageUrl: rawPageUrl || null,
+            dmDelivered,
+            sentAt
+        });
+        writeTesterOwnerNotes(list);
+
+        return res.json({
+            success: true,
+            noteId,
+            recipientId: TESTER_OWNER_ID,
+            dmDelivered,
+            sentAt
+        });
+    } catch (e) {
+        return res.status(500).json({ error: 'Failed to send note to owner.' });
+    }
+});
+
+app.get('/api/tester-portal/owner-notes', ipRateLimiter, async (req, res) => {
+    try {
+        const token = extractBearerToken(req);
+        if (!token || token === 'nora_mock_token') return res.status(401).json({ error: 'Unauthorized' });
+        const user = await getDiscordUser(token).catch(() => null);
+        if (!user || user.id !== TESTER_OWNER_ID) return res.status(403).json({ error: 'Owner access only.' });
+        return res.json({ success: true, notes: readTesterOwnerNotes().slice().reverse() });
+    } catch (e) {
+        return res.status(500).json({ error: 'Failed to load owner notes.' });
     }
 });
 
@@ -3105,18 +3235,14 @@ app.get('/api/user/me', async (req, res) => {
 const TEAM_MEMBERS_DIRECTORY = [
     {
         id: "1214048435632603137",
-        username: "vaztinix",
-        defaultName: "Damien Adams",
+        username: "lunarzlynz",
+        defaultName: "Demi",
         defaultRole: "Founder & Lead Dev",
         roleClass: "lead",
-        defaultBio: "Founder & Lead Developer of Nora Bot & Nora Studio. Building Zero-Access security systems, Components V2 workflows, and clean web experiences.",
+        defaultBio: "Founder & Lead Developer of Nora Bot & Nora Studio. (Former handle redacted due to impersonation, doxxing attempts, and unjust acts on other platforms.)",
         defaultJoined: "Mar 2024",
         defaultImage: "nora.png",
         defaultLinks: {
-            github: "https://github.com/Vaztinix",
-            youtube: "https://www.youtube.com/@Vaztinix",
-            twitch: "https://www.twitch.tv/vaztinix",
-            roblox: "https://www.roblox.com/users/4751178852/profile",
             other: "https://vaztinix.dev"
         }
     },
@@ -4023,7 +4149,13 @@ app.get('/api/user/profile', async (req, res) => {
         const user = await getDiscordUser(token);
         const UserPrefs = require('./database/models/UserPrefs');
         const [prefs] = await UserPrefs.findOrCreate({ where: { userId: user.id } });
-        res.json({ success: true, prefs });
+        const safePrefs = typeof prefs.toJSON === 'function' ? prefs.toJSON() : { ...prefs };
+        safePrefs.dashboardBgImage = null;
+        safePrefs.dashboardBgType = 'none';
+        safePrefs.dashboardBgOpacity = 0;
+        safePrefs.dashboardBgBlur = 0;
+        safePrefs.backgroundLocked = true;
+        res.json({ success: true, prefs: safePrefs });
     } catch (e) {
         handleRouteError(res, e, '/api/user/profile');
     }
@@ -4266,24 +4398,20 @@ app.post('/api/user/profile', async (req, res) => {
             const rawBl = parseInt(req.body.uiBlur, 10);
             if (Number.isFinite(rawBl)) mergedDs.uiBlur = Math.max(0, Math.min(100, rawBl));
         }
-        if (req.body.winterModeLockedUntil !== undefined) {
-            mergedDs.winterModeLockedUntil = req.body.winterModeLockedUntil;
-        }
-        if (req.body.winterModeEnabled !== undefined) {
-            mergedDs.winterModeEnabled = Boolean(req.body.winterModeEnabled);
-        }
-        if (req.body.winterModePrefs && typeof req.body.winterModePrefs === 'object') {
-            mergedDs.winterModePrefs = req.body.winterModePrefs;
-        }
-        if (dashboardSettings !== undefined || req.body.inAppLanguage !== undefined || req.body.uiOpacity !== undefined || req.body.uiBlur !== undefined || req.body.winterModeLockedUntil !== undefined || req.body.winterModeEnabled !== undefined || req.body.winterModePrefs !== undefined) {
+        // Winter Mode and custom dashboard backgrounds are removed & locked.
+        delete mergedDs.winterModeLockedUntil;
+        delete mergedDs.winterModeEnabled;
+        delete mergedDs.winterModePrefs;
+        delete mergedDs.dashboardBgFraming;
+        if (dashboardSettings !== undefined || req.body.inAppLanguage !== undefined || req.body.uiOpacity !== undefined || req.body.uiBlur !== undefined) {
             prefs.dashboardSettings = JSON.stringify(mergedDs);
         }
-        if (req.body.dashboardBgImage !== undefined) prefs.dashboardBgImage = req.body.dashboardBgImage;
-        if (req.body.dashboardBgType !== undefined) prefs.dashboardBgType = req.body.dashboardBgType;
-        if (req.body.dashboardBgOpacity !== undefined) prefs.dashboardBgOpacity = parseInt(req.body.dashboardBgOpacity, 10) || 35;
-        if (req.body.dashboardBgBlur !== undefined) prefs.dashboardBgBlur = parseInt(req.body.dashboardBgBlur, 10) || 0;
+        prefs.dashboardBgImage = null;
+        prefs.dashboardBgType = 'none';
+        prefs.dashboardBgOpacity = 0;
+        prefs.dashboardBgBlur = 0;
         await prefs.save();
-        res.json({ success: true, prefs });
+        res.json({ success: true, prefs, backgroundLocked: true });
     } catch (e) {
         handleRouteError(res, e, '/api/user/profile');
     }
@@ -4299,15 +4427,26 @@ app.post('/api/user/prefs', async (req, res) => {
         const UserPrefs = require('./database/models/UserPrefs');
         const [prefs] = await UserPrefs.findOrCreate({ where: { userId: user.id } });
 
-        const { sessionHardened, dashboardBgImage, dashboardBgType, dashboardBgOpacity, dashboardBgBlur, dashboardSettings } = req.body;
+        const { sessionHardened, dashboardSettings } = req.body;
         if (sessionHardened !== undefined) prefs.sessionHardened = sessionHardened;
-        if (dashboardBgImage !== undefined) prefs.dashboardBgImage = dashboardBgImage;
-        if (dashboardBgType !== undefined) prefs.dashboardBgType = dashboardBgType;
-        if (dashboardBgOpacity !== undefined) prefs.dashboardBgOpacity = parseInt(dashboardBgOpacity, 10) || 35;
-        if (dashboardBgBlur !== undefined) prefs.dashboardBgBlur = parseInt(dashboardBgBlur, 10) || 0;
-        if (dashboardSettings !== undefined) prefs.dashboardSettings = typeof dashboardSettings === 'object' ? JSON.stringify(dashboardSettings) : dashboardSettings;
+        // Background switching is locked to default
+        prefs.dashboardBgImage = null;
+        prefs.dashboardBgType = 'none';
+        prefs.dashboardBgOpacity = 0;
+        prefs.dashboardBgBlur = 0;
+        if (dashboardSettings !== undefined) {
+            let parsedDs = {};
+            try {
+                parsedDs = typeof dashboardSettings === 'object' ? { ...dashboardSettings } : JSON.parse(dashboardSettings);
+            } catch (_) { parsedDs = {}; }
+            delete parsedDs.winterModeEnabled;
+            delete parsedDs.winterModePrefs;
+            delete parsedDs.winterModeLockedUntil;
+            delete parsedDs.dashboardBgFraming;
+            prefs.dashboardSettings = JSON.stringify(parsedDs);
+        }
         await prefs.save();
-        res.json({ success: true, prefs });
+        res.json({ success: true, prefs, backgroundLocked: true });
     } catch (e) {
         handleRouteError(res, e, '/api/user/prefs');
     }
@@ -7051,24 +7190,24 @@ const getWebFilePath = (filename) => {
 
 // Serve index.html (Vaztinix Bio landing page) at root '/'
 app.get('/', ipRateLimiter, (req, res) => {
-    // If request comes from Discord Activity proxy or iframe, redirect to arcade game
+    // If request comes from Discord Activity proxy or iframe, redirect to Nora Games
     if (req.query && (req.query.frame_id || req.query.instance_id || req.query.platform)) {
-        return res.redirect('/arcade.html' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
+        return res.redirect('/games' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
     }
     const rawHost = String(req.headers.host || '').split(':')[0].trim().toLowerCase();
     if (rawHost === 'discordsays.com' || rawHost.endsWith('.discordsays.com')) {
-        return res.redirect('/arcade.html' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
+        return res.redirect('/games' + (req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : ''));
     }
     res.sendFile(getWebFilePath('index.html'));
 });
 
-// Clean URLs for Nora Games Hub (and Activity standalone fallback)
-app.get(['/games', '/games.html', '/arcade', '/game', '/play'], ipRateLimiter, (req, res) => {
+// Clean URLs for Nora Games Hub (merged /arcade -> /games)
+app.get(['/games', '/games.html', '/game', '/play'], ipRateLimiter, (req, res) => {
     res.sendFile(getWebFilePath('games.html'));
 });
 
-app.get('/arcade.html', ipRateLimiter, (req, res) => {
-    res.sendFile(getWebFilePath('arcade.html'));
+app.get(['/arcade', '/arcade.html'], ipRateLimiter, (req, res) => {
+    return res.redirect(301, '/games');
 });
 
 // Clean URLs for other subpages
@@ -7080,35 +7219,12 @@ app.get('/docs', ipRateLimiter, (req, res) => {
     res.sendFile(getWebFilePath('docs.html'));
 });
 
-app.get(['/commands', '/commands.html'], ipRateLimiter, (req, res) => {
-    res.sendFile(getWebFilePath('commands.html'));
-});
-
 app.get(['/slash-commands', '/slash-commands.html'], ipRateLimiter, (req, res) => {
-    res.redirect(301, '/commands');
-});
-
-app.get('/api/commands/catalog', ipRateLimiter, (req, res) => {
-    try {
-        const { collectCommandDefinitions } = require('./utils/deployCommands');
-        const built = collectCommandDefinitions();
-        res.json({
-            success: true,
-            groups: built.commands,
-            groupCount: built.commands.length,
-            subcommandCount: built.subcommandTotal
-        });
-    } catch (e) {
-        res.status(500).json({ error: e.message });
-    }
+    return res.redirect(301, '/docs#slash-commands');
 });
 
 app.get(['/ai', '/ai.html'], ipRateLimiter, (req, res) => {
-    if (req.path !== '/ai' && req.path !== '/ai.html') {
-        return res.redirect(301, '/ai');
-    }
-    const aiLower = getWebFilePath('ai.html');
-    res.sendFile(fs.existsSync(aiLower) ? aiLower : getWebFilePath('AI.html'));
+    return res.redirect(301, '/docs#ai');
 });
 
 app.get('/ai-studio', ipRateLimiter, (req, res) => {
@@ -7120,50 +7236,11 @@ app.get('/install', ipRateLimiter, (req, res) => {
 });
 
 app.get('/api/install/preflight', ipRateLimiter, (req, res) => {
-    try {
-        const assistant = require('../tools/nora-setup-assistant');
-        const mode = assistant.HARDWARE_SPECS[req.query.mode] ? req.query.mode : 'full';
-        const hw = assistant.inspectHardware({
-            mode,
-            targetDir: req.query.targetDir ? String(req.query.targetDir) : process.cwd(),
-            simulateLowRam: req.query.simulateLowRam === '1' || req.query.simulateLowHw === '1',
-            simulateLowStorage: req.query.simulateLowStorage === '1' || req.query.simulateLowHw === '1'
-        });
-        return res.json({ status: 'ok', specs: assistant.HARDWARE_SPECS, ...hw });
-    } catch (e) {
-        return res.status(500).json({ status: 'error', message: e.message });
-    }
+    return res.status(410).json({ status: 'discontinued', message: 'Self-hosting support has been discontinued. Add hosted Nora directly to Discord at /install.' });
 });
 
 app.get('/api/download/setup-assistant', ipRateLimiter, (req, res) => {
-    try {
-        const bundler = require('./utils/setupBundler');
-        const platform = String(req.query.platform || 'zip').toLowerCase();
-        if (platform === 'js') {
-            res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-            res.setHeader('Content-Disposition', 'attachment; filename="nora-setup-assistant.js"');
-            return res.sendFile(bundler.getAssistantScriptPath());
-        }
-        if (platform === 'bat') {
-            const { bat } = bundler.getLauncherAssets();
-            res.setHeader('Content-Type', 'application/x-bat; charset=utf-8');
-            res.setHeader('Content-Disposition', 'attachment; filename="Start-Nora-Setup-Assistant.bat"');
-            return res.send(bat);
-        }
-        if (platform === 'sh') {
-            const { sh } = bundler.getLauncherAssets();
-            res.setHeader('Content-Type', 'text/x-shellscript; charset=utf-8');
-            res.setHeader('Content-Disposition', 'attachment; filename="Start-Nora-Setup-Assistant.sh"');
-            return res.send(sh);
-        }
-        const zipBuf = bundler.createSetupAssistantZip();
-        res.setHeader('Content-Type', 'application/zip');
-        res.setHeader('Content-Length', String(zipBuf.length));
-        res.setHeader('Content-Disposition', 'attachment; filename="Nora-Setup-Assistant.zip"');
-        return res.send(zipBuf);
-    } catch (e) {
-        return res.status(500).json({ status: 'error', message: 'Failed to package Nora Setup Assistant: ' + e.message });
-    }
+    return res.status(410).json({ status: 'discontinued', message: 'Nora Setup Assistant and self-hosting downloads have been discontinued.' });
 });
 
 app.get(['/legal', '/legal.html'], ipRateLimiter, (req, res) => {
@@ -7180,7 +7257,7 @@ app.get(['/verify', '/verify.html'], ipRateLimiter, (req, res) => {
 
 // 🧪 Nora Studio Tester Application Portal & Verification Endpoints
 app.get(['/tester-application', '/tester-application.html'], ipRateLimiter, (req, res) => {
-    res.sendFile(getWebFilePath('tester-application.html'));
+    return res.redirect(301, '/tester');
 });
 
 app.get('/api/tester-application/check-eligibility', ipRateLimiter, async (req, res) => {
@@ -7343,8 +7420,7 @@ app.get('/telemetry.json', ipRateLimiter, (req, res) => {
             commandCount: require('./utils/commandStats').getAuthoritativeCommandCount(client),
             ping: 38,
             version: '5.0.0',
-            founder: 'Damien Adams (Vaztinix)',
-            youtube: 'https://www.youtube.com/@Vaztinix',
+            founder: 'Demi (LunarzLynz)',
             systemStatus: 'online',
             statusText: 'Online'
         });
@@ -7367,7 +7443,7 @@ function serveTesterPortal(req, res) {
 
 app.get(['/tester', '/tester.html', '/tester-portal', '/tester-portal.html'], ipRateLimiter, serveTesterPortal);
 
-// Robots.txt & Sitemap.xml for Search Engine Indexing (Including Damien Adams / Nora 5.0)
+// Robots.txt & Sitemap.xml for Search Engine Indexing (Demi / LunarzLynz / Nora 5.0)
 app.get('/robots.txt', (req, res) => {
     const robotsPath = getWebFilePath('robots.txt');
     if (fs.existsSync(robotsPath)) {

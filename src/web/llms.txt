@@ -1,7 +1,7 @@
 # Nora Studio 5.0 — Machine-Readable Intelligence Summary (llms.txt)
 > Project: Nora Bot & Nora Studio 5.0 (Linear Flux Architecture)
 > Release Target: v5.0.0-rc.3 (2027 Comeback — Effective January 5, 2027)
-> Organization: Nora Studios (Founded by Damien Adams / Vaztinix)
+> Organization: Nora Studios (Founded by Demi / LunarzLynz — former handle "Vaztinix" redacted due to impersonation, doxxing attempts, and unjust acts on other platforms)
 > Official Domain: https://vaztinix.dev
 > API Endpoint: https://api.vaztinix.dev
 > Extended Reference: https://vaztinix.dev/llms-full.txt
@@ -18,17 +18,15 @@ Nora is an enterprise-grade, privacy-first Discord bot and web control panel eng
 - **Privacy-First Team Directory**: Public staff cards at `/team` hide personal user IDs, live availability, and cross-service links by default unless explicitly opted in, with immutable server-side audit logging (`/api/team/audit`).
 
 ## Core Pages & Canonical URLs
-- Home & Visual Architecture: https://vaztinix.dev/
-- Documentation & Public Developer API: https://vaztinix.dev/docs
-- Slash Commands & @Nora Transition Guide: https://vaztinix.dev/slash-commands
-- NoraAI Visual Voice HUD, Smart GIF Chat & Gemini Quotas: https://vaztinix.dev/ai
+- Home & Overview: https://vaztinix.dev/
+- Documentation, Slash Commands & NoraAI: https://vaztinix.dev/docs
 - Nora Games Hub (PC & Mobile Leaderboards): https://vaztinix.dev/games
-- Community Manager, Gemini Limits & Security Center: https://vaztinix.dev/dashboard
-- Install & Self-Hosting Assistant: https://vaztinix.dev/install
+- Server Dashboard & Settings: https://vaztinix.dev/dashboard
+- Add Nora to Discord: https://vaztinix.dev/install
 - Live System Status & Incident Archive: https://vaztinix.dev/status
 - Privacy-First Team Directory: https://vaztinix.dev/team
-- Billing & Studio Pro ($4.99/mo • 5,000 Gemini credits/day): https://vaztinix.dev/billing
-- Privacy Policy, 2027 Comeback Terms (Jan 5, 2027) & Child Safety: https://vaztinix.dev/legal
+- Billing & Studio Pro FAQ: https://vaztinix.dev/billing
+- Privacy Policy, Terms & Child Safety: https://vaztinix.dev/legal
 - Support & Diagnostics Hub: https://vaztinix.dev/support
 
 ## Official Zero-Auth Public Telemetry API

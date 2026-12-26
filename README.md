@@ -11,13 +11,15 @@
 [![Audit](https://img.shields.io/badge/npm_audit-0_vulnerabilities-4cb782?style=flat-square&labelColor=08090a&color=0f1014)](package.json)
 [![Live Servers](https://img.shields.io/endpoint?url=https://api.vaztinix.dev/api/public/badge?metric=servers&format=shields&style=flat-square&labelColor=08090a)](https://vaztinix.dev/status)
 
-[Pre-Release Notes](RELEASES/v5.0.0-rc.3.md) &bull; [Self-Hosting Manual](SELF_HOSTING.md) &bull; [Live Site](https://vaztinix.dev) &bull; [Docs](https://vaztinix.dev/docs) &bull; [Slash Guide](https://vaztinix.dev/slash-commands) &bull; [NoraAI](https://vaztinix.dev/ai) &bull; [Games](https://vaztinix.dev/games) &bull; [System Status](https://vaztinix.dev/status) &bull; [2027 Legal](https://vaztinix.dev/legal)
-
-<br>
-
-<img src="src/web/media/nora-banner-studio.jpg" alt="Nora 5.0 by Nora Studios — Privacy-First Discord Infrastructure Banner" width="880" />
+[Pre-Release Notes](RELEASES/v5.0.0-rc.3.md) &bull; [Live Site](https://vaztinix.dev) &bull; [Docs](https://vaztinix.dev/docs) &bull; [Games](https://vaztinix.dev/games) &bull; [System Status](https://vaztinix.dev/status) &bull; [Legal](https://vaztinix.dev/legal)
 
 </div>
+
+---
+
+## Official Identity & Redaction Notice
+
+> **Notice:** The former handle *"Vaztinix"* has been redacted and retired due to users impersonating the founder, attempting to dox, and committing unjust acts on other platforms. Nora & Nora Studio are officially founded and led by **Demi** (**LunarzLynz** / `@lunarzlynz` • Discord ID: `1214048435632603137`).
 
 ---
 
@@ -26,8 +28,8 @@
 Nora is currently in **Pre-Release (`v5.0.0-rc.3`)** ahead of the **January 5, 2027** comeback for **100+ communities**, backed by updated **2027 Terms & Privacy (`v2027.1`, effective Jan 5, 2027)**.
 
 - **Least-Privilege Intent Profiles (`src/index.js`)**: Supports `NORA_INTENT_PROFILE=minimal|standard|full` alongside `NORA_ENABLE_MESSAGE_CONTENT`, `NORA_ENABLE_MEMBERS`, and `NORA_ENABLE_PRESENCES`. Native `/` Slash Commands and `@Nora` Mention parity execute cleanly with privileged intents turned OFF.
-- **Bot Community & Event Lock (`src/utils/testerAccessGuard.js`)**: Runs under the 3-ID pre-release tester lock (`1214048435632603137`, `930089787052916797`, `1367049859114205234`), pausing automated sweeps outside authorized tester servers.
-- **Universal `Tester Stage` & `Tester Login`**: Authorized Discord testers bypass the public hiatus banner via `/tester` and sync persistent testing scratchpads across views.
+- **Bot Community & Tester Access (`src/utils/testerAccessGuard.js`)**: Unlocked for approved testers and all **Milo's World** (`1487342521133830174`) staff.
+- **Universal `Tester Stage` & Owner Notes**: Authorized Discord testers and Milo's World staff can sync scratchpad notes across pages and send notes directly to Owner (`1214048435632603137`) from the Tester Stage.
 
 See [RELEASES/v5.0.0-rc.3.md](RELEASES/v5.0.0-rc.3.md) and [CHANGELOG.md](CHANGELOG.md) for complete release notes.
 
@@ -54,13 +56,10 @@ See [RELEASES/v5.0.0-rc.3.md](RELEASES/v5.0.0-rc.3.md) and [CHANGELOG.md](CHANGE
 | **`/`** | Showcase & Explorer | Interactive Flux workspace preview, **72-Command** explorer, localized visual showcase (`src/web/media/`), and live Public API code examples. |
 | **`/dashboard`** | Community Manager, Gemini Limits & Security Center | Rebuilt **Community Manager** ("You Command"), Settings-managed **Gemini Free (1,000/d) & Pro (5,000/d)** limits, Visual Voice & GIF controls, AutoMod, Velocity Slowmode, Verification, Leveling, Tickets, NoraAI Copilot, and **#security-center** + Read-Only Audit / Simulation Mode. |
 | **`/games`** | Nora Games Hub | **5 PC & mobile skill games** (*2048 Neon Merge*, *Cyber Serpent*, *Frost Memory*, *Reflex Blitz*, *Nora Overdrive*) with touch swipe controls, Discord XP, and cached-resilient leaderboards. |
-| **`/slash-commands`** | Slash & `@Nora` Guide | Interactive simulator, mobile autocomplete tips, least-privilege benefits, and **February 25, 2027** legacy prefix sunset timeline. |
-| **`/ai`** | NoraAI Architecture | Multimodal Gemini configuration engine, consent-gated screenshot review, interactive examples, and `< 4 ms` / `< 25 ms` RAM guarantees. |
-| **`/docs`** | Docs & Public Developer API | Architecture reference, **72** command matrix, zero-auth **Public Developer API** (`/api/public/stats`, SVG badges, `/api/public/fun`), and Least-Privilege Self-Hosting manual. |
+| **`/docs`** | Docs & Public Developer API | Architecture reference, **72** command matrix, Slash & `@Nora` guide (`#slash-commands`), NoraAI (`#ai`), and zero-auth **Public Developer API** (`/api/public/stats`, SVG badges, `/api/public/fun`). |
 | **`/status`** | Live & Preserved Status | Real-time & preserved downtime continuity, 90-day component history, smooth HSL latency curves, and sanitized public incident tracking. |
 | **`/team`** | Staff Directory & Studio | Privacy-default opt-in directory cards, Discord profile importer, and immutable profile audit log viewer. |
-| **`/verify`**, **`/billing`**, **`/install`**, **`/support`**, **`/legal`** | Community & Legal Portals | Roblox Open Cloud linking, Discord Store & entitlement status, downloadable `Nora-Setup-Assistant.zip`, Child Safety policy, and 1-click `/mycard` data erasure. |
-| **`/#media-kit`** (`src/web/media/`) | Nora Studios Broadcast & Media Kit | 30-second Nora Commercial Ad (`nora-studio-ad-30s.webm`), Livestream Intro/Outro WebMs, crisp Linear Obsidian UI showcase graphics, and 4 downloadable Nora Studios banners. |
+| **`/verify`**, **`/billing`**, **`/install`**, **`/support`**, **`/legal`** | Community & Legal Portals | Roblox Open Cloud linking, Discord Store & Billing FAQ (`#faq`), Add Nora to Discord, Child Safety policy, and 1-click `/mycard` data erasure. |
 
 ---
 
@@ -105,19 +104,9 @@ All **72** modular commands under `src/commands/` use native Discord Components 
 
 ---
 
-## Self-Hosting & Modular Packages
+## Managed Hosting Only
 
-See [SELF_HOSTING.md](SELF_HOSTING.md) for detailed instructions. Quick setup:
-
-```bash
-git clone https://github.com/Vaztinix/nora-studio.git
-cd nora-studio
-npm install
-npm run setup     # Configure modules & least-privilege intents (NORA_INTENT_PROFILE=minimal|standard|full)
-npm run train     # Index commands -> aura_vector_graph.json
-npm run build     # Build dist/ & enforce scripts/safety_filter.js + scripts/security_guard.js
-npm run full      # Launch Web Studio + Bot + NoraAI (or npm run web / npm run bot)
-```
+Self-hosting packages and the Setup Assistant have been retired. Add the official hosted Nora bot to your Discord server at [`https://vaztinix.dev/install`](https://vaztinix.dev/install).
 
 Also launch the browser setup wizard anytime via `node tools/nora-setup-assistant.js` or download `Nora-Setup-Assistant.zip` at [`/install`](https://vaztinix.dev/install).
 

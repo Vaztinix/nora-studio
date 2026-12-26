@@ -1996,18 +1996,20 @@
     window.isTranslating = false;
 
     const SUPPORTED_LANGUAGES = [
-        { code: 'en', name: 'English', flag: '🇺🇸', country: 'US' },
-        { code: 'es', name: 'Español', flag: '🇪🇸', country: 'ES' },
-        { code: 'fr', name: 'Français', flag: '🇫🇷', country: 'FR' },
-        { code: 'de', name: 'Deutsch', flag: '🇩🇪', country: 'DE' },
-        { code: 'pt', name: 'Português', flag: '🇵🇹', country: 'PT' },
-        { code: 'it', name: 'Italiano', flag: '🇮🇹', country: 'IT' },
-        { code: 'ru', name: 'Русский', flag: '🇷🇺', country: 'RU' },
-        { code: 'hi', name: 'हिन्दी', flag: '🇮🇳', country: 'IN' },
-        { code: 'ja', name: '日本語', flag: '🇯🇵', country: 'JP' },
-        { code: 'ko', name: '한국어', flag: '🇰🇷', country: 'KR' },
-        { code: 'zh', name: '中文', flag: '🇨🇳', country: 'CN' }
+        { code: 'en', name: 'English', flag: '🇺🇸', country: 'US', loadingTitle: 'Switching to English…', loadingSub: 'Restoring interface text' },
+        { code: 'es', name: 'Español', flag: '🇪🇸', country: 'ES', loadingTitle: 'Cargando Español…', loadingSub: 'Preparando traducciones antes de mostrar la página' },
+        { code: 'fr', name: 'Français', flag: '🇫🇷', country: 'FR', loadingTitle: 'Chargement du Français…', loadingSub: 'Préparation des traductions avant affichage' },
+        { code: 'de', name: 'Deutsch', flag: '🇩🇪', country: 'DE', loadingTitle: 'Deutsch wird geladen…', loadingSub: 'Übersetzungen werden vor dem Anzeigen vorbereitet' },
+        { code: 'pt', name: 'Português', flag: '🇵🇹', country: 'PT', loadingTitle: 'Carregando Português…', loadingSub: 'Preparando traduções antes de exibir a página' },
+        { code: 'it', name: 'Italiano', flag: '🇮🇹', country: 'IT', loadingTitle: 'Caricamento Italiano…', loadingSub: 'Preparazione delle traduzioni prima della visualizzazione' },
+        { code: 'ru', name: 'Русский', flag: '🇷🇺', country: 'RU', loadingTitle: 'Загрузка русского языка…', loadingSub: 'Подготовка переводов перед отображением страницы' },
+        { code: 'hi', name: 'हिन्दी', flag: '🇮🇳', country: 'IN', loadingTitle: 'हिन्दी लोड हो रही है…', loadingSub: 'पृष्ठ दिखाने से पहले अनुवाद तैयार किए जा रहे हैं' },
+        { code: 'ja', name: '日本語', flag: '🇯🇵', country: 'JP', loadingTitle: '日本語を読み込んでいます…', loadingSub: 'ページを表示する前に翻訳を準備しています' },
+        { code: 'ko', name: '한국어', flag: '🇰🇷', country: 'KR', loadingTitle: '한국어 불러오는 중…', loadingSub: '페이지를 표시하기 전에 번역을 준비하는 중입니다' },
+        { code: 'zh', name: '中文', flag: '🇨🇳', country: 'CN', loadingTitle: '正在加载中文…', loadingSub: '正在显示页面前准备翻译' }
     ];
+
+    const LANG_BY_CODE = new Map(SUPPORTED_LANGUAGES.map(l => [l.code, l]));
 
     function renderCountryFlagSvg(countryCode) {
         const cc = String(countryCode || 'US').toUpperCase();
@@ -2025,10 +2027,16 @@
         if (cc === 'CN') return wrap('<rect width="18" height="13" fill="#de2910"/><polygon points="3.6,2.2 4.1,3.7 5.7,3.7 4.4,4.6 4.9,6.1 3.6,5.2 2.3,6.1 2.8,4.6 1.5,3.7 3.1,3.7" fill="#ffde00"/>');
         return wrap('<rect width="18" height="13" fill="#b22234"/><rect y="2" width="18" height="1.8" fill="#ffffff"/><rect y="5.6" width="18" height="1.8" fill="#ffffff"/><rect y="9.2" width="18" height="1.8" fill="#ffffff"/><rect width="8" height="7" fill="#3c3b6e"/>');
     }
+
     const SUPPORTED_LANG_SET = new Set(SUPPORTED_LANGUAGES.map(l => l.code));
     const PACK_CACHE = window.__NORA_I18N_PACKS = window.__NORA_I18N_PACKS || {};
+    const PACK_MAPS = window.__NORA_I18N_MAPS = window.__NORA_I18N_MAPS || {};
     const PACK_PROMISES = {};
     const PACK_STATUS = {};
+    const I18N_CACHE_NAME = 'nora-i18n-packs-v58';
+
+    // Remove legacy blocking 650KB localStorage blob if present from older builds
+    try { localStorage.removeItem('nora_active_pack_v56'); } catch (_) {}
 
     const ORIG_TEXT_MAP = new WeakMap();
     const ORIG_ATTR_MAP = new WeakMap();
@@ -2042,17 +2050,37 @@
         return SUPPORTED_LANG_SET.has(short) ? short : null;
     }
 
-    function hydrateActivePackFromStorage(lang) {
-        if (!lang || lang === 'en' || PACK_CACHE[lang]) return;
-        try {
-            const raw = localStorage.getItem('nora_active_pack_v56');
-            if (!raw) return;
-            const parsed = JSON.parse(raw);
-            if (parsed && parsed.lang === lang && parsed.data && typeof parsed.data === 'object') {
-                PACK_CACHE[lang] = parsed.data;
-                DASHBOARD_I18N[lang] = Object.assign({}, DASHBOARD_I18N[lang] || {}, parsed.data);
+    function getPackMap(lang) {
+        if (!lang || lang === 'en') return null;
+        let map = PACK_MAPS[lang];
+        if (!map) {
+            map = new Map();
+            const base = (DASHBOARD_I18N && DASHBOARD_I18N[lang]) || null;
+            if (base) {
+                for (const k in base) {
+                    if (Object.prototype.hasOwnProperty.call(base, k)) map.set(k, base[k]);
+                }
             }
-        } catch (_) {}
+            const loaded = PACK_CACHE[lang];
+            if (loaded) {
+                for (const k in loaded) {
+                    if (Object.prototype.hasOwnProperty.call(loaded, k)) map.set(k, loaded[k]);
+                }
+            }
+            PACK_MAPS[lang] = map;
+        }
+        return map;
+    }
+
+    function mergePackIntoMap(lang, packObj) {
+        if (!lang || lang === 'en' || !packObj || typeof packObj !== 'object') return;
+        PACK_CACHE[lang] = packObj;
+        const map = getPackMap(lang);
+        for (const k in packObj) {
+            if (Object.prototype.hasOwnProperty.call(packObj, k)) {
+                map.set(k, packObj[k]);
+            }
+        }
     }
 
     function getActiveLanguage() {
@@ -2078,35 +2106,215 @@
     }
     window.detectSiteHintLanguage = detectSiteHintLanguage;
 
+    // =========================================================================
+    // LANGUAGE LOADING OVERLAY (PRE-REVEAL & SMOOTH LANGUAGE SWITCH FEEDBACK)
+    // =========================================================================
+    let _loaderFailsafeTimer = null;
+    let _loaderHideTimer = null;
+
+    function ensureLangLoaderStyles() {
+        if (typeof document === 'undefined' || document.getElementById('nora-lang-loader-styles')) return;
+        const style = document.createElement('style');
+        style.id = 'nora-lang-loader-styles';
+        style.textContent = `
+            html.nora-lang-loading body > *:not(#nora-lang-loader) {
+                opacity: 0 !important;
+                visibility: hidden !important;
+            }
+            #nora-lang-loader {
+                position: fixed;
+                inset: 0;
+                z-index: 2147483647;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                background: rgba(8, 9, 12, 0.94);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                opacity: 1;
+                transition: opacity 0.16s ease;
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            }
+            #nora-lang-loader.is-hiding {
+                opacity: 0;
+                pointer-events: none;
+            }
+            .nora-ll-card {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                padding: 24px 30px;
+                border-radius: 14px;
+                background: #101218;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+                min-width: 260px;
+                max-width: 90vw;
+                text-align: center;
+            }
+            .nora-ll-spinner {
+                width: 32px;
+                height: 32px;
+                border-radius: 50%;
+                border: 2.5px solid rgba(255, 255, 255, 0.12);
+                border-top-color: #7dd3fc;
+                border-right-color: #5e6ad2;
+                animation: noraLangSpin 0.72s linear infinite;
+            }
+            .nora-ll-title {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 0.95rem;
+                font-weight: 600;
+                color: #f7f8f8;
+                letter-spacing: -0.01em;
+            }
+            .nora-ll-sub {
+                font-size: 0.78rem;
+                color: #9ca3af;
+                line-height: 1.45;
+            }
+            .nora-ll-bar {
+                width: 180px;
+                height: 3px;
+                border-radius: 99px;
+                background: rgba(255, 255, 255, 0.08);
+                overflow: hidden;
+                margin-top: 2px;
+            }
+            .nora-ll-bar-fill {
+                width: 48%;
+                height: 100%;
+                border-radius: 99px;
+                background: #5e6ad2;
+                animation: noraLangSlide 1.1s ease-in-out infinite;
+            }
+            @keyframes noraLangSpin { to { transform: rotate(360deg); } }
+            @keyframes noraLangSlide {
+                0% { transform: translateX(-110%); }
+                50% { transform: translateX(65%); }
+                100% { transform: translateX(220%); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .nora-ll-spinner, .nora-ll-bar-fill { animation: none; }
+            }
+        `;
+        (document.head || document.documentElement).appendChild(style);
+    }
+
+    function showLanguageLoadingOverlay(lang, customSub) {
+        if (typeof document === 'undefined') return;
+        ensureLangLoaderStyles();
+        clearTimeout(_loaderHideTimer);
+        clearTimeout(_loaderFailsafeTimer);
+
+        const langObj = LANG_BY_CODE.get(normalizeLangCode(lang) || 'en') || SUPPORTED_LANGUAGES[0];
+        let el = document.getElementById('nora-lang-loader');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'nora-lang-loader';
+            el.setAttribute('data-no-translate', 'true');
+            el.setAttribute('role', 'status');
+            el.setAttribute('aria-live', 'polite');
+            el.innerHTML = `
+                <div class="nora-ll-card">
+                    <div class="nora-ll-spinner" aria-hidden="true"></div>
+                    <div class="nora-ll-title">
+                        <span class="nora-ll-flag"></span>
+                        <span class="nora-ll-title-text"></span>
+                    </div>
+                    <div class="nora-ll-sub"></div>
+                    <div class="nora-ll-bar" aria-hidden="true"><div class="nora-ll-bar-fill"></div></div>
+                </div>
+            `;
+            (document.body || document.documentElement).appendChild(el);
+        }
+        el.classList.remove('is-hiding');
+        const flagSlot = el.querySelector('.nora-ll-flag');
+        const titleSlot = el.querySelector('.nora-ll-title-text');
+        const subSlot = el.querySelector('.nora-ll-sub');
+        if (flagSlot) flagSlot.innerHTML = renderCountryFlagSvg(langObj.country);
+        if (titleSlot) titleSlot.textContent = langObj.loadingTitle;
+        if (subSlot) subSlot.textContent = customSub || langObj.loadingSub;
+
+        // Hard safety release so a network drop never leaves the page blocked
+        _loaderFailsafeTimer = setTimeout(() => {
+            hideLanguageLoadingOverlay();
+        }, 3500);
+    }
+
+    function hideLanguageLoadingOverlay() {
+        if (typeof document === 'undefined') return;
+        clearTimeout(_loaderFailsafeTimer);
+        document.documentElement.classList.remove('nora-lang-loading');
+        const el = document.getElementById('nora-lang-loader');
+        if (!el) return;
+        el.classList.add('is-hiding');
+        clearTimeout(_loaderHideTimer);
+        _loaderHideTimer = setTimeout(() => {
+            const node = document.getElementById('nora-lang-loader');
+            if (node && node.classList.contains('is-hiding')) node.remove();
+        }, 170);
+    }
+
+    window.showNoraLangLoader = showLanguageLoadingOverlay;
+    window.hideNoraLangLoader = hideLanguageLoadingOverlay;
+
+    async function readPackFromBrowserCache(url) {
+        try {
+            if (typeof caches === 'undefined') return null;
+            const cache = await caches.open(I18N_CACHE_NAME);
+            const cached = await cache.match(url);
+            if (cached && cached.ok) return await cached.json();
+        } catch (_) {}
+        return null;
+    }
+
+    async function writePackToBrowserCache(url, responseClone) {
+        try {
+            if (typeof caches === 'undefined' || !responseClone) return;
+            const cache = await caches.open(I18N_CACHE_NAME);
+            await cache.put(url, responseClone);
+        } catch (_) {}
+    }
+
     async function prefetchLangPack(lang) {
         lang = normalizeLangCode(lang) || 'en';
         if (lang === 'en') return {};
         if (PACK_STATUS[lang] === 'ready' && PACK_CACHE[lang]) return PACK_CACHE[lang];
         if (PACK_PROMISES[lang]) return PACK_PROMISES[lang];
 
-        hydrateActivePackFromStorage(lang);
         PACK_STATUS[lang] = 'loading';
         PACK_PROMISES[lang] = (async () => {
             try {
-                const candidates = [`/i18n/${lang}.json?v=5.6`];
+                const primaryUrl = `/i18n/${lang}.json?v=5.8`;
+                // 1. Instant async browser Cache API hit (<5ms, off main thread)
+                const cachedPack = await readPackFromBrowserCache(primaryUrl);
+                if (cachedPack && typeof cachedPack === 'object') {
+                    mergePackIntoMap(lang, cachedPack);
+                    PACK_STATUS[lang] = 'ready';
+                    return cachedPack;
+                }
+
+                // 2. Network fetch (gzip-compressed ~100KB from RAM cache)
+                const candidates = [primaryUrl];
                 const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
-                if (apiBase) candidates.push(`${apiBase}/i18n/${lang}.json?v=5.6`);
+                if (apiBase && !apiBase.startsWith(window.location.origin)) {
+                    candidates.push(`${apiBase}/i18n/${lang}.json?v=5.8`);
+                }
 
                 for (const url of candidates) {
                     try {
-                        const res = await fetch(url, { cache: 'default' });
+                        const res = await fetch(url, { cache: 'force-cache' });
                         if (res && res.ok) {
+                            const clone = res.clone ? res.clone() : null;
                             const pack = await res.json();
                             if (pack && typeof pack === 'object') {
-                                PACK_CACHE[lang] = pack;
-                                DASHBOARD_I18N[lang] = Object.assign({}, DASHBOARD_I18N[lang] || {}, pack);
+                                mergePackIntoMap(lang, pack);
                                 PACK_STATUS[lang] = 'ready';
-                                try {
-                                    localStorage.setItem('nora_active_pack_v56', JSON.stringify({ lang, data: pack }));
-                                } catch (_) {}
-                                if (getActiveLanguage() === lang) {
-                                    window.applyLanguageTranslations(lang);
-                                }
+                                writePackToBrowserCache(primaryUrl, clone);
                                 return pack;
                             }
                         }
@@ -2114,9 +2322,6 @@
                 }
             } catch (_) {}
             PACK_STATUS[lang] = 'fallback';
-            if (getActiveLanguage() === lang) {
-                window.applyLanguageTranslations(lang);
-            }
             return PACK_CACHE[lang] || {};
         })();
         return PACK_PROMISES[lang];
@@ -2124,6 +2329,7 @@
     window.prefetchLangPack = prefetchLangPack;
 
     const AI_CACHE_MEM = {};
+    const _aiCacheWriteTimers = {};
     function getAiCache(lang) {
         if (!lang || lang === 'en') return {};
         if (AI_CACHE_MEM[lang]) return AI_CACHE_MEM[lang];
@@ -2135,21 +2341,48 @@
         return AI_CACHE_MEM[lang];
     }
 
-    function lookupDirect(norm, lang, dict, pack, aiCache) {
-        if (!norm) return null;
-        return pack[norm] || dict[norm] || aiCache[norm] || null;
+    function scheduleAiCacheSave(lang) {
+        if (_aiCacheWriteTimers[lang]) return;
+        const flush = () => {
+            _aiCacheWriteTimers[lang] = null;
+            try {
+                let cache = AI_CACHE_MEM[lang];
+                if (!cache) return;
+                const keys = Object.keys(cache);
+                if (keys.length > 2200) {
+                    const trimmed = {};
+                    keys.slice(-1800).forEach(k => { trimmed[k] = cache[k]; });
+                    AI_CACHE_MEM[lang] = trimmed;
+                    cache = trimmed;
+                }
+                localStorage.setItem('nora_ai_trans_' + lang, JSON.stringify(cache));
+            } catch (_) {}
+        };
+        _aiCacheWriteTimers[lang] = setTimeout(() => {
+            if (typeof requestIdleCallback === 'function') {
+                requestIdleCallback(flush, { timeout: 2500 });
+            } else {
+                flush();
+            }
+        }, 1800);
     }
 
+    function lookupDirect(norm, packMap, aiCache) {
+        if (!norm) return null;
+        return (packMap && packMap.get(norm)) || (aiCache && aiCache[norm]) || null;
+    }
+
+    const LANG_NAME_SET = new Set(SUPPORTED_LANGUAGES.map(l => l.name));
     function isIgnorableText(norm) {
         if (!norm || norm.length < 2) return true;
         if (/^[\d\s.,:%/+\->()•·|~#\-—–_!?\[\]{}]+$/.test(norm)) return true;
         if (/^(?:https?:\/\/|wss?:\/\/|mailto:)/i.test(norm)) return true;
-        if (/^\d{15,22}$/.test(norm)) return true; // Discord Snowflake IDs
+        if (/^\d{15,22}$/.test(norm)) return true;
         if (/^@\S+$/.test(norm)) return true;
-        if (/^\d+\s*(?:ms|s|m|h|d|kb|mb|gb|%|xp)$/i.test(norm)) return true;
+        if (/^\d+(?:\.\d+)?\s*(?:ms|s|m|h|d|kb|mb|gb|%|xp)$/i.test(norm)) return true;
         if (/^\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:AM|PM))?$/i.test(norm)) return true;
-        if (/^v\d+(?:\.\d+)+$/i.test(norm)) return true;
-        if (SUPPORTED_LANGUAGES.some(l => l.name === norm || `${l.name} (` === norm.slice(0, l.name.length + 2))) return true;
+        if (/^v?\d+(?:\.\d+)+(?:-[a-z0-9.]+)?$/i.test(norm)) return true;
+        if (LANG_NAME_SET.has(norm)) return true;
         return false;
     }
 
@@ -2160,62 +2393,55 @@
         const norm = rawStr.replace(/\s+/g, ' ').trim();
         if (!norm) return null;
 
-        hydrateActivePackFromStorage(lang);
-        const pack = PACK_CACHE[lang] || {};
-        const dict = (DASHBOARD_I18N && DASHBOARD_I18N[lang]) || {};
+        const packMap = getPackMap(lang);
         const aiCache = getAiCache(lang);
 
-        const exact = lookupDirect(norm, lang, dict, pack, aiCache);
+        const exact = lookupDirect(norm, packMap, aiCache);
         if (exact) return exact;
 
-        // Trailing colon or punctuation helper ("Display Name:" -> translated + ":")
         if (norm.endsWith(':') && norm.length > 2) {
-            const base = norm.slice(0, -1).trim();
-            const baseTr = lookupDirect(base, lang, dict, pack, aiCache);
+            const baseTr = lookupDirect(norm.slice(0, -1).trim(), packMap, aiCache);
             if (baseTr) return baseTr + ':';
         }
 
-        // Trailing count badge helper ("Unsaved Changes (3)" -> translated + " (3)")
         const countMatch = norm.match(/^(.+?)\s*\((\d+)\)$/);
         if (countMatch) {
-            const baseTr = lookupDirect(countMatch[1].trim(), lang, dict, pack, aiCache);
+            const baseTr = lookupDirect(countMatch[1].trim(), packMap, aiCache);
             if (baseTr) return `${baseTr} (${countMatch[2]})`;
         }
 
-        // Dynamic numeric summary chips in dashboard server bar
         const activeCountMatch = norm.match(/^(\d+)\s+Active$/);
         if (activeCountMatch) {
-            const tr = lookupDirect('Active', lang, dict, pack, aiCache);
+            const tr = lookupDirect('Active', packMap, aiCache);
             if (tr) return `${activeCountMatch[1]} ${tr}`;
         }
         const notCfgMatch = norm.match(/^(\d+)\s+Not Configured$/);
         if (notCfgMatch) {
-            const tr = lookupDirect('Not Configured', lang, dict, pack, aiCache);
+            const tr = lookupDirect('Not Configured', packMap, aiCache);
             if (tr) return `${notCfgMatch[1]} ${tr}`;
         }
         const triggersInMatch = norm.match(/^Triggers in\s+(.+)$/);
         if (triggersInMatch) {
-            const tr = lookupDirect('Triggers in', lang, dict, pack, aiCache);
+            const tr = lookupDirect('Triggers in', packMap, aiCache);
             if (tr) return `${tr} ${triggersInMatch[1]}`;
         }
         const totalMatch = norm.match(/^(\d+)\s+total$/i);
         if (totalMatch) {
-            const tr = lookupDirect('total', lang, dict, pack, aiCache);
+            const tr = lookupDirect('total', packMap, aiCache);
             if (tr) return `${totalMatch[1]} ${tr}`;
         }
         const throttledMatch = norm.match(/^(\d+)\s+throttled$/i);
         if (throttledMatch) {
-            const tr = lookupDirect('throttled', lang, dict, pack, aiCache);
+            const tr = lookupDirect('throttled', packMap, aiCache);
             if (tr) return `${throttledMatch[1]} ${tr}`;
         }
         const lvlMatch = norm.match(/^(Level|Lvl)\s+(\d+)$/i);
         if (lvlMatch) {
-            const tr = lookupDirect(lvlMatch[1], lang, dict, pack, aiCache);
+            const tr = lookupDirect(lvlMatch[1], packMap, aiCache);
             if (tr) return `${tr} ${lvlMatch[2]}`;
         }
 
-        // Multi-sentence fallback for user bios, announcements, alerts & legal paragraphs
-        if (norm.length > 30) {
+        if (norm.length > 30 && /[.!?]\s/.test(norm)) {
             const sentences = norm.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g);
             if (sentences && sentences.length > 1) {
                 const trParts = [];
@@ -2223,13 +2449,9 @@
                 for (let sIdx = 0; sIdx < sentences.length; sIdx++) {
                     const part = sentences[sIdx].trim();
                     if (!part) continue;
-                    const partTr = lookupDirect(part, lang, dict, pack, aiCache);
-                    if (partTr) {
-                        trParts.push(partTr);
-                    } else {
-                        allHit = false;
-                        break;
-                    }
+                    const partTr = lookupDirect(part, packMap, aiCache);
+                    if (partTr) trParts.push(partTr);
+                    else { allHit = false; break; }
                 }
                 if (allHit && trParts.length) return trParts.join(' ');
             }
@@ -2248,158 +2470,132 @@
         return m ? (m[1] + found + m[3]) : found;
     };
 
-    // Batched AI Translation Fallback for any dynamic/novel phrases (parallelized for low latency)
+    // Low-overhead background AI fallback for novel dynamic phrases (strictly throttled, never blocks render)
     const _pendingAiBatch = new Map();
     const _failedRetryAt = new Map();
     let _batchTimer = null;
     let _activeBatchFetches = 0;
-    const MAX_CONCURRENT_BATCHES = 3;
+    const MAX_CONCURRENT_BATCHES = 1;
 
     function queueSingleSegment(segNorm, targetEntry, lang) {
-        if (!segNorm || segNorm.length < 2 || segNorm.length > 1200) return;
+        if (!segNorm || segNorm.length < 2 || segNorm.length > 900) return;
         if (isIgnorableText(segNorm)) return;
         const failKey = lang + '::' + segNorm;
         const lastFail = _failedRetryAt.get(failKey);
-        if (lastFail && Date.now() - lastFail < 20000) return;
+        if (lastFail && Date.now() - lastFail < 60000) return;
         if (!_pendingAiBatch.has(failKey)) {
             _pendingAiBatch.set(failKey, { norm: segNorm, lang, targets: new Set() });
         }
         _pendingAiBatch.get(failKey).targets.add(targetEntry);
     }
 
-    function scheduleBatchFlush(delayMs = 16) {
+    function scheduleBatchFlush(delayMs = 350) {
         if (_batchTimer) return;
         _batchTimer = setTimeout(flushPendingAiBatch, delayMs);
     }
 
     async function flushPendingAiBatch() {
         _batchTimer = null;
-        while (_activeBatchFetches < MAX_CONCURRENT_BATCHES && _pendingAiBatch.size > 0) {
-            const firstEntry = _pendingAiBatch.values().next().value;
-            if (!firstEntry) break;
-            const batchLang = firstEntry.lang;
-            const chunk = [];
-            for (const [k, v] of _pendingAiBatch.entries()) {
-                if (v.lang === batchLang) {
-                    chunk.push([k, v]);
-                    if (chunk.length >= 90) break;
-                }
+        if (_activeBatchFetches >= MAX_CONCURRENT_BATCHES || _pendingAiBatch.size === 0) return;
+
+        const firstEntry = _pendingAiBatch.values().next().value;
+        if (!firstEntry) return;
+        const batchLang = firstEntry.lang;
+        if (getActiveLanguage() !== batchLang) {
+            _pendingAiBatch.clear();
+            return;
+        }
+        const chunk = [];
+        for (const [k, v] of _pendingAiBatch.entries()) {
+            if (v.lang === batchLang) {
+                chunk.push([k, v]);
+                if (chunk.length >= 60) break;
             }
-            chunk.forEach(([k]) => _pendingAiBatch.delete(k));
-            if (!chunk.length) break;
+        }
+        chunk.forEach(([k]) => _pendingAiBatch.delete(k));
+        if (!chunk.length) return;
 
-            _activeBatchFetches++;
-            (async () => {
-                try {
-                    const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
-                    const res = await fetch(apiBase + '/api/ai/translate', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ texts: chunk.map(([, v]) => v.norm), targetLang: batchLang })
-                    });
-                    if (!res || !res.ok) {
-                        const now = Date.now();
-                        chunk.forEach(([k]) => _failedRetryAt.set(k, now));
-                        return;
-                    }
-                    const data = await res.json();
-                    const map = data && data.translations;
-                    if (!map) return;
+        _activeBatchFetches++;
+        try {
+            const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
+            const res = await fetch(apiBase + '/api/ai/translate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ texts: chunk.map(([, v]) => v.norm), targetLang: batchLang })
+            });
+            if (!res || !res.ok) {
+                const now = Date.now();
+                chunk.forEach(([k]) => _failedRetryAt.set(k, now));
+                return;
+            }
+            const data = await res.json();
+            const map = data && data.translations;
+            if (!map) return;
 
-                    const cacheKey = 'nora_ai_trans_' + batchLang;
-                    let cache = getAiCache(batchLang);
-                    const wasTranslating = window.isTranslating;
-                    window.isTranslating = true;
-                    const retranslateParents = new Set();
-                    try {
-                        chunk.forEach(([failKey, entryObj]) => {
-                            const origNorm = entryObj.norm;
-                            const tr = map[origNorm];
-                            const isPureBrand = /^(?:Nora(?:\s+Studio(?:s)?|\s+AI|\s*5\.0)?|Discord|Roblox|Top\.gg|BotBoard|Vaztinix|Gemini|Aura|Sentinel)(?:\s*[&+•|/,:–-]\s*(?:Nora(?:\s+Studio(?:s)?|\s+AI|\s*5\.0)?|Discord|Roblox|Top\.gg|BotBoard|Vaztinix|Gemini|Aura|Sentinel))*$/i.test(origNorm);
-                            if (tr && typeof tr === 'string' && tr.trim() && (tr.trim() !== origNorm || isPureBrand)) {
-                                const cleanTr = tr.trim();
-                                cache[origNorm] = cleanTr;
-                                entryObj.targets.forEach((tgt) => {
-                                    if (getActiveLanguage() !== batchLang) return;
-                                    if (tgt.docTitle) {
-                                        if (typeof document !== 'undefined') document.title = cleanTr;
-                                        return;
-                                    }
-                                    if (tgt.retranslateParent) {
-                                        if (tgt.retranslateParent.isConnected) retranslateParents.add(tgt.retranslateParent);
-                                        return;
-                                    }
-                                    const node = tgt.node;
-                                    const attr = tgt.attr;
-                                    if (!node || !node.isConnected) return;
-                                    if (attr) {
-                                        node.setAttribute(attr, cleanTr);
-                                    } else if (node.nodeType === Node.TEXT_NODE) {
-                                        const entry = ORIG_TEXT_MAP.get(node);
-                                        const m = (entry ? entry.orig : node.nodeValue).match(/^(\s*)([\s\S]*?)(\s*)$/);
-                                        const finalVal = m ? (m[1] + cleanTr + m[3]) : cleanTr;
-                                        node.nodeValue = finalVal;
-                                        if (entry) entry.lastApplied = finalVal;
-                                    } else if (node.nodeType === Node.ELEMENT_NODE) {
-                                        node.textContent = cleanTr;
-                                    }
-                                });
-                            } else {
-                                _failedRetryAt.set(failKey, Date.now());
+            const cache = getAiCache(batchLang);
+            const packMap = getPackMap(batchLang);
+            const wasTranslating = window.isTranslating;
+            window.isTranslating = true;
+            let dirtyCache = false;
+            try {
+                chunk.forEach(([failKey, entryObj]) => {
+                    const origNorm = entryObj.norm;
+                    const tr = map[origNorm];
+                    if (tr && typeof tr === 'string' && tr.trim() && tr.trim() !== origNorm) {
+                        const cleanTr = tr.trim();
+                        cache[origNorm] = cleanTr;
+                        if (packMap) packMap.set(origNorm, cleanTr);
+                        dirtyCache = true;
+                        entryObj.targets.forEach((tgt) => {
+                            if (getActiveLanguage() !== batchLang) return;
+                            if (tgt.docTitle) {
+                                if (typeof document !== 'undefined') document.title = cleanTr;
+                                return;
+                            }
+                            const node = tgt.node;
+                            const attr = tgt.attr;
+                            if (!node || !node.isConnected) return;
+                            if (attr) {
+                                node.setAttribute(attr, cleanTr);
+                            } else if (node.nodeType === Node.TEXT_NODE) {
+                                const entry = ORIG_TEXT_MAP.get(node);
+                                const m = (entry ? entry.orig : node.nodeValue).match(/^(\s*)([\s\S]*?)(\s*)$/);
+                                const finalVal = m ? (m[1] + cleanTr + m[3]) : cleanTr;
+                                node.nodeValue = finalVal;
+                                if (entry) { entry.lastApplied = finalVal; entry.lastLang = batchLang; }
+                            } else if (node.nodeType === Node.ELEMENT_NODE) {
+                                node.textContent = cleanTr;
                             }
                         });
-                    } finally {
-                        window.isTranslating = wasTranslating;
+                    } else {
+                        _failedRetryAt.set(failKey, Date.now());
                     }
-                    try {
-                        if (Object.keys(cache).length > 2600) {
-                            const trimmed = {};
-                            Object.keys(cache).slice(-2200).forEach(k => { trimmed[k] = cache[k]; });
-                            AI_CACHE_MEM[batchLang] = trimmed;
-                            cache = trimmed;
-                        }
-                        localStorage.setItem(cacheKey, JSON.stringify(cache));
-                    } catch (_) {}
-
-                    if (retranslateParents.size > 0 && getActiveLanguage() === batchLang) {
-                        retranslateParents.forEach(p => window.translateDOM(p, batchLang));
-                    }
-                } catch (_) {
-                    const now = Date.now();
-                    chunk.forEach(([k]) => _failedRetryAt.set(k, now));
-                } finally {
-                    _activeBatchFetches = Math.max(0, _activeBatchFetches - 1);
-                    if (_pendingAiBatch.size > 0) {
-                        scheduleBatchFlush(8);
-                    }
-                }
-            })();
+                });
+            } finally {
+                window.isTranslating = wasTranslating;
+            }
+            if (dirtyCache) scheduleAiCacheSave(batchLang);
+        } catch (_) {
+            const now = Date.now();
+            chunk.forEach(([k]) => _failedRetryAt.set(k, now));
+        } finally {
+            _activeBatchFetches = Math.max(0, _activeBatchFetches - 1);
+            if (_pendingAiBatch.size > 0) {
+                scheduleBatchFlush(450);
+            }
         }
     }
 
     function queueBatchTranslation(normText, targetNodeOrEl, lang, attrName) {
         if (!normText || !lang || lang === 'en' || normText.length < 2) return;
         if (isIgnorableText(normText)) return;
-        // Wait until the static pack has resolved before hitting the runtime API so preloaded strings never duplicate requests
         if (PACK_STATUS[lang] === 'loading') return;
-
-        if (normText.length <= 1200 && !(targetNodeOrEl && targetNodeOrEl.forceSentenceSplit)) {
-            const tgt = (targetNodeOrEl && targetNodeOrEl.docTitle)
-                ? { docTitle: true }
-                : { node: targetNodeOrEl, attr: attrName || null };
-            queueSingleSegment(normText, tgt, lang);
-        } else {
-            const sentences = normText.match(/[^.!?]+[.!?]+(?:\s+|$)|[^.!?]+$/g) || [normText];
-            const parentEl = targetNodeOrEl?.parentElement || targetNodeOrEl;
-            sentences.forEach((s) => {
-                const seg = s.trim();
-                if (seg.length >= 2 && seg.length <= 1200) {
-                    queueSingleSegment(seg, { retranslateParent: parentEl }, lang);
-                }
-            });
-        }
+        const tgt = (targetNodeOrEl && targetNodeOrEl.docTitle)
+            ? { docTitle: true }
+            : { node: targetNodeOrEl, attr: attrName || null };
+        queueSingleSegment(normText, tgt, lang);
         if (_pendingAiBatch.size > 0) {
-            scheduleBatchFlush(16);
+            scheduleBatchFlush(350);
         }
     }
 
@@ -2409,7 +2605,6 @@
         const cached = lookupTranslation(text, lang);
         if (cached) return cached;
         try {
-            const cacheKey = 'nora_ai_trans_' + lang;
             const cache = getAiCache(lang);
             const apiBase = (typeof window.getApiBaseUrl === 'function' ? window.getApiBaseUrl() : '');
             const res = await fetch(apiBase + '/api/ai/translate', {
@@ -2420,8 +2615,11 @@
             if (res && res.ok) {
                 const data = await res.json();
                 if (data.translation && data.translation !== text) {
-                    cache[text.replace(/\s+/g, ' ').trim()] = data.translation;
-                    try { localStorage.setItem(cacheKey, JSON.stringify(cache)); } catch (_) {}
+                    const norm = text.replace(/\s+/g, ' ').trim();
+                    cache[norm] = data.translation;
+                    const pm = getPackMap(lang);
+                    if (pm) pm.set(norm, data.translation);
+                    scheduleAiCacheSave(lang);
                     return data.translation;
                 }
             }
@@ -2439,19 +2637,16 @@
         if (optionEl && (optionEl.hasAttribute('data-no-translate') || optionEl.classList?.contains('no-translate'))) return true;
         const sid = String(selectEl.id || '').toLowerCase();
         if (sid.includes('guild') || sid.includes('server-select') || sid.includes('channel') || sid.includes('role') || sid.includes('category') || sid.includes('-vc') || sid === 'copilot-guild-target') {
-            // Static placeholder first-option like "Select a channel..." or "None / Disabled" is still translatable if not starting with #, @, 🔊
             if (optionEl) {
                 const optTxt = String(optionEl.textContent || '').trim();
                 const optVal = String(optionEl.value || '').trim();
                 if (optTxt.startsWith('#') || optTxt.startsWith('@') || optTxt.startsWith('🔊') || /^\d{15,22}$/.test(optVal)) return true;
-                return false;
             }
-            return false;
         }
         return false;
     }
 
-    const SKIP_IDS = new Set(['nora-global-lang-selector', 'nora-dash-lang-selector', 'pref-language', 'user-pref-language']);
+    const SKIP_IDS = new Set(['nora-global-lang-selector', 'nora-dash-lang-selector', 'pref-language', 'user-pref-language', 'nora-lang-loader']);
 
     function isHiddenTabOrViewPanel(el) {
         if (!el || !el.classList) return false;
@@ -2465,7 +2660,7 @@
         if (SKIP_PARENT_TAGS.has(el.tagName)) return true;
         if (el.id && SKIP_IDS.has(el.id)) return true;
         if (el.hasAttribute('data-no-translate') || el.classList?.contains('no-translate')) return true;
-        if (el.closest && el.closest('script, style, noscript, iframe, svg, canvas, code, pre, kbd, samp, [data-no-translate], .no-translate, #nora-global-lang-selector, #nora-dash-lang-selector, #pref-language, #user-pref-language')) {
+        if (el.closest && el.closest('script, style, noscript, iframe, svg, canvas, code, pre, kbd, samp, [data-no-translate], .no-translate, #nora-lang-loader, #nora-global-lang-selector, #nora-dash-lang-selector, #pref-language, #user-pref-language')) {
             return true;
         }
         if (el.tagName === 'OPTION' || el.tagName === 'SELECT') {
@@ -2486,22 +2681,22 @@
             return;
         }
         let stored = ORIG_ATTR_MAP.get(el);
-        for (const attr of TRANSLATABLE_ATTRS) {
+        for (let i = 0; i < TRANSLATABLE_ATTRS.length; i++) {
+            const attr = TRANSLATABLE_ATTRS[i];
             if (!el.hasAttribute(attr)) continue;
             const curVal = el.getAttribute(attr);
             if (!stored) { stored = {}; ORIG_ATTR_MAP.set(el, stored); }
             if (stored[attr] === undefined) stored[attr] = curVal;
             const origVal = stored[attr];
             if (lang === 'en') {
-                if (el.getAttribute(attr) !== origVal) el.setAttribute(attr, origVal);
+                if (curVal !== origVal) el.setAttribute(attr, origVal);
             } else if (origVal) {
                 const tr = lookupTranslation(origVal, lang);
                 if (tr) {
-                    if (el.getAttribute(attr) !== tr) el.setAttribute(attr, tr);
+                    if (curVal !== tr) el.setAttribute(attr, tr);
                 } else {
-                    if (el.getAttribute(attr) !== origVal) el.setAttribute(attr, origVal);
-                    const norm = origVal.replace(/\s+/g, ' ').trim();
-                    queueBatchTranslation(norm, el, lang, attr);
+                    if (curVal !== origVal) el.setAttribute(attr, origVal);
+                    queueBatchTranslation(origVal.replace(/\s+/g, ' ').trim(), el, lang, attr);
                 }
             }
         }
@@ -2537,7 +2732,11 @@
             document.documentElement.lang = lang;
         }
 
-        if (typeof document !== 'undefined') {
+        const target = element || (typeof document !== 'undefined' ? document.body : null);
+        if (!target) return;
+        const isBulkRoot = (target === document.body || target === document.documentElement);
+
+        if (isBulkRoot && typeof document !== 'undefined') {
             if (ORIG_DOC_TITLE === null) ORIG_DOC_TITLE = document.title;
             if (lang === 'en') {
                 if (ORIG_DOC_TITLE && document.title !== ORIG_DOC_TITLE) document.title = ORIG_DOC_TITLE;
@@ -2548,30 +2747,23 @@
             }
         }
 
-        const target = element || (typeof document !== 'undefined' ? document.body : null);
-        if (!target) return;
-        const isBulkRoot = (target === document.body || target === document.documentElement);
-
         if (target.nodeType === Node.ELEMENT_NODE && target.dataset) {
             target.dataset.noraI18nLang = lang;
         }
-        if (target.querySelectorAll && isBulkRoot) {
-            target.querySelectorAll('.tab-content.active, .view-panel').forEach(p => {
-                if (!isHiddenTabOrViewPanel(p) && p.dataset) {
-                    p.dataset.noraI18nLang = lang;
-                }
-            });
+
+        // Pause MutationObserver during bulk passes so the browser never queues thousands of discarded records
+        const shouldPauseObserver = isBulkRoot && isTranslationObserverStarted;
+        if (shouldPauseObserver) {
+            try { translationObserver.disconnect(); } catch (_) {}
         }
 
         const wasTranslating = window.isTranslating;
         window.isTranslating = true;
         const usesNativeFilter = typeof NodeFilter !== 'undefined' && typeof NodeFilter.SHOW_ELEMENT === 'number' && typeof NodeFilter.FILTER_REJECT === 'number';
-        const showMask = usesNativeFilter ? (NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT) : (typeof NodeFilter !== 'undefined' && NodeFilter.SHOW_TEXT ? NodeFilter.SHOW_TEXT : 4);
-        const ACCEPT = (typeof NodeFilter !== 'undefined' && NodeFilter.FILTER_ACCEPT) || 1;
-        const REJECT = (typeof NodeFilter !== 'undefined' && NodeFilter.FILTER_REJECT) || 2;
-        const SKIP = (typeof NodeFilter !== 'undefined' && NodeFilter.FILTER_SKIP) || 3;
+        const showMask = usesNativeFilter ? (NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT) : 4;
+        const ACCEPT = 1, REJECT = 2, SKIP = 3;
+
         try {
-            // Single pruned pass over visible DOM tree using FILTER_REJECT so hidden tabs & code/SVG subtrees are skipped in O(1)
             const walker = document.createTreeWalker(
                 target,
                 showMask,
@@ -2586,102 +2778,79 @@
                             if (isBulkRoot && node !== target && isHiddenTabOrViewPanel(node)) {
                                 return REJECT;
                             }
-                            if (node.tagName === 'SELECT' && isLiveDiscordEntitySelect(node, null)) {
-                                return REJECT;
-                            }
-                            if (node.tagName === 'OPTION' && isLiveDiscordEntitySelect(node.parentElement, node)) {
-                                return REJECT;
-                            }
+                            if (node.tagName === 'SELECT' && isLiveDiscordEntitySelect(node, null)) return REJECT;
+                            if (node.tagName === 'OPTION' && isLiveDiscordEntitySelect(node.parentElement, node)) return REJECT;
                             return ACCEPT;
                         }
                         if (!node.nodeValue || !node.nodeValue.trim()) return SKIP;
                         const parentEl = node.parentElement;
-                        if (!parentEl || parentEl.tagName === 'TEXTAREA' || SKIP_PARENT_TAGS.has(parentEl.tagName)) {
-                            return SKIP;
-                        }
+                        if (!parentEl || parentEl.tagName === 'TEXTAREA' || SKIP_PARENT_TAGS.has(parentEl.tagName)) return SKIP;
                         return ACCEPT;
                     }
                 }
             );
 
-            // Handle root attributes cleanly first
-            if (target.nodeType === Node.ELEMENT_NODE) {
-                if (!shouldSkipElement(target)) {
-                    applyTranslatedAttributes(target, lang, true);
-                }
+            if (target.nodeType === Node.ELEMENT_NODE && !shouldSkipElement(target)) {
+                applyTranslatedAttributes(target, lang, true);
             }
 
             let curNode;
             while ((curNode = walker.nextNode())) {
                 if (curNode.nodeType === Node.ELEMENT_NODE) {
-                    applyTranslatedAttributes(curNode, lang, true);
+                    if (curNode.hasAttributes && curNode.hasAttributes()) {
+                        applyTranslatedAttributes(curNode, lang, true);
+                    }
                     continue;
                 }
                 const textNode = curNode;
-                if (!usesNativeFilter) {
-                    const pEl = textNode.parentElement;
-                    if (!pEl || shouldSkipElement(pEl)) continue;
-                }
                 const rawVal = textNode.nodeValue;
                 if (!rawVal || !rawVal.trim()) continue;
 
                 let entry = ORIG_TEXT_MAP.get(textNode);
+                if (entry && entry.lastLang === lang && rawVal === entry.lastApplied) {
+                    continue; // Already translated for this language — O(1) fast exit!
+                }
+
                 if (!entry) {
-                    entry = { orig: rawVal, lastApplied: null };
+                    entry = { orig: rawVal, lastApplied: null, lastLang: 'en' };
                     ORIG_TEXT_MAP.set(textNode, entry);
                 } else if (rawVal !== entry.orig && rawVal !== entry.lastApplied) {
-                    // Application JS updated this text dynamically after initial pass
                     entry.orig = rawVal;
                 }
 
                 const orig = entry.orig;
                 if (lang === 'en') {
-                    if (textNode.nodeValue !== orig) {
-                        textNode.nodeValue = orig;
-                    }
+                    if (textNode.nodeValue !== orig) textNode.nodeValue = orig;
                     entry.lastApplied = orig;
+                    entry.lastLang = 'en';
                     continue;
                 }
 
                 const norm = orig.replace(/\s+/g, ' ').trim();
-                if (isIgnorableText(norm)) continue;
+                if (isIgnorableText(norm)) {
+                    entry.lastApplied = rawVal;
+                    entry.lastLang = lang;
+                    continue;
+                }
 
                 const tr = lookupTranslation(norm, lang);
                 if (tr) {
                     const wsMatch = orig.match(/^(\s*)([\s\S]*?)(\s*)$/);
                     const finalStr = wsMatch ? (wsMatch[1] + tr + wsMatch[3]) : tr;
-                    if (textNode.nodeValue !== finalStr) {
-                        textNode.nodeValue = finalStr;
-                    }
+                    if (textNode.nodeValue !== finalStr) textNode.nodeValue = finalStr;
                     entry.lastApplied = finalStr;
+                    entry.lastLang = lang;
                 } else {
-                    if (textNode.nodeValue !== orig) {
-                        textNode.nodeValue = orig;
-                    }
+                    if (textNode.nodeValue !== orig) textNode.nodeValue = orig;
                     entry.lastApplied = orig;
+                    entry.lastLang = lang;
                     queueBatchTranslation(norm, textNode, lang, null);
                 }
             }
 
-            // Fallback attribute scan only when native NodeFilter.SHOW_ELEMENT is unavailable (e.g. lightweight test mocks)
-            if (!usesNativeFilter && target.nodeType === Node.ELEMENT_NODE) {
-                if (typeof target.getElementsByTagName === 'function') {
-                    const allEls = target.getElementsByTagName('*');
-                    for (let i = 0; i < allEls.length; i++) {
-                        applyTranslatedAttributes(allEls[i], lang);
-                    }
-                } else if (typeof target.querySelectorAll === 'function') {
-                    target.querySelectorAll('input, textarea, [placeholder], [title], [aria-label]').forEach(el => {
-                        applyTranslatedAttributes(el, lang);
-                    });
-                }
-            }
-
-            // Legacy explicit [data-i18n] support scoped to visible target
             if (target.querySelectorAll) {
                 target.querySelectorAll('[data-i18n]').forEach(el => {
                     if (shouldSkipElement(el)) return;
-                    if (isBulkRoot && el.closest('.tab-content:not(.active)')) return;
                     const original = (el.getAttribute('data-i18n') || '').trim();
                     if (!original) return;
                     const origFull = el.getAttribute('data-i18n-original-text') || original;
@@ -2695,41 +2864,18 @@
             }
         } finally {
             window.isTranslating = wasTranslating;
+            if (shouldPauseObserver && document.body) {
+                try {
+                    translationObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+                } catch (_) {}
+            }
         }
-        if (typeof window.noraApplyLocalizedProPrices === 'function') {
+
+        // Only run regional price pass on bulk root or if element explicitly contains price nodes
+        if (typeof window.noraApplyLocalizedProPrices === 'function' && (isBulkRoot || (target.querySelector && target.querySelector('[data-studio-pro-price]')))) {
             window.noraApplyLocalizedProPrices(lang, target);
         }
-        applyLocalizedMediaAndExamples(lang, target);
     };
-
-    function applyLocalizedMediaAndExamples(lang, rootEl) {
-        if (typeof document === 'undefined' || !document.body) return;
-        const scope = rootEl && typeof rootEl.querySelectorAll === 'function' ? rootEl : document;
-        const langObj = SUPPORTED_LANGUAGES.find(l => l.code === lang) || SUPPORTED_LANGUAGES[0];
-
-        try {
-            scope.querySelectorAll('[data-nora-locale-badge]').forEach(el => {
-                if (!el.dataset.origLabel) el.dataset.origLabel = (el.textContent || '').trim();
-                if (lang === 'en') {
-                    el.textContent = el.dataset.origLabel;
-                } else {
-                    const suffix = el.dataset.origLabel.includes('•') ? el.dataset.origLabel.split('•').slice(1).join('•').trim() : el.dataset.origLabel;
-                    const trSuffix = lookupTranslation(suffix, lang) || suffix;
-                    el.textContent = `${langObj.flag} ${langObj.name} • ${trSuffix}`;
-                }
-            });
-
-            scope.querySelectorAll('[data-i18n-svg]').forEach(svgText => {
-                if (!svgText.dataset.origSvg) svgText.dataset.origSvg = (svgText.textContent || '').trim();
-                const origSvg = svgText.dataset.origSvg;
-                if (lang === 'en') {
-                    svgText.textContent = origSvg;
-                } else {
-                    svgText.textContent = lookupTranslation(origSvg, lang) || origSvg;
-                }
-            });
-        } catch (_) {}
-    }
 
     // =========================================================================
     // DISCORD-STYLE STUDIO PRO REGIONAL PRICE ADJUSTMENT ($4.99 USD BASE)
@@ -2751,14 +2897,10 @@
     function resolveDiscordCurrencyForClient(explicitLangOrLocale) {
         const navLocale = (typeof navigator !== 'undefined' && ((navigator.languages && navigator.languages[0]) || navigator.language)) || '';
         let tz = '';
-        try {
-            tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-        } catch (_) {}
-
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (_) {}
         const raw = String(explicitLangOrLocale || getActiveLanguage() || 'en').trim().toLowerCase().replace(/_/g, '-');
         const nav = String(navLocale).trim().toLowerCase().replace(/_/g, '-');
 
-        // Full locale override (e.g. en-GB, en-AU, pt-BR, es-MX, zh-TW)
         const checkTag = (tag) => {
             if (!tag) return null;
             if (tag === 'en-gb') return 'GBP';
@@ -2770,16 +2912,11 @@
             if (tag === 'pl' || tag.startsWith('pl-')) return 'PLN';
             if (tag === 'ja' || tag.startsWith('ja-')) return 'JPY';
             if (tag === 'ko' || tag.startsWith('ko-')) return 'KRW';
-            if (tag === 'de' || tag.startsWith('de-') || tag === 'fr' || tag.startsWith('fr-') || tag === 'it' || tag.startsWith('it-') || tag === 'es-es' || tag === 'pt-pt' || tag.startsWith('nl') || tag.startsWith('fi') || tag.startsWith('el')) return 'EUR';
+            if (tag === 'de' || tag.startsWith('de-') || tag === 'fr' || tag.startsWith('fr-') || tag === 'it' || tag.startsWith('it-') || tag === 'es-es' || tag === 'pt-pt') return 'EUR';
             return null;
         };
 
-        if (raw.includes('-')) {
-            const exact = checkTag(raw);
-            if (exact) return exact;
-        }
-
-        // If site language selector switched explicitly, reflect Discord's corresponding regional tier
+        if (raw.includes('-')) { const exact = checkTag(raw); if (exact) return exact; }
         if (raw === 'ja') return 'JPY';
         if (raw === 'ko') return 'KRW';
         if (raw === 'pt') return (nav === 'pt-pt') ? 'EUR' : 'BRL';
@@ -2787,20 +2924,9 @@
         if (raw === 'fr') return (nav === 'fr-ca' || tz.startsWith('America/')) ? 'CAD' : 'EUR';
         if (raw === 'de' || raw === 'it') return 'EUR';
         if (raw === 'zh') return (nav === 'zh-tw' || nav === 'zh-hk' || tz === 'Asia/Taipei' || tz === 'Asia/Hong_Kong') ? 'TWD' : 'USD';
-        if (raw === 'hi' || raw === 'ru') return 'USD'; // Discord settles INR/RUB in USD
-
-        // Default 'en': honor OS/browser regional locale & timezone like Discord desktop/web
+        if (raw === 'hi' || raw === 'ru') return 'USD';
         const byNav = checkTag(nav);
         if (byNav) return byNav;
-        if (tz === 'Europe/London') return 'GBP';
-        if (tz.startsWith('Australia/')) return 'AUD';
-        if (tz === 'Asia/Tokyo') return 'JPY';
-        if (tz === 'Asia/Seoul') return 'KRW';
-        if (tz === 'America/Sao_Paulo') return 'BRL';
-        if (tz === 'America/Mexico_City') return 'MXN';
-        if (tz === 'Europe/Warsaw') return 'PLN';
-        if (tz === 'America/Toronto' || tz === 'America/Vancouver') return 'CAD';
-        if (tz.startsWith('Europe/') && !tz.includes('Moscow') && !tz.includes('Minsk')) return 'EUR';
         return 'USD';
     }
 
@@ -2821,79 +2947,25 @@
     window.noraApplyLocalizedProPrices = function(explicitLangOrLocale, rootEl) {
         if (typeof document === 'undefined' || !document.body) return;
         const scope = rootEl || document.body;
+        const qScope = (scope && typeof scope.querySelectorAll === 'function') ? scope : document;
+        const nodes = qScope.querySelectorAll('[data-studio-pro-price]');
+        if (!nodes.length) return;
         const pricing = window.noraGetLocalizedProPrice(explicitLangOrLocale);
-        const qScope = (scope && typeof scope.querySelectorAll === 'function') ? scope : (typeof document.querySelectorAll === 'function' ? document : null);
         const wasTranslating = window.isTranslating;
         window.isTranslating = true;
         try {
-            if (qScope) {
-                qScope.querySelectorAll('[data-studio-pro-price]').forEach((el) => {
-                    const kind = el.getAttribute('data-studio-pro-price');
-                    if (kind === 'amount') {
-                        el.setAttribute('data-no-translate', 'true');
-                        if (el.textContent !== pricing.formatted) el.textContent = pricing.formatted;
-                    } else if (kind === 'short') {
-                        el.setAttribute('data-no-translate', 'true');
-                        if (el.textContent !== pricing.short) el.textContent = pricing.short;
-                    } else if (kind === 'note') {
-                        el.textContent = pricing.note;
-                    }
-                });
-            }
-
-            if (typeof document.createTreeWalker !== 'function') return;
-
-            // Pruned scan for "$4.99" / "4,99 $" price strings inside visible UI
-            const isBulkRoot = (scope === document.body || scope === document.documentElement);
-            const hasFullFilter = typeof NodeFilter !== 'undefined' && typeof NodeFilter.SHOW_ELEMENT === 'number' && typeof NodeFilter.FILTER_REJECT === 'number';
-            const priceMask = hasFullFilter ? (NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT) : (typeof NodeFilter !== 'undefined' && NodeFilter.SHOW_TEXT ? NodeFilter.SHOW_TEXT : 4);
-            const P_ACCEPT = (typeof NodeFilter !== 'undefined' && NodeFilter.FILTER_ACCEPT) || 1;
-            const P_REJECT = (typeof NodeFilter !== 'undefined' && NodeFilter.FILTER_REJECT) || 2;
-            const P_SKIP = (typeof NodeFilter !== 'undefined' && NodeFilter.FILTER_SKIP) || 3;
-            const walker = document.createTreeWalker(
-                scope,
-                priceMask,
-                {
-                    acceptNode(node) {
-                        if (node.nodeType === Node.ELEMENT_NODE) {
-                            if (SKIP_PARENT_TAGS.has(node.tagName) || node.tagName === 'TEXTAREA' || node.tagName === 'INPUT') {
-                                return P_REJECT;
-                            }
-                            if (node.hasAttribute && node.hasAttribute('data-studio-pro-price')) return P_REJECT;
-                            if (isBulkRoot && node !== scope && isHiddenTabOrViewPanel(node)) return P_REJECT;
-                            return P_SKIP;
-                        }
-                        const val = node.nodeValue;
-                        if (!val || (!val.includes('4.99') && !val.includes('4,99'))) return P_SKIP;
-                        return P_ACCEPT;
-                    }
+            nodes.forEach((el) => {
+                const kind = el.getAttribute('data-studio-pro-price');
+                if (kind === 'amount') {
+                    el.setAttribute('data-no-translate', 'true');
+                    if (el.textContent !== pricing.formatted) el.textContent = pricing.formatted;
+                } else if (kind === 'short') {
+                    el.setAttribute('data-no-translate', 'true');
+                    if (el.textContent !== pricing.short) el.textContent = pricing.short;
+                } else if (kind === 'note') {
+                    el.textContent = pricing.note;
                 }
-            );
-            let curNode;
-            while ((curNode = walker.nextNode())) {
-                if (curNode.nodeType !== Node.TEXT_NODE) continue;
-                const val = curNode.nodeValue;
-                if (!val || (!val.includes('4.99') && !val.includes('4,99'))) continue;
-                if (!hasFullFilter) {
-                    const pEl = curNode.parentElement;
-                    if (!pEl || (pEl.closest && pEl.closest('[data-studio-pro-price="amount"],[data-studio-pro-price="short"],[data-studio-pro-price="note"],script,style,code,pre,textarea,input'))) continue;
-                }
-                if (!/(Studio Pro|tier|mo|month|mes|Monat|mois|mês|mese|мес|月|월|माह|\$4\.99|4,99\s*\$)/i.test(val)) continue;
-                if (val.includes('USD base') || val.includes('$4.99 USD')) continue;
-
-                let entry = ORIG_TEXT_MAP.get(curNode);
-                if (!entry) {
-                    entry = { orig: val, lastApplied: val };
-                    ORIG_TEXT_MAP.set(curNode, entry);
-                }
-                const nextVal = val
-                    .replace(/\$4\.99\b/g, pricing.formatted)
-                    .replace(/\b4[.,]99\s*\$/g, pricing.formatted);
-                if (nextVal !== val) {
-                    curNode.nodeValue = nextVal;
-                    entry.lastApplied = nextVal;
-                }
-            }
+            });
         } finally {
             window.isTranslating = wasTranslating;
         }
@@ -2901,7 +2973,7 @@
 
     function syncSelectorWidgets(lang) {
         const normalized = normalizeLangCode(lang) || 'en';
-        const activeObj = SUPPORTED_LANGUAGES.find(l => l.code === normalized) || SUPPORTED_LANGUAGES[0];
+        const activeObj = LANG_BY_CODE.get(normalized) || SUPPORTED_LANGUAGES[0];
         document.querySelectorAll('#nora-global-lang-selector, #nora-dash-lang-selector').forEach(container => {
             const lbl = container.querySelector('.label-text');
             if (lbl) lbl.textContent = normalized.toUpperCase();
@@ -2926,20 +2998,37 @@
         translationObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
     }
 
-    window.applyLanguageTranslations = function(lang) {
+    let _activeApplySeq = 0;
+    let _lastAppliedFullLang = null;
+    window.applyLanguageTranslations = async function(lang, opts) {
         const normalized = normalizeLangCode(lang) || 'en';
+        const seq = ++_activeApplySeq;
+        const isInitialGate = document.documentElement.classList.contains('nora-lang-loading');
+        const isLangChange = _lastAppliedFullLang !== null && _lastAppliedFullLang !== normalized;
+        const alreadyReadySameLang = (_lastAppliedFullLang === normalized) && (normalized === 'en' || PACK_STATUS[normalized] === 'ready') && !isInitialGate;
+        const showLoader = !(opts && opts.silent) && (isInitialGate || isLangChange || (normalized !== 'en' && !alreadyReadySameLang));
+
         syncSelectorWidgets(normalized);
         ensureTranslationsInitialized();
-        if (normalized !== 'en') {
-            hydrateActivePackFromStorage(normalized);
-            if (!PACK_PROMISES[normalized] && PACK_STATUS[normalized] !== 'ready') {
-                prefetchLangPack(normalized);
-            }
+
+        if (showLoader) {
+            showLanguageLoadingOverlay(normalized);
+            // Yield 1 paint frame so the spinner renders smoothly before DOM work
+            await new Promise(r => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(r) : setTimeout(r, 16)));
         }
+
+        if (normalized !== 'en') {
+            await prefetchLangPack(normalized);
+        }
+
+        if (seq !== _activeApplySeq) return; // Superseded by newer switch
+
         window.translateDOM(document.body, normalized);
+        _lastAppliedFullLang = normalized;
+        hideLanguageLoadingOverlay();
     };
 
-    window.syncAndSaveLanguage = function(value, targetId) {
+    window.syncAndSaveLanguage = async function(value, targetId) {
         const normalized = normalizeLangCode(value) || 'en';
         localStorage.setItem('nora_language', normalized);
         const targetEl = targetId ? document.getElementById(targetId) : null;
@@ -2947,8 +3036,9 @@
         syncSelectorWidgets(normalized);
 
         if (typeof window.applyLanguageTranslations === 'function') {
-            window.applyLanguageTranslations(normalized);
+            await window.applyLanguageTranslations(normalized, { silent: false });
         }
+
         if (typeof window.saveUserProfile === 'function') {
             Promise.resolve(window.saveUserProfile(true)).catch(() => {});
         } else {
@@ -2966,7 +3056,8 @@
         }
     };
 
-    let translationRaf = null;
+    // Throttled MutationObserver (120ms debounce) — eliminates 60fps main-thread lag on non-English pages!
+    let translationDebounceTimer = null;
     const pendingRoots = new Set();
     const translationObserver = new MutationObserver((mutations) => {
         if (window.isTranslating) return;
@@ -2974,19 +3065,23 @@
         if (!lang || lang === 'en') return;
 
         let needsPass = false;
-        for (const m of mutations) {
+        for (let i = 0; i < mutations.length; i++) {
+            const m = mutations[i];
             if (m.type === 'characterData') {
-                const p = m.target && m.target.parentElement;
-                if (p && !shouldSkipElement(p) && !p.closest('.tab-content:not(.active)')) {
+                const rawTxt = m.target && m.target.nodeValue;
+                if (!rawTxt || isIgnorableText(rawTxt.trim())) continue;
+                const p = m.target.parentElement;
+                if (p && !shouldSkipElement(p) && !isHiddenTabOrViewPanel(p)) {
                     pendingRoots.add(p);
                     needsPass = true;
                 }
             } else if (m.addedNodes && m.addedNodes.length) {
-                for (const node of m.addedNodes) {
+                for (let j = 0; j < m.addedNodes.length; j++) {
+                    const node = m.addedNodes[j];
                     if (node.nodeType === Node.ELEMENT_NODE && !shouldSkipElement(node) && !isHiddenTabOrViewPanel(node)) {
                         pendingRoots.add(node);
                         needsPass = true;
-                    } else if (node.nodeType === Node.TEXT_NODE && node.parentElement && !shouldSkipElement(node.parentElement) && !node.parentElement.closest('.tab-content:not(.active)')) {
+                    } else if (node.nodeType === Node.TEXT_NODE && node.nodeValue && !isIgnorableText(node.nodeValue.trim()) && node.parentElement && !shouldSkipElement(node.parentElement)) {
                         pendingRoots.add(node.parentElement);
                         needsPass = true;
                     }
@@ -2994,16 +3089,14 @@
             }
         }
 
-        if (needsPass && !translationRaf) {
-            const scheduleFrame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
-            translationRaf = scheduleFrame(() => {
-                translationRaf = null;
+        if (needsPass && !translationDebounceTimer) {
+            translationDebounceTimer = setTimeout(() => {
+                translationDebounceTimer = null;
                 const rawRoots = Array.from(pendingRoots);
                 pendingRoots.clear();
                 const activeLang = getActiveLanguage();
                 if (!activeLang || activeLang === 'en' || rawRoots.length === 0) return;
 
-                // Deduplicate ancestor/descendant roots so nested mutations never cause redundant tree walks
                 const rootSet = new Set(rawRoots.filter(r => r && r.isConnected));
                 const deduped = [];
                 for (const r of rootSet) {
@@ -3016,10 +3109,11 @@
                     if (!hasAncestor) deduped.push(r);
                 }
 
-                deduped.forEach(r => {
+                for (let k = 0; k < deduped.length; k++) {
+                    const r = deduped[k];
                     if (r && r.isConnected) window.translateDOM(r, activeLang);
-                });
-            });
+                }
+            }, 120);
         }
     });
 
@@ -3043,7 +3137,6 @@
                 padding: 0 10px;
                 border-radius: 7px;
                 background: var(--nora-glass-surface, #0f1014);
-                backdrop-filter: var(--nora-glass-backdrop, none);
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 color: #e2e8f0;
                 font-family: inherit;
@@ -3065,7 +3158,6 @@
                 max-height: 340px;
                 overflow-y: auto;
                 background: var(--nora-glass-bg, #0d0f14);
-                backdrop-filter: var(--nora-glass-backdrop, blur(16px));
                 border: 1px solid rgba(255, 255, 255, 0.12);
                 border-radius: 10px;
                 padding: 5px;
@@ -3073,7 +3165,7 @@
                 opacity: 0;
                 transform: translateY(-6px);
                 pointer-events: none;
-                transition: all 0.16s ease;
+                transition: opacity 0.14s ease, transform 0.14s ease;
                 z-index: 10050;
             }
             .nora-lang-dropdown.open {
@@ -3098,10 +3190,6 @@
                 gap: 5px;
                 flex-shrink: 0;
             }
-            .nora-lang-option-emoji {
-                font-size: 0.85rem;
-                line-height: 1;
-            }
             .nora-lang-option:hover {
                 background: rgba(255, 255, 255, 0.06);
                 color: #ffffff;
@@ -3117,7 +3205,7 @@
 
     function createLanguageSelectorWidget(id, onSelect) {
         const activeLang = getActiveLanguage();
-        const activeObj = SUPPORTED_LANGUAGES.find(l => l.code === activeLang) || SUPPORTED_LANGUAGES[0];
+        const activeObj = LANG_BY_CODE.get(activeLang) || SUPPORTED_LANGUAGES[0];
 
         const container = document.createElement('div');
         container.id = id;
@@ -3142,13 +3230,11 @@
             nameSpan.textContent = l.name;
             const flagWrap = document.createElement('span');
             flagWrap.className = 'nora-lang-option-flag-wrap';
-            flagWrap.innerHTML = `${renderCountryFlagSvg(l.country)}`;
+            flagWrap.innerHTML = renderCountryFlagSvg(l.country);
             flagWrap.title = `${l.name} (${l.flag})`;
             opt.appendChild(nameSpan);
             opt.appendChild(flagWrap);
-            const preload = () => {
-                if (l.code !== 'en') prefetchLangPack(l.code);
-            };
+            const preload = () => { if (l.code !== 'en') prefetchLangPack(l.code); };
             opt.addEventListener('pointerenter', preload, { passive: true });
             opt.addEventListener('focus', preload, { passive: true });
             opt.onclick = (e) => {
@@ -3210,25 +3296,33 @@
         }
     }
 
-    window.noraInitGlobalI18n = function() {
+    let _initStarted = false;
+    window.noraInitGlobalI18n = async function() {
+        if (_initStarted) return;
+        _initStarted = true;
         injectLanguageSelector();
         const activeLang = detectSiteHintLanguage();
         ensureTranslationsInitialized();
+        const prefSelect = document.getElementById('pref-language');
+        if (prefSelect && activeLang) prefSelect.value = activeLang;
+
         if (activeLang && activeLang !== 'en') {
-            window.applyLanguageTranslations(activeLang);
+            await window.applyLanguageTranslations(activeLang, { silent: false });
         } else {
             syncSelectorWidgets('en');
             if (typeof window.noraApplyLocalizedProPrices === 'function') {
                 window.noraApplyLocalizedProPrices('en');
             }
-        }
-        const prefSelect = document.getElementById('pref-language');
-        if (prefSelect && activeLang) {
-            prefSelect.value = activeLang;
+            hideLanguageLoadingOverlay();
         }
     };
 
     if (typeof document !== 'undefined') {
+        const earlyLang = detectSiteHintLanguage();
+        if (earlyLang && earlyLang !== 'en') {
+            document.documentElement.classList.add('nora-lang-loading');
+            prefetchLangPack(earlyLang);
+        }
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', window.noraInitGlobalI18n);
         } else {

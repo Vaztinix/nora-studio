@@ -1,10 +1,9 @@
 {
   "name": "nora-bot",
   "version": "5.0.0-rc.3",
-  "description": "Nora 5.0 — Privacy-First Modular Discord Bot & Flux Web Workspace engineered by Damien Adams (Vaztinix).",
+  "description": "Nora 5.0 — Privacy-First Modular Discord Bot & Flux Web Workspace engineered by Demi (LunarzLynz).",
   "main": "src/index.js",
   "scripts": {
-    "setup": "node scripts/setup-assistant.js",
     "train": "node scripts/train_nora_ai.js",
     "bot": "node packages/nora-bot/index.js",
     "web": "node packages/nora-site/index.js",
@@ -19,12 +18,12 @@
     "discord-bot",
     "privacy-first",
     "nora",
-    "damien-adams",
-    "vaztinix",
+    "lunarzlynz",
+    "demi",
     "components-v2",
     "automod"
   ],
-  "author": "Damien Adams (Vaztinix)",
+  "author": "Demi (LunarzLynz)",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
@@ -61,7 +60,6 @@
     "sqlite3": "^6.0.1",
     "string-similarity": "^4.0.4",
     "tesseract.js": "^7.0.0",
-    "three": "^0.187.0",
     "topgg-autoposter": "^2.0.1",
     "tweetnacl": "^1.0.3",
     "uuid": "^11.1.1",
