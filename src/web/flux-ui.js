@@ -272,6 +272,18 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
       },
       {
         group: 'Quick Actions',
+        label: 'Customize Flux UI (Accent, Contrast, Motion)',
+        desc: 'Personalize accent color, surface contrast, density, font scale & animations',
+        hint: 'Site Theme',
+        chord: 'customize',
+        iconKey: 'dashboard',
+        keywords: 'customize theme accent color motion font compact flux ui appearance',
+        action: () => {
+          if (typeof window.openNoraFluxCustomizer === 'function') window.openNoraFluxCustomizer();
+        }
+      },
+      {
+        group: 'Quick Actions',
         label: 'Copy Current Origin URL',
         desc: 'Copy ' + window.location.origin + ' to your clipboard',
         hint: 'Clipboard',
@@ -1228,7 +1240,7 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
     });
   };
 
-  window.openNoraTesterStage = function () {
+  window.openNoraTesterStage = function (initialTab) {
     if (!document.getElementById('nora-tester-stage')) {
       window.initNoraTesterStage();
     }
@@ -1238,6 +1250,10 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
       try { localStorage.setItem(TESTER_MIN_STORAGE_KEY, '0'); } catch (_) {}
       const btn = document.getElementById('nora-ts-toggle-btn');
       if (btn) btn.textContent = 'Minimize';
+      if (initialTab === 'stress' || initialTab === 'notes') {
+        const tabBtn = stage.querySelector(`.nora-ts-tab[data-ts-tab="${initialTab}"]`);
+        if (tabBtn) tabBtn.click();
+      }
     }
   };
 
@@ -1278,17 +1294,52 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
             <span>Tester Access Active</span>
             <span id="nora-ts-sync-status">Saved locally</span>
           </div>
-          <textarea id="nora-tester-notes-input" placeholder="Write personal testing scratchpad notes across any page..."></textarea>
-          <div class="nora-ts-owner-box" aria-label="Send Note to Owner">
-            <div class="nora-ts-owner-head">
-              <span>Send Note to Owner</span>
-              <button type="button" id="nora-ts-use-scratchpad" class="nora-ts-icon-btn" title="Copy scratchpad into owner note">Use Scratchpad</button>
+          <div class="nora-ts-tabs" role="tablist">
+            <button type="button" class="nora-ts-tab active" data-ts-tab="notes">Notes &amp; Owner</button>
+            <button type="button" class="nora-ts-tab" data-ts-tab="stress">Stress Test Lab</button>
+          </div>
+          <div id="nora-ts-panel-notes">
+            <textarea id="nora-tester-notes-input" placeholder="Write personal testing scratchpad notes across any page..."></textarea>
+            <div class="nora-ts-owner-box" aria-label="Send Note to Owner">
+              <div class="nora-ts-owner-head">
+                <span>Send Note to Owner</span>
+                <button type="button" id="nora-ts-use-scratchpad" class="nora-ts-icon-btn" title="Copy scratchpad into owner note">Use Scratchpad</button>
+              </div>
+              <input type="text" id="nora-ts-owner-subject" class="nora-ts-owner-input" maxlength="100" placeholder="Subject (optional, e.g. Bug, UI feedback)">
+              <textarea id="nora-ts-owner-msg" class="nora-ts-owner-textarea" maxlength="1800" placeholder="Write a note to send directly to the owner (Demi / LunarzLynz)..."></textarea>
+              <div class="nora-ts-owner-actions">
+                <span id="nora-ts-owner-status">Direct to Owner (1214048435632603137)</span>
+                <button type="button" id="nora-ts-owner-send-btn" class="nora-ts-send-btn">Send to Owner</button>
+              </div>
             </div>
-            <input type="text" id="nora-ts-owner-subject" class="nora-ts-owner-input" maxlength="100" placeholder="Subject (optional, e.g. Bug, UI feedback)">
-            <textarea id="nora-ts-owner-msg" class="nora-ts-owner-textarea" maxlength="1800" placeholder="Write a note to send directly to the owner (Demi / LunarzLynz)..."></textarea>
-            <div class="nora-ts-owner-actions">
-              <span id="nora-ts-owner-status">Direct to Owner (1214048435632603137)</span>
-              <button type="button" id="nora-ts-owner-send-btn" class="nora-ts-send-btn">Send to Owner</button>
+          </div>
+          <div id="nora-ts-panel-stress" style="display:none;">
+            <div class="nora-ts-stress-grid">
+              <div class="nora-ts-metric"><span>Live FPS</span><strong id="nora-ts-fps">--</strong></div>
+              <div class="nora-ts-metric"><span>DOM Nodes</span><strong id="nora-ts-dom">--</strong></div>
+              <div class="nora-ts-metric"><span>API Avg / P95</span><strong id="nora-ts-lat">--</strong></div>
+              <div class="nora-ts-metric"><span>OK / 429 / Err</span><strong id="nora-ts-counts">--</strong></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 64px 64px;gap:6px;margin-bottom:8px;">
+              <select id="nora-ts-stress-ep" class="nora-ts-owner-input" style="padding:5px 7px;">
+                <option value="/api/health">/api/health</option>
+                <option value="/api/public/stats">/api/public/stats</option>
+                <option value="/api/public/commands">/api/public/commands</option>
+                <option value="/api/public/fun">/api/public/fun</option>
+                <option value="/api/games/leaderboard">/api/games/leaderboard</option>
+              </select>
+              <input id="nora-ts-stress-n" type="number" min="3" max="25" value="10" title="Total Requests" class="nora-ts-owner-input" style="padding:5px 7px;">
+              <input id="nora-ts-stress-c" type="number" min="1" max="8" value="3" title="Concurrency" class="nora-ts-owner-input" style="padding:5px 7px;">
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+              <button type="button" id="nora-ts-run-burst" class="nora-ts-send-btn" style="flex:1;">Run API Burst</button>
+              <button type="button" id="nora-ts-run-i18n" class="nora-ts-icon-btn">i18n Bench</button>
+              <button type="button" id="nora-ts-clear-cache" class="nora-ts-icon-btn">Clear Cache</button>
+            </div>
+            <pre id="nora-ts-stress-log" class="nora-ts-stress-log">Ready. Pick an endpoint + requests/concurrency and run a stress test.</pre>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <button type="button" id="nora-ts-copy-diag" class="nora-ts-icon-btn" style="flex:1;">Copy Snapshot</button>
+              <button type="button" id="nora-ts-send-stress" class="nora-ts-send-btn" style="flex:1;">Send Report to Owner</button>
             </div>
           </div>
           <div class="nora-ts-footer">
@@ -1400,6 +1451,153 @@ window.NORA_BRAND_ICONS = {"discord":"<svg width=\"15\" height=\"15\" viewBox=\"
       });
       document.getElementById('nora-ts-header-logout')?.addEventListener('click', () => window.requestTesterStageLogout());
       document.getElementById('nora-ts-logout-btn')?.addEventListener('click', () => window.requestTesterStageLogout());
+
+      // Tester Stage Tabs & Stress Test Lab
+      let lastStressSummary = '';
+      let fpsRafId = null;
+      let fpsFrames = 0;
+      let fpsLastTs = performance.now();
+
+      const startStressMeters = () => {
+        if (fpsRafId) return;
+        const tick = (now) => {
+          fpsFrames++;
+          if (now - fpsLastTs >= 600) {
+            const fps = Math.round((fpsFrames * 1000) / (now - fpsLastTs));
+            const fpsEl = document.getElementById('nora-ts-fps');
+            const domEl = document.getElementById('nora-ts-dom');
+            if (fpsEl) fpsEl.textContent = fps + ' fps';
+            if (domEl) domEl.textContent = document.getElementsByTagName('*').length.toLocaleString();
+            fpsFrames = 0;
+            fpsLastTs = now;
+          }
+          const panel = document.getElementById('nora-ts-panel-stress');
+          if (panel && panel.style.display !== 'none' && !stage.classList.contains('minimized')) {
+            fpsRafId = requestAnimationFrame(tick);
+          } else {
+            fpsRafId = null;
+          }
+        };
+        fpsRafId = requestAnimationFrame(tick);
+      };
+
+      stage.querySelectorAll('.nora-ts-tab').forEach(tabBtn => {
+        tabBtn.addEventListener('click', () => {
+          const target = tabBtn.getAttribute('data-ts-tab');
+          stage.querySelectorAll('.nora-ts-tab').forEach(b => b.classList.toggle('active', b === tabBtn));
+          const notesP = document.getElementById('nora-ts-panel-notes');
+          const stressP = document.getElementById('nora-ts-panel-stress');
+          if (notesP) notesP.style.display = target === 'notes' ? '' : 'none';
+          if (stressP) stressP.style.display = target === 'stress' ? '' : 'none';
+          if (target === 'stress') startStressMeters();
+        });
+      });
+
+      document.getElementById('nora-ts-run-burst')?.addEventListener('click', async () => {
+        const btn = document.getElementById('nora-ts-run-burst');
+        const ep = document.getElementById('nora-ts-stress-ep')?.value || '/api/health';
+        const total = Math.max(3, Math.min(25, parseInt(document.getElementById('nora-ts-stress-n')?.value || '10', 10)));
+        const conc = Math.max(1, Math.min(8, parseInt(document.getElementById('nora-ts-stress-c')?.value || '3', 10)));
+        const logEl = document.getElementById('nora-ts-stress-log');
+        const latEl = document.getElementById('nora-ts-lat');
+        const cntEl = document.getElementById('nora-ts-counts');
+        if (btn) { btn.disabled = true; btn.textContent = 'Running...'; }
+        if (logEl) logEl.textContent = `Running ${total} requests (${conc}x concurrency) against ${ep}...`;
+
+        const times = [];
+        let ok = 0, rl429 = 0, errs = 0;
+        let cursor = 0;
+        const base = getTesterStageApiBase();
+        const tStart = performance.now();
+
+        async function worker() {
+          while (cursor < total) {
+            const idx = cursor++;
+            const t0 = performance.now();
+            try {
+              const r = await fetch(`${base}${ep}${ep.includes('?') ? '&' : '?'}st=${Date.now()}_${idx}`, { cache: 'no-store' });
+              const dt = Math.round(performance.now() - t0);
+              times.push(dt);
+              if (r.status === 429) rl429++;
+              else if (r.ok) ok++;
+              else errs++;
+            } catch (_) {
+              times.push(Math.round(performance.now() - t0));
+              errs++;
+            }
+          }
+        }
+        await Promise.all(Array.from({ length: conc }, () => worker()));
+        const totalMs = Math.round(performance.now() - tStart);
+        times.sort((a, b) => a - b);
+        const min = times[0] || 0;
+        const max = times[times.length - 1] || 0;
+        const avg = Math.round(times.reduce((a, b) => a + b, 0) / Math.max(1, times.length));
+        const p95 = times[Math.min(times.length - 1, Math.floor(times.length * 0.95))] || max;
+
+        if (latEl) latEl.textContent = `${avg} / ${p95} ms`;
+        if (cntEl) cntEl.textContent = `${ok} / ${rl429} / ${errs}`;
+        lastStressSummary = `API Stress Test (${ep})\nTotal: ${total} reqs @ ${conc}x in ${totalMs}ms\nOK: ${ok} | 429: ${rl429} | Errors: ${errs}\nLatency: min ${min}ms | avg ${avg}ms | p95 ${p95}ms | max ${max}ms\nDOM Nodes: ${document.getElementsByTagName('*').length}`;
+        if (logEl) logEl.textContent = lastStressSummary;
+        if (btn) { btn.disabled = false; btn.textContent = 'Run API Burst'; }
+      });
+
+      document.getElementById('nora-ts-run-i18n')?.addEventListener('click', async () => {
+        const logEl = document.getElementById('nora-ts-stress-log');
+        if (typeof window.applyLanguageTranslations !== 'function') {
+          if (logEl) logEl.textContent = 'Translation engine not loaded.';
+          return;
+        }
+        const origLang = localStorage.getItem('nora_language') || 'en';
+        const seq = ['es', 'ja', origLang];
+        const lines = ['Running i18n Switch Benchmark...'];
+        if (logEl) logEl.textContent = lines.join('\n');
+        for (const l of seq) {
+          const t0 = performance.now();
+          await window.applyLanguageTranslations(l, { silent: true });
+          const dt = Math.round(performance.now() - t0);
+          lines.push(`Switch -> ${l.toUpperCase()}: ${dt} ms`);
+          if (logEl) logEl.textContent = lines.join('\n');
+        }
+        lastStressSummary = lines.join('\n');
+      });
+
+      document.getElementById('nora-ts-clear-cache')?.addEventListener('click', async () => {
+        try {
+          if (typeof caches !== 'undefined') {
+            const keys = await caches.keys();
+            for (const k of keys) if (k.includes('nora-i18n')) await caches.delete(k);
+          }
+          Object.keys(localStorage).forEach(k => { if (k.startsWith('nora_ai_trans_')) localStorage.removeItem(k); });
+          window.noraToast('Cleared i18n Cache API & runtime translation cache.', 'success');
+        } catch (_) {}
+      });
+
+      document.getElementById('nora-ts-copy-diag')?.addEventListener('click', async () => {
+        const snap = JSON.stringify({
+          url: window.location.href,
+          lang: localStorage.getItem('nora_language') || 'en',
+          domNodes: document.getElementsByTagName('*').length,
+          viewport: `${window.innerWidth}x${window.innerHeight}`,
+          stress: lastStressSummary || null,
+          timestamp: new Date().toISOString()
+        }, null, 2);
+        const ok = await copyTextWithFallback(snap);
+        window.noraToast(ok ? 'Diagnostic snapshot copied!' : 'Copy failed.', ok ? 'success' : 'warn');
+      });
+
+      document.getElementById('nora-ts-send-stress')?.addEventListener('click', async () => {
+        const curSession = getTesterStageSession();
+        if (!curSession || !curSession.token) return;
+        const report = lastStressSummary || `Page Diagnostics: ${document.getElementsByTagName('*').length} DOM nodes @ ${window.innerWidth}x${window.innerHeight}`;
+        const res = await fetch(getTesterStageApiBase() + '/api/tester-portal/send-owner-note', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + curSession.token },
+          body: JSON.stringify({ subject: 'Tester Stress Test Report', message: report, pageUrl: window.location.href })
+        }).catch(() => null);
+        const data = res ? await res.json().catch(() => ({})) : {};
+        window.noraToast(data.success ? `Stress report sent to Owner (${data.noteId})!` : (data.error || 'Failed to send report.'), data.success ? 'success' : 'warn');
+      });
     }
 
     // Background verify session & hydrate notes from backend
@@ -2116,4 +2314,170 @@ window.applyDeviceSearchShortcuts = function() {
       reportPublicErr('Public Promise Error', ev?.reason?.message || ev?.reason, ev?.reason?.stack || '');
     });
   }
+
+  // =========================================================================
+  // SITE-WIDE FLUX UI CUSTOMIZER (Accent, Surface, Density, Font, Motion)
+  // =========================================================================
+  const FLUX_PREFS_KEY = 'nora_flux_prefs_v1';
+  const DEFAULT_FLUX_PREFS = {
+    accent: 'indigo',
+    surface: 'obsidian',
+    density: 'comfortable',
+    font: 'md',
+    motion: 'full'
+  };
+
+  function getFluxPrefs() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(FLUX_PREFS_KEY) || 'null');
+      if (parsed && typeof parsed === 'object') {
+        return Object.assign({}, DEFAULT_FLUX_PREFS, parsed);
+      }
+    } catch (_) {}
+    return Object.assign({}, DEFAULT_FLUX_PREFS);
+  }
+
+  window.applyNoraFluxPrefs = function (prefs) {
+    const p = Object.assign({}, DEFAULT_FLUX_PREFS, prefs || getFluxPrefs());
+    const root = document.documentElement;
+    if (!root) return p;
+    root.setAttribute('data-flux-accent', p.accent);
+    root.setAttribute('data-flux-surface', p.surface);
+    root.setAttribute('data-flux-density', p.density);
+    root.setAttribute('data-flux-font', p.font);
+    root.setAttribute('data-flux-motion', p.motion);
+    try { localStorage.setItem(FLUX_PREFS_KEY, JSON.stringify(p)); } catch (_) {}
+    return p;
+  };
+
+  // Apply saved Flux preferences immediately
+  window.applyNoraFluxPrefs();
+
+  window.openNoraFluxCustomizer = function () {
+    let backdrop = document.getElementById('nora-flux-customizer-backdrop');
+    if (!backdrop) {
+      backdrop = document.createElement('div');
+      backdrop.id = 'nora-flux-customizer-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+      backdrop.setAttribute('aria-label', 'Customize Flux UI');
+      backdrop.innerHTML = `
+        <div class="nora-flux-customizer-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <h3 style="margin:0;font-size:1.05rem;font-weight:700;color:#fff;">Customize Flux UI</h3>
+              <div style="font-size:0.76rem;color:#8a8f98;margin-top:2px;">Applies instantly across every Nora Studio page</div>
+            </div>
+            <button type="button" id="flux-cust-close" style="background:none;border:none;color:#8a8f98;font-size:1.1rem;cursor:pointer;">✕</button>
+          </div>
+
+          <div class="flux-cust-group">
+            <span class="flux-cust-label">Accent Color</span>
+            <div class="flux-swatch-row" data-cust-field="accent">
+              <button type="button" class="flux-swatch" data-val="indigo"><span class="flux-swatch-dot" style="background:#5e6ad2;"></span>Indigo</button>
+              <button type="button" class="flux-swatch" data-val="sky"><span class="flux-swatch-dot" style="background:#38bdf8;"></span>Sky</button>
+              <button type="button" class="flux-swatch" data-val="emerald"><span class="flux-swatch-dot" style="background:#34d399;"></span>Emerald</button>
+              <button type="button" class="flux-swatch" data-val="violet"><span class="flux-swatch-dot" style="background:#a78bfa;"></span>Violet</button>
+              <button type="button" class="flux-swatch" data-val="amber"><span class="flux-swatch-dot" style="background:#f59e0b;"></span>Amber</button>
+              <button type="button" class="flux-swatch" data-val="rose"><span class="flux-swatch-dot" style="background:#fb7185;"></span>Rose</button>
+            </div>
+          </div>
+
+          <div class="flux-cust-group">
+            <span class="flux-cust-label">Surface Contrast</span>
+            <div class="flux-seg-row" data-cust-field="surface">
+              <button type="button" class="flux-seg-btn" data-val="obsidian">Obsidian</button>
+              <button type="button" class="flux-seg-btn" data-val="onyx">True Black</button>
+              <button type="button" class="flux-seg-btn" data-val="slate">Slate</button>
+            </div>
+          </div>
+
+          <div class="flux-cust-group">
+            <span class="flux-cust-label">Animations &amp; Motion</span>
+            <div class="flux-seg-row" data-cust-field="motion">
+              <button type="button" class="flux-seg-btn" data-val="full">Smooth</button>
+              <button type="button" class="flux-seg-btn" data-val="snappy">Snappy</button>
+              <button type="button" class="flux-seg-btn" data-val="reduced">Reduced</button>
+            </div>
+          </div>
+
+          <div class="flux-cust-group" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <span class="flux-cust-label">Layout Density</span>
+              <div class="flux-seg-row" data-cust-field="density">
+                <button type="button" class="flux-seg-btn" data-val="comfortable">Normal</button>
+                <button type="button" class="flux-seg-btn" data-val="compact">Compact</button>
+              </div>
+            </div>
+            <div>
+              <span class="flux-cust-label">Text Size</span>
+              <div class="flux-seg-row" data-cust-field="font">
+                <button type="button" class="flux-seg-btn" data-val="sm">95%</button>
+                <button type="button" class="flux-seg-btn" data-val="md">100%</button>
+                <button type="button" class="flux-seg-btn" data-val="lg">108%</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.08);">
+            <button type="button" id="flux-cust-reset" class="linear-btn linear-btn-ghost" style="height:34px;padding:0 12px;font-size:0.78rem;">Reset Defaults</button>
+            <button type="button" id="flux-cust-done" class="linear-btn linear-btn-primary" style="height:34px;padding:0 16px;font-size:0.78rem;">Done</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      const syncActiveButtons = () => {
+        const cur = getFluxPrefs();
+        backdrop.querySelectorAll('[data-cust-field]').forEach(group => {
+          const field = group.getAttribute('data-cust-field');
+          group.querySelectorAll('[data-val]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-val') === cur[field]);
+          });
+        });
+      };
+
+      backdrop.querySelectorAll('[data-cust-field]').forEach(group => {
+        const field = group.getAttribute('data-cust-field');
+        group.querySelectorAll('[data-val]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const cur = getFluxPrefs();
+            cur[field] = btn.getAttribute('data-val');
+            window.applyNoraFluxPrefs(cur);
+            syncActiveButtons();
+          });
+        });
+      });
+
+      const close = () => backdrop.classList.remove('open');
+      backdrop.querySelector('#flux-cust-close').addEventListener('click', close);
+      backdrop.querySelector('#flux-cust-done').addEventListener('click', close);
+      backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+      backdrop.querySelector('#flux-cust-reset').addEventListener('click', () => {
+        window.applyNoraFluxPrefs(DEFAULT_FLUX_PREFS);
+        syncActiveButtons();
+        if (typeof window.noraToast === 'function') window.noraToast('Flux UI reset to defaults.', 'info');
+      });
+      backdrop._syncActiveButtons = syncActiveButtons;
+    }
+    if (typeof backdrop._syncActiveButtons === 'function') backdrop._syncActiveButtons();
+    backdrop.classList.add('open');
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const actions = document.querySelector('.linear-header-actions');
+    if (actions && !document.getElementById('nora-flux-cust-btn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'nora-flux-cust-btn';
+      btn.className = 'flux-customize-trigger';
+      btn.title = 'Customize Site Appearance & Animations';
+      btn.setAttribute('aria-label', 'Customize Flux UI');
+      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="cmdk-label">Theme</span>';
+      btn.addEventListener('click', () => window.openNoraFluxCustomizer());
+      const cmdkBtn = actions.querySelector('.linear-cmdk-trigger');
+      if (cmdkBtn) actions.insertBefore(btn, cmdkBtn);
+      else actions.insertBefore(btn, actions.firstChild);
+    }
+  });
 })();

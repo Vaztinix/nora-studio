@@ -1909,6 +1909,305 @@ app.get('/api/public/fun', ipRateLimiter, async (req, res) => {
     }
 });
 
+// =========================================================================
+// COMMUNITY DEVELOPER API v1 (Permitted Scoped Keys + Public Commands Feed)
+// =========================================================================
+const DEV_API_KEYS_FILE = path.join(__dirname, '..', '.nora_dev_api_keys.json');
+const ALLOWED_DEV_SCOPES = ['stats:read', 'commands:read', 'leaderboard:read', 'guild:summary'];
+const DEV_KEY_RATE_LIMIT = new Map(); // keyId -> { count, resetAt }
+const DEV_RPM_LIMIT = 60;
+
+function readDevApiKeys() {
+    try {
+        if (fs.existsSync(DEV_API_KEYS_FILE)) {
+            const parsed = JSON.parse(fs.readFileSync(DEV_API_KEYS_FILE, 'utf8'));
+            if (Array.isArray(parsed)) return parsed;
+        }
+    } catch (_) { }
+    return [];
+}
+
+function writeDevApiKeys(list) {
+    try {
+        fs.writeFileSync(DEV_API_KEYS_FILE, JSON.stringify(list, null, 2), 'utf8');
+    } catch (e) {
+        console.warn('[DevAPI] Failed to save keys:', e.message);
+    }
+}
+
+function hashDevKey(raw) {
+    return crypto.createHash('sha256').update(String(raw || '')).digest('hex');
+}
+
+function getLiveCommandCatalog() {
+    const out = [];
+    try {
+        if (client && client.commands && typeof client.commands.forEach === 'function') {
+            client.commands.forEach((cmd, name) => {
+                const json = cmd && cmd.data && typeof cmd.data.toJSON === 'function' ? cmd.data.toJSON() : {};
+                out.push({
+                    name: json.name || name,
+                    category: cmd.category || 'utility',
+                    description: json.description || 'Nora command module',
+                    slash: `/${json.name || name}`,
+                    mention: `@Nora ${json.name || name}`,
+                    optionsCount: Array.isArray(json.options) ? json.options.length : 0
+                });
+            });
+        }
+    } catch (_) { }
+    if (out.length === 0) {
+        try {
+            const cmdBase = path.join(__dirname, 'commands');
+            const cats = fs.readdirSync(cmdBase).filter(d => fs.statSync(path.join(cmdBase, d)).isDirectory());
+            for (const cat of cats) {
+                const files = fs.readdirSync(path.join(cmdBase, cat)).filter(f => f.endsWith('.js'));
+                for (const f of files) {
+                    const n = f.replace(/\.js$/, '');
+                    out.push({ name: n, category: cat, description: `Nora ${cat} command`, slash: `/${n}`, mention: `@Nora ${n}`, optionsCount: 0 });
+                }
+            }
+        } catch (_) { }
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function requireDevApiScope(requiredScope) {
+    return (req, res, next) => {
+        const headerKey = String(req.headers['x-nora-dev-key'] || '').trim();
+        const authHeader = String(req.headers.authorization || '').trim();
+        const bearerKey = authHeader.startsWith('Bearer nora_dev_') ? authHeader.slice(7).trim() : '';
+        const rawKey = headerKey || bearerKey;
+        if (!rawKey || !rawKey.startsWith('nora_dev_')) {
+            return res.status(401).json({
+                error: 'Missing or invalid Developer API key. Provide X-Nora-Dev-Key: nora_dev_... (create one at /docs#api-reference).'
+            });
+        }
+        const hashed = hashDevKey(rawKey);
+        const list = readDevApiKeys();
+        const rec = list.find(k => k.keyHash === hashed && !k.revoked);
+        if (!rec) {
+            return res.status(401).json({ error: 'API key is invalid or revoked.' });
+        }
+        if (requiredScope && (!Array.isArray(rec.scopes) || !rec.scopes.includes(requiredScope))) {
+            return res.status(403).json({
+                error: `API key lacks required scope: ${requiredScope}`,
+                grantedScopes: rec.scopes || []
+            });
+        }
+        const now = Date.now();
+        let rl = DEV_KEY_RATE_LIMIT.get(rec.id);
+        if (!rl || now >= rl.resetAt) {
+            rl = { count: 0, resetAt: now + 60000 };
+        }
+        rl.count += 1;
+        DEV_KEY_RATE_LIMIT.set(rec.id, rl);
+        res.setHeader('X-RateLimit-Limit', String(DEV_RPM_LIMIT));
+        res.setHeader('X-RateLimit-Remaining', String(Math.max(0, DEV_RPM_LIMIT - rl.count)));
+        res.setHeader('X-RateLimit-Reset', String(Math.ceil(rl.resetAt / 1000)));
+        if (rl.count > DEV_RPM_LIMIT) {
+            return res.status(429).json({ error: 'Rate limit exceeded (60 requests/minute per developer key).' });
+        }
+        rec.requestCount = (rec.requestCount || 0) + 1;
+        rec.lastUsedAt = new Date(now).toISOString();
+        if (rec.requestCount % 5 === 1) writeDevApiKeys(list);
+        req.devKey = rec;
+        next();
+    };
+}
+
+// Public read-only live command catalog for /docs and landing page
+app.get('/api/public/commands', ipRateLimiter, (req, res) => {
+    const commands = getLiveCommandCatalog();
+    return res.json({
+        success: true,
+        count: commands.length,
+        commands,
+        updatedAt: new Date().toISOString()
+    });
+});
+
+// Developer API Key Management (Discord OAuth required)
+app.get('/api/dev/keys', ipRateLimiter, async (req, res) => {
+    const token = extractBearerToken(req);
+    if (!token || token === 'nora_mock_token') return res.status(401).json({ error: 'Sign in with Discord to manage API keys.' });
+    const user = await getDiscordUser(token).catch(() => null);
+    if (!user || !user.id) return res.status(401).json({ error: 'Invalid Discord session.' });
+    const keys = readDevApiKeys()
+        .filter(k => k.ownerId === user.id && !k.revoked)
+        .map(k => ({
+            id: k.id,
+            label: k.label,
+            prefix: k.prefix,
+            scopes: k.scopes,
+            requestCount: k.requestCount || 0,
+            createdAt: k.createdAt,
+            lastUsedAt: k.lastUsedAt || null
+        }));
+    return res.json({ success: true, allowedScopes: ALLOWED_DEV_SCOPES, rateLimitPerMinute: DEV_RPM_LIMIT, keys });
+});
+
+app.post('/api/dev/keys', ipRateLimiter, async (req, res) => {
+    const token = extractBearerToken(req);
+    if (!token || token === 'nora_mock_token') return res.status(401).json({ error: 'Sign in with Discord to create an API key.' });
+    const user = await getDiscordUser(token).catch(() => null);
+    if (!user || !user.id) return res.status(401).json({ error: 'Invalid Discord session.' });
+
+    const list = readDevApiKeys();
+    const activeOwned = list.filter(k => k.ownerId === user.id && !k.revoked);
+    if (activeOwned.length >= 3) {
+        return res.status(400).json({ error: 'Maximum of 3 active developer keys per account. Revoke an existing key first.' });
+    }
+    const label = String(req.body?.label || 'Community App Key').trim().slice(0, 64) || 'Community App Key';
+    const rawScopes = Array.isArray(req.body?.scopes) ? req.body.scopes : ['stats:read', 'commands:read', 'leaderboard:read'];
+    const scopes = rawScopes.filter(s => ALLOWED_DEV_SCOPES.includes(String(s)));
+    if (scopes.length === 0) scopes.push('stats:read');
+
+    const rawSecret = 'nora_dev_' + crypto.randomBytes(24).toString('hex');
+    const record = {
+        id: 'dkey_' + crypto.randomBytes(6).toString('hex'),
+        ownerId: user.id,
+        ownerUsername: user.username || user.id,
+        label,
+        prefix: rawSecret.slice(0, 15) + '…',
+        keyHash: hashDevKey(rawSecret),
+        scopes,
+        requestCount: 0,
+        revoked: false,
+        createdAt: new Date().toISOString(),
+        lastUsedAt: null
+    };
+    list.push(record);
+    writeDevApiKeys(list);
+    return res.status(201).json({
+        success: true,
+        apiKey: rawSecret,
+        notice: 'Store this key securely now — it is hashed with SHA-256 and cannot be displayed again.',
+        key: {
+            id: record.id,
+            label: record.label,
+            prefix: record.prefix,
+            scopes: record.scopes,
+            createdAt: record.createdAt
+        }
+    });
+});
+
+app.delete('/api/dev/keys/:id', ipRateLimiter, async (req, res) => {
+    const token = extractBearerToken(req);
+    if (!token || token === 'nora_mock_token') return res.status(401).json({ error: 'Unauthorized' });
+    const user = await getDiscordUser(token).catch(() => null);
+    if (!user || !user.id) return res.status(401).json({ error: 'Invalid session' });
+
+    const list = readDevApiKeys();
+    const rec = list.find(k => k.id === req.params.id && k.ownerId === user.id && !k.revoked);
+    if (!rec) return res.status(404).json({ error: 'Key not found.' });
+    rec.revoked = true;
+    rec.revokedAt = new Date().toISOString();
+    writeDevApiKeys(list);
+    return res.json({ success: true, revokedId: rec.id });
+});
+
+// Permitted v1 Community Developer Endpoints
+app.get('/api/v1/stats', requireDevApiScope('stats:read'), async (req, res) => {
+    try {
+        const commands = getLiveCommandCatalog();
+        const stats = (typeof statusRouter !== 'undefined' && typeof statusRouter.getPublicStatsSnapshot === 'function')
+            ? await statusRouter.getPublicStatsSnapshot(null)
+            : { servers: client?.guilds?.cache?.size || 0, members: 0, pingMs: client?.ws?.ping || null, status: 'online' };
+        return res.json({
+            success: true,
+            version: 'v1',
+            bot: 'Nora',
+            coreVersion: '5.0.0-rc.3',
+            communityManagerVersion: '0.10.0-beta',
+            servers: stats.servers || 0,
+            members: stats.members || 0,
+            commands: commands.length,
+            languages: 11,
+            pingMs: stats.pingMs ?? null,
+            status: stats.status || 'online',
+            updatedAt: new Date().toISOString()
+        });
+    } catch (e) {
+        return res.status(500).json({ error: 'Failed to read live stats.' });
+    }
+});
+
+app.get('/api/v1/commands', requireDevApiScope('commands:read'), (req, res) => {
+    const category = String(req.query.category || '').trim().toLowerCase();
+    let commands = getLiveCommandCatalog();
+    if (category && category !== 'all') {
+        commands = commands.filter(c => String(c.category || '').toLowerCase() === category);
+    }
+    return res.json({
+        success: true,
+        version: 'v1',
+        count: commands.length,
+        commands
+    });
+});
+
+app.get('/api/v1/games/leaderboard', requireDevApiScope('leaderboard:read'), async (req, res) => {
+    try {
+        const summary = (typeof arcadeRouter !== 'undefined' && typeof arcadeRouter.getSummary === 'function')
+            ? await arcadeRouter.getSummary()
+            : { topLeaders: [], totalScores: 0 };
+        return res.json({
+            success: true,
+            version: 'v1',
+            totalScores: summary.totalScores || 0,
+            topLeaders: summary.topLeaders || []
+        });
+    } catch (e) {
+        return res.status(500).json({ error: 'Failed to load leaderboard summary.' });
+    }
+});
+
+app.get('/api/v1/guilds/:guildId/summary', requireDevApiScope('guild:summary'), async (req, res) => {
+    try {
+        const guildId = String(req.params.guildId || '').trim();
+        if (!/^\d{17,22}$/.test(guildId)) {
+            return res.status(400).json({ error: 'Invalid Discord guild ID.' });
+        }
+        const guild = client && client.guilds && client.guilds.cache ? client.guilds.cache.get(guildId) : null;
+        if (!guild) {
+            return res.status(404).json({ error: 'Guild not found or Nora is not in this server.' });
+        }
+        const ownerId = req.devKey.ownerId;
+        const member = guild.members.cache.get(ownerId) || await guild.members.fetch(ownerId).catch(() => null);
+        const isPermitted = guild.ownerId === ownerId ||
+            (member && member.permissions && (
+                member.permissions.has(PermissionFlagsBits.Administrator) ||
+                member.permissions.has(PermissionFlagsBits.ManageGuild)
+            ));
+        if (!isPermitted) {
+            return res.status(403).json({ error: 'Your Discord account does not have Administrator or Manage Server permission in this guild.' });
+        }
+        const GuildSettings = require('./database/models/GuildSettings');
+        const settings = await GuildSettings.findOne({ where: { guildId } }).catch(() => null);
+        return res.json({
+            success: true,
+            version: 'v1',
+            guild: {
+                id: guild.id,
+                name: guild.name,
+                memberCount: guild.memberCount,
+                preferredLocale: guild.preferredLocale || 'en-US',
+                modules: {
+                    automod: Boolean(settings?.antiSpam || settings?.bannedWords),
+                    antiRaid: Boolean(settings?.antiRaidEnabled),
+                    leveling: Boolean(settings?.levelingEnabled !== false),
+                    welcome: Boolean(settings?.welcomeChannelId),
+                    robloxSync: Boolean(settings?.robloxGroupId)
+                }
+            }
+        });
+    } catch (e) {
+        return res.status(500).json({ error: 'Failed to fetch permitted guild summary.' });
+    }
+});
+
 
 // Serve Service Worker & PWA Manifest at root paths
 app.get('/sw.js', (req, res) => {

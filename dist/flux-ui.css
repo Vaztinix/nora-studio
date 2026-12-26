@@ -1,7 +1,7 @@
 /* ==========================================================================
    NORA 5.0 — LINEAR FLUX DESIGN SYSTEM
-   Engineered by Damien Adams (Vaztinix)
-   High-precision matte obsidian aesthetic with Electric Iris & Nora Ice accents
+   Engineered by Demi (LunarzLynz) & Nora Studio
+   High-precision matte obsidian aesthetic with customizable Flux accents & animations
    ========================================================================== */
 
 :root {
@@ -1577,4 +1577,260 @@ html, body {
     grid-template-columns: 1fr 1fr !important;
     gap: 20px !important;
   }
+}
+
+/* ==========================================================================
+   FLUX UI 5.6 — BUILT-IN SMOOTH ANIMATIONS & SITE-WIDE CUSTOMIZATION
+   ========================================================================== */
+:root {
+  --nora-anim-duration: 0.34s;
+  --nora-anim-fast: 0.16s;
+  --nora-font-scale: 1;
+}
+
+/* Accent Color Presets */
+html[data-flux-accent="indigo"]  { --nora-iris: #5e6ad2; --nora-iris-hover: #6c78e0; --nora-iris-soft: rgba(94, 106, 210, 0.16); --nora-border-iris: rgba(94, 106, 210, 0.45); }
+html[data-flux-accent="sky"]     { --nora-iris: #38bdf8; --nora-iris-hover: #7dd3fc; --nora-iris-soft: rgba(56, 189, 248, 0.16); --nora-border-iris: rgba(56, 189, 248, 0.45); }
+html[data-flux-accent="emerald"] { --nora-iris: #34d399; --nora-iris-hover: #6ee7b7; --nora-iris-soft: rgba(52, 211, 153, 0.16); --nora-border-iris: rgba(52, 211, 153, 0.45); }
+html[data-flux-accent="violet"]  { --nora-iris: #a78bfa; --nora-iris-hover: #c4b5fd; --nora-iris-soft: rgba(167, 139, 250, 0.16); --nora-border-iris: rgba(167, 139, 250, 0.45); }
+html[data-flux-accent="amber"]   { --nora-iris: #f59e0b; --nora-iris-hover: #fbbf24; --nora-iris-soft: rgba(245, 158, 11, 0.16); --nora-border-iris: rgba(245, 158, 11, 0.45); }
+html[data-flux-accent="rose"]    { --nora-iris: #fb7185; --nora-iris-hover: #fda4af; --nora-iris-soft: rgba(251, 113, 133, 0.16); --nora-border-iris: rgba(251, 113, 133, 0.45); }
+
+/* Surface Contrast Presets */
+html[data-flux-surface="obsidian"] { --nora-bg: #08090a; --nora-bg-subtle: #0c0d10; --nora-surface: #0f1014; --nora-surface-2: #14161c; }
+html[data-flux-surface="onyx"]     { --nora-bg: #000000; --nora-bg-subtle: #050507; --nora-surface: #0a0b0e; --nora-surface-2: #111217; }
+html[data-flux-surface="slate"]    { --nora-bg: #0c1018; --nora-bg-subtle: #111622; --nora-surface: #151b29; --nora-surface-2: #1c2436; }
+
+/* Font Scale Presets */
+html[data-flux-font="sm"] { font-size: 15px; }
+html[data-flux-font="md"] { font-size: 16px; }
+html[data-flux-font="lg"] { font-size: 17.2px; }
+
+/* Compact Density Mode */
+html[data-flux-density="compact"] .linear-card { padding: 16px !important; }
+html[data-flux-density="compact"] .docs-section,
+html[data-flux-density="compact"] .legal-section { padding-bottom: 20px; margin-bottom: 20px; }
+
+/* Motion Speed Controls */
+html[data-flux-motion="snappy"] { --nora-anim-duration: 0.16s; --nora-anim-fast: 0.09s; }
+html[data-flux-motion="reduced"] *,
+html[data-flux-motion="reduced"] *::before,
+html[data-flux-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* Built-In GPU-Composited Flux Animations (Zero Layout Thrash) */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity var(--nora-anim-duration) var(--nora-ease), transform var(--nora-anim-duration) var(--nora-ease);
+  will-change: opacity, transform;
+}
+[data-reveal].revealed,
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.linear-card {
+  transition: transform var(--nora-anim-fast) var(--nora-ease), border-color var(--nora-anim-fast) ease, box-shadow var(--nora-anim-fast) ease;
+}
+.linear-card:hover {
+  border-color: var(--nora-border-strong);
+  transform: translate3d(0, -2px, 0);
+}
+
+.linear-btn,
+.cmd-filter-pill,
+.flux-pill-btn {
+  transition: transform var(--nora-anim-fast) var(--nora-ease), background var(--nora-anim-fast) ease, border-color var(--nora-anim-fast) ease, color var(--nora-anim-fast) ease;
+}
+.linear-btn:active,
+.cmd-filter-pill:active,
+.flux-pill-btn:active {
+  transform: scale(0.97);
+}
+
+@keyframes noraFluxFadeIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.985); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes noraFluxPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(76, 183, 130, 0.45); }
+  50%      { box-shadow: 0 0 0 6px rgba(76, 183, 130, 0); }
+}
+.flux-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--nora-green);
+  animation: noraFluxPulse 2.2s infinite;
+}
+
+/* Site-Wide Flux Customizer Trigger & Drawer */
+.flux-customize-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 7px;
+  background: var(--nora-surface);
+  border: 1px solid var(--nora-border-strong);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.flux-customize-trigger:hover {
+  border-color: var(--nora-iris);
+  color: #ffffff;
+  background: var(--nora-surface-2);
+}
+
+#nora-flux-customizer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  background: rgba(4, 5, 8, 0.72);
+  backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+#nora-flux-customizer-backdrop.open {
+  display: flex;
+}
+.nora-flux-customizer-card {
+  width: 100%;
+  max-width: 480px;
+  background: var(--nora-surface);
+  border: 1px solid var(--nora-border-strong);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+  animation: noraFluxFadeIn var(--nora-anim-duration) var(--nora-ease);
+}
+.flux-cust-group {
+  margin-top: 16px;
+}
+.flux-cust-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--nora-text-secondary);
+  margin-bottom: 8px;
+  display: block;
+}
+.flux-swatch-row,
+.flux-seg-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.flux-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--nora-border);
+  background: var(--nora-bg-subtle);
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.flux-swatch.active {
+  border-color: var(--nora-iris);
+  background: var(--nora-iris-soft);
+  color: #ffffff;
+}
+.flux-swatch-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.flux-seg-btn {
+  flex: 1;
+  min-width: 84px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--nora-border);
+  background: var(--nora-bg-subtle);
+  color: #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.flux-seg-btn.active {
+  border-color: var(--nora-iris);
+  background: var(--nora-iris-soft);
+  color: #ffffff;
+}
+
+/* Tester Stage Tabs & Stress Test Lab */
+.nora-ts-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.nora-ts-tab {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  color: #9ca3af;
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nora-ts-tab.active {
+  background: rgba(94, 106, 210, 0.22);
+  border-color: rgba(129, 140, 248, 0.5);
+  color: #ffffff;
+}
+.nora-ts-stress-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.nora-ts-metric {
+  background: rgba(8, 10, 14, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 7px 9px;
+}
+.nora-ts-metric span {
+  display: block;
+  font-size: 0.66rem;
+  color: #8a8f98;
+}
+.nora-ts-metric strong {
+  font-family: var(--nora-font-mono);
+  font-size: 0.82rem;
+  color: #f7f8f8;
+}
+.nora-ts-stress-log {
+  font-family: var(--nora-font-mono);
+  font-size: 0.7rem;
+  line-height: 1.45;
+  background: #06070a;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 8px;
+  color: #cbd5e1;
+  max-height: 120px;
+  overflow-y: auto;
+  white-space: pre-wrap;
 }
