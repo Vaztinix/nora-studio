@@ -1890,11 +1890,14 @@ app.get('/api/public/fun', ipRateLimiter, async (req, res) => {
             winterModeAvailable: false,
             gamesUrl: 'https://vaztinix.dev/games',
             gamesCatalog: [
-                { id: '2048', name: '2048 Neon Merge' },
+                { id: 'overdrive', name: 'Nora Overdrive' },
+                { id: 'blocks', name: 'Neon Stacker' },
+                { id: 'breaker', name: 'Meteor Breaker' },
+                { id: '2048', name: '2048 Merge' },
                 { id: 'snake', name: 'Cyber Serpent' },
-                { id: 'memory', name: 'Frost Memory Match' },
-                { id: 'reflex', name: 'Reflex & Aim Blitz' },
-                { id: 'overdrive', name: 'Nora Overdrive' }
+                { id: 'pulse', name: 'Pulse Rhythm' },
+                { id: 'reflex', name: 'Reflex Blitz' },
+                { id: 'memory', name: 'Frost Memory' }
             ],
             topGameLeaders,
             totalGameScoresRecorded,

@@ -8,11 +8,14 @@ const gamesLeaderboardPath = path.join(__dirname, '..', '..', '..', 'gamesLeader
 const legacyLeaderboardPath = path.join(__dirname, '..', '..', '..', 'arcadeLeaderboard.json');
 
 const GAME_CATALOG = {
-    '2048': { id: '2048', name: '2048 Neon Merge', unit: 'pts', maxScore: 500000, controls: 'Arrow Keys / WASD / Swipe' },
+    'overdrive': { id: 'overdrive', name: 'Nora Overdrive', unit: 'pts', maxScore: 500000, controls: 'WASD / Mouse / Touch Drag + EMP' },
+    'blocks': { id: 'blocks', name: 'Neon Stacker', unit: 'pts', maxScore: 500000, controls: 'Arrows / WASD / Space / Touch Pad' },
+    'breaker': { id: 'breaker', name: 'Meteor Breaker', unit: 'pts', maxScore: 250000, controls: 'Mouse / Arrows / Touch Drag' },
+    '2048': { id: '2048', name: '2048 Merge', unit: 'pts', maxScore: 500000, controls: 'Arrow Keys / WASD / Swipe' },
     'snake': { id: 'snake', name: 'Cyber Serpent', unit: 'pts', maxScore: 100000, controls: 'Arrow Keys / WASD / D-Pad & Swipe' },
-    'memory': { id: 'memory', name: 'Frost Memory Match', unit: 'pts', maxScore: 50000, controls: 'Click / Tap Cards' },
-    'reflex': { id: 'reflex', name: 'Reflex & Aim Blitz', unit: 'pts', maxScore: 100000, controls: 'Click / Tap Targets' },
-    'overdrive': { id: 'overdrive', name: 'Nora Overdrive', unit: 'pts', maxScore: 500000, controls: 'WASD / Mouse / Touch Drag' }
+    'pulse': { id: 'pulse', name: 'Pulse Rhythm', unit: 'pts', maxScore: 100000, controls: '1-4 / Click / Tap Pads' },
+    'reflex': { id: 'reflex', name: 'Reflex Blitz', unit: 'pts', maxScore: 100000, controls: 'Click / Tap Targets' },
+    'memory': { id: 'memory', name: 'Frost Memory', unit: 'pts', maxScore: 50000, controls: 'Click / Tap Cards' }
 };
 
 let leaderboardCache = [];
@@ -21,17 +24,17 @@ let isLoaded = false;
 function buildDefaultSeedEntries() {
     const nowIso = new Date().toISOString();
     return [
-        { game: '2048', id: '1214048435632603137', username: 'Vaz', avatar: null, score: 12480, device: 'pc', meta: { maxTile: 1024, moves: 412 }, date: nowIso },
+        { game: 'overdrive', id: '1214048435632603137', username: 'Demi', avatar: null, score: 28540, device: 'pc', wave: 14, maxCombo: 42, crystals: 185, meta: { wave: 14, maxCombo: 42 }, date: nowIso },
+        { game: 'overdrive', id: 'guest_1', username: 'CyberPilot_X', avatar: null, score: 16400, device: 'mobile', wave: 8, maxCombo: 24, crystals: 98, meta: { wave: 8, maxCombo: 24 }, date: nowIso },
+        { game: 'blocks', id: '1214048435632603137', username: 'Demi', avatar: null, score: 18400, device: 'pc', meta: { lines: 42, level: 5 }, date: nowIso },
+        { game: 'breaker', id: '1366229304257544213', username: 'strwberry', avatar: null, score: 14200, device: 'mobile', meta: { stage: 3, bricks: 94 }, date: nowIso },
+        { game: '2048', id: '1214048435632603137', username: 'Demi', avatar: null, score: 12480, device: 'pc', meta: { maxTile: 1024, moves: 412 }, date: nowIso },
         { game: '2048', id: '1366229304257544213', username: 'strwberry', avatar: null, score: 9640, device: 'mobile', meta: { maxTile: 512, moves: 348 }, date: nowIso },
-        { game: 'snake', id: '1214048435632603137', username: 'Vaz', avatar: null, score: 3420, device: 'pc', meta: { apples: 31, maxLen: 34 }, date: nowIso },
+        { game: 'snake', id: '1214048435632603137', username: 'Demi', avatar: null, score: 3420, device: 'pc', meta: { apples: 31, maxLen: 34 }, date: nowIso },
         { game: 'snake', id: 'guest_serpent', username: 'TheCasualEnderman', avatar: null, score: 2680, device: 'pc', meta: { apples: 24, maxLen: 27 }, date: nowIso },
-        { game: 'memory', id: '1366229304257544213', username: 'strwberry', avatar: null, score: 2450, device: 'mobile', meta: { moves: 13, timeSec: 28 }, date: nowIso },
-        { game: 'memory', id: '1214048435632603137', username: 'Vaz', avatar: null, score: 2180, device: 'pc', meta: { moves: 15, timeSec: 34 }, date: nowIso },
-        { game: 'reflex', id: '1214048435632603137', username: 'Vaz', avatar: null, score: 6450, device: 'pc', meta: { hits: 46, avgMs: 268 }, date: nowIso },
-        { game: 'reflex', id: 'guest_reflex', username: 'solorads', avatar: null, score: 5120, device: 'mobile', meta: { hits: 38, avgMs: 312 }, date: nowIso },
-        { game: 'overdrive', id: '1214048435632603137', username: 'Vaz', avatar: null, score: 28540, device: 'pc', wave: 14, maxCombo: 42, crystals: 185, meta: { wave: 14, maxCombo: 42 }, date: nowIso },
-        { game: 'overdrive', id: '1366229304257544213', username: 'Demi', avatar: null, score: 21900, device: 'pc', wave: 11, maxCombo: 35, crystals: 140, meta: { wave: 11, maxCombo: 35 }, date: nowIso },
-        { game: 'overdrive', id: 'guest_1', username: 'CyberPilot_X', avatar: null, score: 16400, device: 'mobile', wave: 8, maxCombo: 24, crystals: 98, meta: { wave: 8, maxCombo: 24 }, date: nowIso }
+        { game: 'pulse', id: 'guest_pulse', username: 'solorads', avatar: null, score: 4800, device: 'mobile', meta: { round: 12 }, date: nowIso },
+        { game: 'reflex', id: '1214048435632603137', username: 'Demi', avatar: null, score: 6450, device: 'pc', meta: { hits: 46, avgMs: 268 }, date: nowIso },
+        { game: 'memory', id: '1366229304257544213', username: 'strwberry', avatar: null, score: 2450, device: 'mobile', meta: { moves: 13, timeSec: 28 }, date: nowIso }
     ];
 }
 

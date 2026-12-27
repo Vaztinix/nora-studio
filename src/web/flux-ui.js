@@ -2471,13 +2471,34 @@ window.applyDeviceSearchShortcuts = function() {
       btn.type = 'button';
       btn.id = 'nora-flux-cust-btn';
       btn.className = 'flux-customize-trigger';
-      btn.title = 'Customize Site Appearance & Animations';
-      btn.setAttribute('aria-label', 'Customize Flux UI');
-      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="cmdk-label">Theme</span>';
+      btn.title = 'Appearance & Motion Settings';
+      btn.setAttribute('aria-label', 'Appearance & Motion Settings');
+      btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
       btn.addEventListener('click', () => window.openNoraFluxCustomizer());
       const cmdkBtn = actions.querySelector('.linear-cmdk-trigger');
       if (cmdkBtn) actions.insertBefore(btn, cmdkBtn);
       else actions.insertBefore(btn, actions.firstChild);
+    }
+
+    // Dedicated Mobile-First Bottom Dock (rendered only on <= 768px via CSS)
+    if (document.body && !document.getElementById('nora-mobile-dock')) {
+      const p = (window.location.pathname || '/').toLowerCase();
+      if (!p.startsWith('/dashboard') && !p.startsWith('/owner')) {
+        const dock = document.createElement('nav');
+        dock.id = 'nora-mobile-dock';
+        dock.setAttribute('aria-label', 'Mobile Quick Navigation');
+        const items = [
+          { href: '/', label: 'Home', match: p === '/' || p === '/index.html', icon: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>' },
+          { href: '/docs', label: 'Docs', match: p.startsWith('/docs'), icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
+          { href: '/support', label: 'Support', match: p.startsWith('/support'), icon: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>' },
+          { href: '/status', label: 'Status', match: p.startsWith('/status'), icon: '<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>' },
+          { href: '/dashboard', label: 'Manage', match: p.startsWith('/dashboard'), icon: '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>' }
+        ];
+        dock.innerHTML = items.map(it =>
+          `<a href="${it.href}" class="${it.match ? 'active' : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${it.icon}</svg><span>${it.label}</span></a>`
+        ).join('');
+        document.body.appendChild(dock);
+      }
     }
   });
 })();

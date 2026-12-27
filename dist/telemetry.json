@@ -1,18 +1,18 @@
 {
   "serverCount": 101,
-  "memberCount": 14444,
+  "memberCount": 14443,
   "commandCount": 71,
-  "ping": 34,
-  "lastWorkingPing": 34,
+  "ping": 42,
+  "lastWorkingPing": 42,
   "systemStatus": "online",
   "statusText": "Online",
   "isOnline": true,
   "isBotDisabled": false,
-  "lastOnlineAt": "2026-12-26T23:36:29.196Z",
+  "lastOnlineAt": "2026-12-27T00:06:29.203Z",
   "offlineSince": null,
   "activeIncidentCode": null,
   "offlineReason": null,
   "recentIncidents": [],
-  "updatedAt": "2026-12-26T23:36:29.196Z",
+  "updatedAt": "2026-12-27T00:06:29.203Z",
   "nextUpdateInMs": 1800000
 }
