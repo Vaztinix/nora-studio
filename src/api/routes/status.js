@@ -32,8 +32,95 @@ function isTestIncidentRecord(inc) {
     return false;
 }
 
+function formatDurationPrecise(totalSec) {
+    const s = Math.max(0, Math.round(Number(totalSec) || 0));
+    if (s < 60) return `${s}s`;
+    const d = Math.floor(s / 86400);
+    const h = Math.floor((s % 86400) / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (d > 0) return `${d}d ${h}h ${m}m`;
+    if (h > 0) return `${h}h ${m}m ${rem}s`;
+    return `${m}m ${rem}s`;
+}
+
+function describeAutoIncidentSituation(trigger, ctx = {}) {
+    const shard = ctx.shardId ?? 0;
+    const ping = ctx.lastWorkingPing || 24;
+    const code = ctx.closeCode;
+    switch (String(trigger || '')) {
+        case 'shardDisconnect': {
+            let reasonNote = 'Unexpected WebSocket disconnect from Discord Gateway.';
+            if (code === 1000 || code === 1001) reasonNote = 'Discord closed the gateway session for routine edge rotation.';
+            else if (code === 1006) reasonNote = 'Network transport dropped abruptly (close code 1006). Automatic reconnect in progress.';
+            else if (code >= 4000 && code <= 4009) reasonNote = `Discord gateway session reset (code ${code}). Re-identifying shard cleanly.`;
+            return {
+                title: `Discord Gateway Disconnected (Shard #${shard})`,
+                message: `${reasonNote}${ctx.closeReason ? ` Details: ${ctx.closeReason}.` : ''} Last healthy ping before drop: ${ping} ms.`
+            };
+        }
+        case 'shardError':
+            return {
+                title: `Gateway Transport Degradation (Shard #${shard})`,
+                message: `Socket transport error detected (${ctx.errorMessage || 'transient packet loss'}). Commands may briefly delay while Shard #${shard} stabilizes.`
+            };
+        case 'cold_reboot_gap':
+            return {
+                title: 'Bot Process Restart / Downtime Window',
+                message: `No gateway heartbeat was recorded after ${ctx.lastSeenStr || 'the previous checkpoint'}. Exact downtime duration is being tracked until reconnection.`
+            };
+        case 'process_shutdown':
+            return {
+                title: 'Scheduled Process Restart / Update Deployment',
+                message: `Nora shut down cleanly to apply an update or restart. Gateway and slash commands resume automatically once boot finishes.`
+            };
+        case 'web_only_standby':
+            return {
+                title: 'Gateway Standby Mode (Web Dashboard Active)',
+                message: `The Discord bot gateway is currently paused in standby while web routes remain online. Last recorded latency: ${ping} ms.`
+            };
+        case 'elevated_latency':
+        case 'high_latency': {
+            const lat = Number(ctx.latencyMs) || ping;
+            const severe = lat >= 500;
+            return {
+                title: severe ? `Severe Discord Gateway Latency (${lat} ms)` : `Elevated Gateway Latency (${lat} ms)`,
+                message: severe
+                    ? `Discord WebSocket latency spiked to ${lat} ms on Shard #${shard}. Slash command responses may feel noticeably delayed.`
+                    : `Gateway ping rose to ${lat} ms on Shard #${shard} (baseline ${ping} ms). Monitoring until latency returns to normal.`
+            };
+        }
+        case 'discord_rest_outage':
+            return {
+                title: 'Discord REST API Unreachable',
+                message: `Requests to Discord REST API (discord.com/api/v10) are failing or timing out. Command replies and role updates may be impacted until Discord recovers.`
+            };
+        case 'discord_rest_ratelimit':
+            return {
+                title: 'Discord API Rate-Limit / Slow Responses',
+                message: `Discord REST API responded slowly (${ctx.restLatencyMs || 0} ms) or returned HTTP 429 rate-limit signals. Requests are queued automatically.`
+            };
+        case 'db_health_error':
+            return {
+                title: 'Local Vault Database Error',
+                message: `Nora encountered a local SQLite read/write issue (${ctx.errorMessage || 'busy lock'}). Settings saves may retry momentarily.`
+            };
+        default:
+            return {
+                title: ctx.title || 'Service Status Change Detected',
+                message: ctx.message || `Automated monitor detected a status change on ${ctx.component || 'Nora Infrastructure'}.`
+            };
+    }
+}
+
 function sanitizePublicIncident(inc) {
     if (!inc || typeof inc !== 'object') return null;
+    const startMs = getIncidentSortTimestampMs(inc);
+    const computedDur = (inc.durationSeconds !== undefined && inc.durationSeconds !== null)
+        ? Number(inc.durationSeconds)
+        : (inc.isResolved && inc.resolvedAt && startMs
+            ? Math.max(0, Math.round((new Date(inc.resolvedAt).getTime() - startMs) / 1000))
+            : (!inc.isResolved && startMs ? Math.max(0, Math.round((Date.now() - startMs) / 1000)) : null));
     return {
         id: inc.id,
         incidentCode: inc.incidentCode,
@@ -41,11 +128,14 @@ function sanitizePublicIncident(inc) {
         message: inc.message,
         severity: inc.severity,
         component: inc.component,
+        trigger: inc.trigger || null,
+        shardId: inc.shardId ?? 0,
         isResolved: !!inc.isResolved,
         createdAt: inc.createdAt,
         startedAt: inc.startedAt || inc.createdAt,
         resolvedAt: inc.resolvedAt || null,
-        durationSeconds: inc.durationSeconds !== undefined ? inc.durationSeconds : null,
+        durationSeconds: computedDur,
+        durationFormatted: computedDur !== null ? formatDurationPrecise(computedDur) : null,
         resolutionNote: inc.resolutionNote || null,
         lastWorkingPingMs: inc.lastWorkingPingMs || null
     };
@@ -588,12 +678,18 @@ module.exports = function(client) {
                 if (!persistedSnapshot.offlineSince) persistedSnapshot.offlineSince = nowIso;
                 persistedSnapshot.mode = isBotDisabled ? 'web_only_offline' : 'gateway_disconnected';
                 recordLatency(0, false);
+                const sit = describeAutoIncidentSituation('shardDisconnect', {
+                    shardId: shardId || 0,
+                    closeCode: closeEvent?.code ?? null,
+                    closeReason: closeEvent?.reason || null,
+                    lastWorkingPing: lastKnownGoodPing
+                });
                 const inc = openAutoIncident({
                     trigger: 'shardDisconnect',
                     component: 'Discord Gateway',
                     severity: 'outage',
-                    title: `Discord Gateway Disconnected (Shard #${shardId || 0})`,
-                    message: `WebSocket closed with code ${closeEvent?.code ?? 'unknown'}${closeEvent?.reason ? ` (${closeEvent.reason})` : ''}. Last working latency: ${lastKnownGoodPing} ms.`,
+                    title: sit.title,
+                    message: sit.message,
                     closeCode: closeEvent?.code ?? null,
                     closeReason: closeEvent?.reason || null,
                     wsStatus: 'DISCONNECTED',
@@ -619,12 +715,17 @@ module.exports = function(client) {
 
         client.on('shardError', (err, shardId) => {
             try {
+                const sit = describeAutoIncidentSituation('shardError', {
+                    shardId: shardId || 0,
+                    errorMessage: err?.message || 'Unknown transport error',
+                    lastWorkingPing: lastKnownGoodPing
+                });
                 const inc = openAutoIncident({
                     trigger: 'shardError',
                     component: 'Discord Gateway',
                     severity: 'degraded',
-                    title: `Discord Gateway Socket Error (Shard #${shardId || 0})`,
-                    message: `Shard socket error detected: ${err?.message || 'Unknown transport error'}. Last working ping: ${lastKnownGoodPing} ms.`,
+                    title: sit.title,
+                    message: sit.message,
                     wsStatus: 'ERROR',
                     shardId: shardId || 0,
                     source: 'Gateway Event'
@@ -647,7 +748,7 @@ module.exports = function(client) {
                 recordLatency(wsPing, true);
                 resolveAutoIncidents(
                     inc => OFFLINE_GROUP_TRIGGERS.has(String(inc.trigger || '')) || String(inc.trigger || '') === 'shardError',
-                    (inc, durSec) => `Recovered via ${viaEvent} (Shard #${shardId || 0}, ${wsPing} ms ping) after ${formatDurationCompact(durSec)}.`,
+                    (inc, durSec) => `Service restored via ${viaEvent} on Shard #${shardId || 0} (${wsPing} ms ping). Total incident duration: ${formatDurationPrecise(durSec)}.`,
                     nowIso
                 );
                 persistSnapshotToDisk(true);

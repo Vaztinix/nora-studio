@@ -113,16 +113,25 @@ body {
   outline-offset: 2px;
 }
 
-/* ===== LINEAR TOP NAVIGATION BAR ===== */
+/* ===== FULL-WIDTH EDGE-TO-EDGE TOP NAVIGATION BAR ===== */
 .linear-header {
-  position: sticky;
-  top: 0;
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
   z-index: 1000;
   height: 58px;
-  background: rgba(8, 9, 10, 0.78);
+  background: rgba(11, 12, 16, 0.94);
   backdrop-filter: blur(18px) saturate(160%);
   -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border-bottom: 1px solid var(--nora-border);
+  border-top: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-left: none !important;
+  border-right: none !important;
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 

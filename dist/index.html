@@ -4,16 +4,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Nora — One Fast Discord Bot for Moderation, Roblox Sync, Voice AI &amp; Privacy</title>
+  <title>Nora | Discord Moderation, Roblox Sync, Voice AI &amp; Server Tools</title>
   <meta name="description"
-    content="Replace five cluttered Discord bots with one fast, honest platform. Real moderation, adaptive slowmode, Roblox Open Cloud sync, Voice &amp; GIF-aware AI, 11 languages, and zero disk chat logs.">
+    content="Nora is a Discord bot built for moderation, adaptive slowmode, Roblox Open Cloud rank sync, Voice AI, 11 languages, and zero disk chat logs.">
   <meta name="author" content="Demi (LunarzLynz) &amp; Nora Studio">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://vaztinix.dev/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Nora — Stop Juggling Five Bots to Run One Discord Server">
+  <meta property="og:title" content="Nora | All-in-One Discord Bot Built for Real Servers">
   <meta property="og:description"
-    content="Moderation, adaptive slowmode, Roblox rank sync, Voice AI, 11 languages, and zero paywall traps — built by Demi (LunarzLynz) &amp; Nora Studio.">
+    content="Moderation, adaptive slowmode, Roblox Open Cloud sync, Voice AI, 11 languages, and free core safety tools.">
   <meta property="og:url" content="https://vaztinix.dev/">
   <meta property="og:image" content="https://vaztinix.dev/nora.png">
   <link rel="icon" type="image/png" href="/nora.png">
@@ -24,8 +24,8 @@
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.1/css/all.min.css">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.7">
-  <script src="/flux-ui.js?v=5.7" defer></script>
+  <link rel="stylesheet" href="/flux-ui.css?v=5.8">
+  <script src="/flux-ui.js?v=5.8" defer></script>
 
   <script type="application/ld+json">
   {
@@ -41,200 +41,200 @@
   </script>
 
   <style>
+    body {
+      background: #111214;
+      color: #f2f3f5;
+    }
+
     .home-wrap {
-      max-width: 1180px;
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 0 24px 96px;
+      padding: 0 24px 88px;
       position: relative;
       z-index: 2;
     }
 
-    /* Center-Aligned Hero Hook */
-    .hero-center {
-      text-align: center;
-      padding: 64px 0 42px;
-      max-width: 840px;
-      margin: 0 auto;
+    /* Grounded 2-Column Discord Developer Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      gap: 40px;
+      align-items: center;
+      padding: 58px 0 60px;
     }
 
-    .hero-eyebrow {
+    .hero-status-line {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: var(--nora-surface);
-      border: 1px solid var(--nora-border-strong);
-      font-size: 0.77rem;
-      font-weight: 600;
-      color: #cbd5e1;
-      margin-bottom: 20px;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: #b5bac1;
+      margin-bottom: 14px;
     }
 
     .hero-h1 {
-      font-size: clamp(2.15rem, 4.9vw, 3.65rem);
+      font-size: clamp(2rem, 4vw, 3.1rem);
       font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.07;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       color: #ffffff;
-      margin: 0 0 18px;
-    }
-
-    .hero-h1 .accent-word {
-      color: var(--nora-iris);
+      margin: 0 0 16px;
     }
 
     .hero-sub {
-      font-size: clamp(0.96rem, 1.5vw, 1.08rem);
-      color: var(--nora-text-secondary);
-      line-height: 1.66;
-      max-width: 670px;
-      margin: 0 auto 26px;
+      font-size: 1rem;
+      color: #b5bac1;
+      line-height: 1.65;
+      margin: 0 0 24px;
+      max-width: 520px;
     }
 
     .hero-cta-row {
       display: flex;
       align-items: center;
-      justify-content: center;
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 26px;
     }
 
-    .hero-live-strip {
+    .btn-discord {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 22px;
-      flex-wrap: wrap;
-      padding: 10px 20px;
-      border-radius: 12px;
-      background: rgba(15, 16, 20, 0.78);
-      border: 1px solid var(--nora-border);
-      font-size: 0.8rem;
-      color: var(--nora-text-secondary);
-    }
-    .hero-live-strip strong {
-      font-family: var(--nora-font-mono);
-      color: #ffffff;
-      font-weight: 700;
-      margin-right: 4px;
-    }
-
-    /* Custom CSS/HTML Discord Client Graphic (Zero Raster Images) */
-    .dc-stage-frame {
-      margin: 34px auto 0;
-      max-width: 1020px;
-      border-radius: 18px;
-      background: #111216;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.62);
-      overflow: hidden;
-      text-align: left;
-    }
-
-    .dc-titlebar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 16px;
-      background: #0c0d11;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 0.76rem;
-      color: #9ca3af;
-    }
-    .dc-dots { display: flex; gap: 6px; }
-    .dc-dots span { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
-
-    .dc-shell {
-      display: grid;
-      grid-template-columns: 210px minmax(0, 1fr);
-      min-height: 365px;
-    }
-
-    .dc-channels {
-      background: #16181e;
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 14px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .dc-cat-label {
-      font-size: 0.66rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #6b7280;
-      padding: 4px 8px 6px;
-    }
-
-    .dc-ch-btn {
-      display: flex;
-      align-items: center;
       gap: 8px;
-      width: 100%;
-      padding: 8px 10px;
+      padding: 11px 18px;
       border-radius: 8px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #9ca3af;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: left;
-      transition: background 0.14s ease, color 0.14s ease;
-    }
-    .dc-ch-btn:hover { background: rgba(255, 255, 255, 0.04); color: #e5e7eb; }
-    .dc-ch-btn.active {
-      background: var(--nora-iris-soft);
-      border-color: var(--nora-border-iris);
+      background: #5865f2;
+      border: 1px solid #6974f5;
       color: #ffffff;
+      font-size: 0.9rem;
       font-weight: 600;
+      text-decoration: none;
+      transition: background 0.14s ease, transform 0.12s ease;
     }
-    .dc-ch-hash { color: #6b7280; font-family: var(--nora-font-mono); font-weight: 700; }
-    .dc-ch-btn.active .dc-ch-hash { color: var(--nora-iris); }
+    .btn-discord:hover { background: #4752c4; }
+    .btn-discord:active { transform: scale(0.98); }
 
-    .dc-chat-pane {
-      padding: 18px 22px 20px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-      background: #1b1d24;
-    }
-
-    .dc-slash-pill {
+    .btn-neutral {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
-      font-family: var(--nora-font-mono);
-      font-size: 0.77rem;
-      color: #cbd5e1;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
+      padding: 11px 18px;
+      border-radius: 8px;
+      background: #2b2d31;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f2f3f5;
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
     }
-    .dc-slash-cmd {
+    .btn-neutral:hover { background: #35373c; border-color: rgba(255, 255, 255, 0.18); }
+
+    .hero-stats-row {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .hero-stat strong {
+      display: block;
+      font-family: var(--nora-font-mono);
+      font-size: 1.05rem;
       color: #ffffff;
-      background: rgba(94, 106, 210, 0.24);
-      border: 1px solid var(--nora-border-iris);
-      padding: 2px 8px;
-      border-radius: 6px;
+    }
+    .hero-stat span {
+      font-size: 0.78rem;
+      color: #949ba4;
+    }
+
+    /* Authentic Discord App Window (Pure CSS/HTML, Zero Images) */
+    .dc-window {
+      border-radius: 12px;
+      background: #1e1f22;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.48);
+    }
+
+    .dc-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: #1a1b1e;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+      color: #dbdee1;
       font-weight: 600;
     }
 
-    .dc-msg-row {
+    .dc-tab-bar {
       display: flex;
-      gap: 13px;
+      gap: 4px;
+      padding: 8px 10px;
+      background: #232428;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .dc-tab-btn {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #949ba4;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .dc-tab-btn:hover { background: rgba(255, 255, 255, 0.05); color: #dbdee1; }
+    .dc-tab-btn.active { background: #35373c; color: #ffffff; }
+
+    .dc-body {
+      padding: 18px;
+      background: #313338;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .dc-cmd-line {
+      font-size: 0.78rem;
+      color: #b5bac1;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dc-cmd-pill {
+      font-family: var(--nora-font-mono);
+      font-size: 0.75rem;
+      background: rgba(88, 101, 242, 0.25);
+      color: #c9cdfb;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .dc-msg {
+      display: flex;
+      gap: 12px;
       align-items: flex-start;
     }
-    .dc-avatar {
+    .dc-pfp {
       width: 38px;
       height: 38px;
       border-radius: 50%;
-      background: var(--nora-iris);
-      color: #fff;
+      background: #5865f2;
+      color: #ffffff;
       font-weight: 800;
       font-size: 0.92rem;
       display: flex;
@@ -242,396 +242,272 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .dc-bot-tag {
+    .dc-app-badge {
       font-size: 0.62rem;
       font-weight: 700;
-      text-transform: uppercase;
       background: #5865f2;
-      color: #fff;
+      color: #ffffff;
       padding: 1px 5px;
-      border-radius: 4px;
-      letter-spacing: 0.04em;
+      border-radius: 3px;
+      vertical-align: middle;
     }
 
     .dc-embed {
-      margin-top: 8px;
-      background: #23262f;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-left: 3.5px solid var(--nora-iris);
-      border-radius: 10px;
-      padding: 14px 16px;
-      max-width: 600px;
+      margin-top: 7px;
+      background: #2b2d31;
+      border-left: 4px solid #5865f2;
+      border-radius: 4px;
+      padding: 12px 14px;
     }
     .dc-embed-title {
-      font-size: 0.94rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #ffffff;
       margin-bottom: 5px;
     }
-    .dc-embed-desc {
-      font-size: 0.84rem;
-      color: #d1d5db;
-      line-height: 1.55;
-      margin: 0 0 10px;
+    .dc-embed-text {
+      font-size: 0.85rem;
+      color: #dbdee1;
+      line-height: 1.5;
+      margin: 0 0 9px;
     }
-    .dc-fields {
+    .dc-embed-fields {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
-      margin-top: 8px;
     }
-    .dc-field-k {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #9ca3af;
-      margin-bottom: 2px;
-    }
-    .dc-field-v {
-      font-size: 0.81rem;
-      color: #f3f4f6;
-      font-family: var(--nora-font-mono);
-    }
-    .dc-btn-row {
+    .dc-fk { font-size: 0.72rem; font-weight: 700; color: #b5bac1; margin-bottom: 2px; }
+    .dc-fv { font-size: 0.82rem; color: #f2f3f5; font-family: var(--nora-font-mono); }
+
+    .dc-buttons {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
       margin-top: 10px;
     }
-    .dc-action-btn {
+    .dc-btn {
       padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 0.76rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
       font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: #2e323e;
-      color: #f3f4f6;
-      cursor: default;
+      background: #4e5058;
+      color: #ffffff;
     }
-    .dc-action-btn.primary { background: #5865f2; border-color: #5865f2; color: #fff; }
-    .dc-action-btn.danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.42); color: #fecaca; }
-    .dc-action-btn.success { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.4); color: #a7f3d0; }
+    .dc-btn.blurple { background: #5865f2; }
+    .dc-btn.red { background: #da373c; }
+    .dc-btn.green { background: #248046; }
 
-    .dc-composer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      border-radius: 9px;
-      background: #262933;
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.8rem;
-      color: #8a8f98;
+    .dc-input-bar {
+      background: #383a40;
+      border-radius: 8px;
+      padding: 9px 12px;
       font-family: var(--nora-font-mono);
+      font-size: 0.78rem;
+      color: #b5bac1;
     }
 
-    /* Alternating Left-Aligned & Center-Aligned Sections */
-    .home-section {
-      padding: 68px 0;
-      border-top: 1px solid var(--nora-border);
+    /* Sections */
+    .home-sec {
+      padding: 60px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .split-grid {
+    .split-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
       gap: 44px;
       align-items: center;
     }
-    .split-grid.flip {
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    }
-
-    .sec-kicker {
-      font-family: var(--nora-font-mono);
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--nora-iris);
-      margin-bottom: 10px;
-      display: block;
-    }
 
     .sec-h2 {
-      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-size: clamp(1.5rem, 2.8vw, 2.05rem);
       font-weight: 750;
-      letter-spacing: -0.03em;
-      line-height: 1.15;
+      letter-spacing: -0.025em;
       color: #ffffff;
-      margin: 0 0 14px;
+      margin: 0 0 12px;
+      line-height: 1.18;
     }
 
     .sec-p {
       font-size: 0.96rem;
-      color: var(--nora-text-secondary);
-      line-height: 1.68;
+      color: #b5bac1;
+      line-height: 1.65;
       margin: 0 0 18px;
     }
 
-    .point-list {
+    .clean-list {
       list-style: none;
       padding: 0;
       margin: 0 0 22px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
-    .point-list li {
+    .clean-list li {
+      font-size: 0.92rem;
+      color: #dbdee1;
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      font-size: 0.9rem;
-      color: #d1d5db;
       line-height: 1.5;
     }
-    .point-list i {
-      color: var(--nora-iris);
-      margin-top: 4px;
-      font-size: 0.82rem;
+    .clean-list i { color: #5865f2; margin-top: 4px; font-size: 0.85rem; }
+
+    .panel-box {
+      background: #1e1f22;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 18px;
     }
 
-    /* Pure CSS Graphic Panels for Splits */
-    .graphic-board {
-      background: #13151b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45);
-    }
-
-    .meter-bars {
+    .slowmode-bars {
       display: flex;
       align-items: flex-end;
       gap: 6px;
-      height: 54px;
-      margin: 12px 0;
+      height: 52px;
       padding: 8px 10px;
-      border-radius: 10px;
-      background: #0b0c10;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      background: #111214;
+      margin: 10px 0 12px;
     }
-    .meter-bars span {
+    .slowmode-bars span {
       flex: 1;
-      border-radius: 4px 4px 0 0;
-      background: rgba(94, 106, 210, 0.42);
+      border-radius: 3px 3px 0 0;
+      background: #3f4248;
     }
-    .meter-bars span.spike {
-      background: var(--nora-iris);
-    }
+    .slowmode-bars span.hi { background: #5865f2; }
 
-    /* Center-Aligned Differentiation Grid */
-    .center-header {
+    /* Center Band */
+    .center-head {
       text-align: center;
-      max-width: 700px;
-      margin: 0 auto 34px;
+      max-width: 640px;
+      margin: 0 auto 30px;
     }
 
-    .diff-grid {
+    .four-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
     }
-    .diff-card {
-      background: var(--nora-surface);
-      border: 1px solid var(--nora-border);
-      border-radius: 14px;
-      padding: 20px;
-      text-align: left;
-      transition: transform 0.18s var(--nora-ease), border-color 0.18s ease;
+    .info-tile {
+      background: #1e1f22;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 18px;
     }
-    .diff-card:hover {
-      border-color: var(--nora-border-strong);
-      transform: translateY(-2px);
-    }
-    .diff-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      background: var(--nora-iris-soft);
-      border: 1px solid var(--nora-border-iris);
-      color: var(--nora-iris);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-      font-size: 0.88rem;
-    }
-    .diff-card h3 {
+    .info-tile h3 {
       margin: 0 0 6px;
       font-size: 0.96rem;
-      color: #fff;
+      color: #ffffff;
     }
-    .diff-card p {
+    .info-tile p {
       margin: 0;
-      font-size: 0.84rem;
-      color: var(--nora-text-secondary);
-      line-height: 1.56;
+      font-size: 0.85rem;
+      color: #b5bac1;
+      line-height: 1.55;
     }
 
     /* Command Explorer */
-    .cmd-toolbar {
+    .cmd-bar {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
-    .cmd-search {
+    .cmd-input {
       flex: 1;
       min-width: 220px;
-      background: var(--nora-bg-subtle);
-      border: 1px solid var(--nora-border-strong);
-      border-radius: 9px;
-      color: #fff;
-      padding: 10px 14px;
+      background: #1e1f22;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #ffffff;
+      padding: 10px 13px;
       font-size: 0.88rem;
       outline: none;
     }
-    .cmd-search:focus { border-color: var(--nora-iris); }
-    .cmd-pills {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .cmd-pill {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--nora-border);
-      background: var(--nora-surface);
-      color: #9ca3af;
-      font-size: 0.78rem;
+    .cmd-input:focus { border-color: #5865f2; }
+
+    .cmd-cats { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cmd-cat-btn {
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: #1e1f22;
+      color: #b5bac1;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .cmd-pill.active {
-      background: var(--nora-iris-soft);
-      border-color: var(--nora-border-iris);
-      color: #fff;
-    }
-    .cmd-grid {
+    .cmd-cat-btn.active { background: #5865f2; border-color: #5865f2; color: #ffffff; }
+
+    .cmd-list {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 10px;
     }
-    .cmd-item {
-      background: var(--nora-surface);
-      border: 1px solid var(--nora-border);
-      border-radius: 11px;
+    .cmd-card {
+      background: #1e1f22;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 9px;
       padding: 12px 14px;
       cursor: pointer;
-      transition: border-color 0.14s ease, transform 0.14s ease;
     }
-    .cmd-item:hover { border-color: var(--nora-border-iris); transform: translateY(-1px); }
-    .cmd-item-head {
+    .cmd-card:hover { border-color: rgba(255, 255, 255, 0.2); }
+    .cmd-card-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
       margin-bottom: 4px;
     }
-    .cmd-name { font-family: var(--nora-font-mono); font-size: 0.86rem; font-weight: 700; color: #fff; }
-    .cmd-cat { font-family: var(--nora-font-mono); font-size: 0.67rem; color: var(--nora-iris); text-transform: uppercase; }
-    .cmd-desc { font-size: 0.79rem; color: var(--nora-text-secondary); line-height: 1.45; margin: 0; }
+    .cmd-card-name { font-family: var(--nora-font-mono); font-size: 0.88rem; font-weight: 700; color: #ffffff; }
+    .cmd-card-tag { font-family: var(--nora-font-mono); font-size: 0.68rem; color: #949ba4; text-transform: uppercase; }
+    .cmd-card p { margin: 0; font-size: 0.81rem; color: #b5bac1; line-height: 1.45; }
 
-    /* Support & Destinations Grid */
-    .dest-grid {
+    /* Links Grid */
+    .links-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
-    .dest-card {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 20px;
-      border-radius: 14px;
-      background: var(--nora-surface);
-      border: 1px solid var(--nora-border);
+    .link-box {
+      display: block;
+      padding: 18px;
+      border-radius: 10px;
+      background: #1e1f22;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       text-decoration: none;
-      color: #fff;
-      transition: border-color 0.16s ease, transform 0.16s var(--nora-ease);
+      color: #ffffff;
     }
-    .dest-card:hover {
-      border-color: var(--nora-border-iris);
-      transform: translateY(-2px);
-    }
-    .dest-card strong { font-size: 0.96rem; display: flex; align-items: center; justify-content: space-between; }
-    .dest-card p { margin: 0; font-size: 0.83rem; color: var(--nora-text-secondary); line-height: 1.55; }
+    .link-box:hover { border-color: rgba(255, 255, 255, 0.2); background: #232428; }
+    .link-box strong { display: block; font-size: 0.96rem; margin-bottom: 5px; }
+    .link-box p { margin: 0; font-size: 0.84rem; color: #b5bac1; line-height: 1.5; }
 
-    /* =====================================================================
-       REBUILT MOBILE-FIRST EXPERIENCE (<= 768px: Distinct Mobile UI Patterns)
-       ===================================================================== */
+    /* Mobile UI Overhaul */
     @media (max-width: 960px) {
-      .diff-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .cmd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .dest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .split-grid, .split-grid.flip { grid-template-columns: 1fr; gap: 26px; }
+      .hero-grid, .split-row { grid-template-columns: 1fr; gap: 28px; }
+      .four-grid, .cmd-list, .links-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-
     @media (max-width: 768px) {
-      .home-wrap { padding: 0 14px 42px; }
-      .hero-center { text-align: left; padding: 30px 0 22px; }
-      .hero-h1 { font-size: 2rem; line-height: 1.1; }
-      .hero-sub { margin: 0 0 20px; font-size: 0.94rem; }
-      .hero-cta-row { justify-content: stretch; flex-direction: column; align-items: stretch; }
-      .hero-cta-row .linear-btn { width: 100%; min-height: 46px; font-size: 0.92rem; }
-      .hero-live-strip {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px 14px;
-        width: 100%;
-        padding: 12px 14px;
-        text-align: left;
-      }
-
-      /* Mobile Discord Stage turns channel sidebar into swipeable top pill bar! */
-      .dc-shell { grid-template-columns: 1fr; min-height: auto; }
-      .dc-channels {
-        flex-direction: row;
-        overflow-x: auto;
-        border-right: none;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        padding: 10px;
-        gap: 6px;
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
-      }
-      .dc-cat-label { display: none; }
-      .dc-ch-btn {
-        width: auto;
-        flex: 0 0 auto;
-        white-space: nowrap;
-        padding: 8px 12px;
-        min-height: 38px;
-        scroll-snap-align: start;
-        background: rgba(255, 255, 255, 0.03);
-      }
-      .dc-chat-pane { padding: 14px; }
-      .dc-fields { grid-template-columns: 1fr; gap: 7px; }
-      .dc-avatar { width: 32px; height: 32px; font-size: 0.8rem; }
-
-      /* Mobile Horizontal Snap Swipe Cards for Pillars */
-      .diff-grid {
+      .home-wrap { padding: 0 14px 44px; }
+      .hero-grid { padding: 26px 0 32px; }
+      .hero-h1 { font-size: 1.85rem; }
+      .hero-cta-row { flex-direction: column; align-items: stretch; }
+      .btn-discord, .btn-neutral { width: 100%; min-height: 46px; }
+      .hero-stats-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+      .dc-embed-fields { grid-template-columns: 1fr; }
+      .four-grid {
         display: flex;
         overflow-x: auto;
         gap: 12px;
         padding-bottom: 6px;
         scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
       }
-      .diff-card { flex: 0 0 82%; scroll-snap-align: start; }
-
-      .cmd-pills {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        width: 100%;
-        padding-bottom: 4px;
-      }
-      .cmd-pill { flex: 0 0 auto; min-height: 38px; }
-      .cmd-grid { grid-template-columns: 1fr; }
-      .dest-grid { grid-template-columns: 1fr; }
-      .home-section { padding: 44px 0; }
-      .center-header { text-align: left; margin-bottom: 22px; }
+      .info-tile { flex: 0 0 82%; scroll-snap-align: start; }
+      .cmd-cats { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; }
+      .cmd-cat-btn { flex: 0 0 auto; min-height: 38px; }
+      .cmd-list, .links-grid { grid-template-columns: 1fr; }
+      .home-sec { padding: 40px 0; }
+      .center-head { text-align: left; }
     }
   </style>
 
@@ -641,9 +517,6 @@
 </head>
 
 <body>
-  <div class="linear-horizon" aria-hidden="true"></div>
-  <div class="linear-grid-mask" aria-hidden="true"></div>
-
   <header class="linear-header">
     <div class="linear-header-inner">
       <a href="/" class="linear-brand">
@@ -682,232 +555,214 @@
   </div>
 
   <main class="home-wrap">
-    <!-- CENTER-ALIGNED HOOK + INTERACTIVE PURE-CSS DISCORD CLIENT GRAPHIC -->
-    <section class="hero-center">
-      <div class="hero-eyebrow">
-        <span class="flux-live-dot"></span>
-        <span>Live across <span id="stat-servers-inline">101</span> Discord communities &bull; Zero paywall traps</span>
-      </div>
-      <h1 class="hero-h1">Stop juggling five bots just to keep <span class="accent-word">one server</span> running.</h1>
-      <p class="hero-sub">
-        Most Discord bots lock basic safety behind subscriptions, spam your channels with upsells, or force you to duct-tape five conflicting tools together. Nora combines smart moderation, adaptive slowmode, Roblox rank sync, Voice &amp; GIF-aware AI, tickets, and 11 languages in one fast bot — without keeping disk logs of your chats.
-      </p>
-      <div class="hero-cta-row">
-        <a href="/install" class="linear-btn linear-btn-primary"><i class="fab fa-discord"></i> Add Nora to Discord</a>
-        <a href="/dashboard" class="linear-btn" style="background:var(--nora-surface);border-color:var(--nora-border-strong);color:#fff;">Open Community Manager</a>
-        <a href="/docs" class="linear-btn" style="background:transparent;border-color:var(--nora-border);color:#cbd5e1;">Explore Docs</a>
-      </div>
-
-      <div class="hero-live-strip" aria-label="Live metrics">
-        <span><strong id="live-servers">101</strong>Servers</span>
-        <span><strong id="live-members">14,444</strong>Members</span>
-        <span><strong id="live-commands">71</strong>Commands</span>
-        <span><strong id="live-ping">32 ms</strong>Gateway</span>
-        <span><strong>11</strong>Languages</span>
-      </div>
-
-      <!-- PURE HTML/CSS INTERACTIVE DISCORD WORKSPACE GRAPHIC (NO RASTER IMAGES) -->
-      <div class="dc-stage-frame" data-reveal>
-        <div class="dc-titlebar">
-          <div class="dc-dots"><span></span><span></span><span></span></div>
-          <span id="dc-active-title" style="font-family:var(--nora-font-mono);color:#e2e8f0;">#mod-ops &mdash; Milo's World</span>
-          <span style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#34d399;">ONLINE</span>
+    <!-- HERO: LEFT CONTENT + RIGHT LIVE DISCORD MOCKUP -->
+    <section class="hero-grid">
+      <div>
+        <div class="hero-status-line">
+          <span class="flux-live-dot"></span>
+          <span>Online in <span id="stat-servers-inline">101</span> servers</span>
         </div>
-        <div class="dc-shell">
-          <aside class="dc-channels" aria-label="Interactive Discord channels">
-            <div class="dc-cat-label">Server Channels</div>
-            <button type="button" class="dc-ch-btn active" data-scene="mod" onclick="switchDiscordScene('mod')"><span class="dc-ch-hash">#</span>mod-ops</button>
-            <button type="button" class="dc-ch-btn" data-scene="slow" onclick="switchDiscordScene('slow')"><span class="dc-ch-hash">#</span>general-rush</button>
-            <button type="button" class="dc-ch-btn" data-scene="roblox" onclick="switchDiscordScene('roblox')"><span class="dc-ch-hash">#</span>roblox-verify</button>
-            <button type="button" class="dc-ch-btn" data-scene="ai" onclick="switchDiscordScene('ai')"><span class="dc-ch-hash">#</span>nora-voice-ai</button>
-            <button type="button" class="dc-ch-btn" data-scene="privacy" onclick="switchDiscordScene('privacy')"><span class="dc-ch-hash">#</span>my-data</button>
-          </aside>
-          <div class="dc-chat-pane">
-            <div id="dc-scene-output"></div>
-            <div class="dc-composer">
-              <span id="dc-composer-text">/warn user:@Sparky reason:"Spamming invite links"</span>
-              <span style="font-size:0.7rem;color:#6b7280;">Slash &amp; @Nora</span>
-            </div>
-          </div>
+        <h1 class="hero-h1">Moderation, Roblox sync, and server tools in one Discord bot.</h1>
+        <p class="hero-sub">
+          Run your server without adding five separate bots or paying monthly just to unlock basic moderation. Nora handles cases, adaptive slowmode, Roblox Open Cloud roles, Voice AI, and 11 languages while keeping your chat messages off disk.
+        </p>
+        <div class="hero-cta-row">
+          <a href="/install" class="btn-discord"><i class="fab fa-discord"></i> Add to Discord</a>
+          <a href="/dashboard" class="btn-neutral">Open Dashboard</a>
+          <a href="/docs" class="btn-neutral">Read Docs</a>
+        </div>
+        <div class="hero-stats-row">
+          <div class="hero-stat"><strong id="live-servers">101</strong><span>Servers</span></div>
+          <div class="hero-stat"><strong id="live-members">14,444</strong><span>Members</span></div>
+          <div class="hero-stat"><strong id="live-commands">71</strong><span>Commands</span></div>
+          <div class="hero-stat"><strong id="live-ping">32 ms</strong><span>Ping</span></div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE DISCORD CHANNEL WINDOW -->
+      <div class="dc-window">
+        <div class="dc-top">
+          <span id="dc-title">#mod-ops</span>
+          <span style="font-size:0.72rem;color:#23a55a;font-family:var(--nora-font-mono);">Nora Online</span>
+        </div>
+        <div class="dc-tab-bar" role="tablist">
+          <button type="button" class="dc-tab-btn active" data-sc="mod" onclick="setScene('mod')">#mod-ops</button>
+          <button type="button" class="dc-tab-btn" data-sc="slow" onclick="setScene('slow')">#general</button>
+          <button type="button" class="dc-tab-btn" data-sc="roblox" onclick="setScene('roblox')">#verify</button>
+          <button type="button" class="dc-tab-btn" data-sc="ai" onclick="setScene('ai')">#voice-ai</button>
+          <button type="button" class="dc-tab-btn" data-sc="privacy" onclick="setScene('privacy')">#my-data</button>
+        </div>
+        <div class="dc-body">
+          <div id="dc-content"></div>
+          <div class="dc-input-bar" id="dc-composer">/warn user:@Sparky reason:"Spamming invite links"</div>
         </div>
       </div>
     </section>
 
-    <!-- LEFT-ALIGNED ASYMMETRIC SPLIT 1: SMART MODERATION & ADAPTIVE SLOWMODE -->
-    <section class="home-section" data-reveal>
-      <div class="split-grid">
+    <!-- MODERATION & ADAPTIVE SLOWMODE (LEFT TEXT, RIGHT DISCORD GRAPHIC) -->
+    <section class="home-sec">
+      <div class="split-row">
         <div>
-          <span class="sec-kicker">Calm Under Chaos</span>
-          <h2 class="sec-h2">Moderation that reacts when chat actually spikes — not after the raid ends.</h2>
+          <h2 class="sec-h2">Moderation and adaptive slowmode</h2>
           <p class="sec-p">
-            Instead of forcing mods to manually flip slowmode on and off every time a giveaway or raid hits, Nora watches live channel velocity in volatile RAM and adjusts cooldowns smoothly on its own.
+            When a channel gets flooded during a raid or giveaway, Nora adjusts slowmode automatically based on message speed, then brings it back down to 0s once chat slows down.
           </p>
-          <ul class="point-list">
-            <li><i class="fas fa-bolt"></i><span><strong>Adaptive Slowmode:</strong> Automatically scales channel slowmode during bursts and relaxes it back to 0s once chat cools down.</span></li>
-            <li><i class="fas fa-gavel"></i><span><strong>Clean Case History:</strong> Every <code>/warn</code>, <code>/timeout</code>, and <code>/ban</code> creates a trackable case ID with one-click follow-up buttons.</span></li>
-            <li><i class="fas fa-user-shield"></i><span><strong>Account-Age &amp; Link Shields:</strong> Quarantine brand-new raid accounts with <code>/agesuspension</code> before they flood channels.</span></li>
+          <ul class="clean-list">
+            <li><i class="fas fa-check"></i><span>Every <code>/warn</code>, <code>/timeout</code>, and <code>/ban</code> logs a numbered case ID with follow-up buttons.</span></li>
+            <li><i class="fas fa-check"></i><span><code>/agesuspension</code> holds brand-new alt accounts before they can post invite spam.</span></li>
+            <li><i class="fas fa-check"></i><span>Clear role hierarchy messages tell your mods exactly what to fix if a permission is missing.</span></li>
           </ul>
-          <a href="/docs#commands" class="linear-btn" style="background:var(--nora-surface);border-color:var(--nora-border-strong);color:#fff;">See Moderation Commands &rarr;</a>
+          <a href="/docs#commands" class="btn-neutral">View moderation commands</a>
         </div>
 
-        <!-- Pure CSS Moderation & Velocity Graphic -->
-        <div class="graphic-board" aria-label="Adaptive Slowmode Live Graphic">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
-            <strong style="font-size:0.88rem;color:#fff;font-family:var(--nora-font-mono);">#general &bull; Adaptive Slowmode</strong>
-            <span style="font-family:var(--nora-font-mono);font-size:0.72rem;padding:3px 8px;border-radius:6px;background:var(--nora-iris-soft);color:#e0e7ff;">Cooldown: 8s (Auto)</span>
+        <div class="panel-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:0.82rem;color:#dbdee1;">
+            <strong style="font-family:var(--nora-font-mono);">#general</strong>
+            <span style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#949ba4;">Slowmode: 8s (auto)</span>
           </div>
-          <div class="meter-bars" aria-hidden="true">
-            <span style="height:22%;"></span><span style="height:28%;"></span><span style="height:35%;"></span>
-            <span style="height:52%;"></span><span class="spike" style="height:86%;"></span><span class="spike" style="height:100%;"></span>
-            <span class="spike" style="height:92%;"></span><span style="height:64%;"></span><span style="height:44%;"></span><span style="height:30%;"></span>
+          <div class="slowmode-bars" aria-hidden="true">
+            <span style="height:22%;"></span><span style="height:30%;"></span><span style="height:40%;"></span>
+            <span style="height:56%;"></span><span class="hi" style="height:88%;"></span><span class="hi" style="height:100%;"></span>
+            <span class="hi" style="height:84%;"></span><span style="height:58%;"></span><span style="height:38%;"></span><span style="height:26%;"></span>
           </div>
-          <div class="dc-embed" style="max-width:100%;margin-top:12px;">
-            <div class="dc-embed-title">Case #418 &mdash; Warning Logged</div>
-            <p class="dc-embed-desc">Target <strong>@Sparky</strong> received warning <strong>2 / 3</strong>. Next strike triggers an automatic 1-hour timeout.</p>
-            <div class="dc-fields">
-              <div><div class="dc-field-k">Moderator</div><div class="dc-field-v">@strwberry</div></div>
-              <div><div class="dc-field-k">Reason</div><div class="dc-field-v">Unsolicited server invites</div></div>
+          <div class="dc-embed" style="margin-top:0;">
+            <div class="dc-embed-title">Case #418 | Warning Issued</div>
+            <p class="dc-embed-text"><strong>@Sparky</strong> now has 2 active warnings. A third warning triggers an automatic 1h timeout.</p>
+            <div class="dc-embed-fields">
+              <div><div class="dc-fk">Moderator</div><div class="dc-fv">@strwberry</div></div>
+              <div><div class="dc-fk">Reason</div><div class="dc-fv">Unsolicited invites</div></div>
             </div>
-            <div class="dc-btn-row">
-              <span class="dc-action-btn primary">View Case #418</span>
-              <span class="dc-action-btn danger">Timeout 1h</span>
-              <span class="dc-action-btn">Clear Strike</span>
+            <div class="dc-buttons">
+              <span class="dc-btn blurple">Case History</span>
+              <span class="dc-btn red">Timeout 1h</span>
+              <span class="dc-btn">Remove</span>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- CENTER-ALIGNED: WHY SERVERS ACTUALLY SWITCH TO NORA -->
-    <section class="home-section" data-reveal>
-      <div class="center-header">
-        <span class="sec-kicker">Why Nora Is Different</span>
-        <h2 class="sec-h2">Privacy is the floor — not the whole pitch.</h2>
+    <!-- CENTERED DIFFERENCES -->
+    <section class="home-sec">
+      <div class="center-head">
+        <h2 class="sec-h2">Why servers stick with Nora</h2>
         <p class="sec-p" style="margin-bottom:0;">
-          Zero chat logs matter, but servers stay with Nora because everything works together cleanly without hidden paywalls or corporate bloat.
+          No locked safety basics, no chat logging on disk, and no clutter from running five competing bots.
         </p>
       </div>
-      <div class="diff-grid">
-        <div class="diff-card">
-          <div class="diff-icon"><i class="fas fa-layer-group"></i></div>
-          <h3>One Bot, Zero Turf Wars</h3>
-          <p>Moderation, Roblox sync, tickets, welcome gates, Voice AI, and levels share one config — no five bots fighting over prefixes.</p>
+      <div class="four-grid">
+        <div class="info-tile">
+          <h3>One bot instead of five</h3>
+          <p>Moderation, Roblox group roles, verification, leveling, tickets, and Voice AI all run from one dashboard.</p>
         </div>
-        <div class="diff-card">
-          <div class="diff-icon"><i class="fas fa-unlock"></i></div>
-          <h3>No Safety Paywalls</h3>
-          <p>Anti-raid, adaptive slowmode, case tracking, 11 languages, and <code>/mycard</code> data wipes stay 100% free on every server.</p>
+        <div class="info-tile">
+          <h3>Safety stays free</h3>
+          <p>Anti-raid, adaptive slowmode, case logs, 11 languages, and <code>/mycard</code> data wipes are free on every server.</p>
         </div>
-        <div class="diff-card">
-          <div class="diff-icon"><i class="fas fa-memory"></i></div>
-          <h3>RAM-Only Message Path</h3>
-          <p>Messages are checked in memory in under 4 ms and discarded immediately. Secrets stay AES-256-GCM encrypted.</p>
+        <div class="info-tile">
+          <h3>RAM-only message checks</h3>
+          <p>Messages are inspected in temporary memory under 4 ms and discarded right away. Nothing is saved to disk.</p>
         </div>
-        <div class="diff-card">
-          <div class="diff-icon"><i class="fas fa-users"></i></div>
-          <h3>Real Team, Honest Stats</h3>
-          <p>Operated directly by Demi (LunarzLynz) and Nora Studio staff — public incident logs, transparent numbers, and real support.</p>
+        <div class="info-tile">
+          <h3>Real staff and public status</h3>
+          <p>Built by Demi (LunarzLynz) and Nora Studio with live uptime logs, automatic incident IDs, and direct support.</p>
         </div>
       </div>
     </section>
 
-    <!-- ASYMMETRIC SPLIT 2 (FLIPPED): ROBLOX SYNC, VOICE AI & COMMUNITY ENERGY -->
-    <section class="home-section" data-reveal>
-      <div class="split-grid flip">
-        <!-- Pure CSS Roblox Sync + Voice AI Graphic -->
-        <div class="graphic-board" aria-label="Roblox Sync and Voice AI Graphic">
-          <div class="dc-embed" style="max-width:100%;margin-top:0;margin-bottom:12px;">
-            <div class="dc-embed-title">Roblox Open Cloud Sync Complete</div>
-            <p class="dc-embed-desc">Verified <strong>@Demi</strong> against Roblox group <strong>Nora Studio Dev</strong> without passwords or cookies.</p>
-            <div class="dc-fields">
-              <div><div class="dc-field-k">Group Rank</div><div class="dc-field-v">255 &bull; Founder</div></div>
-              <div><div class="dc-field-k">Discord Role</div><div class="dc-field-v">@Studio Lead (Synced)</div></div>
+    <!-- ROBLOX SYNC & VOICE AI (LEFT GRAPHIC, RIGHT TEXT) -->
+    <section class="home-sec">
+      <div class="split-row">
+        <div class="panel-box">
+          <div class="dc-embed" style="margin-top:0;margin-bottom:12px;border-left-color:#23a55a;">
+            <div class="dc-embed-title">Roblox Open Cloud Sync</div>
+            <p class="dc-embed-text">Verified <strong>@Demi</strong> in group <strong>Nora Studio Dev</strong>. Synced roles without passwords or cookies.</p>
+            <div class="dc-embed-fields">
+              <div><div class="dc-fk">Group Rank</div><div class="dc-fv">255 (Founder)</div></div>
+              <div><div class="dc-fk">Discord Role</div><div class="dc-fv">@Studio Lead</div></div>
             </div>
           </div>
-          <div class="dc-embed" style="max-width:100%;margin-top:0;border-left-color:#34d399;">
-            <div class="dc-embed-title">NoraAI &bull; Voice &amp; GIF-Aware Chat</div>
-            <p class="dc-embed-desc">"Got it — I checked your last 3 setup steps. Your welcome channel is missing Send Messages permission for Nora."</p>
-            <div class="dc-btn-row">
-              <span class="dc-action-btn success">Gemini Quotas in Settings</span>
-              <span class="dc-action-btn">11 Languages Native</span>
+          <div class="dc-embed" style="margin-top:0;">
+            <div class="dc-embed-title">NoraAI Reply</div>
+            <p class="dc-embed-text">Your welcome channel is missing Send Messages permission for Nora. Drag her role above Member and try again.</p>
+            <div class="dc-buttons">
+              <span class="dc-btn green">11 Languages</span>
+              <span class="dc-btn">Gemini Limits in Settings</span>
             </div>
           </div>
         </div>
 
         <div>
-          <span class="sec-kicker">Beyond Moderation</span>
-          <h2 class="sec-h2">Give your members reasons to hang out — in any language.</h2>
+          <h2 class="sec-h2">Roblox rank sync, Voice AI, and server hangouts</h2>
           <p class="sec-p">
-            Great servers aren't just quiet and moderated — they feel active. Connect Roblox groups safely with Open Cloud, turn on Voice AI or GIF-aware chat with fair limits you control, and let international members read Nora in 11 languages.
+            Connect Roblox groups with official Open Cloud keys (encrypted with AES-256-GCM), turn on Voice AI or GIF-aware text chat with limits you set yourself, and let members play in 11 languages.
           </p>
-          <ul class="point-list">
-            <li><i class="fas fa-gamepad"></i><span><strong>Zero-Password Roblox Sync:</strong> Link ranks cleanly with Roblox Open Cloud — Nora never asks for passwords or <code>.ROBLOSECURITY</code> cookies.</span></li>
-            <li><i class="fas fa-microphone"></i><span><strong>Voice AI &amp; GIF Replies:</strong> Jump into voice with Nora or let her react naturally in chat with safe-filtered GIFs — never spamming every message.</span></li>
-            <li><i class="fas fa-trophy"></i><span><strong>Community Hangout Tools:</strong> XP rank cards, server leaderboards, polls, giveaways, plus <a href="/games" style="color:var(--nora-iris);text-decoration:none;font-weight:600;">8 built-in Nora Games</a> with SFX, VFX, and Overdrive Activity Mode.</span></li>
+          <ul class="clean-list">
+            <li><i class="fas fa-check"></i><span>Nora never asks for Roblox passwords or <code>.ROBLOSECURITY</code> cookies.</span></li>
+            <li><i class="fas fa-check"></i><span>Rank cards, leaderboards, polls, giveaways, and <a href="/games" style="color:#8ea1e1;text-decoration:none;font-weight:600;">8 built-in Nora Games</a> with SFX and Overdrive Activity Mode.</span></li>
+            <li><i class="fas fa-check"></i><span>Community developers can grab public stats or create scoped keys with Developer API v1.</span></li>
           </ul>
-          <a href="/docs#setup-recipes" class="linear-btn" style="background:var(--nora-surface);border-color:var(--nora-border-strong);color:#fff;">Browse Server Setup Ideas &rarr;</a>
+          <a href="/docs#setup-recipes" class="btn-neutral">See server setup guides</a>
         </div>
       </div>
     </section>
 
-    <!-- LEFT-ALIGNED LIVE 71-COMMAND EXPLORER -->
-    <section id="commands" class="home-section" data-reveal>
-      <span class="sec-kicker">Every Command, Out in the Open</span>
-      <h2 class="sec-h2">Search all <span id="cmd-total-heading">71</span> commands right here.</h2>
-      <p class="sec-p" style="max-width:650px;">
-        Tap any command to copy its slash trigger. Every module works with Discord <code>/</code> slash commands and <code>@Nora</code> mentions.
+    <!-- 71 COMMANDS EXPLORER -->
+    <section id="commands" class="home-sec">
+      <h2 class="sec-h2">All <span id="cmd-total-heading">71</span> commands</h2>
+      <p class="sec-p" style="max-width:620px;">
+        Click any command to copy it. Every command works with Discord slash commands (<code>/</code>) and <code>@Nora</code> mentions.
       </p>
-      <div class="cmd-toolbar">
-        <input id="home-cmd-search" class="cmd-search" type="search" placeholder="Search commands (e.g. warn, roblox, slowmode, mycard, rank)..." aria-label="Search commands">
-        <div class="cmd-pills" id="home-cmd-pills">
-          <button type="button" class="cmd-pill active" data-cat="all">All</button>
-          <button type="button" class="cmd-pill" data-cat="moderation">Moderation</button>
-          <button type="button" class="cmd-pill" data-cat="utility">Utility</button>
-          <button type="button" class="cmd-pill" data-cat="fun">Fun</button>
-          <button type="button" class="cmd-pill" data-cat="setup">Setup</button>
-          <button type="button" class="cmd-pill" data-cat="leveling">Leveling</button>
+      <div class="cmd-bar">
+        <input id="home-cmd-search" class="cmd-input" type="search" placeholder="Search commands (warn, roblox, slowmode, mycard, rank)..." aria-label="Search commands">
+        <div class="cmd-cats" id="home-cmd-pills">
+          <button type="button" class="cmd-cat-btn active" data-cat="all">All</button>
+          <button type="button" class="cmd-cat-btn" data-cat="moderation">Moderation</button>
+          <button type="button" class="cmd-cat-btn" data-cat="utility">Utility</button>
+          <button type="button" class="cmd-cat-btn" data-cat="fun">Fun</button>
+          <button type="button" class="cmd-cat-btn" data-cat="setup">Setup</button>
+          <button type="button" class="cmd-cat-btn" data-cat="leveling">Leveling</button>
         </div>
       </div>
-      <div class="cmd-grid" id="home-cmd-grid"></div>
-      <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-        <span id="home-cmd-count" style="font-family:var(--nora-font-mono);font-size:0.78rem;color:#8a8f98;">Showing top commands</span>
-        <a href="/docs#commands" style="color:var(--nora-iris);font-size:0.86rem;font-weight:600;text-decoration:none;">Open full command guide in Docs &rarr;</a>
+      <div class="cmd-list" id="home-cmd-grid"></div>
+      <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.82rem;color:#949ba4;">
+        <span id="home-cmd-count" style="font-family:var(--nora-font-mono);">Showing top commands</span>
+        <a href="/docs#commands" style="color:#8ea1e1;text-decoration:none;font-weight:600;">Open full list in Docs</a>
       </div>
     </section>
 
-    <!-- CENTER-ALIGNED SUPPORT & PLACES TO GO -->
-    <section class="home-section" data-reveal>
-      <div class="center-header">
-        <span class="sec-kicker">Where to Go Next</span>
-        <h2 class="sec-h2">Stuck on permissions? Curious about uptime? Everything has a direct door.</h2>
+    <!-- SUPPORT & PLACES TO GO -->
+    <section class="home-sec">
+      <div class="center-head">
+        <h2 class="sec-h2">Support, docs, and live status</h2>
         <p class="sec-p" style="margin-bottom:0;">
-          You shouldn't have to dig through dead invite links to get help. Pick what you need below.
+          Need help fixing role permissions, checking uptime, or reading privacy rules? Head straight to the page you need.
         </p>
       </div>
-      <div class="dest-grid">
-        <a href="/support" class="dest-card">
-          <strong><span><i class="fas fa-life-ring" style="color:var(--nora-iris);margin-right:8px;"></i>Support &amp; Fixes</span><i class="fas fa-arrow-right" style="font-size:0.78rem;color:#6b7280;"></i></strong>
-          <p>Quick step-by-step fixes for role order, missing permissions, slash sync, and Roblox setup — plus direct help channels.</p>
+      <div class="links-grid">
+        <a href="/support" class="link-box">
+          <strong>Support Hub</strong>
+          <p>Fix common permission, role order, slash command, and Roblox setup issues or reach our staff.</p>
         </a>
-        <a href="/docs" class="dest-card">
-          <strong><span><i class="fas fa-book-open" style="color:var(--nora-iris);margin-right:8px;"></i>Docs &amp; Server Ideas</span><i class="fas fa-arrow-right" style="font-size:0.78rem;color:#6b7280;"></i></strong>
-          <p>Easy-to-read guides written for real server admins, creative community templates, testing tips, and the Developer API.</p>
+        <a href="/docs" class="link-box">
+          <strong>Docs</strong>
+          <p>Plain-English guides, server setup ideas, testing tips, and the Developer API v1 key manager.</p>
         </a>
-        <a href="/status" class="dest-card">
-          <strong><span><i class="fas fa-wave-square" style="color:#34d399;margin-right:8px;"></i>Live System Status</span><i class="fas fa-arrow-right" style="font-size:0.78rem;color:#6b7280;"></i></strong>
-          <p>Check live ping, shard health, and our full automatic incident archive with IDs — nothing hidden when outages happen.</p>
+        <a href="/status" class="link-box">
+          <strong>System Status</strong>
+          <p>Live gateway ping, shard health, and day-grouped incident history with IDs and durations.</p>
         </a>
-        <a href="/team" class="dest-card">
-          <strong><span><i class="fas fa-users" style="color:var(--nora-iris);margin-right:8px;"></i>Official Team Roster</span><i class="fas fa-arrow-right" style="font-size:0.78rem;color:#6b7280;"></i></strong>
-          <p>Verify who officially represents Nora Studio, led by Demi (LunarzLynz), and stay safe from impersonators.</p>
+        <a href="/team" class="link-box">
+          <strong>Team Roster</strong>
+          <p>Check the official Nora Studio staff list led by Demi (LunarzLynz) to avoid impersonators.</p>
         </a>
-        <a href="/legal" class="dest-card">
-          <strong><span><i class="fas fa-shield-halved" style="color:var(--nora-iris);margin-right:8px;"></i>Legal &amp; Regional Privacy</span><i class="fas fa-arrow-right" style="font-size:0.78rem;color:#6b7280;"></i></strong>
-          <p>Plain-English privacy charter, team &amp; community protections, Child Safety policy, and 6 printable regional addenda.</p>
+        <a href="/legal" class="link-box">
+          <strong>Legal &amp; Privacy</strong>
+          <p>Privacy policy, team and community protections, child safety rules, and 6 regional legal addenda.</p>
         </a>
-        <a href="/dashboard" class="dest-card">
-          <strong><span><i class="fas fa-sliders" style="color:var(--nora-iris);margin-right:8px;"></i>Community Manager</span><i class="fas fa-arrow-right" style="font-size:0.78rem;color:#6b7280;"></i></strong>
-          <p>Sign in with Discord OAuth2 to toggle modules, adjust Gemini limits, manage roles, and inspect your data in seconds.</p>
+        <a href="/dashboard" class="link-box">
+          <strong>Community Manager</strong>
+          <p>Sign in with Discord OAuth2 to manage your servers, modules, and permissions.</p>
         </a>
       </div>
     </section>
@@ -915,8 +770,8 @@
 
   <footer class="linear-footer">
     <div class="linear-footer-bottom" style="margin-top:0;border-top:none;padding-top:0;">
-      <span>&copy; 2026–2027 Nora Studio &bull; Built by Demi (LunarzLynz)</span>
-      <span><a href="/docs" style="color:#8a8f98;text-decoration:none;">Docs</a> &bull; <a href="/support" style="color:#8a8f98;text-decoration:none;">Support</a> &bull; <a href="/status" style="color:#8a8f98;text-decoration:none;">Status</a> &bull; <a href="/legal" style="color:#8a8f98;text-decoration:none;">Legal</a></span>
+      <span>&copy; 2026 Nora Studio. Built by Demi (LunarzLynz).</span>
+      <span><a href="/docs" style="color:#949ba4;text-decoration:none;">Docs</a> &bull; <a href="/support" style="color:#949ba4;text-decoration:none;">Support</a> &bull; <a href="/status" style="color:#949ba4;text-decoration:none;">Status</a> &bull; <a href="/legal" style="color:#949ba4;text-decoration:none;">Legal</a></span>
     </div>
   </footer>
 
@@ -924,109 +779,109 @@
     (function () {
       const SCENES = {
         mod: {
-          title: "#mod-ops — Milo's World",
+          title: '#mod-ops',
           composer: '/warn user:@Sparky reason:"Spamming invite links"',
           html: `
-            <div class="dc-slash-pill"><span>@strwberry used</span><span class="dc-slash-cmd">/warn</span></div>
-            <div class="dc-msg-row">
-              <div class="dc-avatar">N</div>
+            <div class="dc-cmd-line"><span>@strwberry used</span><span class="dc-cmd-pill">/warn</span></div>
+            <div class="dc-msg">
+              <div class="dc-pfp">N</div>
               <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;gap:7px;"><strong style="color:#fff;font-size:0.9rem;">Nora</strong><span class="dc-bot-tag">APP</span><span style="font-size:0.72rem;color:#6b7280;">Today at 6:42 PM</span></div>
+                <div><strong style="color:#fff;font-size:0.9rem;">Nora</strong> <span class="dc-app-badge">APP</span> <span style="font-size:0.72rem;color:#949ba4;">Today at 6:42 PM</span></div>
                 <div class="dc-embed">
-                  <div class="dc-embed-title">Case #418 &bull; Warning Issued</div>
-                  <p class="dc-embed-desc"><strong>@Sparky</strong> now has <strong>2 active warnings</strong>. DM notice skipped cleanly because member DMs are closed.</p>
-                  <div class="dc-fields">
-                    <div><div class="dc-field-k">Reason</div><div class="dc-field-v">Spamming invite links</div></div>
-                    <div><div class="dc-field-k">Next Threshold</div><div class="dc-field-v">3 warns &rarr; 1h Timeout</div></div>
+                  <div class="dc-embed-title">Case #418 | Warning Issued</div>
+                  <p class="dc-embed-text"><strong>@Sparky</strong> now has 2 active warnings. DM skipped because the member has DMs closed.</p>
+                  <div class="dc-embed-fields">
+                    <div><div class="dc-fk">Reason</div><div class="dc-fv">Spamming invite links</div></div>
+                    <div><div class="dc-fk">Next Strike</div><div class="dc-fv">3 warns = 1h Timeout</div></div>
                   </div>
-                  <div class="dc-btn-row">
-                    <span class="dc-action-btn primary">Inspect History</span>
-                    <span class="dc-action-btn danger">Timeout 1h</span>
-                    <span class="dc-action-btn">Undo Case</span>
+                  <div class="dc-buttons">
+                    <span class="dc-btn blurple">View Cases</span>
+                    <span class="dc-btn red">Timeout 1h</span>
+                    <span class="dc-btn">Undo</span>
                   </div>
                 </div>
               </div>
             </div>`
         },
         slow: {
-          title: "#general-rush — Milo's World",
+          title: '#general',
           composer: '/adaptiveslowmode enable:true peak_delay:8s',
           html: `
-            <div class="dc-slash-pill"><span>@Demi used</span><span class="dc-slash-cmd">/adaptiveslowmode</span></div>
-            <div class="dc-msg-row">
-              <div class="dc-avatar">N</div>
+            <div class="dc-cmd-line"><span>@Demi used</span><span class="dc-cmd-pill">/adaptiveslowmode</span></div>
+            <div class="dc-msg">
+              <div class="dc-pfp">N</div>
               <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;gap:7px;"><strong style="color:#fff;font-size:0.9rem;">Nora</strong><span class="dc-bot-tag">APP</span><span style="font-size:0.72rem;color:#6b7280;">Today at 6:44 PM</span></div>
+                <div><strong style="color:#fff;font-size:0.9rem;">Nora</strong> <span class="dc-app-badge">APP</span> <span style="font-size:0.72rem;color:#949ba4;">Today at 6:44 PM</span></div>
                 <div class="dc-embed" style="border-left-color:#38bdf8;">
-                  <div class="dc-embed-title">Adaptive Slowmode Active in #general-rush</div>
-                  <p class="dc-embed-desc">Traffic jumped to <strong>38 msgs / 10s</strong>. Slowmode automatically stepped up to <strong>8 seconds</strong> and will return to 0s once chat settles.</p>
-                  <div class="dc-fields">
-                    <div><div class="dc-field-k">Current Cooldown</div><div class="dc-field-v">8s (Auto-Managed)</div></div>
-                    <div><div class="dc-field-k">Disk Logs Stored</div><div class="dc-field-v">0 bytes (RAM only)</div></div>
+                  <div class="dc-embed-title">Adaptive Slowmode Active</div>
+                  <p class="dc-embed-text">Message rate hit 38 msgs in 10s. Channel slowmode raised to 8s and will return to 0s once chat cools down.</p>
+                  <div class="dc-embed-fields">
+                    <div><div class="dc-fk">Cooldown</div><div class="dc-fv">8 seconds</div></div>
+                    <div><div class="dc-fk">Chat Stored</div><div class="dc-fv">0 bytes (RAM only)</div></div>
                   </div>
                 </div>
               </div>
             </div>`
         },
         roblox: {
-          title: "#roblox-verify — Milo's World",
+          title: '#verify',
           composer: '/roblox sync user:@Alex',
           html: `
-            <div class="dc-slash-pill"><span>@Alex used</span><span class="dc-slash-cmd">/roblox sync</span></div>
-            <div class="dc-msg-row">
-              <div class="dc-avatar">N</div>
+            <div class="dc-cmd-line"><span>@Alex used</span><span class="dc-cmd-pill">/roblox</span></div>
+            <div class="dc-msg">
+              <div class="dc-pfp">N</div>
               <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;gap:7px;"><strong style="color:#fff;font-size:0.9rem;">Nora</strong><span class="dc-bot-tag">APP</span><span style="font-size:0.72rem;color:#6b7280;">Today at 6:45 PM</span></div>
-                <div class="dc-embed" style="border-left-color:#34d399;">
-                  <div class="dc-embed-title">Roblox Profile &amp; Roles Synced</div>
-                  <p class="dc-embed-desc">Verified via Roblox Open Cloud. No password or cookie was requested.</p>
-                  <div class="dc-fields">
-                    <div><div class="dc-field-k">Roblox Account</div><div class="dc-field-v">AlexBuilds_RBX</div></div>
-                    <div><div class="dc-field-k">Roles Updated</div><div class="dc-field-v">+@Verified, +@Builder</div></div>
+                <div><strong style="color:#fff;font-size:0.9rem;">Nora</strong> <span class="dc-app-badge">APP</span> <span style="font-size:0.72rem;color:#949ba4;">Today at 6:45 PM</span></div>
+                <div class="dc-embed" style="border-left-color:#23a55a;">
+                  <div class="dc-embed-title">Roblox Roles Updated</div>
+                  <p class="dc-embed-text">Verified via Roblox Open Cloud with no password or cookie required.</p>
+                  <div class="dc-embed-fields">
+                    <div><div class="dc-fk">Account</div><div class="dc-fv">AlexBuilds_RBX</div></div>
+                    <div><div class="dc-fk">Roles Added</div><div class="dc-fv">@Verified, @Builder</div></div>
                   </div>
                 </div>
               </div>
             </div>`
         },
         ai: {
-          title: "#nora-voice-ai — Milo's World",
+          title: '#voice-ai',
           composer: '/ask prompt:"How do I stop new alt accounts from raiding?"',
           html: `
-            <div class="dc-slash-pill"><span>@solorads used</span><span class="dc-slash-cmd">/ask</span></div>
-            <div class="dc-msg-row">
-              <div class="dc-avatar">N</div>
+            <div class="dc-cmd-line"><span>@solorads used</span><span class="dc-cmd-pill">/ask</span></div>
+            <div class="dc-msg">
+              <div class="dc-pfp">N</div>
               <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;gap:7px;"><strong style="color:#fff;font-size:0.9rem;">Nora</strong><span class="dc-bot-tag">APP</span><span style="font-size:0.72rem;color:#6b7280;">Today at 6:47 PM</span></div>
+                <div><strong style="color:#fff;font-size:0.9rem;">Nora</strong> <span class="dc-app-badge">APP</span> <span style="font-size:0.72rem;color:#949ba4;">Today at 6:47 PM</span></div>
                 <div class="dc-embed" style="border-left-color:#a78bfa;">
-                  <div class="dc-embed-title">NoraAI &bull; Quick Setup Answer</div>
-                  <p class="dc-embed-desc">Turn on <code>/agesuspension min_days:7</code> to quarantine accounts under a week old, then enable <code>/adaptiveslowmode</code> in your welcome and general channels.</p>
-                  <div class="dc-btn-row">
-                    <span class="dc-action-btn primary">Apply in Dashboard</span>
-                    <span class="dc-action-btn">Gemini Quota: 18 / 25</span>
+                  <div class="dc-embed-title">NoraAI Answer</div>
+                  <p class="dc-embed-text">Run <code>/agesuspension min_days:7</code> to hold accounts newer than a week, then enable <code>/adaptiveslowmode</code> in #general.</p>
+                  <div class="dc-buttons">
+                    <span class="dc-btn blurple">Open Dashboard</span>
+                    <span class="dc-btn">Quota: 18 / 25</span>
                   </div>
                 </div>
               </div>
             </div>`
         },
         privacy: {
-          title: "#my-data — Private Reply",
+          title: '#my-data',
           composer: '/mycard',
           html: `
-            <div class="dc-slash-pill"><span>@You used</span><span class="dc-slash-cmd">/mycard</span></div>
-            <div class="dc-msg-row">
-              <div class="dc-avatar">N</div>
+            <div class="dc-cmd-line"><span>@You used</span><span class="dc-cmd-pill">/mycard</span></div>
+            <div class="dc-msg">
+              <div class="dc-pfp">N</div>
               <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;gap:7px;"><strong style="color:#fff;font-size:0.9rem;">Nora</strong><span class="dc-bot-tag">APP</span><span style="font-size:0.72rem;color:#6b7280;">Only you can see this</span></div>
-                <div class="dc-embed" style="border-left-color:#34d399;">
-                  <div class="dc-embed-title">Your Personal Data Vault</div>
-                  <p class="dc-embed-desc">Inspect every record Nora holds for your Discord ID or wipe it permanently in one click.</p>
-                  <div class="dc-fields">
-                    <div><div class="dc-field-k">Stored Chat Logs</div><div class="dc-field-v">0 messages</div></div>
-                    <div><div class="dc-field-k">Profile / XP / Roblox</div><div class="dc-field-v">Level 14 &bull; Linked</div></div>
+                <div><strong style="color:#fff;font-size:0.9rem;">Nora</strong> <span class="dc-app-badge">APP</span> <span style="font-size:0.72rem;color:#949ba4;">Only you can see this</span></div>
+                <div class="dc-embed" style="border-left-color:#23a55a;">
+                  <div class="dc-embed-title">Your Stored Data</div>
+                  <p class="dc-embed-text">Check what Nora stores for your Discord ID or delete everything in one click.</p>
+                  <div class="dc-embed-fields">
+                    <div><div class="dc-fk">Chat Logs</div><div class="dc-fv">0 messages</div></div>
+                    <div><div class="dc-fk">Profile &amp; XP</div><div class="dc-fv">Level 14 (Linked)</div></div>
                   </div>
-                  <div class="dc-btn-row">
-                    <span class="dc-action-btn primary">Export JSON</span>
-                    <span class="dc-action-btn danger">Erase All My Data</span>
+                  <div class="dc-buttons">
+                    <span class="dc-btn blurple">Export JSON</span>
+                    <span class="dc-btn red">Erase Data</span>
                   </div>
                 </div>
               </div>
@@ -1034,41 +889,37 @@
         }
       };
 
-      window.switchDiscordScene = function (key) {
-        const s = SCENES[key] || SCENES.mod;
-        document.querySelectorAll('.dc-ch-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-scene') === key));
-        const out = document.getElementById('dc-scene-output');
-        const title = document.getElementById('dc-active-title');
-        const comp = document.getElementById('dc-composer-text');
-        if (out) out.innerHTML = s.html;
-        if (title) title.textContent = s.title;
-        if (comp) comp.textContent = s.composer;
+      window.setScene = function (k) {
+        const s = SCENES[k] || SCENES.mod;
+        document.querySelectorAll('.dc-tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-sc') === k));
+        document.getElementById('dc-title').textContent = s.title;
+        document.getElementById('dc-content').innerHTML = s.html;
+        document.getElementById('dc-composer').textContent = s.composer;
       };
-      switchDiscordScene('mod');
+      setScene('mod');
 
-      // Authoritative Fallback Command List (replaced by live /api/public/commands when backend is reachable)
       const FALLBACK_CMDS = [
-        { name: 'warn', category: 'moderation', description: 'Issue a tracked warning with case ID and DM fallback.' },
-        { name: 'case', category: 'moderation', description: 'Inspect, update, or close any moderation case ID.' },
-        { name: 'timeout', category: 'moderation', description: 'Temporarily mute a member with clear role hierarchy hints.' },
+        { name: 'warn', category: 'moderation', description: 'Warn a member and open a numbered case ID.' },
+        { name: 'case', category: 'moderation', description: 'Look up, edit, or close any moderation case.' },
+        { name: 'timeout', category: 'moderation', description: 'Mute a member temporarily with role checks.' },
         { name: 'ban', category: 'moderation', description: 'Ban an account with optional message cleanup.' },
-        { name: 'kick', category: 'moderation', description: 'Remove a member from the server with logged reason.' },
-        { name: 'purge', category: 'moderation', description: 'Bulk delete recent messages with optional filters.' },
-        { name: 'adaptiveslowmode', category: 'moderation', description: 'Auto-scale slowmode during chat spikes and relax afterward.' },
-        { name: 'agesuspension', category: 'moderation', description: 'Quarantine brand-new accounts to block raids.' },
-        { name: 'lock', category: 'moderation', description: 'Lock or unlock channels instantly during incidents.' },
-        { name: 'automod', category: 'moderation', description: 'Configure link, invite, and spam protection rules.' },
-        { name: 'verify', category: 'setup', description: 'Launch interactive member verification gates.' },
-        { name: 'roblox', category: 'utility', description: 'Sync Roblox Open Cloud profiles and group ranks.' },
-        { name: 'mycard', category: 'utility', description: 'Inspect your stored data or wipe everything in 1 click.' },
-        { name: 'ask', category: 'utility', description: 'Ask NoraAI a question using configured Gemini quotas.' },
-        { name: 'voiceai', category: 'utility', description: 'Start or control ephemeral Voice AI inside voice channels.' },
-        { name: 'rank', category: 'leveling', description: 'Display your localized XP card and server rank.' },
-        { name: 'leaderboard', category: 'leveling', description: 'Browse top active members across your community.' },
-        { name: 'arcade', category: 'fun', description: 'Jump into Nora Games and check global high scores.' },
-        { name: 'poll', category: 'fun', description: 'Create interactive button polls with live vote counts.' },
-        { name: 'giveaway', category: 'fun', description: 'Run clean giveaways with automatic winner picks.' },
-        { name: 'status', category: 'utility', description: 'Check live gateway ping, shards, and uptime.' }
+        { name: 'kick', category: 'moderation', description: 'Kick a member and log the reason.' },
+        { name: 'purge', category: 'moderation', description: 'Bulk delete recent channel messages.' },
+        { name: 'adaptiveslowmode', category: 'moderation', description: 'Scale slowmode automatically when chat speeds up.' },
+        { name: 'agesuspension', category: 'moderation', description: 'Quarantine brand-new accounts to stop raids.' },
+        { name: 'lock', category: 'moderation', description: 'Lock or unlock a channel in one command.' },
+        { name: 'automod', category: 'moderation', description: 'Filter spam, invites, and links.' },
+        { name: 'verify', category: 'setup', description: 'Post a member verification gate.' },
+        { name: 'roblox', category: 'utility', description: 'Sync Roblox Open Cloud profiles and group roles.' },
+        { name: 'mycard', category: 'utility', description: 'Inspect stored data or wipe it in one click.' },
+        { name: 'ask', category: 'utility', description: 'Ask NoraAI a question using your server quota.' },
+        { name: 'voiceai', category: 'utility', description: 'Start Voice AI in a voice channel.' },
+        { name: 'rank', category: 'leveling', description: 'Show your XP card and server rank.' },
+        { name: 'leaderboard', category: 'leveling', description: 'See the top active members in your server.' },
+        { name: 'arcade', category: 'fun', description: 'Open Nora Games and check high scores.' },
+        { name: 'poll', category: 'fun', description: 'Run a live poll with voting buttons.' },
+        { name: 'giveaway', category: 'fun', description: 'Host giveaways with automatic winner rolls.' },
+        { name: 'status', category: 'utility', description: 'Check live ping, shards, and uptime.' }
       ];
 
       let allCommands = FALLBACK_CMDS.slice();
@@ -1079,36 +930,35 @@
         const filtered = allCommands.filter(c => {
           if (activeCat !== 'all' && (c.category || '').toLowerCase() !== activeCat) return false;
           if (!q) return true;
-          return (c.name || '').toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q) || (c.category || '').toLowerCase().includes(q);
+          return (c.name || '').toLowerCase().includes(q) || (c.description || '').toLowerCase().includes(q);
         });
         const shown = filtered.slice(0, 12);
         const grid = document.getElementById('home-cmd-grid');
         const cnt = document.getElementById('home-cmd-count');
         if (grid) {
           grid.innerHTML = shown.map(c => `
-            <div class="cmd-item" onclick="navigator.clipboard && navigator.clipboard.writeText('/${c.name}'); if(window.noraToast) window.noraToast('Copied /${c.name}', 'success');">
-              <div class="cmd-item-head">
-                <span class="cmd-name">/${c.name}</span>
-                <span class="cmd-cat">${c.category}</span>
+            <div class="cmd-card" onclick="navigator.clipboard && navigator.clipboard.writeText('/${c.name}'); if(window.noraToast) window.noraToast('Copied /${c.name}', 'success');">
+              <div class="cmd-card-top">
+                <span class="cmd-card-name">/${c.name}</span>
+                <span class="cmd-card-tag">${c.category}</span>
               </div>
-              <p class="cmd-desc">${c.description || 'Nora command module'}</p>
+              <p>${c.description || 'Nora command'}</p>
             </div>
-          `).join('') || '<div style="color:#8a8f98;font-size:0.86rem;">No matching commands found.</div>';
+          `).join('') || '<div style="color:#949ba4;font-size:0.86rem;">No matching commands found.</div>';
         }
-        if (cnt) cnt.textContent = `Showing ${shown.length} of ${filtered.length} matching command${filtered.length === 1 ? '' : 's'}`;
+        if (cnt) cnt.textContent = `Showing ${shown.length} of ${filtered.length} commands`;
       }
 
       document.getElementById('home-cmd-search')?.addEventListener('input', renderCommands);
-      document.querySelectorAll('#home-cmd-pills .cmd-pill').forEach(btn => {
+      document.querySelectorAll('#home-cmd-pills .cmd-cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           activeCat = btn.getAttribute('data-cat') || 'all';
-          document.querySelectorAll('#home-cmd-pills .cmd-pill').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('#home-cmd-pills .cmd-cat-btn').forEach(b => b.classList.toggle('active', b === btn));
           renderCommands();
         });
       });
       renderCommands();
 
-      // Hydrate live numbers & command catalog
       const apiBase = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
         ? window.location.origin
         : (window.__NORA_API_BASE_URL__ || 'https://api.vaztinix.dev');

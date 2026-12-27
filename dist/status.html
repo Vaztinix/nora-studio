@@ -897,11 +897,63 @@
             letter-spacing: 0.5px;
         }
 
-        /* Incident Timeline */
+        /* Day-Grouped Incident Timeline */
         .incident-list {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 22px;
+        }
+        .inc-day-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .inc-day-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .inc-day-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+        .inc-day-meta {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: #94a3b8;
+        }
+        .inc-duration-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 9px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #bae6fd;
+        }
+        .inc-duration-pill.ongoing {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+        }
+        .inc-meta-strip {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-bottom: 10px;
         }
 
         .incident-card {
@@ -1162,8 +1214,8 @@
     
 
 
-  <link rel="stylesheet" href="/flux-ui.css?v=5.7">
-  <script src="/flux-ui.js?v=5.7" defer></script>
+  <link rel="stylesheet" href="/flux-ui.css?v=5.8">
+  <script src="/flux-ui.js?v=5.8" defer></script>
   <style id="nora-linear-page-override">
     :root {
       --bg-base: #08090a !important;
@@ -1697,65 +1749,107 @@
             }
 
             incidentsContainer.innerHTML = '';
+
+            // Group filtered incidents by calendar day (newest day first)
+            const dayGroups = new Map();
             filtered.forEach(inc => {
-                const card = document.createElement('div');
-                card.className = 'incident-card';
-
                 const rawDate = inc.startedAt || inc.createdAt || inc.timestamp;
-                const startMs = rawDate ? new Date(rawDate).getTime() : NaN;
-                const dateStr = rawDate ? new Date(rawDate).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : 'Recent';
-                const resolvedStr = inc.resolvedAt ? new Date(inc.resolvedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : null;
-                const rawSeverity = String(inc.severity || 'info').toLowerCase().replace(/[^a-z0-9_-]/g, '');
-                const sevLabel = rawSeverity === 'outage' ? 'OUTAGE' : (rawSeverity === 'degraded' ? 'DEGRADED' : (rawSeverity === 'maintenance' ? 'MAINTENANCE' : 'NOTICE'));
-                const incCode = deriveClientIncidentCode(inc);
+                const d = rawDate ? new Date(rawDate) : new Date();
+                const dayKey = Number.isFinite(d.getTime())
+                    ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+                    : 'unknown';
+                const today = new Date();
+                const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                const dayLabel = dayKey === todayKey
+                    ? `Today (${d.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })})`
+                    : (Number.isFinite(d.getTime()) ? d.toLocaleDateString([], { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' }) : 'Recent');
+                if (!dayGroups.has(dayKey)) dayGroups.set(dayKey, { label: dayLabel, items: [] });
+                dayGroups.get(dayKey).items.push(inc);
+            });
 
-                let durText = '';
-                if (Number.isFinite(inc.durationSeconds) && inc.durationSeconds >= 0) {
-                    durText = formatDurationDetailed(inc.durationSeconds);
-                } else if (inc.resolvedAt && Number.isFinite(startMs)) {
-                    durText = formatDurationDetailed(Math.round((new Date(inc.resolvedAt).getTime() - startMs) / 1000));
-                } else if (!inc.isResolved && Number.isFinite(startMs)) {
-                    durText = formatDurationDetailed(Math.round((Date.now() - startMs) / 1000)) + ' (ongoing)';
-                }
+            dayGroups.forEach(group => {
+                const dayWrap = document.createElement('div');
+                dayWrap.className = 'inc-day-group';
+                const unresolvedCount = group.items.filter(i => !i.isResolved).length;
+                const dayStatusBadge = unresolvedCount > 0
+                    ? `<span class="severity-tag outage">${unresolvedCount} Active</span>`
+                    : `<span class="severity-tag resolved">All Resolved</span>`;
 
-                const stateBadge = inc.isResolved
-                    ? `<span class="severity-tag resolved">RESOLVED</span>`
-                    : `<span class="severity-tag ${escapeStatusHtml(rawSeverity || 'outage')}">ONGOING</span>`;
-                const sevBadge = `<span class="severity-tag ${escapeStatusHtml(rawSeverity || 'info')}">${escapeStatusHtml(sevLabel)}</span>`;
-                const componentPill = inc.component
-                    ? `<span class="inc-component-pill">${escapeStatusHtml(inc.component)}</span>`
-                    : '';
-
-                const metaParts = [];
-                metaParts.push(`<span><strong>Shard</strong> #${escapeStatusHtml(inc.shardId ?? 0)}</span>`);
-                if (durText) metaParts.push(`<span><strong>Duration</strong> ${escapeStatusHtml(durText)}</span>`);
-                if (Number.isFinite(inc.latencyMs) && inc.latencyMs > 0) metaParts.push(`<span><strong>Latency</strong> ${escapeStatusHtml(inc.latencyMs)} ms</span>`);
-                if (Number.isFinite(inc.peakLatencyMs) && inc.peakLatencyMs > (inc.latencyMs || 0)) metaParts.push(`<span><strong>Peak</strong> ${escapeStatusHtml(inc.peakLatencyMs)} ms</span>`);
-                if (Number.isFinite(inc.lastWorkingPingMs) && inc.lastWorkingPingMs > 0) metaParts.push(`<span><strong>Last Online Latency</strong> ${escapeStatusHtml(inc.lastWorkingPingMs)} ms</span>`);
-
-                const resolutionHtml = inc.isResolved ? `
-                    <div class="resolution-box">
-                        <strong>Resolved (${escapeStatusHtml(resolvedStr || dateStr)}${durText ? ' • Duration: ' + escapeStatusHtml(durText) : ''}):</strong><br>
-                        ${escapeStatusHtml(inc.resolutionNote || 'The issue was resolved and services are online.')}
+                dayWrap.innerHTML = `
+                    <div class="inc-day-header">
+                        <span class="inc-day-title">${escapeStatusHtml(group.label)}</span>
+                        <span class="inc-day-meta">
+                            <span>${group.items.length} event${group.items.length === 1 ? '' : 's'}</span>
+                            ${dayStatusBadge}
+                        </span>
                     </div>
-                ` : '';
+                `;
 
-                card.innerHTML = `
-                    <div class="incident-header">
-                        <div class="incident-title" style="flex-wrap:wrap;">
-                            <button type="button" class="inc-id-pill" onclick="copyIncidentId(this, '${escapeStatusHtml(incCode)}')" title="Click to copy Dev Incident ID">${escapeStatusHtml(incCode)}</button>
+                group.items.forEach(inc => {
+                    const card = document.createElement('div');
+                    card.className = 'incident-card';
+
+                    const rawDate = inc.startedAt || inc.createdAt || inc.timestamp;
+                    const startMs = rawDate ? new Date(rawDate).getTime() : NaN;
+                    const timeStr = rawDate ? new Date(rawDate).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : 'Recent';
+                    const resolvedStr = inc.resolvedAt ? new Date(inc.resolvedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' }) : null;
+                    const rawSeverity = String(inc.severity || 'info').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+                    const sevLabel = rawSeverity === 'outage' ? 'OUTAGE' : (rawSeverity === 'degraded' ? 'DEGRADED' : (rawSeverity === 'maintenance' ? 'MAINTENANCE' : 'NOTICE'));
+                    const incCode = deriveClientIncidentCode(inc);
+
+                    let durSec = null;
+                    if (Number.isFinite(inc.durationSeconds) && inc.durationSeconds >= 0 && inc.isResolved) {
+                        durSec = inc.durationSeconds;
+                    } else if (inc.resolvedAt && Number.isFinite(startMs)) {
+                        durSec = Math.max(0, Math.round((new Date(inc.resolvedAt).getTime() - startMs) / 1000));
+                    } else if (!inc.isResolved && Number.isFinite(startMs)) {
+                        durSec = Math.max(0, Math.round((Date.now() - startMs) / 1000));
+                    }
+                    const durText = durSec !== null ? formatDurationDetailed(durSec) : 'Under 1s';
+
+                    const stateBadge = inc.isResolved
+                        ? `<span class="severity-tag resolved">RESOLVED</span>`
+                        : `<span class="severity-tag ${escapeStatusHtml(rawSeverity || 'outage')}">ONGOING</span>`;
+                    const sevBadge = `<span class="severity-tag ${escapeStatusHtml(rawSeverity || 'info')}">${escapeStatusHtml(sevLabel)}</span>`;
+                    const componentPill = inc.component
+                        ? `<span class="inc-component-pill">${escapeStatusHtml(inc.component)}</span>`
+                        : '';
+                    const durPill = `<span class="inc-duration-pill ${inc.isResolved ? '' : 'ongoing'}">Duration: ${escapeStatusHtml(durText)}${inc.isResolved ? '' : ' (live)'}</span>`;
+
+                    const metaParts = [];
+                    metaParts.push(`<span><strong>ID</strong> ${escapeStatusHtml(incCode)}</span>`);
+                    metaParts.push(`<span><strong>Shard</strong> #${escapeStatusHtml(inc.shardId ?? 0)}</span>`);
+                    metaParts.push(`<span><strong>Started</strong> ${escapeStatusHtml(timeStr)}</span>`);
+                    if (resolvedStr) metaParts.push(`<span><strong>Ended</strong> ${escapeStatusHtml(resolvedStr)}</span>`);
+                    if (Number.isFinite(inc.latencyMs) && inc.latencyMs > 0) metaParts.push(`<span><strong>Latency</strong> ${escapeStatusHtml(inc.latencyMs)} ms</span>`);
+                    if (Number.isFinite(inc.lastWorkingPingMs) && inc.lastWorkingPingMs > 0) metaParts.push(`<span><strong>Last Healthy Ping</strong> ${escapeStatusHtml(inc.lastWorkingPingMs)} ms</span>`);
+
+                    const resolutionHtml = inc.isResolved ? `
+                        <div class="resolution-box">
+                            <strong>Resolved at ${escapeStatusHtml(resolvedStr || timeStr)} (Duration: ${escapeStatusHtml(durText)})</strong><br>
+                            ${escapeStatusHtml(inc.resolutionNote || 'Service recovered and is operating normally.')}
+                        </div>
+                    ` : '';
+
+                    card.innerHTML = `
+                        <div class="inc-meta-strip">
+                            <button type="button" class="inc-id-pill" onclick="copyIncidentId(this, '${escapeStatusHtml(incCode)}')" title="Click to copy Incident ID">ID: ${escapeStatusHtml(incCode)}</button>
                             ${sevBadge}
                             ${stateBadge}
                             ${componentPill}
-                            <span>${escapeStatusHtml(inc.title || 'Status Event')}</span>
+                            ${durPill}
                         </div>
-                        <span style="font-size: 0.76rem; color: var(--text-muted);">Started ${escapeStatusHtml(dateStr)}</span>
-                    </div>
-                    <div class="incident-body">${escapeStatusHtml(inc.message || '')}</div>
-                    ${resolutionHtml}
-                    <div class="inc-dev-meta">${metaParts.join('')}</div>
-                `;
-                incidentsContainer.appendChild(card);
+                        <div class="incident-header" style="margin-bottom:6px;">
+                            <div class="incident-title">${escapeStatusHtml(inc.title || 'Status Event')}</div>
+                        </div>
+                        <div class="incident-body">${escapeStatusHtml(inc.message || '')}</div>
+                        ${resolutionHtml}
+                        <div class="inc-dev-meta">${metaParts.join('')}</div>
+                    `;
+                    dayWrap.appendChild(card);
+                });
+
+                incidentsContainer.appendChild(dayWrap);
             });
         }
 

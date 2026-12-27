@@ -6233,11 +6233,24 @@ app.get('/api/user/guilds', async (req, res) => {
                 onlineCount = g.approximate_presence_count;
             }
 
+            let ownerName = g.owner ? (user.global_name || user.username || 'You') : null;
+            let ownerId = g.owner ? user.id : (liveGuild?.ownerId || null);
+            if (!ownerName && liveGuild && liveGuild.ownerId) {
+                const cachedOwnerMember = liveGuild.members?.cache?.get(liveGuild.ownerId);
+                const cachedOwnerUser = cachedOwnerMember?.user || req.client.users?.cache?.get(liveGuild.ownerId);
+                if (cachedOwnerUser) {
+                    ownerName = cachedOwnerMember?.displayName || cachedOwnerUser.globalName || cachedOwnerUser.username;
+                }
+            }
+
             return {
                 id: g.id,
                 name: g.name,
                 icon: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png` : 'https://cdn.discordapp.com/embed/avatars/0.png',
                 hasNora,
+                owner: Boolean(g.owner),
+                ownerId,
+                ownerName,
                 memberCount: memberCount,
                 onlineCount: onlineCount,
                 permissions: g.permissions,
@@ -6245,7 +6258,7 @@ app.get('/api/user/guilds', async (req, res) => {
                 topggBotId: null,
                 topggLegacyOwnerId: null,
                 isPremium,
-                tierTag: isPremium ? 'PREMIUM' : 'FREE',
+                tierTag: isPremium ? 'PRO' : 'FREE',
                 maxSavedWebhooks: isPremium ? 10 : 3,
                 premiumSponsors: premiumStatus.sponsors || [],
                 isManaged
