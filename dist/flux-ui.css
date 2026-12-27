@@ -1905,6 +1905,145 @@ button:hover nora-icon .nora-icon-svg,
   animation-play-state: paused;
 }
 
+/* ==========================================================================
+   NORA PLUSHIE SOFT-3D UI SYSTEM (Obsidian, Blue & White)
+   ========================================================================== */
+.plush-card {
+  position: relative;
+  border-radius: 28px;
+  background: linear-gradient(165deg, #171d2c 0%, #10141f 62%, #0c0f18 100%);
+  border: 1.5px solid rgba(147, 197, 253, 0.16);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.52),
+    inset 0 2px 5px rgba(255, 255, 255, 0.13),
+    inset 0 -7px 14px rgba(0, 0, 0, 0.5);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+}
+.plush-card:hover {
+  transform: translateY(-4px) scale(1.012);
+  border-color: rgba(96, 165, 250, 0.42);
+  box-shadow:
+    0 22px 46px rgba(0, 0, 0, 0.6),
+    0 0 28px rgba(59, 130, 246, 0.16),
+    inset 0 3px 7px rgba(255, 255, 255, 0.17),
+    inset 0 -8px 16px rgba(0, 0, 0, 0.48);
+}
+
+.plush-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 24px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #60a5fa 0%, #3b82f6 42%, #2563eb 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+  font-size: 0.93rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    0 12px 26px rgba(37, 99, 235, 0.42),
+    inset 0 3px 5px rgba(255, 255, 255, 0.45),
+    inset 0 -5px 8px rgba(29, 78, 216, 0.72);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, filter 0.15s ease;
+}
+.plush-btn-blue:hover {
+  transform: translateY(-3px) scale(1.03);
+  filter: brightness(1.05);
+  box-shadow:
+    0 16px 34px rgba(59, 130, 246, 0.54),
+    inset 0 4px 6px rgba(255, 255, 255, 0.52),
+    inset 0 -5px 8px rgba(29, 78, 216, 0.68);
+}
+.plush-btn-blue:active {
+  transform: scale(0.95, 0.9) translateY(2px);
+  box-shadow:
+    0 5px 12px rgba(37, 99, 235, 0.35),
+    inset 0 3px 6px rgba(29, 78, 216, 0.65);
+}
+
+.plush-btn-white {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 70%, #dbeafe 100%);
+  border: 1.5px solid #ffffff;
+  color: #0b101b;
+  font-size: 0.92rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.4),
+    inset 0 3px 5px rgba(255, 255, 255, 0.95),
+    inset 0 -5px 8px rgba(147, 197, 253, 0.55);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+.plush-btn-white:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow:
+    0 16px 32px rgba(59, 130, 246, 0.24),
+    inset 0 3px 5px #ffffff,
+    inset 0 -5px 8px rgba(147, 197, 253, 0.65);
+}
+.plush-btn-white:active {
+  transform: scale(0.95, 0.9) translateY(2px);
+}
+
+.plush-btn-obsidian {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #1d2436 0%, #131825 100%);
+  border: 1.5px solid rgba(147, 197, 253, 0.22);
+  color: #f8fafc;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow:
+    0 8px 18px rgba(0, 0, 0, 0.45),
+    inset 0 2px 4px rgba(255, 255, 255, 0.14),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.55);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease;
+}
+.plush-btn-obsidian:hover {
+  transform: translateY(-2px) scale(1.02);
+  border-color: rgba(96, 165, 250, 0.52);
+}
+.plush-btn-obsidian:active {
+  transform: scale(0.95, 0.9) translateY(2px);
+}
+
+.plush-icon-cushion {
+  width: 48px;
+  height: 48px;
+  border-radius: 17px;
+  background: linear-gradient(165deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow:
+    0 8px 18px rgba(37, 99, 235, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.42),
+    inset 0 -4px 7px rgba(15, 23, 42, 0.45);
+}
+.plush-icon-cushion nora-icon {
+  --ni-accent: #ffffff;
+  --ni-fill: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
 #nora-flux-customizer-backdrop {
   position: fixed;
   inset: 0;
