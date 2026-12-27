@@ -4,35 +4,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Nora | Interactive Discord Moderation, Roblox Sync, Voice AI &amp; Games</title>
+  <title>Nora | Your Discord Server's Living Anime RPG Companion</title>
   <meta name="description"
-    content="One fast, interactive Discord bot for moderation, adaptive slowmode, Roblox Open Cloud sync, Voice AI, 11 languages, and 8 built-in games with zero disk chat logs.">
+    content="Turn your Discord server into a living anime RPG world. Collectible Starlight cards, co-op boss raids, 8 playable arcade games, Voice AI, Roblox sync, and free zero-log moderation.">
   <meta name="author" content="Demi (LunarzLynz) &amp; Nora Studio">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <link rel="canonical" href="https://vaztinix.dev/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Nora | Make Your Discord Server Feel Alive">
+  <meta property="og:title" content="Nora | Living Anime RPG Companion for Discord">
   <meta property="og:description"
-    content="Moderation, adaptive slowmode, Roblox Open Cloud sync, Voice AI, 11 languages, and 8 built-in games with zero paywall traps.">
+    content="Collect Starlight cards, battle server bosses, play 8 arcade games, sync Roblox ranks, and protect chat with zero disk logs.">
   <meta property="og:url" content="https://vaztinix.dev/">
-  <meta property="og:image" content="https://vaztinix.dev/nora.png">
+  <meta property="og:image" content="https://vaztinix.dev/media/nora-hero-anime.jpg">
   <link rel="icon" type="image/png" href="/nora.png">
   <link rel="manifest" href="/manifest.json">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="/flux-ui.css?v=5.9">
-  <script src="/nora-icons.js?v=5.9" defer></script>
-  <script src="/flux-ui.js?v=5.9" defer></script>
+  <link rel="stylesheet" href="/flux-ui.css?v=6.0">
+  <script src="/nora-icons.js?v=6.0" defer></script>
+  <script src="/flux-ui.js?v=6.0" defer></script>
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Nora",
-    "applicationCategory": "CommunicationApplication",
+    "applicationCategory": "GameApplication",
     "operatingSystem": "Discord, Web",
     "url": "https://vaztinix.dev/",
     "author": { "@type": "Person", "name": "Demi (LunarzLynz)" },
@@ -42,80 +42,111 @@
 
   <style>
     body {
-      background: var(--nora-bg, #08090c);
+      background: #08090c;
       color: #f4f6fa;
       overflow-x: hidden;
     }
 
-    /* Interactive Star-Drift Canvas */
-    #nora-hero-canvas {
+    #nora-starlight-canvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.72;
     }
 
     .home-wrap {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 0 24px 96px;
+      padding: 0 24px 104px;
       position: relative;
       z-index: 2;
     }
 
-    /* HERO: 2-Column Kinetic Stage */
-    .hero-stage {
+    /* =====================================================================
+       ACT I: LIVING ANIME CHARACTER HERO
+       ===================================================================== */
+    .anime-hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
-      gap: 48px;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      gap: 36px;
       align-items: center;
-      padding: 64px 0 56px;
+      padding: 46px 0 42px;
+      min-height: 610px;
     }
 
-    .hero-live-pill {
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .hero-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 6px 13px;
       border-radius: 999px;
-      background: rgba(18, 20, 29, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 0.79rem;
-      font-weight: 600;
-      color: #d6dce8;
-      margin-bottom: 18px;
-      backdrop-filter: blur(10px);
+      background: rgba(18, 20, 32, 0.9);
+      border: 1px solid rgba(129, 140, 248, 0.34);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e0e7ff;
     }
 
-    .hero-h1 {
+    .sfx-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sfx-chip.on {
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #bae6fd;
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .anime-h1 {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: clamp(2.25rem, 4.6vw, 3.6rem);
+      font-size: clamp(2.3rem, 4.8vw, 3.8rem);
       font-weight: 800;
       letter-spacing: -0.04em;
-      line-height: 1.06;
+      line-height: 1.05;
       color: #ffffff;
       margin: 0 0 18px;
     }
+    .anime-h1 .starlight-grad {
+      background: linear-gradient(120deg, #ffffff 10%, #a5b4fc 52%, #7dd3fc 92%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
 
-    .hero-sub {
+    .anime-sub {
       font-size: 1.02rem;
-      color: #a3acb9;
+      color: #a9b2c3;
       line-height: 1.66;
+      max-width: 540px;
       margin: 0 0 26px;
-      max-width: 530px;
     }
 
-    .hero-actions {
+    .cta-row {
       display: flex;
-      gap: 12px;
+      gap: 11px;
       flex-wrap: wrap;
-      margin-bottom: 30px;
+      margin-bottom: 28px;
     }
 
-    .nora-cta-primary {
+    .btn-starlight {
       position: relative;
       overflow: hidden;
       display: inline-flex;
@@ -123,494 +154,542 @@
       justify-content: center;
       gap: 9px;
       padding: 13px 22px;
-      border-radius: 12px;
-      background: #5865f2;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 13px;
+      background: linear-gradient(135deg, #5865f2, #6366f1 55%, #0ea5e9);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       color: #ffffff;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       font-weight: 700;
       text-decoration: none;
-      box-shadow: 0 10px 28px rgba(88, 101, 242, 0.34);
-      transition: transform 0.18s var(--nora-ease-spring), box-shadow 0.2s ease, background 0.16s ease;
+      box-shadow: 0 12px 34px rgba(88, 101, 242, 0.42);
+      transition: transform 0.18s var(--nora-ease-spring), box-shadow 0.2s ease;
     }
-    .nora-cta-primary::after {
+    .btn-starlight::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.25) 50%, transparent 80%);
-      transform: translateX(-130%);
+      background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+      transform: translateX(-140%);
       transition: transform 0.6s ease;
     }
-    .nora-cta-primary:hover::after { transform: translateX(130%); }
-    .nora-cta-primary:hover {
-      background: #4e5be6;
-      transform: translateY(-2px);
-      box-shadow: 0 14px 36px rgba(88, 101, 242, 0.48);
-    }
+    .btn-starlight:hover::after { transform: translateX(140%); }
+    .btn-starlight:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 44px rgba(88, 101, 242, 0.56); }
 
-    .nora-cta-glass {
+    .btn-outline-glow {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 13px 20px;
-      border-radius: 12px;
+      padding: 13px 18px;
+      border-radius: 13px;
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f4f6fa;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
       text-decoration: none;
-      backdrop-filter: blur(12px);
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s var(--nora-ease);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
     }
-    .nora-cta-glass:hover {
+    .btn-outline-glow:hover {
       background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.24);
+      border-color: rgba(125, 211, 252, 0.45);
       transform: translateY(-2px);
     }
 
-    .hero-metrics {
+    .hud-stats {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
-    .metric-chip {
-      background: rgba(16, 18, 26, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .hud-box {
+      background: rgba(15, 17, 26, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 12px;
       padding: 11px 12px;
     }
-    .metric-chip strong {
+    .hud-box strong {
       display: block;
       font-family: var(--nora-font-mono);
       font-size: 1.06rem;
       color: #ffffff;
     }
-    .metric-chip span {
-      font-size: 0.73rem;
-      color: #8a94a6;
-    }
+    .hud-box span { font-size: 0.72rem; color: #8b95a7; }
 
-    /* =========================================================================
-       INTERACTIVE 3D HOLOGRAPHIC NORA CARD DECK (Original Nora Interactive Art)
-       ========================================================================= */
-    .holo-deck-wrap {
-      perspective: 1100px;
+    /* LIVING NORA CHARACTER STAGE */
+    .nora-character-stage {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      justify-content: center;
     }
 
-    .holo-card {
+    .nora-orbit-ring {
+      position: absolute;
+      width: 440px;
+      height: 440px;
+      max-width: 92vw;
+      max-height: 92vw;
+      border-radius: 50%;
+      border: 1px dashed rgba(125, 211, 252, 0.24);
+      animation: noraSlowSpin 34s linear infinite;
+      pointer-events: none;
+    }
+    .nora-orbit-ring.r2 {
+      width: 370px;
+      height: 370px;
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      animation-direction: reverse;
+      animation-duration: 24s;
+    }
+    @keyframes noraSlowSpin { to { transform: rotate(360deg); } }
+
+    .nora-portrait-frame {
       position: relative;
-      width: 100%;
-      max-width: 500px;
-      min-height: 360px;
-      border-radius: 22px;
-      background: linear-gradient(155deg, rgba(24, 27, 40, 0.94), rgba(12, 14, 22, 0.96));
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 22px;
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      transform-style: preserve-3d;
-      transition: transform 0.16s ease-out, border-color 0.2s ease;
+      width: min(410px, 90vw);
+      aspect-ratio: 3 / 4;
+      border-radius: 26px;
       overflow: hidden;
+      cursor: pointer;
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      box-shadow: 0 32px 84px rgba(0, 0, 0, 0.72), 0 0 60px rgba(99, 102, 241, 0.22);
+      animation: noraFloat 5.2s ease-in-out infinite;
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out;
+      background: #08090c;
     }
-
-    /* Specular Holographic Glare Layer */
-    .holo-glare {
+    @keyframes noraFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-9px); }
+    }
+    .nora-portrait-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+    .nora-portrait-overlay {
       position: absolute;
       inset: 0;
+      background: linear-gradient(to top, rgba(8, 9, 12, 0.96) 0%, rgba(8, 9, 12, 0.25) 36%, transparent 65%);
       pointer-events: none;
-      background: radial-gradient(320px circle at var(--gx, 50%) var(--gy, 30%), rgba(125, 211, 252, 0.18), rgba(167, 139, 250, 0.09) 35%, transparent 72%);
-      mix-blend-mode: screen;
-      opacity: 0.85;
-      transition: opacity 0.25s ease;
     }
 
-    .holo-card-inner {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 316px;
-      gap: 14px;
+    .nora-dialogue-box {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 4;
+      background: rgba(12, 14, 22, 0.9);
+      border: 1px solid rgba(125, 211, 252, 0.32);
+      border-radius: 15px;
+      padding: 12px 14px;
+      backdrop-filter: blur(14px);
     }
-
-    .holo-top-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .holo-rarity-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--nora-font-mono);
-      font-size: 0.69rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--nora-iris-soft);
-      border: 1px solid var(--nora-border-iris);
-      color: #e0e7ff;
-    }
-
-    .holo-toy-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 9px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.07);
-      color: #ffffff;
-      font-size: 0.81rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.14s var(--nora-ease-spring), background 0.14s ease, border-color 0.14s ease;
-    }
-    .holo-toy-btn:hover { background: var(--nora-iris); border-color: var(--nora-iris-hover); transform: translateY(-1px); }
-    .holo-toy-btn:active { transform: scale(0.96); }
-    .holo-toy-btn.danger { background: rgba(244, 63, 94, 0.16); border-color: rgba(244, 63, 94, 0.45); color: #fecdd3; }
-    .holo-toy-btn.danger:hover { background: #e11d48; color: #fff; }
-    .holo-toy-btn.success { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.42); color: #a7f3d0; }
-
-    .holo-deck-nav {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .holo-nav-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(16, 18, 26, 0.85);
-      color: #9ca3af;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-    .holo-nav-pill:hover { color: #ffffff; border-color: rgba(255, 255, 255, 0.22); }
-    .holo-nav-pill.active {
-      background: var(--nora-iris-soft);
-      border-color: var(--nora-border-iris);
-      color: #ffffff;
-    }
-
-    /* Animated Voice Equalizer inside Card 4 */
-    .voice-eq {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      height: 58px;
-      padding: 10px;
-      border-radius: 12px;
-      background: rgba(8, 10, 16, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .voice-eq span {
-      width: 6px;
-      border-radius: 99px;
-      background: var(--nora-iris);
-      animation: eqBounce 1.1s ease-in-out infinite alternate;
-    }
-    @keyframes eqBounce {
-      0% { height: 10px; opacity: 0.5; }
-      100% { height: 42px; opacity: 1; }
-    }
-
-    /* Marquee Strip */
-    .marquee-band {
-      padding: 20px 0 26px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 58px;
-    }
-    .marquee-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 15px;
-      border-radius: 999px;
-      background: rgba(18, 20, 28, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: #e2e8f0;
-      white-space: nowrap;
-    }
-
-    /* PLAYABLE ADAPTIVE SLOWMODE SIMULATOR SECTION */
-    .play-section {
-      margin-bottom: 72px;
-      display: grid;
-      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-      gap: 36px;
-      align-items: center;
-    }
-
-    .sec-title {
-      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-      font-size: clamp(1.65rem, 3vw, 2.35rem);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      line-height: 1.13;
-      color: #ffffff;
-      margin: 0 0 12px;
-    }
-    .sec-lead {
-      font-size: 0.96rem;
-      color: #9da6b5;
-      line-height: 1.66;
-      margin: 0 0 20px;
-    }
-
-    .sim-box {
-      padding: 20px;
-    }
-    .sim-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-bottom: 12px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-    .sim-meter-track {
-      height: 10px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.07);
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
-    .sim-meter-fill {
-      height: 100%;
-      width: 12%;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #34d399, #38bdf8, #f59e0b, #f43f5e);
-      transition: width 0.22s ease;
-    }
-    .sim-chat-feed {
-      height: 175px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #0a0c12;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      margin-bottom: 12px;
-      font-size: 0.83rem;
-    }
-    .sim-msg {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      animation: noraFluxFadeIn 0.2s ease;
-    }
-    .sim-msg.bot {
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: var(--nora-iris-soft);
-      border-left: 3px solid var(--nora-iris);
-      color: #e0e7ff;
-    }
-    .sim-controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    /* INTERACTIVE BENTO FEATURE GRID */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 72px;
-    }
-    .bento-card {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .bento-icon-wrap {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .bento-card h3 {
-      margin: 2px 0 0;
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: #ffffff;
-    }
-    .bento-card p {
-      margin: 0;
-      font-size: 0.86rem;
-      color: #9da6b5;
-      line-height: 1.58;
-    }
-
-    .lang-mini-pills {
-      display: flex;
-      gap: 5px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-    .lang-mini-btn {
-      padding: 4px 8px;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(255, 255, 255, 0.04);
-      color: #cbd5e1;
-      font-family: var(--nora-font-mono);
-      font-size: 0.71rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .lang-mini-btn.active {
-      background: var(--nora-iris);
-      border-color: var(--nora-iris-hover);
-      color: #fff;
-    }
-    .lang-mini-out {
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(8, 10, 16, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      font-size: 0.79rem;
-      color: #e2e8f0;
-    }
-
-    /* COMMAND DECK */
-    .cmd-deck-sec {
-      margin-bottom: 72px;
-    }
-    .cmd-toolbar {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 18px 0 16px;
-    }
-    .cmd-search-in {
-      flex: 1;
-      min-width: 220px;
-      background: rgba(16, 18, 26, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 11px;
-      color: #fff;
-      padding: 11px 14px;
-      font-size: 0.88rem;
-      outline: none;
-    }
-    .cmd-search-in:focus { border-color: var(--nora-iris); }
-
-    .cmd-cat-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .cmd-cat-pill {
-      padding: 8px 13px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(16, 18, 26, 0.86);
-      color: #9ca3af;
-      font-size: 0.79rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .cmd-cat-pill.active {
-      background: var(--nora-iris-soft);
-      border-color: var(--nora-border-iris);
-      color: #ffffff;
-    }
-
-    .cmd-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 11px;
-    }
-    .cmd-tile {
-      padding: 14px 15px;
-      cursor: pointer;
-    }
-    .cmd-tile-head {
+    .nora-dlg-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 5px;
     }
-    .cmd-tile-name { font-family: var(--nora-font-mono); font-size: 0.88rem; font-weight: 700; color: #fff; }
-    .cmd-tile-cat { font-family: var(--nora-font-mono); font-size: 0.67rem; color: var(--nora-iris); text-transform: uppercase; }
-    .cmd-tile p { margin: 0; font-size: 0.8rem; color: #9da6b5; line-height: 1.48; }
-
-    /* DESTINATIONS HUB */
-    .hub-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 14px;
+    .nora-dlg-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #7dd3fc;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    .hub-card {
-      padding: 20px;
-      text-decoration: none;
-      color: #fff;
+    .nora-dlg-text {
+      font-size: 0.84rem;
+      color: #f1f5f9;
+      line-height: 1.48;
+      margin: 0 0 9px;
+      min-height: 38px;
+    }
+    .mood-pills {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
-    .hub-card-top {
+    .mood-btn {
+      padding: 4px 9px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      font-size: 0.71rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mood-btn.active {
+      background: #5865f2;
+      border-color: #818cf8;
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       ACT II: PLAYABLE STARLIGHT SUMMON BANNER (ANIME GACHA TOY)
+       ===================================================================== */
+    .rpg-section {
+      padding: 64px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .sec-head-split {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .sec-h2 {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      font-size: clamp(1.65rem, 3.1vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+      margin: 0 0 8px;
+    }
+    .sec-p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #9da6b5;
+      max-width: 600px;
+      line-height: 1.62;
+    }
+
+    .summon-stage {
+      position: relative;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.18), rgba(14, 16, 24, 0.96) 62%);
+      border: 1px solid rgba(129, 140, 248, 0.25);
+      padding: 24px;
+      overflow: hidden;
+    }
+    .summon-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.85), rgba(125, 211, 252, 0.45), transparent 70%);
+      opacity: 0;
+      z-index: 20;
+      transition: opacity 0.35s ease;
+    }
+    .summon-flash.burst { opacity: 0.92; transition: opacity 0.05s ease; }
+
+    .summon-bar {
       display: flex;
       align-items: center;
-      gap: 11px;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
-    .hub-card strong { font-size: 0.96rem; }
-    .hub-card p { margin: 0; font-size: 0.84rem; color: #9da6b5; line-height: 1.54; }
+
+    .summon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, #4f46e5, #0284c7);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+      transition: transform 0.14s var(--nora-ease-spring), filter 0.15s ease;
+    }
+    .summon-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+    .summon-btn:active { transform: scale(0.96); }
+    .summon-btn.gold {
+      background: linear-gradient(135deg, #d97706, #ec4899 60%, #8b5cf6);
+      box-shadow: 0 8px 26px rgba(236, 72, 153, 0.34);
+    }
+
+    .pull-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      min-height: 315px;
+    }
+
+    .rpg-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #10131d;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      min-height: 315px;
+      transform-style: preserve-3d;
+      transition: transform 0.22s var(--nora-ease-spring), box-shadow 0.22s ease;
+      animation: cardRevealPop 0.38s var(--nora-ease-spring) both;
+    }
+    @keyframes cardRevealPop {
+      0% { opacity: 0; transform: scale(0.84) translateY(20px) rotateY(16deg); }
+      100% { opacity: 1; transform: scale(1) translateY(0) rotateY(0deg); }
+    }
+    .rpg-card:hover { transform: translateY(-6px) scale(1.015); }
+    .rpg-card.rarity-UR {
+      border-color: #facc15;
+      box-shadow: 0 18px 46px rgba(250, 204, 21, 0.26), 0 0 28px rgba(168, 85, 247, 0.25);
+    }
+    .rpg-card.rarity-SSR {
+      border-color: #38bdf8;
+      box-shadow: 0 16px 40px rgba(56, 189, 248, 0.24);
+    }
+    .rpg-card.rarity-SR {
+      border-color: #a78bfa;
+      box-shadow: 0 12px 30px rgba(167, 139, 250, 0.2);
+    }
+
+    .rpg-card-art {
+      position: relative;
+      height: 185px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, rgba(99, 102, 241, 0.35), #090b12 75%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rpg-card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+    .rpg-rarity-tag {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-family: var(--nora-font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: rgba(8, 9, 14, 0.85);
+      border: 1px solid currentColor;
+    }
+    .rarity-UR .rpg-rarity-tag { color: #fde047; }
+    .rarity-SSR .rpg-rarity-tag { color: #7dd3fc; }
+    .rarity-SR .rpg-rarity-tag { color: #c4b5fd; }
+    .rarity-R .rpg-rarity-tag { color: #94a3b8; }
+
+    .rpg-card-info {
+      padding: 14px 15px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+    }
+    .rpg-card-name { font-size: 0.98rem; font-weight: 800; color: #ffffff; }
+    .rpg-card-skill { font-size: 0.8rem; color: #9da6b5; line-height: 1.48; }
+    .rpg-card-stats {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--nora-font-mono);
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    /* =====================================================================
+       ACT III: PLAYABLE CO-OP SERVER BOSS RAID ARENA
+       ===================================================================== */
+    .raid-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 36px;
+      align-items: center;
+    }
+
+    .boss-arena {
+      position: relative;
+      padding: 22px;
+      border-radius: 20px;
+      background: radial-gradient(circle at 80% 15%, rgba(244, 63, 94, 0.16), rgba(13, 15, 24, 0.95) 65%);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      overflow: hidden;
+    }
+    .boss-arena.hit-shake { animation: bossHitShake 0.2s ease; }
+    @keyframes bossHitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-3px); }
+    }
+
+    .boss-hp-track {
+      height: 14px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin: 10px 0 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .boss-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f43f5e, #fb7185, #f59e0b);
+      transition: width 0.22s ease;
+    }
+    .ult-track {
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .ult-fill {
+      height: 100%;
+      width: 25%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #facc15);
+      transition: width 0.2s ease;
+    }
+
+    .boss-log {
+      height: 92px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(8, 10, 16, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+
+    .raid-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .raid-skill-btn {
+      padding: 11px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: transform 0.12s var(--nora-ease-spring), background 0.14s ease, border-color 0.14s ease;
+    }
+    .raid-skill-btn:hover { transform: translateY(-2px); background: rgba(99, 102, 241, 0.22); border-color: rgba(129, 140, 248, 0.55); }
+    .raid-skill-btn:active { transform: scale(0.95); }
+    .raid-skill-btn.nova-ready {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.24), rgba(236, 72, 153, 0.28));
+      border-color: #facc15;
+      color: #fef08a;
+    }
+
+    .dmg-float {
+      position: absolute;
+      pointer-events: none;
+      font-family: var(--nora-font-mono);
+      font-weight: 800;
+      font-size: 1.05rem;
+      z-index: 25;
+      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.9);
+      animation: dmgFloatUp 0.75s ease-out forwards;
+    }
+    @keyframes dmgFloatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+      30% { opacity: 1; transform: translate(-50%, -18px) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(0.95); }
+    }
+
+    /* BENTO + COMMANDS + HUB */
+    .bento-grid, .cmd-grid, .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+    .bento-card { padding: 20px; display: flex; flex-direction: column; gap: 9px; }
+    .bento-card h3 { margin: 2px 0 0; font-size: 1rem; color: #fff; }
+    .bento-card p { margin: 0; font-size: 0.85rem; color: #9da6b5; line-height: 1.56; }
+    .bento-ico {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .lang-mini-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+    .lang-mini-btn {
+      padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.05); color: #cbd5e1;
+      font-family: var(--nora-font-mono); font-size: 0.71rem; font-weight: 700; cursor: pointer;
+    }
+    .lang-mini-btn.active { background: #5865f2; border-color: #818cf8; color: #fff; }
+    .lang-mini-out {
+      padding: 8px 10px; border-radius: 8px; background: rgba(8, 10, 16, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.79rem; color: #e2e8f0;
+    }
+
+    .cmd-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 14px; }
+    .cmd-search-in {
+      flex: 1; min-width: 220px; background: rgba(16, 18, 26, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 11px;
+      color: #fff; padding: 11px 14px; font-size: 0.88rem; outline: none;
+    }
+    .cmd-search-in:focus { border-color: var(--nora-iris); }
+    .cmd-cat-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cmd-cat-pill {
+      padding: 8px 12px; border-radius: 9px; border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(16, 18, 26, 0.86); color: #9ca3af; font-size: 0.79rem; font-weight: 600; cursor: pointer;
+    }
+    .cmd-cat-pill.active { background: var(--nora-iris-soft); border-color: var(--nora-border-iris); color: #fff; }
+    .cmd-tile { padding: 14px; cursor: pointer; }
+    .cmd-tile-head { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .cmd-tile-name { font-family: var(--nora-font-mono); font-size: 0.87rem; font-weight: 700; color: #fff; }
+    .cmd-tile-cat { font-family: var(--nora-font-mono); font-size: 0.67rem; color: var(--nora-iris); text-transform: uppercase; }
+    .cmd-tile p { margin: 0; font-size: 0.8rem; color: #9da6b5; line-height: 1.46; }
+
+    .hub-card { padding: 18px; text-decoration: none; color: #fff; display: flex; flex-direction: column; gap: 7px; }
+    .hub-card-top { display: flex; align-items: center; gap: 10px; }
+    .hub-card p { margin: 0; font-size: 0.83rem; color: #9da6b5; line-height: 1.5; }
 
     /* MOBILE-FIRST OVERHAUL */
     @media (max-width: 980px) {
-      .hero-stage, .play-section { grid-template-columns: 1fr; gap: 30px; }
-      .bento-grid, .cmd-grid, .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .anime-hero, .raid-grid { grid-template-columns: 1fr; }
+      .pull-grid, .bento-grid, .cmd-grid, .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 768px) {
       .home-wrap { padding: 0 14px 48px; }
-      .hero-stage { padding: 28px 0 34px; }
-      .hero-h1 { font-size: 2rem; }
-      .hero-actions { flex-direction: column; align-items: stretch; }
-      .nora-cta-primary, .nora-cta-glass { width: 100%; min-height: 48px; }
-      .hero-metrics { grid-template-columns: repeat(2, 1fr); }
-      .holo-card { min-height: 320px; padding: 18px; }
+      .anime-hero { padding: 24px 0 28px; min-height: auto; }
+      .anime-h1 { font-size: 2rem; }
+      .cta-row { flex-direction: column; align-items: stretch; }
+      .btn-starlight, .btn-outline-glow { width: 100%; min-height: 48px; }
+      .hud-stats { grid-template-columns: repeat(2, 1fr); }
+      .pull-grid { grid-template-columns: 1fr; }
       .bento-grid {
-        display: flex;
-        overflow-x: auto;
-        gap: 12px;
-        padding-bottom: 8px;
-        scroll-snap-type: x mandatory;
-        -webkit-overflow-scrolling: touch;
+        display: flex; overflow-x: auto; gap: 12px; padding-bottom: 8px;
+        scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
       }
       .bento-card { flex: 0 0 84%; scroll-snap-align: start; }
+      .raid-btn-row { grid-template-columns: 1fr; }
       .cmd-cat-row { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 4px; }
       .cmd-cat-pill { flex: 0 0 auto; min-height: 38px; }
       .cmd-grid, .hub-grid { grid-template-columns: 1fr; }
@@ -623,8 +702,7 @@
 </head>
 
 <body>
-  <canvas id="nora-hero-canvas" aria-hidden="true"></canvas>
-  <div class="linear-horizon" aria-hidden="true"></div>
+  <canvas id="nora-starlight-canvas" aria-hidden="true"></canvas>
 
   <header class="linear-header">
     <div class="linear-header-inner">
@@ -664,146 +742,185 @@
   </div>
 
   <main class="home-wrap">
-    <!-- INTERACTIVE HERO WITH 3D HOLOGRAPHIC NORA DECK -->
-    <section class="hero-stage">
+    <!-- ACT I: LIVING ANIME CHARACTER HERO -->
+    <section class="anime-hero">
       <div>
-        <div class="hero-live-pill">
-          <span class="flux-live-dot"></span>
-          <nora-icon name="nora-spark" size="15"></nora-icon>
-          <span>Live in <strong id="stat-servers-inline" style="color:#fff;">101</strong> communities</span>
+        <div class="hero-top-row">
+          <span class="hero-pill">
+            <span class="flux-live-dot"></span>
+            <nora-icon name="nora-spark" size="15"></nora-icon>
+            <span>Starlight Guild Engine &bull; <strong id="stat-servers-inline">101</strong> Worlds</span>
+          </span>
+          <button type="button" id="home-sfx-btn" class="sfx-chip on" onclick="toggleHomeSfx()">SFX On</button>
         </div>
-        <h1 class="hero-h1">Make your Discord server actually feel alive.</h1>
-        <p class="hero-sub">
-          Nora replaces five cluttered bots with one fast platform built by real server owners. Get smart moderation, adaptive slowmode, Roblox Open Cloud rank sync, Voice AI, 11 languages, and 8 built-in games without paywalling safety or storing chat logs on disk.
+
+        <h1 class="anime-h1">Turn your Discord server into a <span class="starlight-grad">living anime RPG world.</span></h1>
+        <p class="anime-sub">
+          Most bots feel like boring spreadsheets. Nora gives your community collectible Starlight cards, co-op boss raids, 8 playable arcade games, Voice AI, and Roblox rank sync, backed by free zero-log moderation and 11 native languages.
         </p>
-        <div class="hero-actions">
-          <a href="/install" class="nora-cta-primary">
+
+        <div class="cta-row">
+          <a href="/install" class="btn-starlight">
             <nora-icon name="discord-mark" size="18"></nora-icon>
-            <span>Add Nora to Discord</span>
+            <span>Summon Nora to Discord</span>
           </a>
-          <a href="/dashboard" class="nora-cta-glass">
-            <nora-icon name="dashboard-grid" size="16"></nora-icon>
-            <span>Community Manager</span>
+          <a href="#starlight-summon" class="btn-outline-glow">
+            <nora-icon name="nora-spark" size="16"></nora-icon>
+            <span>Try Card Summon</span>
+          </a>
+          <a href="/games" class="btn-outline-glow">
+            <nora-icon name="games-pad" size="16"></nora-icon>
+            <span>Play 8 Games</span>
           </a>
         </div>
-        <div class="hero-metrics">
-          <div class="metric-chip"><strong id="live-servers">101</strong><span>Servers</span></div>
-          <div class="metric-chip"><strong id="live-members">14,444</strong><span>Members</span></div>
-          <div class="metric-chip"><strong id="live-commands">71</strong><span>Commands</span></div>
-          <div class="metric-chip"><strong id="live-ping">32 ms</strong><span>Gateway</span></div>
+
+        <div class="hud-stats">
+          <div class="hud-box"><strong id="live-servers">101</strong><span>Active Guilds</span></div>
+          <div class="hud-box"><strong id="live-members">14,444</strong><span>Adventurers</span></div>
+          <div class="hud-box"><strong id="live-commands">71</strong><span>Slash Skills</span></div>
+          <div class="hud-box"><strong id="live-ping">32 ms</strong><span>Crystal Ping</span></div>
         </div>
       </div>
 
-      <!-- 3D TILT HOLOGRAPHIC INTERACTIVE NORA DECK -->
-      <div class="holo-deck-wrap">
-        <div class="holo-card" id="nora-holo-card">
-          <div class="holo-glare" id="nora-holo-glare"></div>
-          <div class="holo-card-inner" id="nora-holo-body"></div>
-        </div>
-        <div class="holo-deck-nav" role="tablist" aria-label="Switch Nora card">
-          <button type="button" class="holo-nav-pill active" data-card="mycard" onclick="selectHoloCard('mycard')"><nora-icon name="mycard-id" size="14"></nora-icon> /mycard</button>
-          <button type="button" class="holo-nav-pill" data-card="roblox" onclick="selectHoloCard('roblox')"><nora-icon name="roblox-sync" size="14"></nora-icon> Roblox Sync</button>
-          <button type="button" class="holo-nav-pill" data-card="mod" onclick="selectHoloCard('mod')"><nora-icon name="shield-mod" size="14"></nora-icon> Mod Cases</button>
-          <button type="button" class="holo-nav-pill" data-card="voice" onclick="selectHoloCard('voice')"><nora-icon name="voice-ai" size="14"></nora-icon> Voice AI</button>
+      <!-- LIVING INTERACTIVE ANIME NORA PORTRAIT -->
+      <div class="nora-character-stage">
+        <div class="nora-orbit-ring" aria-hidden="true"></div>
+        <div class="nora-orbit-ring r2" aria-hidden="true"></div>
+        <div class="nora-portrait-frame" id="nora-portrait-card" onclick="pokeNora()">
+          <img src="/media/nora-hero-anime.jpg" alt="Nora Starlight Companion Character">
+          <div class="nora-portrait-overlay"></div>
+          <div class="nora-dialogue-box" onclick="event.stopPropagation()">
+            <div class="nora-dlg-head">
+              <span class="nora-dlg-name"><nora-icon name="nora-spark" size="14"></nora-icon> Nora &bull; Lv. 99 Companion</span>
+              <span id="nora-affection" style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#c4b5fd;">Tap Nora!</span>
+            </div>
+            <p class="nora-dlg-text" id="nora-dlg-text">"Ready to wake up your server? Tap Summon below or battle the Glitch Leviathan right here!"</p>
+            <div class="mood-pills" id="nora-mood-pills">
+              <button type="button" class="mood-btn active" onclick="setNoraMood('hype', this)">Hype</button>
+              <button type="button" class="mood-btn" onclick="setNoraMood('raid', this)">Guard Mode</button>
+              <button type="button" class="mood-btn" onclick="setNoraMood('game', this)">Game Night</button>
+              <button type="button" class="mood-btn" onclick="setNoraMood('chill', this)">Chill</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- KINETIC FEATURE MARQUEE -->
-    <div class="marquee-band nora-marquee-wrap" aria-label="Nora capabilities">
-      <div class="nora-marquee-track" id="nora-marquee-track">
-        <span class="marquee-pill"><nora-icon name="shield-mod" size="16"></nora-icon> Free Anti-Raid &amp; Cases</span>
-        <span class="marquee-pill"><nora-icon name="slowmode-wave" size="16"></nora-icon> Adaptive Slowmode</span>
-        <span class="marquee-pill"><nora-icon name="roblox-sync" size="16"></nora-icon> Zero-Password Roblox Sync</span>
-        <span class="marquee-pill"><nora-icon name="ram-vault" size="16"></nora-icon> 0ms Disk Chat Storage</span>
-        <span class="marquee-pill"><nora-icon name="voice-ai" size="16"></nora-icon> Visual Voice &amp; GIF AI</span>
-        <span class="marquee-pill"><nora-icon name="globe-lang" size="16"></nora-icon> 11 Native Languages</span>
-        <span class="marquee-pill"><nora-icon name="games-pad" size="16"></nora-icon> 8 Built-In Nora Games</span>
-        <span class="marquee-pill"><nora-icon name="api-key" size="16"></nora-icon> Scoped Developer API v1</span>
-        <span class="marquee-pill"><nora-icon name="mycard-id" size="16"></nora-icon> 1-Click Data Erasure</span>
-        <!-- Duplicate track for seamless loop -->
-        <span class="marquee-pill"><nora-icon name="shield-mod" size="16"></nora-icon> Free Anti-Raid &amp; Cases</span>
-        <span class="marquee-pill"><nora-icon name="slowmode-wave" size="16"></nora-icon> Adaptive Slowmode</span>
-        <span class="marquee-pill"><nora-icon name="roblox-sync" size="16"></nora-icon> Zero-Password Roblox Sync</span>
-        <span class="marquee-pill"><nora-icon name="ram-vault" size="16"></nora-icon> 0ms Disk Chat Storage</span>
-        <span class="marquee-pill"><nora-icon name="voice-ai" size="16"></nora-icon> Visual Voice &amp; GIF AI</span>
-        <span class="marquee-pill"><nora-icon name="globe-lang" size="16"></nora-icon> 11 Native Languages</span>
-        <span class="marquee-pill"><nora-icon name="games-pad" size="16"></nora-icon> 8 Built-In Nora Games</span>
-        <span class="marquee-pill"><nora-icon name="api-key" size="16"></nora-icon> Scoped Developer API v1</span>
-        <span class="marquee-pill"><nora-icon name="mycard-id" size="16"></nora-icon> 1-Click Data Erasure</span>
-      </div>
-    </div>
-
-    <!-- PLAYABLE TOY: LIVE ADAPTIVE SLOWMODE SIMULATOR -->
-    <section class="play-section" data-reveal>
-      <div>
-        <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--nora-iris);font-family:var(--nora-font-mono);font-size:0.78rem;font-weight:700;">
-          <nora-icon name="slowmode-wave" size="18"></nora-icon>
-          <span>TRY IT RIGHT HERE</span>
+    <!-- ACT II: PLAYABLE STARLIGHT SUMMON BANNER -->
+    <section id="starlight-summon" class="rpg-section">
+      <div class="sec-head-split">
+        <div>
+          <h2 class="sec-h2">Starlight Card Summon</h2>
+          <p class="sec-p">Pull collectible companion and relic cards right now. Every card represents a real power Nora unlocks in your Discord server, with zero pay-to-win walls.</p>
         </div>
-        <h2 class="sec-title">Spam the chat button and watch Nora calm it down.</h2>
-        <p class="sec-lead">
-          When a giveaway drops or a raid hits #general, mods shouldn't have to babysit channel settings. Tap the spam button fast to see Nora measure velocity in temporary RAM, raise slowmode automatically, and drop it back to 0s once chat chills out.
-        </p>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <a href="/docs#setup-recipes" class="nora-cta-glass" style="padding:10px 16px;font-size:0.85rem;">
-            <nora-icon name="docs-book" size="15"></nora-icon>
-            <span>Server Setup Recipes</span>
+        <div style="display:flex;gap:10px;align-items:center;font-family:var(--nora-font-mono);font-size:0.8rem;">
+          <span style="padding:6px 11px;border-radius:9px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#e2e8f0;">Collected: <strong id="coll-count" style="color:#7dd3fc;">0</strong> / 8</span>
+          <span style="padding:6px 11px;border-radius:9px;background:rgba(250,204,21,0.1);border:1px solid rgba(250,204,21,0.3);color:#fde047;">SSR+ Pity: <strong id="pity-count">5</strong></span>
+        </div>
+      </div>
+
+      <div class="summon-stage" id="summon-stage">
+        <div class="summon-flash" id="summon-flash"></div>
+        <div class="summon-bar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <nora-icon name="nora-spark" size="22"></nora-icon>
+            <div>
+              <strong style="color:#fff;font-size:0.98rem;display:block;">Featured Banner: Starlight Awakening</strong>
+              <span style="font-size:0.78rem;color:#9da6b5;">Chase UR Nora Companion, UR Starlight Overdrive &amp; SSR Aegis Sentinel</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;">
+            <button type="button" class="summon-btn" onclick="doSummon(1)"><nora-icon name="nora-spark" size="16"></nora-icon> Summon x1</button>
+            <button type="button" class="summon-btn gold" onclick="doSummon(3)"><nora-icon name="bolt-fast" size="16"></nora-icon> Summon x3 (Boosted)</button>
+          </div>
+        </div>
+        <div class="pull-grid" id="pull-grid"></div>
+      </div>
+    </section>
+
+    <!-- ACT III: PLAYABLE CO-OP SERVER BOSS RAID -->
+    <section class="rpg-section">
+      <div class="raid-grid">
+        <div>
+          <h2 class="sec-h2">Keep chat active with live co-op boss raids.</h2>
+          <p class="sec-p" style="margin-bottom:18px;">
+            Servers die when nobody has a reason to talk. With Nora's game energy, members team up during hype events, build XP streaks, battle on 8 built-in arcade games, and compete on global leaderboards without leaving Discord.
+          </p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:22px;font-size:0.9rem;color:#d6dce8;">
+            <div style="display:flex;align-items:center;gap:10px;"><nora-icon name="games-pad" size="19"></nora-icon><span>8 playable PC &amp; mobile games including Nora Overdrive Full Activity Mode.</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><nora-icon name="trophy-rank" size="19"></nora-icon><span>Localized XP rank cards, giveaways, button polls, and server leaderboards.</span></div>
+            <div style="display:flex;align-items:center;gap:10px;"><nora-icon name="roblox-sync" size="19"></nora-icon><span>Zero-password Roblox Open Cloud rank sync for game studios &amp; clans.</span></div>
+          </div>
+          <a href="/games" class="btn-starlight" style="padding:11px 18px;font-size:0.86rem;">
+            <nora-icon name="games-pad" size="17"></nora-icon>
+            <span>Launch Nora Games Arcade</span>
           </a>
         </div>
-      </div>
 
-      <div class="nora-spotlight-card sim-box">
-        <div class="sim-head">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <nora-icon name="raid-radar" size="18"></nora-icon>
-            <strong style="font-family:var(--nora-font-mono);font-size:0.86rem;color:#fff;">#general</strong>
+        <div class="boss-arena" id="boss-arena">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span style="font-family:var(--nora-font-mono);font-size:0.7rem;color:#fda4af;font-weight:700;text-transform:uppercase;">WORLD EVENT &bull; RAID BOSS</span>
+              <h3 id="boss-name" style="margin:2px 0 0;font-size:1.15rem;color:#fff;">Void Glitch Leviathan</h3>
+            </div>
+            <div style="text-align:right;font-family:var(--nora-font-mono);">
+              <strong id="boss-hp-text" style="color:#fff;font-size:0.92rem;">10,000 / 10,000 HP</strong>
+              <div id="boss-combo-text" style="font-size:0.72rem;color:#facc15;">Combo x1.0</div>
+            </div>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <span id="sim-rate-pill" style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#9da6b5;">0 msg/s</span>
-            <span id="sim-slow-pill" style="font-family:var(--nora-font-mono);font-size:0.74rem;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(52,211,153,0.14);border:1px solid rgba(52,211,153,0.35);color:#6ee7b7;">Slowmode: 0s</span>
+
+          <div class="boss-hp-track"><div class="boss-hp-fill" id="boss-hp-fill"></div></div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--nora-font-mono);font-size:0.7rem;color:#9da6b5;margin-bottom:5px;">
+            <span>STARLIGHT NOVA CHARGE</span>
+            <span id="ult-pct-text">25%</span>
           </div>
-        </div>
-        <div class="sim-meter-track"><div class="sim-meter-fill" id="sim-meter-fill"></div></div>
-        <div class="sim-chat-feed" id="sim-chat-feed">
-          <div class="sim-msg"><strong style="color:#7dd3fc;">@strwberry</strong><span style="color:#cbd5e1;">Chat is chill right now. Hit Spam Chat to test Nora!</span></div>
-        </div>
-        <div class="sim-controls">
-          <button type="button" class="holo-toy-btn" id="sim-spam-btn" style="background:var(--nora-iris);border-color:var(--nora-iris-hover);" onclick="triggerChatSpam()">
-            <nora-icon name="bolt-fast" size="15"></nora-icon>
-            <span>Spam Chat!</span>
-          </button>
-          <span style="font-size:0.76rem;color:#8a94a6;">Click rapidly 5+ times to trigger auto slowmode</span>
+          <div class="ult-track"><div class="ult-fill" id="ult-fill"></div></div>
+
+          <div class="boss-log" id="boss-log">
+            <div><strong style="color:#7dd3fc;">Nora:</strong> A Void Glitch Leviathan entered #general! Tap Strike to charge Starlight Nova.</div>
+          </div>
+
+          <div class="raid-btn-row">
+            <button type="button" class="raid-skill-btn" onclick="raidAction('strike')">
+              <nora-icon name="bolt-fast" size="18"></nora-icon>
+              <span>Strike</span>
+              <small style="font-size:0.68rem;color:#9da6b5;">+25% Nova</small>
+            </button>
+            <button type="button" class="raid-skill-btn" id="btn-raid-nova" onclick="raidAction('nova')">
+              <nora-icon name="nora-spark" size="18"></nora-icon>
+              <span>Starlight Nova</span>
+              <small style="font-size:0.68rem;color:#9da6b5;" id="nova-sub">Needs 100%</small>
+            </button>
+            <button type="button" class="raid-skill-btn" onclick="raidAction('shield')">
+              <nora-icon name="shield-mod" size="18"></nora-icon>
+              <span>Aegis Buff</span>
+              <small style="font-size:0.68rem;color:#9da6b5;">2x Crit Next</small>
+            </button>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- SPOTLIGHT BENTO GRID WITH BESPOKE ICONS + LIVE LANGUAGE PREVIEW -->
-    <section style="margin-bottom:72px;" data-reveal>
-      <div style="text-align:center;max-width:660px;margin:0 auto 30px;">
-        <h2 class="sec-title">Built to replace five bots cleanly.</h2>
-        <p class="sec-lead" style="margin-bottom:0;">
-          Every piece works together out of the box, with custom tools your whole server can actually enjoy.
-        </p>
+    <!-- ACT IV: SERIOUS PROTECTION MEETS FUN (BENTO) -->
+    <section class="rpg-section">
+      <div style="margin-bottom:26px;">
+        <h2 class="sec-h2">Fun up front. Rock-solid server control underneath.</h2>
+        <p class="sec-p">Every server gets real protection, fast Voice AI, and 11 native languages without locking basics behind subscriptions.</p>
       </div>
-
       <div class="bento-grid">
         <div class="nora-spotlight-card bento-card">
-          <div class="bento-icon-wrap"><nora-icon name="shield-mod" size="24"></nora-icon></div>
-          <h3>Free Core Safety</h3>
-          <p>Warnings, numbered cases, timeouts, account-age raid gates, and adaptive slowmode stay free on every server.</p>
+          <div class="bento-ico"><nora-icon name="shield-mod" size="22"></nora-icon></div>
+          <h3>Free Anti-Raid &amp; Cases</h3>
+          <p>Warnings, numbered cases, adaptive slowmode, and new-account quarantine stay free forever.</p>
         </div>
-
         <div class="nora-spotlight-card bento-card">
-          <div class="bento-icon-wrap"><nora-icon name="ram-vault" size="24"></nora-icon></div>
+          <div class="bento-ico"><nora-icon name="ram-vault" size="22"></nora-icon></div>
           <h3>Zero Disk Chat Logs</h3>
-          <p>Messages are inspected in volatile RAM in under 4 ms and immediately dropped. Secrets use AES-256-GCM encryption.</p>
+          <p>Messages are inspected in temporary RAM in under 4 ms and forgotten immediately. Secrets use AES-256-GCM.</p>
         </div>
-
         <div class="nora-spotlight-card bento-card">
-          <div class="bento-icon-wrap"><nora-icon name="globe-lang" size="24"></nora-icon></div>
+          <div class="bento-ico"><nora-icon name="globe-lang" size="22"></nora-icon></div>
           <h3>11 Native Languages</h3>
-          <p>Tap a language below to preview how Nora replies directly inside Discord:</p>
           <div class="lang-mini-pills" id="mini-lang-pills">
             <button type="button" class="lang-mini-btn active" onclick="setMiniLang('en', this)">EN</button>
             <button type="button" class="lang-mini-btn" onclick="setMiniLang('es', this)">ES</button>
@@ -811,42 +928,35 @@
             <button type="button" class="lang-mini-btn" onclick="setMiniLang('ja', this)">JA</button>
             <button type="button" class="lang-mini-btn" onclick="setMiniLang('ko', this)">KO</button>
           </div>
-          <div class="lang-mini-out" id="mini-lang-out">Case #418 logged. Slowmode adjusted cleanly.</div>
+          <div class="lang-mini-out" id="mini-lang-out">Boss defeated! +2,500 Guild XP awarded cleanly.</div>
         </div>
-
         <div class="nora-spotlight-card bento-card">
-          <div class="bento-icon-wrap"><nora-icon name="roblox-sync" size="24"></nora-icon></div>
-          <h3>Roblox Open Cloud Sync</h3>
-          <p>Connect Roblox group ranks directly to Discord roles without ever asking for passwords or cookies.</p>
+          <div class="bento-ico"><nora-icon name="voice-ai" size="22"></nora-icon></div>
+          <h3>Voice AI &amp; GIF Chat</h3>
+          <p>Hop into voice chat with Nora or let her drop safe-filtered GIF reactions with Gemini limits you control.</p>
         </div>
-
         <div class="nora-spotlight-card bento-card">
-          <div class="bento-icon-wrap"><nora-icon name="games-pad" size="24"></nora-icon></div>
-          <h3>8 Built-In Nora Games</h3>
-          <p>Play Nora Overdrive (with Full Activity Mode), Neon Stacker, Meteor Breaker, 2048, and more with SFX, VFX, and leaderboards.</p>
-          <a href="/games" style="color:var(--nora-iris);font-size:0.83rem;font-weight:700;text-decoration:none;margin-top:auto;">Open Nora Games &rarr;</a>
+          <div class="bento-ico"><nora-icon name="mycard-id" size="22"></nora-icon></div>
+          <h3>1-Click /mycard Control</h3>
+          <p>Any member can inspect their profile or erase every stored record permanently in one tap.</p>
         </div>
-
         <div class="nora-spotlight-card bento-card">
-          <div class="bento-icon-wrap"><nora-icon name="api-key" size="24"></nora-icon></div>
-          <h3>Developer API v1</h3>
-          <p>Embed live server badges or mint up to 3 scoped API keys right from Docs for your own bot or website.</p>
-          <a href="/docs#api-reference" style="color:var(--nora-iris);font-size:0.83rem;font-weight:700;text-decoration:none;margin-top:auto;">Explore API Docs &rarr;</a>
+          <div class="bento-ico"><nora-icon name="api-key" size="22"></nora-icon></div>
+          <h3>Community Developer API v1</h3>
+          <p>Mint scoped API keys in Docs and embed live badges or guild summaries on your own site.</p>
         </div>
       </div>
     </section>
 
-    <!-- LIVE 71-COMMAND DECK -->
-    <section id="commands" class="cmd-deck-sec" data-reveal>
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+    <!-- ACT V: LIVE 71-COMMAND CATALOG -->
+    <section id="commands" class="rpg-section">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
         <nora-icon name="slash-cmd" size="22"></nora-icon>
-        <h2 class="sec-title" style="margin:0;">Browse all <span id="cmd-total-heading">71</span> commands</h2>
+        <h2 class="sec-h2" style="margin:0;">All <span id="cmd-total-heading">71</span> Slash Skills &amp; Commands</h2>
       </div>
-      <p class="sec-lead" style="max-width:620px;margin-bottom:0;">
-        Tap any command card to copy its slash trigger. Every module supports Discord slash commands and @Nora mentions.
-      </p>
+      <p class="sec-p">Tap any command to copy it. Works with Discord slash commands and @Nora mentions.</p>
       <div class="cmd-toolbar">
-        <input id="home-cmd-search" class="cmd-search-in" type="search" placeholder="Search commands (warn, roblox, slowmode, mycard, rank)..." aria-label="Search commands">
+        <input id="home-cmd-search" class="cmd-search-in" type="search" placeholder="Search commands (warn, roblox, rank, slowmode, mycard)..." aria-label="Search commands">
         <div class="cmd-cat-row" id="home-cmd-pills">
           <button type="button" class="cmd-cat-pill active" data-cat="all">All</button>
           <button type="button" class="cmd-cat-pill" data-cat="moderation">Moderation</button>
@@ -857,44 +967,42 @@
         </div>
       </div>
       <div class="cmd-grid" id="home-cmd-grid"></div>
-      <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.82rem;color:#8a94a6;">
+      <div style="margin-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:0.82rem;color:#8a94a6;">
         <span id="home-cmd-count" style="font-family:var(--nora-font-mono);">Showing top commands</span>
-        <a href="/docs#commands" style="color:var(--nora-iris);text-decoration:none;font-weight:700;">See full catalog in Docs &rarr;</a>
+        <a href="/docs#commands" style="color:#7dd3fc;text-decoration:none;font-weight:700;">Open complete guide in Docs &rarr;</a>
       </div>
     </section>
 
-    <!-- SUPPORT, DOCS, STATUS & COMMUNITY DESTINATIONS -->
-    <section data-reveal>
-      <div style="text-align:center;max-width:620px;margin:0 auto 28px;">
-        <h2 class="sec-title">Where to go next</h2>
-        <p class="sec-lead" style="margin-bottom:0;">
-          Need help fixing a permission, checking uptime, or verifying official staff? Jump right in.
-        </p>
+    <!-- DESTINATIONS HUB -->
+    <section class="rpg-section" style="padding-bottom:10px;">
+      <div style="margin-bottom:22px;">
+        <h2 class="sec-h2">Support, Docs &amp; Community Hub</h2>
+        <p class="sec-p">Everything you need to set up your guild, check uptime, or verify official staff.</p>
       </div>
       <div class="hub-grid">
         <a href="/support" class="nora-spotlight-card hub-card">
-          <div class="hub-card-top"><nora-icon name="support-lifebuoy" size="22"></nora-icon><strong>Support Hub</strong></div>
-          <p>Step-by-step fixes for role order, missing permissions, slash sync, and Roblox verification.</p>
+          <div class="hub-card-top"><nora-icon name="support-lifebuoy" size="21"></nora-icon><strong>Support Hub</strong></div>
+          <p>Quick fixes for role hierarchy, permissions, slash sync, and Roblox verification.</p>
         </a>
         <a href="/docs" class="nora-spotlight-card hub-card">
-          <div class="hub-card-top"><nora-icon name="docs-book" size="22"></nora-icon><strong>Docs</strong></div>
-          <p>Easy-to-read server setup recipes, testing tips, behind-the-scenes engineering, and Developer API v1.</p>
+          <div class="hub-card-top"><nora-icon name="docs-book" size="21"></nora-icon><strong>Docs</strong></div>
+          <p>Server setup ideas, teen-friendly command guides, testing tips, and Developer API v1.</p>
         </a>
         <a href="/status" class="nora-spotlight-card hub-card">
-          <div class="hub-card-top"><nora-icon name="status-pulse" size="22"></nora-icon><strong>System Status</strong></div>
-          <p>Live gateway latency, shard health, and day-grouped incident history with clear IDs and durations.</p>
+          <div class="hub-card-top"><nora-icon name="status-pulse" size="21"></nora-icon><strong>System Status</strong></div>
+          <p>Live gateway latency, shard health, and day-grouped incident history with IDs.</p>
         </a>
         <a href="/team" class="nora-spotlight-card hub-card">
-          <div class="hub-card-top"><nora-icon name="team-crown" size="22"></nora-icon><strong>Team Roster</strong></div>
-          <p>Meet Demi (LunarzLynz) and verified Nora Studio staff so you always know who is official.</p>
+          <div class="hub-card-top"><nora-icon name="team-crown" size="21"></nora-icon><strong>Team Roster</strong></div>
+          <p>Official Nora Studio staff led by Demi (LunarzLynz) so you stay safe from impersonators.</p>
         </a>
         <a href="/legal" class="nora-spotlight-card hub-card">
-          <div class="hub-card-top"><nora-icon name="legal-scale" size="22"></nora-icon><strong>Legal &amp; Regional Privacy</strong></div>
-          <p>Team and community protections, child safety rules, and 6 printable regional legal addenda.</p>
+          <div class="hub-card-top"><nora-icon name="legal-scale" size="21"></nora-icon><strong>Legal &amp; Regional Privacy</strong></div>
+          <p>Team and community protections, child safety rules, and 6 printable regional addenda.</p>
         </a>
         <a href="/dashboard" class="nora-spotlight-card hub-card">
-          <div class="hub-card-top"><nora-icon name="dashboard-grid" size="22"></nora-icon><strong>Community Manager</strong></div>
-          <p>Sign in with Discord OAuth2 to toggle modules, view your servers, and manage roles cleanly.</p>
+          <div class="hub-card-top"><nora-icon name="dashboard-grid" size="21"></nora-icon><strong>Community Manager</strong></div>
+          <p>Sign in with Discord OAuth2 to manage servers, toggles, and permissions.</p>
         </a>
       </div>
     </section>
@@ -910,23 +1018,73 @@
   <script>
     (function () {
       // ================================================================
-      // 1. LIGHTWEIGHT CELESTIAL PARTICLE DRIFT CANVAS
+      // 1. WEB AUDIO ANIME RPG SYNTH SFX
       // ================================================================
-      const canvas = document.getElementById('nora-hero-canvas');
+      let sfxOn = localStorage.getItem('nora_home_sfx') !== '0';
+      let actx = null;
+      function getAudio() {
+        if (!sfxOn) return null;
+        if (!actx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          actx = new Ctx();
+        }
+        if (actx.state === 'suspended') actx.resume().catch(() => {});
+        return actx;
+      }
+      function chime(freq, dur = 0.1, type = 'sine', vol = 0.09, slide = null) {
+        const c = getAudio();
+        if (!c) return;
+        const t = c.currentTime;
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(c.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      }
+      const RPG_SFX = {
+        poke: () => { chime(660, 0.08, 'sine', 0.08, 880); setTimeout(() => chime(990, 0.1, 'triangle', 0.07), 55); },
+        pullR: () => chime(520, 0.12, 'triangle', 0.09, 640),
+        pullSR: () => [523, 659, 784].forEach((f, i) => setTimeout(() => chime(f, 0.14, 'triangle', 0.09), i * 50)),
+        pullUR: () => [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => chime(f, 0.22, 'sine', 0.11), i * 55)),
+        hit: () => chime(220, 0.08, 'sawtooth', 0.08, 90),
+        crit: () => { chime(320, 0.11, 'sawtooth', 0.1, 120); chime(880, 0.16, 'triangle', 0.09, 1240); },
+        buff: () => [440, 554, 659].forEach((f, i) => setTimeout(() => chime(f, 0.12, 'sine', 0.08), i * 45)),
+        win: () => [523, 659, 784, 1046, 1568].forEach((f, i) => setTimeout(() => chime(f, 0.2, 'triangle', 0.1), i * 65))
+      };
+
+      const sfxBtn = document.getElementById('home-sfx-btn');
+      function syncSfxBtn() {
+        if (!sfxBtn) return;
+        sfxBtn.classList.toggle('on', sfxOn);
+        sfxBtn.textContent = sfxOn ? 'SFX On' : 'SFX Off';
+      }
+      syncSfxBtn();
+      window.toggleHomeSfx = () => {
+        sfxOn = !sfxOn;
+        try { localStorage.setItem('nora_home_sfx', sfxOn ? '1' : '0'); } catch (_) {}
+        syncSfxBtn();
+        if (sfxOn) RPG_SFX.poke();
+      };
+
+      // ================================================================
+      // 2. LIVING STARLIGHT & SHOOTING METEOR CANVAS
+      // ================================================================
+      const canvas = document.getElementById('nora-starlight-canvas');
       if (canvas && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const ctx = canvas.getContext('2d');
-        let cw = 0, ch = 0, mx = 0.5, my = 0.5;
-        const pts = Array.from({ length: 46 }, () => ({
+        let W = 0, H = 0, mx = 0.5, my = 0.5;
+        const stars = Array.from({ length: 65 }, () => ({
           x: Math.random(), y: Math.random(),
-          r: 0.9 + Math.random() * 1.7,
-          vx: (Math.random() - 0.5) * 0.00018,
-          vy: -0.00008 - Math.random() * 0.00022,
-          a: 0.25 + Math.random() * 0.55
+          r: 0.7 + Math.random() * 1.9,
+          sp: 0.00008 + Math.random() * 0.00024,
+          phase: Math.random() * Math.PI * 2
         }));
-        function resize() {
-          cw = canvas.width = window.innerWidth;
-          ch = canvas.height = window.innerHeight;
-        }
+        const meteors = [];
+        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
         resize();
         window.addEventListener('resize', resize);
         window.addEventListener('pointermove', (e) => {
@@ -934,251 +1092,278 @@
           my = e.clientY / Math.max(1, window.innerHeight);
         }, { passive: true });
 
-        function drawStars() {
+        let frame = 0;
+        function tick() {
+          frame++;
           if (document.documentElement.getAttribute('data-flux-motion') !== 'reduced') {
-            ctx.clearRect(0, 0, cw, ch);
-            const accent = getComputedStyle(document.documentElement).getPropertyValue('--nora-iris').trim() || '#5e6ad2';
-            for (const p of pts) {
-              p.x += p.vx; p.y += p.vy;
-              if (p.y < -0.02) { p.y = 1.02; p.x = Math.random(); }
-              if (p.x < -0.02) p.x = 1.02;
-              if (p.x > 1.02) p.x = -0.02;
-              const px = (p.x + (mx - 0.5) * 0.018 * p.r) * cw;
-              const py = (p.y + (my - 0.5) * 0.018 * p.r) * ch;
-              ctx.globalAlpha = p.a;
-              ctx.fillStyle = p.r > 1.9 ? accent : '#e2e8f0';
-              ctx.beginPath();
-              ctx.arc(px, py, p.r, 0, Math.PI * 2);
-              ctx.fill();
+            ctx.clearRect(0, 0, W, H);
+            if (frame % 220 === 0 && meteors.length < 2) {
+              meteors.push({ x: Math.random() * W * 0.8 + W * 0.2, y: -20, vx: -8 - Math.random() * 4, vy: 5 + Math.random() * 3, life: 1 });
+            }
+            for (const s of stars) {
+              s.y -= s.sp;
+              if (s.y < -0.02) { s.y = 1.02; s.x = Math.random(); }
+              const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(frame * 0.03 + s.phase));
+              const px = (s.x + (mx - 0.5) * 0.016 * s.r) * W;
+              const py = (s.y + (my - 0.5) * 0.016 * s.r) * H;
+              ctx.globalAlpha = tw * 0.78;
+              ctx.fillStyle = s.r > 2 ? '#7dd3fc' : (s.r > 1.5 ? '#c4b5fd' : '#f8fafc');
+              ctx.beginPath(); ctx.arc(px, py, s.r, 0, Math.PI * 2); ctx.fill();
+            }
+            for (let i = meteors.length - 1; i >= 0; i--) {
+              const m = meteors[i];
+              m.x += m.vx; m.y += m.vy; m.life -= 0.018;
+              if (m.life <= 0) { meteors.splice(i, 1); continue; }
+              const grad = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 8, m.y - m.vy * 8);
+              grad.addColorStop(0, `rgba(125,211,252,${m.life})`);
+              grad.addColorStop(1, 'rgba(125,211,252,0)');
+              ctx.strokeStyle = grad; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 8, m.y - m.vy * 8); ctx.stroke();
             }
             ctx.globalAlpha = 1;
           }
-          requestAnimationFrame(drawStars);
+          requestAnimationFrame(tick);
         }
-        requestAnimationFrame(drawStars);
+        requestAnimationFrame(tick);
       }
 
-      // ================================================================
-      // 2. CURSOR-SPOTLIGHT TRACKING FOR ALL BENTO / HUB CARDS
-      // ================================================================
-      document.querySelectorAll('.nora-spotlight-card').forEach(card => {
-        card.addEventListener('pointermove', (e) => {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-          card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      // Spotlight tracking for bento cards
+      document.querySelectorAll('.nora-spotlight-card').forEach(c => {
+        c.addEventListener('pointermove', (e) => {
+          const r = c.getBoundingClientRect();
+          c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+          c.style.setProperty('--my', (e.clientY - r.top) + 'px');
         });
       });
 
       // ================================================================
-      // 3. INTERACTIVE 3D TILT HOLOGRAPHIC NORA CARD DECK
+      // 3. LIVING ANIME NORA DIALOGUE & POKE INTERACTION
       // ================================================================
-      const holoCard = document.getElementById('nora-holo-card');
-      const holoGlare = document.getElementById('nora-holo-glare');
-      const holoBody = document.getElementById('nora-holo-body');
+      const MOODS = {
+        hype: '"Ready to wake up your server? Tap Summon below or battle the Glitch Leviathan right here!"',
+        raid: '"Aegis Barrier online! Adaptive slowmode and new-account shields are keeping #general completely safe."',
+        game: '"Pick from 8 arcade games in Nora Games, or launch Nora Overdrive in Full Activity Mode!"',
+        chill: '"Zero chat logs on disk, 11 languages ready, and /mycard puts your data right in your hands."'
+      };
+      const POKE_LINES = [
+        '"Hey! Careful, my starlight crystals are fully charged right now!"',
+        '"Trying to boost your UR summon luck? Okay fine, +10% good vibes granted!"',
+        '"Fun fact: I check AutoMod rules in under 4 ms and forget the message right after!"',
+        '"Want to test your reflexes? Try beating Demi\'s high score in Nora Overdrive!"'
+      ];
+      let pokeCount = 0;
 
-      if (holoCard && !window.matchMedia('(pointer: coarse)').matches) {
-        holoCard.addEventListener('pointermove', (e) => {
-          const r = holoCard.getBoundingClientRect();
-          const px = (e.clientX - r.left) / r.width;
-          const py = (e.clientY - r.top) / r.height;
-          const rx = (0.5 - py) * 11;
-          const ry = (px - 0.5) * 13;
-          holoCard.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
-          if (holoGlare) {
-            holoGlare.style.setProperty('--gx', Math.round(px * 100) + '%');
-            holoGlare.style.setProperty('--gy', Math.round(py * 100) + '%');
-          }
-        });
-        holoCard.addEventListener('pointerleave', () => {
-          holoCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
-        });
+      window.setNoraMood = function (key, btn) {
+        document.querySelectorAll('#nora-mood-pills .mood-btn').forEach(b => b.classList.toggle('active', b === btn));
+        const el = document.getElementById('nora-dlg-text');
+        if (el) el.textContent = MOODS[key] || MOODS.hype;
+        RPG_SFX.poke();
+      };
+
+      window.pokeNora = function () {
+        pokeCount++;
+        RPG_SFX.poke();
+        const el = document.getElementById('nora-dlg-text');
+        const aff = document.getElementById('nora-affection');
+        if (el) el.textContent = POKE_LINES[pokeCount % POKE_LINES.length];
+        if (aff) aff.textContent = `Bond +${pokeCount * 10}`;
+      };
+
+      // ================================================================
+      // 4. PLAYABLE STARLIGHT SUMMON BANNER (8 COLLECTIBLE CARDS)
+      // ================================================================
+      const CARDS = [
+        { id: 'ur_nora', rarity: 'UR', stars: '★★★★★★', name: 'Nora: Starlight Companion', img: '/media/nora-hero-anime.jpg', skill: 'Unifies moderation, Voice AI, 11 languages, and RPG events in one fast guild companion.', atk: '999', cmd: '/help' },
+        { id: 'ur_overdrive', rarity: 'UR', stars: '★★★★★★', name: 'Starlight Overdrive Pilot', img: '/media/nora-card-overdrive.jpg', skill: 'Launches Full Activity Mode wave survival with EMP Nova blasts and live leaderboards.', atk: '960', cmd: '/arcade' },
+        { id: 'ssr_aegis', rarity: 'SSR', stars: '★★★★★', name: 'Aegis Starlight Sentinel', img: '/media/nora-card-aegis.jpg', skill: 'Projects Adaptive Slowmode & new-account quarantine shields whenever chat raids strike.', atk: '880', cmd: '/adaptiveslowmode' },
+        { id: 'sr_roblox', rarity: 'SR', stars: '★★★★', name: 'Roblox Open Cloud Crest', icon: 'roblox-sync', skill: 'Syncs Roblox group ranks directly to Discord roles with AES-256-GCM encryption.', atk: '740', cmd: '/roblox' },
+        { id: 'sr_voice', rarity: 'SR', stars: '★★★★', name: 'Visual Voice Echo Core', icon: 'voice-ai', skill: 'Real-time voice channel AI and probabilistic safe GIF chat under custom Gemini limits.', atk: '720', cmd: '/voiceai' },
+        { id: 'sr_mycard', rarity: 'SR', stars: '★★★★', name: 'Zero-Access Vault Key', icon: 'mycard-id', skill: 'Lets any member inspect their stored records and wipe everything in a single tap.', atk: '700', cmd: '/mycard' },
+        { id: 'r_case', rarity: 'R', stars: '★★★', name: 'Sentinel Case Dossier', icon: 'case-file', skill: 'Tracks every /warn, /timeout, and /ban with numbered case IDs and clean buttons.', atk: '560', cmd: '/case' },
+        { id: 'r_lang', rarity: 'R', stars: '★★★', name: 'Global Starlight Prism', icon: 'globe-lang', skill: 'Translates Nora seamlessly across 11 languages with pre-paint zero-lag caching.', atk: '540', cmd: '/translate' }
+      ];
+
+      let collected = new Set();
+      let pity = 5;
+      try {
+        const saved = JSON.parse(localStorage.getItem('nora_starlight_coll') || '[]');
+        if (Array.isArray(saved)) saved.forEach(id => collected.add(id));
+      } catch (_) {}
+
+      function syncSummonCounters() {
+        const cEl = document.getElementById('coll-count');
+        const pEl = document.getElementById('pity-count');
+        if (cEl) cEl.textContent = String(collected.size);
+        if (pEl) pEl.textContent = String(pity);
       }
 
-      let mycardWiped = false;
-      let modTimedOut = false;
-      let robloxSynced = false;
-      const aiReplies = [
-        'Run /agesuspension min_days:7 to hold brand-new alt accounts before they can spam.',
-        'Your welcome channel is missing Send Messages permission for Nora. Drag her role above Member.',
-        'Adaptive Slowmode is ready in #general. Peak cooldown is capped at 8 seconds.'
-      ];
-      let aiIdx = 0;
-
-      function renderHoloCard(key) {
-        if (!holoBody) return;
-        const ic = (name, size = 18) => (window.NoraIcons ? window.NoraIcons.render(name, { size }) : '');
-        if (key === 'mycard') {
-          holoBody.innerHTML = `
-            <div class="holo-top-row">
-              <span class="holo-rarity-pill">${ic('mycard-id', 14)} /mycard Vault</span>
-              <span style="font-family:var(--nora-font-mono);font-size:0.74rem;color:#34d399;">0 DISK LOGS</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:14px;">
-              <div style="width:54px;height:54px;border-radius:16px;background:var(--nora-iris);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.3rem;color:#fff;flex-shrink:0;">L</div>
-              <div>
-                <div style="font-size:1.08rem;font-weight:800;color:#fff;">@lunarzlynz</div>
-                <div style="font-size:0.8rem;color:#9da6b5;">${mycardWiped ? 'All stored records wiped cleanly (14 ms).' : 'Level 14 • 4,820 XP • Roblox Linked'}</div>
-              </div>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-              <div style="padding:11px;border-radius:12px;background:rgba(8,10,16,0.75);border:1px solid rgba(255,255,255,0.08);">
-                <div style="font-size:0.68rem;color:#8a94a6;text-transform:uppercase;">Chat History</div>
-                <strong style="font-family:var(--nora-font-mono);font-size:0.95rem;color:#fff;">0 bytes saved</strong>
-              </div>
-              <div style="padding:11px;border-radius:12px;background:rgba(8,10,16,0.75);border:1px solid rgba(255,255,255,0.08);">
-                <div style="font-size:0.68rem;color:#8a94a6;text-transform:uppercase;">Profile Record</div>
-                <strong style="font-family:var(--nora-font-mono);font-size:0.95rem;color:${mycardWiped ? '#34d399' : '#fff'};">${mycardWiped ? 'Erased' : 'Active'}</strong>
-              </div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="holo-toy-btn ${mycardWiped ? 'success' : 'danger'}" onclick="window.toggleDemoWipe()">
-                ${ic('nora-spark', 15)} <span>${mycardWiped ? 'Restore Demo Card' : 'Test 1-Click Erase'}</span>
-              </button>
-              <a href="/legal#compliance" class="holo-toy-btn" style="text-decoration:none;">Privacy Rules</a>
-            </div>`;
-        } else if (key === 'roblox') {
-          holoBody.innerHTML = `
-            <div class="holo-top-row">
-              <span class="holo-rarity-pill">${ic('roblox-sync', 14)} Open Cloud Sync</span>
-              <span style="font-family:var(--nora-font-mono);font-size:0.73rem;color:#7dd3fc;">AES-256-GCM</span>
-            </div>
-            <div>
-              <div style="font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:4px;">Nora Studio Dev Group</div>
-              <p style="margin:0;font-size:0.84rem;color:#9da6b5;line-height:1.5;">Sync Roblox group ranks to Discord roles with zero passwords or cookies.</p>
-            </div>
-            <div style="padding:12px;border-radius:12px;background:rgba(8,10,16,0.78);border:1px solid rgba(255,255,255,0.08);font-family:var(--nora-font-mono);font-size:0.79rem;">
-              <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="color:#8a94a6;">Rank 255</span><span style="color:#fff;">Founder</span></div>
-              <div style="display:flex;justify-content:space-between;"><span style="color:#8a94a6;">Discord Role</span><span style="color:${robloxSynced ? '#34d399' : '#e0e7ff'};">${robloxSynced ? '+ @Studio Lead Synced!' : 'Ready to sync'}</span></div>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="holo-toy-btn ${robloxSynced ? 'success' : ''}" onclick="window.triggerDemoRoblox()">
-                ${ic('roblox-sync', 15)} <span>${robloxSynced ? 'Synced! Run Again' : 'Run Live Sync Demo'}</span>
-              </button>
-            </div>`;
-        } else if (key === 'mod') {
-          holoBody.innerHTML = `
-            <div class="holo-top-row">
-              <span class="holo-rarity-pill">${ic('case-file', 14)} Case #418</span>
-              <span style="font-family:var(--nora-font-mono);font-size:0.73rem;color:${modTimedOut ? '#f59e0b' : '#e0e7ff'};">${modTimedOut ? 'TIMED OUT 1H' : '2 / 3 WARNS'}</span>
-            </div>
-            <div>
-              <div style="font-size:1.05rem;font-weight:800;color:#fff;margin-bottom:4px;">@Sparky flagged in #general</div>
-              <p style="margin:0;font-size:0.84rem;color:#9da6b5;line-height:1.5;">Reason: Spamming unsolicited invite links. DMs were closed, so Nora logged the warning cleanly without crashing.</p>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="holo-toy-btn ${modTimedOut ? 'success' : 'danger'}" onclick="window.toggleDemoTimeout()">
-                ${ic('shield-mod', 15)} <span>${modTimedOut ? 'Lift Timeout' : 'Timeout 1h'}</span>
-              </button>
-              <a href="/docs#commands" class="holo-toy-btn" style="text-decoration:none;">All Mod Commands</a>
-            </div>`;
+      function rollCard(forceHigh = false) {
+        pity--;
+        let pool;
+        if (forceHigh || pity <= 0) {
+          pity = 5;
+          pool = CARDS.filter(c => c.rarity === 'UR' || c.rarity === 'SSR');
         } else {
-          holoBody.innerHTML = `
-            <div class="holo-top-row">
-              <span class="holo-rarity-pill">${ic('voice-ai', 14)} Visual Voice &amp; Text AI</span>
-              <span style="font-family:var(--nora-font-mono);font-size:0.73rem;color:#c4b5fd;">GEMINI QUOTAS</span>
-            </div>
-            <div class="voice-eq" aria-hidden="true">
-              <span style="animation-delay:0s;"></span><span style="animation-delay:0.12s;"></span><span style="animation-delay:0.24s;"></span>
-              <span style="animation-delay:0.36s;"></span><span style="animation-delay:0.18s;"></span><span style="animation-delay:0.42s;"></span>
-              <span style="animation-delay:0.28s;"></span><span style="animation-delay:0.1s;"></span><span style="animation-delay:0.32s;"></span>
-            </div>
-            <div style="padding:12px;border-radius:12px;background:rgba(8,10,16,0.78);border:1px solid rgba(255,255,255,0.08);font-size:0.83rem;color:#e2e8f0;line-height:1.5;">
-              "${aiReplies[aiIdx]}"
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="holo-toy-btn" onclick="window.nextDemoAi()">
-                ${ic('nora-spark', 15)} <span>Cycle AI Reply</span>
-              </button>
-            </div>`;
+          const r = Math.random();
+          if (r < 0.14) { pity = 5; pool = CARDS.filter(c => c.rarity === 'UR'); }
+          else if (r < 0.36) { pity = 5; pool = CARDS.filter(c => c.rarity === 'SSR'); }
+          else if (r < 0.72) pool = CARDS.filter(c => c.rarity === 'SR');
+          else pool = CARDS.filter(c => c.rarity === 'R');
         }
+        const card = pool[Math.floor(Math.random() * pool.length)];
+        collected.add(card.id);
+        try { localStorage.setItem('nora_starlight_coll', JSON.stringify(Array.from(collected))); } catch (_) {}
+        return card;
       }
 
-      let activeCardKey = 'mycard';
-      window.selectHoloCard = function (key) {
-        activeCardKey = key;
-        document.querySelectorAll('.holo-nav-pill').forEach(b => b.classList.toggle('active', b.getAttribute('data-card') === key));
-        renderHoloCard(key);
+      function renderPullCards(list) {
+        const grid = document.getElementById('pull-grid');
+        if (!grid) return;
+        const ic = (n, sz) => (window.NoraIcons ? window.NoraIcons.render(n, { size: sz }) : '');
+        grid.innerHTML = list.map((c, i) => `
+          <div class="rpg-card rarity-${c.rarity}" style="animation-delay:${i * 90}ms;">
+            <div class="rpg-card-art">
+              ${c.img ? `<img src="${c.img}" alt="${c.name}">` : `<div style="transform:scale(2.4);">${ic(c.icon || 'nora-spark', 36)}</div>`}
+              <span class="rpg-rarity-tag">${c.rarity} ${c.stars}</span>
+            </div>
+            <div class="rpg-card-info">
+              <div class="rpg-card-name">${c.name}</div>
+              <div class="rpg-card-skill">${c.skill}</div>
+              <div class="rpg-card-stats">
+                <span>PWR ${c.atk}</span>
+                <span style="color:#7dd3fc;">${c.cmd}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+        syncSummonCounters();
+      }
+
+      window.doSummon = function (count) {
+        const flash = document.getElementById('summon-flash');
+        if (flash) {
+          flash.classList.add('burst');
+          setTimeout(() => flash.classList.remove('burst'), 90);
+        }
+        const pulled = [];
+        for (let i = 0; i < count; i++) {
+          pulled.push(rollCard(count === 3 && i === 2 && !pulled.some(p => p.rarity === 'UR' || p.rarity === 'SSR')));
+        }
+        if (pulled.some(p => p.rarity === 'UR' || p.rarity === 'SSR')) RPG_SFX.pullUR();
+        else if (pulled.some(p => p.rarity === 'SR')) RPG_SFX.pullSR();
+        else RPG_SFX.pullR();
+        renderPullCards(pulled);
       };
-      window.toggleDemoWipe = () => { mycardWiped = !mycardWiped; renderHoloCard('mycard'); };
-      window.triggerDemoRoblox = () => { robloxSynced = true; renderHoloCard('roblox'); if (window.noraToast) window.noraToast('Demo rank synced via Open Cloud!', 'success'); };
-      window.toggleDemoTimeout = () => { modTimedOut = !modTimedOut; renderHoloCard('mod'); };
-      window.nextDemoAi = () => { aiIdx = (aiIdx + 1) % aiReplies.length; renderHoloCard('voice'); };
 
-      window.addEventListener('DOMContentLoaded', () => selectHoloCard('mycard'));
+      // Show featured 3 showcase anime cards on initial page load!
+      window.addEventListener('DOMContentLoaded', () => {
+        renderPullCards([CARDS[0], CARDS[1], CARDS[2]]);
+      });
 
       // ================================================================
-      // 4. PLAYABLE LIVE ADAPTIVE SLOWMODE SIMULATOR
+      // 5. PLAYABLE CO-OP SERVER BOSS RAID ARENA
       // ================================================================
-      const spamLines = [
-        ['@Alex', 'DROP THE GIVEAWAY CODE!!'],
-        ['@Kai', 'LETSS GOOOOO'],
-        ['@Milo', 'FIRST!!'],
-        ['@Nova', 'W SERVER FR'],
-        ['@Rin', 'WAIT WHO WON??'],
-        ['@Jay', 'SPAM TEST 123']
+      const BOSSES = [
+        { name: 'Void Glitch Leviathan', maxHp: 10000 },
+        { name: 'Spam-Bot Hydra Mk.IV', maxHp: 14000 },
+        { name: 'Eclipse Raid Overlord', maxHp: 18500 }
       ];
-      let spamTimestamps = [];
-      let currentSlowSec = 0;
+      let bossIdx = 0, bossHp = BOSSES[0].maxHp, ult = 25, combo = 1.0, critBuff = false;
 
-      function updateSimUi() {
-        const now = Date.now();
-        spamTimestamps = spamTimestamps.filter(t => now - t < 4000);
-        const rate = Math.round((spamTimestamps.length / 4) * 10) / 10;
-        const targetSlow = rate >= 2.5 ? 8 : (rate >= 1.2 ? 3 : 0);
-
-        const rateEl = document.getElementById('sim-rate-pill');
-        const slowEl = document.getElementById('sim-slow-pill');
-        const barEl = document.getElementById('sim-meter-fill');
-        const feed = document.getElementById('sim-chat-feed');
-
-        if (rateEl) rateEl.textContent = `${rate.toFixed(1)} msg/s`;
-        if (barEl) barEl.style.width = Math.min(100, Math.max(8, rate * 26)) + '%';
-
-        if (targetSlow !== currentSlowSec) {
-          currentSlowSec = targetSlow;
-          if (slowEl) {
-            slowEl.textContent = `Slowmode: ${currentSlowSec}s`;
-            slowEl.style.background = currentSlowSec > 0 ? 'rgba(245,158,11,0.16)' : 'rgba(52,211,153,0.14)';
-            slowEl.style.borderColor = currentSlowSec > 0 ? 'rgba(245,158,11,0.45)' : 'rgba(52,211,153,0.35)';
-            slowEl.style.color = currentSlowSec > 0 ? '#fde68a' : '#6ee7b7';
-          }
-          if (feed) {
-            const div = document.createElement('div');
-            div.className = 'sim-msg bot';
-            div.innerHTML = currentSlowSec > 0
-              ? `<strong>Nora:</strong> Chat spike detected! Raised slowmode to <strong>${currentSlowSec}s</strong> automatically.`
-              : `<strong>Nora:</strong> Chat settled down. Slowmode restored to <strong>0s</strong>.`;
-            feed.appendChild(div);
-            feed.scrollTop = feed.scrollHeight;
-          }
-        }
+      function addBossLog(html) {
+        const log = document.getElementById('boss-log');
+        if (!log) return;
+        const d = document.createElement('div');
+        d.innerHTML = html;
+        log.appendChild(d);
+        while (log.children.length > 8) log.removeChild(log.firstChild);
+        log.scrollTop = log.scrollHeight;
       }
 
-      window.triggerChatSpam = function () {
-        spamTimestamps.push(Date.now());
-        const feed = document.getElementById('sim-chat-feed');
-        const pick = spamLines[Math.floor(Math.random() * spamLines.length)];
-        if (feed) {
-          const div = document.createElement('div');
-          div.className = 'sim-msg';
-          div.innerHTML = `<strong style="color:#a5b4fc;">${pick[0]}</strong><span style="color:#e2e8f0;">${pick[1]}</span>`;
-          feed.appendChild(div);
-          while (feed.children.length > 14) feed.removeChild(feed.firstChild);
-          feed.scrollTop = feed.scrollHeight;
+      function floatDmg(text, color) {
+        const arena = document.getElementById('boss-arena');
+        if (!arena) return;
+        const el = document.createElement('div');
+        el.className = 'dmg-float';
+        el.textContent = text;
+        el.style.color = color;
+        el.style.left = (28 + Math.random() * 44) + '%';
+        el.style.top = (22 + Math.random() * 24) + '%';
+        arena.appendChild(el);
+        setTimeout(() => el.remove(), 760);
+      }
+
+      function syncBossUi() {
+        const cur = BOSSES[bossIdx % BOSSES.length];
+        document.getElementById('boss-name').textContent = cur.name;
+        document.getElementById('boss-hp-text').textContent = `${Math.max(0, bossHp).toLocaleString()} / ${cur.maxHp.toLocaleString()} HP`;
+        document.getElementById('boss-hp-fill').style.width = Math.max(0, (bossHp / cur.maxHp) * 100) + '%';
+        document.getElementById('boss-combo-text').textContent = `Combo x${combo.toFixed(1)}${critBuff ? ' • 2x CRIT READY' : ''}`;
+        document.getElementById('ult-pct-text').textContent = ult + '%';
+        document.getElementById('ult-fill').style.width = ult + '%';
+        const novaBtn = document.getElementById('btn-raid-nova');
+        const novaSub = document.getElementById('nova-sub');
+        if (novaBtn) novaBtn.classList.toggle('nova-ready', ult >= 100);
+        if (novaSub) novaSub.textContent = ult >= 100 ? 'READY! UNLEASH' : 'Needs 100%';
+      }
+
+      window.raidAction = function (act) {
+        const arena = document.getElementById('boss-arena');
+        if (act === 'shield') {
+          critBuff = true;
+          ult = Math.min(100, ult + 15);
+          RPG_SFX.buff();
+          floatDmg('AEGIS 2x CRIT!', '#38bdf8');
+          addBossLog('<strong style="color:#38bdf8;">Aegis Shield:</strong> Blocked boss attack! Next hit deals guaranteed 2x critical damage.');
+          syncBossUi();
+          return;
         }
-        updateSimUi();
+        if (act === 'nova' && ult < 100) {
+          addBossLog('<span style="color:#f59e0b;">Charge Starlight Nova to 100% first using Strike!</span>');
+          return;
+        }
+
+        let dmg = act === 'nova' ? Math.round((1500 + Math.random() * 650) * combo) : Math.round((340 + Math.random() * 220) * combo);
+        let isCrit = critBuff || Math.random() < 0.24 || act === 'nova';
+        if (critBuff) { dmg = Math.round(dmg * 1.9); critBuff = false; }
+        else if (isCrit) dmg = Math.round(dmg * 1.35);
+
+        if (act === 'nova') ult = 0;
+        else ult = Math.min(100, ult + 25);
+
+        bossHp = Math.max(0, bossHp - dmg);
+        combo = Math.min(4.0, +(combo + 0.2).toFixed(1));
+
+        if (arena) { arena.classList.remove('hit-shake'); void arena.offsetWidth; arena.classList.add('hit-shake'); }
+        if (isCrit) { RPG_SFX.crit(); floatDmg(`-${dmg.toLocaleString()} CRIT!`, '#facc15'); }
+        else { RPG_SFX.hit(); floatDmg(`-${dmg.toLocaleString()}`, '#fda4af'); }
+
+        addBossLog(act === 'nova'
+          ? `<strong style="color:#fde047;">STARLIGHT NOVA!</strong> Blasted boss for <strong>${dmg.toLocaleString()}</strong> damage!`
+          : `<strong style="color:#a5b4fc;">You struck</strong> for <strong>${dmg.toLocaleString()}</strong> damage!`);
+
+        if (bossHp <= 0) {
+          RPG_SFX.win();
+          floatDmg('VICTORY! +2,500 XP', '#34d399');
+          const defeated = BOSSES[bossIdx % BOSSES.length].name;
+          addBossLog(`<strong style="color:#34d399;">BOSS DEFEATED!</strong> ${defeated} shattered! Guild earned +2,500 XP. Summoning next boss...`);
+          bossIdx++;
+          bossHp = BOSSES[bossIdx % BOSSES.length].maxHp;
+          combo = 1.0;
+        }
+        syncBossUi();
       };
-      setInterval(updateSimUi, 650);
+      syncBossUi();
 
       // ================================================================
-      // 5. LIVE 11-LANGUAGE MINI PREVIEW INSIDE BENTO CARD
+      // 6. 11-LANGUAGE LIVE PREVIEW + 71-COMMAND CATALOG + LIVE STATS
       // ================================================================
       const MINI_LANGS = {
-        en: 'Case #418 logged. Slowmode adjusted cleanly.',
-        es: 'Caso #418 registrado. Modo lento ajustado automáticamente.',
-        fr: 'Cas #418 enregistré. Mode lent ajusté automatiquement.',
-        ja: 'ケース #418 を記録しました。低速モードを自動調整しました。',
-        ko: '케이스 #418 기록 완료. 슬로우 모드가 자동 조정되었습니다.'
+        en: 'Boss defeated! +2,500 Guild XP awarded cleanly.',
+        es: '¡Jefe derrotado! +2,500 XP de gremio otorgados.',
+        fr: 'Boss vaincu ! +2 500 XP de guilde attribués.',
+        ja: 'ボス撃破！ギルドXP +2,500 を獲得しました。',
+        ko: '보스 처치 완료! 길드 경험치 +2,500 획득.'
       };
       window.setMiniLang = function (code, btn) {
         document.querySelectorAll('#mini-lang-pills .lang-mini-btn').forEach(b => b.classList.toggle('active', b === btn));
@@ -1186,16 +1371,10 @@
         if (out) out.textContent = MINI_LANGS[code] || MINI_LANGS.en;
       };
 
-      // ================================================================
-      // 6. LIVE 71-COMMAND DECK + TELEMETRY HYDRATION
-      // ================================================================
       const FALLBACK_CMDS = [
         { name: 'warn', category: 'moderation', description: 'Warn a member and open a numbered case ID.' },
         { name: 'case', category: 'moderation', description: 'Look up, edit, or close any moderation case.' },
         { name: 'timeout', category: 'moderation', description: 'Temporarily mute a member with clear permission hints.' },
-        { name: 'ban', category: 'moderation', description: 'Ban an account with optional message cleanup.' },
-        { name: 'kick', category: 'moderation', description: 'Kick a member and log the reason cleanly.' },
-        { name: 'purge', category: 'moderation', description: 'Bulk delete recent channel messages.' },
         { name: 'adaptiveslowmode', category: 'moderation', description: 'Auto-adjust slowmode during chat spikes.' },
         { name: 'agesuspension', category: 'moderation', description: 'Hold brand-new raid alt accounts automatically.' },
         { name: 'automod', category: 'moderation', description: 'Filter invites, spam, and phishing links in RAM.' },
@@ -1206,10 +1385,10 @@
         { name: 'voiceai', category: 'utility', description: 'Join voice chat for real-time ephemeral Voice AI.' },
         { name: 'rank', category: 'leveling', description: 'Display your localized XP card and server rank.' },
         { name: 'leaderboard', category: 'leveling', description: 'Browse top active members across your server.' },
+        { name: 'arcade', category: 'fun', description: 'Jump into 8 built-in Nora Games and global scores.' },
         { name: 'poll', category: 'fun', description: 'Create interactive button polls with live counts.' },
         { name: 'giveaway', category: 'fun', description: 'Run fair giveaways with automatic winner rolls.' }
       ];
-
       let allCommands = FALLBACK_CMDS.slice();
       let activeCat = 'all';
 
